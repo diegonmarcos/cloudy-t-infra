@@ -384,7 +384,11 @@ RESULTS_DIR=$(mktemp -d)
 _DS_HELPER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/cloud-ship-deployed-sha.sh"
 _DEPLOY_HEAD="$(git -C "$REPO_ROOT/a_solutions" rev-parse HEAD 2>/dev/null || true)"
 _MARKERS=""
-if [ "$SHIP_VERB" != "ship-build" ] && [ -n "$_DEPLOY_HEAD" ]; then
+# Read for EVERY verb, ship-build included (#1989): the Build job decides what to build, and when it skipped
+# a service as "unchanged" that the Deploy job then retried (last deploy failed), the retry pulled an image
+# nobody had built (cloudy-ai-claude-api: provenance STALE, Ship 46145186814). step_docker still skips a
+# rebuild when the registry image carries the source hash, so a marker-retry that is already built is cheap.
+if [ -n "$_DEPLOY_HEAD" ]; then
   _MARKERS="$(ssh $SSH_OPTS "$VM" 'cd ~/.ship-deployed 2>/dev/null && grep -r "" .' 2>/dev/null | sed 's|^\./||' || true)"
 fi
 export _DS_HELPER _DEPLOY_HEAD SSH_OPTS VM
