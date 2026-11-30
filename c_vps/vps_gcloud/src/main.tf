@@ -130,6 +130,9 @@ resource "google_compute_instance" "vms" {
 
   name         = each.value.name
   machine_type = each.value.machine_type
+  # A machine_type change (gcp-proxy e2-micro -> e2-small, #1989) is an in-place stop/resize/start; without
+  # this flag the provider refuses the update instead of resizing the instance.
+  allow_stopping_for_update = true
   # Per-instance zone override (terraform.json instances[*].zone), falling back
   # to the provider default. Needed for GPU instances: GPU capacity is a per-ZONE
   # stockout ("does not have enough resources available", us-central1-a,
