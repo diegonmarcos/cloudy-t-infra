@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25287,
+    "files": 25290,
     "by_lang": {
-      "sh": 899,
+      "sh": 900,
       "js": 602,
       "py": 287,
-      "kotlin": 14257,
+      "kotlin": 14259,
       "ts": 8382,
       "java": 656,
       "nix": 37,
@@ -20,12 +20,12 @@
     "by_role": {
       "hook": 166,
       "file": 2271,
-      "shell": 728,
+      "shell": 729,
       "script": 360,
       "python": 113,
       "module": 6480,
       "java": 655,
-      "kotlin": 14254,
+      "kotlin": 14256,
       "flake": 33,
       "rust-module": 167,
       "nix-module": 4,
@@ -7051,7 +7051,9 @@
         "shot()",
         "tap_node()",
         "dismiss()",
+        "open_page()",
         "scroll_to()",
+        "nfiles()",
         "export_one()"
       ],
       "imports": [],
@@ -7060,7 +7062,9 @@
         "shot()",
         "tap_node()",
         "dismiss()",
+        "open_page()",
         "scroll_to()",
+        "nfiles()",
         "export_one()"
       ]
     },
@@ -62038,6 +62042,7 @@
       ],
       "imports": [],
       "symbols": [
+        "darkChrome(shown: String?)",
         "islandOrder(ids: List<String>)",
         "dialText(ms: Long)",
         "handDegrees(ms: Long)",
@@ -62625,6 +62630,8 @@
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.border",
         "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.selection.toggleable",
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Box",
@@ -62640,6 +62647,7 @@
         "androidx.compose.foundation.shape.CircleShape",
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.material3.DropdownMenu",
+        "androidx.compose.material3.LocalContentColor",
         "androidx.compose.material3.DropdownMenuItem",
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
@@ -62657,10 +62665,7 @@
         "androidx.compose.ui.draw.clip",
         "androidx.compose.ui.draw.drawBehind",
         "androidx.compose.ui.geometry.Offset",
-        "androidx.compose.ui.geometry.Size",
-        "androidx.compose.ui.graphics.Brush",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.Path"
+        "androidx.compose.ui.geometry.Size"
       ],
       "symbols": [
         "look(c: Long)",
@@ -143184,6 +143189,26 @@
       ]
     },
     {
+      "path": "ac_cloud-calc/app/src/main/java/com/diegonmarcos/cloudcalc/Currencies.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Currencies"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "java.text.Normalizer"
+      ],
+      "symbols": [
+        "parse(json: String)",
+        "fold(s: String)",
+        "pickList(engine: List<Logic.Item>, extra: Collection<String>)",
+        "search(codes: List<String>, titles: Map<String, String>, query: String)",
+        "class Currencies",
+        "class Entry"
+      ]
+    },
+    {
       "path": "ac_cloud-calc/app/src/main/java/com/diegonmarcos/cloudcalc/DataUnits.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -143702,15 +143727,15 @@
         "read(codes: Collection<String>, fetched: String? = null)",
         "refresh(codes: Collection<String>, force: Boolean)",
         "engineTable(codes: Collection<String>)",
+        "engineRows(api: CalcApi)",
+        "pickList(api: CalcApi, base: String, picked: List<String>)",
         "currencies(api: CalcApi, base: String, fallback: List<String>)",
         "class Exchange",
         "class Spec",
         "class State",
         "class Snap",
         "class RateCache",
-        "class Store",
-        "class Table",
-        "class Rates"
+        "class Store"
       ]
     },
     {
@@ -144945,6 +144970,7 @@
         "targetRate(code: String)",
         "remove(code: String)",
         "pickerItem(code: String)",
+        "pickerNoRate(code: String)",
         "ExchangeMode(mode: Declarations.Mode)",
         "edit(next: Exchange.State)",
         "activate(i: Int)",
@@ -144955,7 +144981,7 @@
         "TargetCard( code: String, amountText: String, onAmount: (String)",
         "AmountField(value: String, onChange: (String)",
         "CurrencyChip(code: String, modifier: Modifier, onLongClick: (()",
-        "CurrencyPicker(rows: List<com.diegonmarcos.cloudcalc.Logic.Item>, onDismiss: ()",
+        "CurrencyPicker(rows: List<com.diegonmarcos.cloudcalc.Logic.Item>, rated: Set<String>, onDismiss: ()",
         "class ExchangeTags",
         "class Pick",
         "class Source",
@@ -146364,6 +146390,26 @@
         "hits(q: String, limit: Int = 8)",
         "top(q: String)",
         "class ConvertSearchTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-calc/app/src/test/java/com/diegonmarcos/cloudcalc/CurrencyPickerTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CurrencyPickerTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner"
+      ],
+      "symbols": [
+        "codes(rows: List<Logic.Item> = Currencies.pickList(emptyList()",
+        "find(q: String, rows: List<Logic.Item> = Currencies.pickList(emptyList()",
+        "class CurrencyPickerTest"
       ]
     },
     {
@@ -148594,6 +148640,34 @@
         "clicks(starts: List<Int>)",
         "refused(b: ByteArray, why: String)",
         "class SoundTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-calc/test/emulator-currency-picker.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "fail()",
+        "dump()",
+        "shot()",
+        "box()",
+        "tap()",
+        "texts()",
+        "has()",
+        "swipe()",
+        "search()"
+      ],
+      "imports": [],
+      "symbols": [
+        "fail()",
+        "dump()",
+        "shot()",
+        "box()",
+        "tap()",
+        "texts()",
+        "has()",
+        "swipe()",
+        "search()"
       ]
     },
     {
@@ -321024,7 +321098,8 @@
         "tapt()",
         "skip_welcome()",
         "sizes()",
-        "wall()"
+        "wall()",
+        "dm_cold()"
       ],
       "imports": [],
       "symbols": [
@@ -321040,7 +321115,8 @@
         "tapt()",
         "skip_welcome()",
         "sizes()",
-        "wall()"
+        "wall()",
+        "dm_cold()"
       ]
     },
     {
@@ -573051,6 +573127,7 @@
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.ui.draw.drawBehind",
         "androidx.compose.runtime.collectAsState",
         "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.runtime.SideEffect",
@@ -573071,8 +573148,7 @@
         "com.diegonmarcos.cloudagenda.data.AgentConfig",
         "com.diegonmarcos.cloudagenda.data.Backlog",
         "com.diegonmarcos.cloudagenda.data.BacklogSnapshot",
-        "com.diegonmarcos.cloudagenda.data.BacklogSource",
-        "com.diegonmarcos.cloudagenda.data.Attachment"
+        "com.diegonmarcos.cloudagenda.data.BacklogSource"
       ],
       "symbols": [
         "saveThemeMode(mode: ThemeMode)",
