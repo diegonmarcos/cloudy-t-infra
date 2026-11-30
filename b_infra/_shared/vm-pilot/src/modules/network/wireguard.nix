@@ -149,13 +149,32 @@ let
     in mkHubInterface hub
        + lib.concatStrings (lib.mapAttrsToList mkPeer peers);
 
-  # Spoke config: interface + hub peer only
+  # Direct spoke-to-spoke peers (#1989). On wg0 every VM spoke also peers directly with every OTHER VM
+  # spoke that is reachable (role == "spoke", an endpoint and a key declared in mesh.peers), so VM-to-VM
+  # traffic (caddy-public on oci-analytics -> Stalwart JMAP on oci-mail, oci-analytics -> oci-apps, ...)
+  # no longer hairpins through the hub. Each direct peer is a /32 (mkPeer, role spoke); the hub peer keeps
+  # the whole subnet, and WireGuard cryptokey routing picks the longest prefix, so a direct /32 wins and the
+  # hub still carries the rest of the subnet (clients, the hub itself, a spoke whose key is unknown).
+  # Clients (phones, termux, surface, runners) have role "client" and stay hub-only: they are never spokes
+  # here. The set is derived from mesh.peers, never hand-listed: a new spoke appears on every other spoke
+  # with no edit here. wg-public keeps hub-and-spoke (open enrollment): the rule is wg0-only.
+  directSpokePeers = name:
+    lib.optionalAttrs (meshKey == "wireguard")
+      (lib.filterAttrs
+        (n: v: n != name && n != hubName
+               && (v.role or null) == "spoke"
+               && v.publicKey != null
+               && v.endpoint != null)
+        allPeerEntries);
+
+  # Spoke config: interface + hub peer + direct spoke peers (wg0)
   mkSpokeConfig = name:
     let
       spoke = topology.${name};
       hub = topology.${hubName};
     in mkSpokeInterface spoke
-       + mkPeer hubName hub;
+       + mkPeer hubName hub
+       + lib.concatStrings (lib.mapAttrsToList mkPeer (directSpokePeers name));
 
   # Select the right config for this VM
   # Assert this VM's own public key is present (null means stale cloud-data)
