@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25290,
+    "files": 25292,
     "by_lang": {
       "sh": 900,
       "js": 602,
       "py": 287,
-      "kotlin": 14259,
+      "kotlin": 14261,
       "ts": 8382,
       "java": 656,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 113,
       "module": 6480,
       "java": 655,
-      "kotlin": 14256,
+      "kotlin": 14258,
       "flake": 33,
       "rust-module": 167,
       "nix-module": 4,
@@ -83794,7 +83794,7 @@
       "symbols": [
         "decide(inputType: Int, imeOptions: Int, texts: List<String> = emptyList()",
         "texts(info: EditorInfo?)",
-        "decide(info: EditorInfo?)",
+        "decide(info: EditorInfo?, alwaysOn: Boolean = false)",
         "decide(inline: Int, mode: FieldMode, own: Int)",
         "row(d: FieldDecision, profiles: List<AutofillProfile>, snippets: List<Snippet>, active: Int = 0, typed: String = \"\")",
         "fit(v: List<String>)",
@@ -87033,6 +87033,22 @@
         "install(context: Context)",
         "onDevice()",
         "class RoutedTranslateEngineClient"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/keyboard/src/main/java/helium314/keyboard/latin/settings/AlwaysOnSuggestions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AlwaysOnSuggestions"
+      ],
+      "imports": [
+        "android.text.InputType"
+      ],
+      "symbols": [
+        "overrideShowingSuggestions(alwaysOn: Boolean, mayOverride: Boolean, alwaysShowPref: Boolean, exceptWebText: Boolean, inputType: Int)",
+        "incognito(alwaysOn: Boolean, alwaysIncognitoPref: Boolean, noLearning: Boolean, passwordField: Boolean, autofillSuppressed: Boolean)",
+        "class AlwaysOnSuggestions"
       ]
     },
     {
@@ -93507,6 +93523,7 @@
         "helium314.keyboard.keyboard.KeyboardSwitcher",
         "helium314.keyboard.latin.R",
         "helium314.keyboard.latin.permissions.PermissionsUtil",
+        "helium314.keyboard.latin.settings.AlwaysOnSuggestions",
         "helium314.keyboard.latin.settings.Defaults",
         "helium314.keyboard.latin.settings.Settings",
         "helium314.keyboard.latin.utils.JniUtils",
@@ -93527,8 +93544,7 @@
         "helium314.keyboard.settings.preferences.SwitchPreference",
         "helium314.keyboard.settings.preferences.SwitchPreferenceWithEmojiDictWarning",
         "helium314.keyboard.latin.utils.previewDark",
-        "androidx.core.content.edit",
-        "helium314.keyboard.keyboard.internal.PopupKeySpec"
+        "androidx.core.content.edit"
       ],
       "symbols": [
         "TextCorrectionScreen( onClickBack: ()",
@@ -94864,6 +94880,40 @@
         "theStateIsTheShapeOfTheTextNotTheText()",
         "theQuestionOffersEveryRegistryStyle()",
         "class KeyboardJevTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/keyboard/src/test/java/helium314/keyboard/latin/settings/AlwaysOnSuggestionsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AlwaysOnSuggestionsTest"
+      ],
+      "imports": [
+        "android.text.InputType",
+        "android.view.inputmethod.EditorInfo",
+        "helium314.keyboard.latin.autofill.FieldMode",
+        "helium314.keyboard.latin.autofill.FieldPolicy",
+        "helium314.keyboard.settings.keyboardConfigsRows",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "src(p: String)",
+        "defaultsAreOnForEveryField()",
+        "onShowsSuggestionsInPasswordAndWebFields()",
+        "offKeepsThePriorRule()",
+        "onLearnsInPasswordNoLearningAndSuppressedFields()",
+        "incognitoByTheUsersOwnChoiceStillStopsLearning()",
+        "offTheFieldFlagsForceIncognitoAgain()",
+        "fieldPolicyKeepsTheRowOnWhenAlwaysOnAndSuppressesWhenOff()",
+        "theWiringReadsTheToggleEverywhereItMustBe()",
+        "theConfigsToggleIsFirstAndAboveTheGranularSettings()",
+        "class AlwaysOnSuggestionsTest"
       ]
     },
     {
@@ -279502,7 +279552,8 @@
       "role": "kotlin",
       "exports": [
         "KeyboardChrome",
-        "KeyboardConfigsTabBody"
+        "KeyboardConfigsTabBody",
+        "SuggestionsAlwaysOnRow"
       ],
       "imports": [
         "android.content.Context",
@@ -279516,7 +279567,13 @@
         "androidx.compose.foundation.layout.statusBarsPadding",
         "androidx.compose.foundation.layout.systemBars",
         "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Switch",
         "androidx.compose.material3.Text",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.ui.Alignment",
+        "helium314.keyboard.latin.settings.AlwaysOnSuggestions",
+        "helium314.keyboard.latin.utils.prefs",
         "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.runtime.Composable",
@@ -279538,9 +279595,7 @@
         "com.diegonmarcos.superapp.bottomnav.NavDecl",
         "helium314.keyboard.settings.KbTab",
         "helium314.keyboard.settings.NavPageDecl",
-        "helium314.keyboard.settings.SettingsActivity",
-        "helium314.keyboard.settings.keyboardConfigsRows",
-        "helium314.keyboard.latin.utils.AndroidKeyboardSettings"
+        "helium314.keyboard.settings.SettingsActivity"
       ],
       "symbols": [
         "hierarchy(tab: KbTab, selectedId: String?)",
@@ -279551,6 +279606,7 @@
         "openConfigs(ctx: Context)",
         "KeyboardConfigsTabBody(@Suppress(\"UNUSED_PARAMETER\")",
         "openAt(name: String)",
+        "SuggestionsAlwaysOnRow()",
         "class KeyboardChrome"
       ]
     },
