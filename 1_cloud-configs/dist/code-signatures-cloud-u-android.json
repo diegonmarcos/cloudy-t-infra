@@ -6,28 +6,28 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25300,
+    "files": 25319,
     "by_lang": {
-      "sh": 900,
+      "sh": 903,
       "js": 602,
       "py": 287,
-      "kotlin": 14269,
+      "kotlin": 14284,
       "ts": 8382,
       "java": 656,
       "nix": 37,
-      "rust": 167
+      "rust": 168
     },
     "by_role": {
       "hook": 166,
       "file": 2271,
-      "shell": 729,
+      "shell": 732,
       "script": 360,
       "python": 113,
       "module": 6480,
       "java": 655,
-      "kotlin": 14266,
+      "kotlin": 14281,
       "flake": 33,
-      "rust-module": 167,
+      "rust-module": 168,
       "nix-module": 4,
       "entrypoint": 3,
       "mcp-tool": 53
@@ -18204,6 +18204,30 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/network/mesh/ActiveProfile.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ActiveProfile"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.network.WireGuardProfiles"
+      ],
+      "symbols": [
+        "base(n: String)",
+        "namesOf(p: WireGuardProfiles.Profile)",
+        "matches(p: WireGuardProfiles.Profile, name: String)",
+        "resolve(up: Boolean, runningName: String, appliedName: String, profiles: List<WireGuardProfiles.Profile>)",
+        "of(s: MeshSnapshot?, profiles: List<WireGuardProfiles.Profile> = WireGuardProfiles.all)",
+        "pinned(profiles: List<WireGuardProfiles.Profile>, r: Result)",
+        "class ActiveProfile",
+        "class Result",
+        "class Down",
+        "class Match",
+        "class Unlisted"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/network/mesh/AndroidMeshPort.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -18635,7 +18659,11 @@
       "exports": [
         "LightLine",
         "lightLines",
-        "peerFields"
+        "peerFields",
+        "Summary",
+        "SUMMARY_VERDICT",
+        "SUMMARY_KEYS",
+        "summaryOf"
       ],
       "imports": [
         "androidx.compose.foundation.clickable",
@@ -18671,7 +18699,11 @@
         "peerFields(p: PeerLive, s: MeshSnapshot, path: String = \"\")",
         "MeshProfilerRow(store: MeshStore, tag: String)",
         "MeshStatusLogRow(store: MeshStore, tag: String)",
-        "class LightLine"
+        "summaryOf(lines: List<LightLine>)",
+        "MeshSummaryRow(store: MeshStore, s: MeshSnapshot, tag: String)",
+        "MeshFallbacksRow(store: MeshStore, tag: String)",
+        "class LightLine",
+        "class Summary"
       ]
     },
     {
@@ -18734,6 +18766,7 @@
         "com.diegonmarcos.superapp.R",
         "com.diegonmarcos.superapp.network.WireGuardProfiles",
         "com.diegonmarcos.superapp.uikit.KitConfirmDialog",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
         "com.google.zxing.BarcodeFormat",
         "com.google.zxing.EncodeHintType",
         "com.google.zxing.qrcode.QRCodeWriter",
@@ -18743,7 +18776,8 @@
         "MeshProfilesPage(store: MeshStore, modifier: Modifier = Modifier, embedded: Boolean = false, sub: MeshDecl.Subpage? = null)",
         "on(id: String)",
         "CloudflareBlock(store: MeshStore)",
-        "ProfileRow(store: MeshStore, profile: WireGuardProfiles.Profile, sub: MeshDecl.Subpage? = null)",
+        "ActiveLine(r: ActiveProfile.Result)",
+        "ProfileRow(store: MeshStore, profile: WireGuardProfiles.Profile, sub: MeshDecl.Subpage? = null, act: ActiveProfile.Result = ActiveProfile.of(store.snapshot)",
         "DiffPanel(store: MeshStore, id: String, stored: String?)",
         "qrPayload(text: String)",
         "MeshQr(text: String, modifier: Modifier = Modifier)"
@@ -18969,6 +19003,9 @@
         "run(engineId: String, arg: String = \"\", index: Int = -1)",
         "reachNow()",
         "probeNow()",
+        "clearProbeResults()",
+        "ladderIds()",
+        "runLadder()",
         "proberDecl()",
         "proberCtx()",
         "startProber()",
@@ -19245,14 +19282,14 @@
         "rungWord(rung: String)",
         "current(ctx: Context)",
         "relayLine(ctx: Context)",
-        "test(ctx: Context)",
+        "test(ctx: Context, emit: (Probe)",
+        "add(element: Probe)",
+        "addAll(elements: Collection<Probe>)",
+        "cloudflareProbe()",
         "tried(p: com.diegonmarcos.superapp.net.RelayProbe)",
         "udpPerPeer(ctx: Context)",
         "udpProbe(ctx: Context)",
-        "class MeshTransport",
-        "class Doh",
-        "class Decl",
-        "class RelayRoute"
+        "class MeshTransport"
       ]
     },
     {
@@ -31725,6 +31762,29 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/network/mesh/ActiveProfileTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ActiveProfileTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.network.WireGuardProfiles",
+        "com.diegonmarcos.superapp.network.WireGuardProfiles.Profile",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "p(id: String)",
+        "r(up: Boolean, running: String, applied: String)",
+        "class ActiveProfileTest"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/network/mesh/C3MeshProbeTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -31862,7 +31922,9 @@
       "imports": [
         "android.app.Application",
         "androidx.compose.ui.semantics.getOrNull",
+        "androidx.compose.ui.test.assertCountEquals",
         "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.onAllNodesWithTag",
         "androidx.compose.ui.test.assertIsNotEnabled",
         "androidx.compose.ui.test.assertTextContains",
         "androidx.compose.ui.test.hasAnyAncestor",
@@ -31935,6 +31997,49 @@
         "class ScriptIo",
         "class FakeReach",
         "class RecBinder"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/network/mesh/MeshProbesMove1998Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MeshProbesMove1998Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.compose.ui.semantics.SemanticsProperties",
+        "androidx.compose.ui.semantics.getOrNull",
+        "androidx.compose.ui.test.SemanticsMatcher",
+        "androidx.compose.ui.test.hasTestTag",
+        "com.diegonmarcos.superapp.fleetxray.mesh.C3MeshProbe",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "java.io.File"
+      ],
+      "symbols": [
+        "missing(expected: List<String>, shown: List<String>)",
+        "offenders(shown: List<String>, prefixes: List<String>, exact: List<String>)",
+        "sub(id: String)",
+        "port(running: String = \"wg-mesh\", applied: String = \"\")",
+        "store(p: MeshPort = port()",
+        "resolve(host: String)",
+        "connect(address: String, port: Int, timeoutMs: Int)",
+        "https(url: String, timeoutMs: Int)",
+        "probedStore()",
+        "tags()",
+        "textOf(tag: String)",
+        "moved(s: MeshStore)",
+        "testFallbacks(emit: (ProbeLine)",
+        "class MeshProbesMove1998Test",
+        "class info",
+        "class row"
       ]
     },
     {
@@ -34821,6 +34926,47 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/wifi/LanScanTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LanScanTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.Context",
+        "androidx.test.core.app.ApplicationProvider",
+        "kotlinx.coroutines.runBlocking",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Assert.fail",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "java.io.File"
+      ],
+      "symbols": [
+        "k(e: PeerEvidence)",
+        "host(h: LanHost)",
+        "port(p: PortRow)",
+        "web(w: WebRow)",
+        "disc(d: DiscRow)",
+        "mapping(ip: String, m: PortMapping)",
+        "note(s: String)",
+        "progress(done: Int, total: Int)",
+        "phase(p: String)",
+        "reach(count: Int, gatewayUp: Boolean)",
+        "scanner(gate: ScanGate)",
+        "nm(s: String, suf: Int, group: Boolean)",
+        "class LanScanTest",
+        "class Rows"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/wifi/WifiLibTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -34842,6 +34988,39 @@
         "ap(bssid: String, ssid: String, freq: Int, rssi: Int, width: Int = 0, cf0: Int = 0, caps: String = \"[WPA2-PSK-CCMP][ESS]\", now: Long = 1_000_000L)",
         "entry(n: String, suffix: Int, flags: Int)",
         "class WifiLibTest"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/wifi/WifiNavParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WifiNavParityTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.requiredHeight",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "show()",
+        "go(t: WifiTab, sub: String)",
+        "has(tag: String)",
+        "class WifiNavParityTest"
       ]
     },
     {
@@ -35595,6 +35774,24 @@
         "bad()",
         "check()",
         "mutate()"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/test/test-active-profile-1996.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ok()",
+        "bad()",
+        "check()",
+        "mut()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "bad()",
+        "check()",
+        "mut()"
       ]
     },
     {
@@ -122277,6 +122474,201 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/wifi/src/main/java/com/diegonmarcos/superapp/wifi/LanScanCore.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ScanNotAuthorized",
+        "ScanGate",
+        "LanScope",
+        "PortCatalog",
+        "HttpInfo",
+        "HttpFingerprint",
+        "PathProbe",
+        "PeerKind",
+        "PeerEvidence",
+        "PeerType",
+        "ArpEntry",
+        "ArpParser",
+        "UpnpDevice",
+        "PortMapping",
+        "Upnp",
+        "NetBiosInfo",
+        "NetBiosTable",
+        "SmbProbe",
+        "WsDiscovery",
+        "Isolation",
+        "Neighbors",
+        "LanHost",
+        "PortRow",
+        "WebRow",
+        "DiscRow",
+        "LanScanState"
+      ],
+      "imports": [],
+      "symbols": [
+        "acknowledge(networkKey: String)",
+        "revoke()",
+        "isActiveAllowed(networkKey: String)",
+        "requireActive(networkKey: String)",
+        "networkKey(bssid: String, ipv4: String, prefix: Int)",
+        "contains(ip: String)",
+        "require(ip: String)",
+        "service(port: Int)",
+        "isWeb(port: Int)",
+        "isTls(port: Int)",
+        "fingerprint(port: Int, banner: String)",
+        "mysqlVersion(banner: String)",
+        "title(html: String)",
+        "parse(raw: String)",
+        "label(code: Int)",
+        "has(s: String, vararg k: String)",
+        "infer(e: PeerEvidence)",
+        "parseProc(text: String)",
+        "parseNeigh(text: String)",
+        "tag(xml: String, t: String)",
+        "parseDescription(xml: String)",
+        "igdControl(xml: String, base: String)",
+        "mappingRequest(serviceType: String, index: Int)",
+        "parseMapping(xml: String)",
+        "parse(resp: ByteArray)",
+        "negotiateRequest()",
+        "probe(msgId: String = \"uuid:00000000-0000-4000-8000-000000002000\")",
+        "parse(xml: String)",
+        "t(n: String)",
+        "assess(gatewayReachable: Boolean, peersSeen: Int, peersReachable: Int, probed: Boolean)",
+        "count(aps: List<AccessPoint>, myBssid: String, band: Band, ch: Int)",
+        "class ScanNotAuthorized",
+        "class ScanGate",
+        "class LanScope",
+        "class PortCatalog",
+        "class HttpInfo",
+        "class HttpFingerprint",
+        "class PathProbe",
+        "class PeerKind",
+        "class PeerEvidence"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/wifi/src/main/java/com/diegonmarcos/superapp/wifi/LanScanner.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LanSink",
+        "LanScanner"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.net.Network",
+        "android.net.nsd.NsdManager",
+        "android.net.nsd.NsdServiceInfo",
+        "android.net.wifi.WifiManager",
+        "android.os.Build",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.async",
+        "kotlinx.coroutines.awaitAll",
+        "kotlinx.coroutines.coroutineScope",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.ensureActive",
+        "kotlinx.coroutines.sync.Semaphore",
+        "kotlinx.coroutines.sync.withPermit",
+        "kotlinx.coroutines.withContext",
+        "java.io.File",
+        "java.net.DatagramPacket",
+        "java.net.DatagramSocket",
+        "java.net.HttpURLConnection",
+        "java.net.InetAddress",
+        "java.net.InetSocketAddress",
+        "java.net.MulticastSocket",
+        "java.net.Socket",
+        "java.net.SocketTimeoutException",
+        "java.net.URL",
+        "java.security.cert.X509Certificate",
+        "java.util.concurrent.ConcurrentHashMap",
+        "javax.net.ssl.SSLContext",
+        "javax.net.ssl.SSLSocket",
+        "javax.net.ssl.X509TrustManager",
+        "kotlin.coroutines.coroutineContext"
+      ],
+      "symbols": [
+        "host(h: LanHost)",
+        "port(p: PortRow)",
+        "web(w: WebRow)",
+        "disc(d: DiscRow)",
+        "mapping(ip: String, m: PortMapping)",
+        "note(s: String)",
+        "progress(done: Int, total: Int)",
+        "phase(p: String)",
+        "reach(count: Int, gatewayUp: Boolean)",
+        "now()",
+        "key(l: LinkSnapshot)",
+        "bind(l: LinkSnapshot)",
+        "guard(ip: String)",
+        "emit(sink: LanSink, ip: String, src: String, f: (Acc)",
+        "passive(l: LinkSnapshot, sink: LanSink)",
+        "readArp(sink: LanSink)",
+        "mdns(sink: LanSink)",
+        "onDiscoveryStarted(s: String)",
+        "onDiscoveryStopped(s: String)",
+        "onStartDiscoveryFailed(s: String, e: Int)",
+        "onStopDiscoveryFailed(s: String, e: Int)",
+        "onServiceFound(s: NsdServiceInfo)",
+        "onServiceLost(s: NsdServiceInfo)",
+        "resolve(nsd: NsdManager, s: NsdServiceInfo)",
+        "onResolveFailed(i: NsdServiceInfo, e: Int)",
+        "onServiceResolved(i: NsdServiceInfo)",
+        "ssdpListen(sink: LanSink)",
+        "onSsdp(sink: LanSink, ip: String, text: String)",
+        "active(l: LinkSnapshot, sink: LanSink)",
+        "socket()",
+        "probeAlive(ip: String, sink: LanSink)",
+        "fingerprint(ip: String, sock: Semaphore, sink: LanSink)",
+        "reverseAndNetbios(ip: String, sink: LanSink)",
+        "scanPort(ip: String, port: Int, sink: LanSink)",
+        "checkClientTrusted(c: Array<X509Certificate>, a: String)",
+        "checkServerTrusted(c: Array<X509Certificate>, a: String)",
+        "getAcceptedIssuers()",
+        "httpGet(ip: String, port: Int, tls: Boolean, path: String, cap: Int)",
+        "web(ip: String, port: Int, sink: LanSink)",
+        "smb(ip: String, sink: LanSink)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/wifi/src/main/java/com/diegonmarcos/superapp/wifi/LanScanUi.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.lazy.LazyListScope",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.material3.Checkbox",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp"
+      ],
+      "symbols": [
+        "WTable(tag: String, headers: List<String>, widths: List<Int>, rows: List<List<String>>, empty: String, limit: Int = 120)",
+        "scanAuthItem(c: WifiController, s: WifiState, controls: Boolean)",
+        "scanAutostartItem(c: WifiController, s: WifiState)",
+        "lanScanItems(c: WifiController, s: WifiState, now: Long)",
+        "lanPeersItems(c: WifiController, s: WifiState, now: Long)",
+        "lanProbeItems(c: WifiController, s: WifiState, now: Long)"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/wifi/src/main/java/com/diegonmarcos/superapp/wifi/NetParsers.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -122607,18 +122999,18 @@
         "addDevice(d: LanDevice)",
         "discover()",
         "stopDiscover()",
-        "throughput()",
-        "stopThroughput()",
-        "setLocatorSound(on: Boolean)",
-        "setLocator(on: Boolean, target: String? = _state.value.locatorTarget ?: _state.value.selected ?: _state.value.link.bssid.ifEmpty { null })",
-        "heatTarget(bssid: String)",
-        "heatRecord(r: Int, c: Int)",
-        "heatClear()",
-        "export(kind: String)",
-        "class PingRun",
-        "class TraceRun",
-        "class PortRun",
-        "class LanRun"
+        "scanKey()",
+        "upd(f: (LanScanState)",
+        "ipKey(ip: String)",
+        "host(h: LanHost)",
+        "port(p: PortRow)",
+        "web(w: WebRow)",
+        "disc(d: DiscRow)",
+        "mapping(ip: String, m: PortMapping)",
+        "note(s: String)",
+        "progress(done: Int, total: Int)",
+        "phase(p: String)",
+        "reach(count: Int, gatewayUp: Boolean)"
       ]
     },
     {
@@ -122769,7 +123161,10 @@
         "channelsTab(c: WifiController, s: WifiState, now: Long, layout: WifiLayout)",
         "linkTab(c: WifiController, s: WifiState, now: Long, layout: WifiLayout)",
         "yn(b: Boolean)",
-        "toolsTab(c: WifiController, s: WifiState, now: Long, layout: WifiLayout)",
+        "providersToolsTab(c: WifiController, s: WifiState, now: Long, layout: WifiLayout)",
+        "networkToolsTab(c: WifiController, s: WifiState, now: Long, layout: WifiLayout)",
+        "HeatTargetCard(c: WifiController, s: WifiState)",
+        "AuditCard(s: WifiState)",
         "HostField(c: WifiController, s: WifiState, host: String, tag: String, onChange: (String)",
         "PingCard(c: WifiController, s: WifiState, layout: WifiLayout)",
         "TraceCard(c: WifiController, s: WifiState)",
@@ -122790,6 +123185,10 @@
       "role": "kotlin",
       "exports": [
         "WifiTab",
+        "ProvidersSub",
+        "NetworkSub",
+        "WifiNav",
+        "WifiParity",
         "WifiPanel"
       ],
       "imports": [
@@ -122837,6 +123236,8 @@
       "symbols": [
         "of(id: String?)",
         "WifiPanel( controller: WifiController, tab: WifiTab, modifier: Modifier = Modifier, bottomClearance: Dp = 96.dp, onOpenTab: (WifiTab)",
+        "providersLabel(p: ProvidersSub)",
+        "networkLabel(n: NetworkSub)",
         "t(id: Int, vararg a: Any)",
         "WCard(modifier: Modifier = Modifier, content: @Composable ()",
         "WTitle(text: String, icon: String? = null)",
@@ -122862,6 +123263,11 @@
         "ApRowPair(c: WifiController, s: WifiState, row: List<AccessPoint>, now: Long, open: (WifiTab)",
         "ApRow(c: WifiController, s: WifiState, ap: AccessPoint, now: Long, open: (WifiTab)",
         "class WifiTab",
+        "class ProvidersSub",
+        "class NetworkSub",
+        "class WifiNav",
+        "class WifiParity",
+        "class Cell",
         "class WifiLayout"
       ]
     },
@@ -133563,6 +133969,96 @@
       ]
     },
     {
+      "path": "ac_cloud-c3-webserver/server/src/auth.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "parse_decl",
+        "decl",
+        "store_path",
+        "load",
+        "save",
+        "declared_on",
+        "valid_cidr",
+        "ip_permits",
+        "ip_permitted",
+        "gather",
+        "fingerprint",
+        "probe",
+        "state_of",
+        "state_label",
+        "layer_json",
+        "services_json",
+        "apply",
+        "reveal",
+        "session_open",
+        "session_close",
+        "session_seen",
+        "connected",
+        "live",
+        "set_peer",
+        "take_peer",
+        "users_json",
+        "page",
+        "api_page",
+        "sshd_page",
+        "api_auth"
+      ],
+      "imports": [
+        "crate::Ctx",
+        "fleet_webserver::http::",
+        "fleet_webserver::render::jstr",
+        "serde_json::",
+        "std::net::IpAddr",
+        "std::path::",
+        "std::sync::atomic::",
+        "std::sync::",
+        "super::"
+      ],
+      "symbols": [
+        "parse_decl(text: &str)",
+        "decl()",
+        "store_path()",
+        "load(path: &Path)",
+        "save(path: &Path, v: &Value)",
+        "declared_on(store: &Value, svc: &str, layer: &Value)",
+        "setting_value(store: &Value, svc: &str, layer: &str, id: &str)",
+        "cidrs_of(v: &Value)",
+        "valid_cidr(c: &str)",
+        "ip_permits(store: &Value, svc: &str, ip: IpAddr)",
+        "ip_permitted(svc: &str, ip: IpAddr)",
+        "gather()",
+        "fingerprint(s: &str)",
+        "probe(id: &str, svc: &str, real: &Real, store: &Value)",
+        "state_of(declared_on: bool, p: &Probe)",
+        "state_label(s: &str)",
+        "layer_json(svc: &str, l: &Value, store: &Value, real: &Real)",
+        "services_json(d: &Value, store: &Value, real: &Real)",
+        "weakens(old: &[String], new: &[String], deny: bool)",
+        "parse_list(v: &Value)",
+        "apply(d: &Value, store: &mut Value, body: &Value)",
+        "reveal(d: &Value, store: &Value, live_token: Option<String>, body: &Value)",
+        "now_ms()",
+        "session_open(service: &str, who: &str, layer: &str, peer: &str)",
+        "session_close(id: u64)",
+        "session_seen(service: &str, who: &str, layer: &str, peer: &str)",
+        "connected(all: &[Session], service: &str, now: u64)",
+        "live(service: &str)",
+        "set_peer(ip: IpAddr)",
+        "take_peer()",
+        "ago(ms: u64, now: u64)",
+        "users_json(list: &[Session], now: u64)",
+        "page(d: &Value, svc: &str, store: &Value, real: &Real, sessions: &[Session], now: u64)",
+        "out(status: u16, v: Value)",
+        "refuse((s, m)",
+        "page_of(svc: &str)",
+        "api_page(_c: &Ctx, _r: &Req)",
+        "sshd_page(_c: &Ctx, _r: &Req)",
+        "api_auth(_c: &Ctx, req: &Req)",
+        "api_auth_reveal(_c: &Ctx, req: &Req)"
+      ]
+    },
+    {
       "path": "ac_cloud-c3-webserver/server/src/crashes.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -133943,6 +134439,7 @@
         "pick_bind",
         "mesh_addrs",
         "plan_binds",
+        "dead_binds",
         "local_ipv4",
         "authorize",
         "route",
@@ -133982,6 +134479,8 @@
         "pick_bind(declared: Ipv4Addr, local: &[Ipv4Addr], is_mesh: impl Fn(Ipv4Addr)",
         "mesh_addrs(local: &[Ipv4Addr], is_mesh: impl Fn(Ipv4Addr)",
         "plan_binds(want: &[Ipv4Addr], held: &[Ipv4Addr])",
+        "dead_binds(held: &[Ipv4Addr], alive: impl Fn(Ipv4Addr)",
+        "listener_alive(addr: Ipv4Addr, port: u16)",
         "local_ipv4()",
         "ct_eq(a: &[u8], b: &[u8])",
         "authorize(header: Option<&str>, token: Option<&str>)",
@@ -134001,9 +134500,7 @@
         "a_good_bearer_routes_to_the_apps_ipc()",
         "only_manifest_apps_and_declared_methods_are_called()",
         "post(path: &str, auth: Option<&str>, body: &str)",
-        "a_dead_app_is_a_502_not_a_hang()",
-        "the_bind_is_never_public_loopback_or_wildcard()",
-        "only_mesh_peers_are_answered()"
+        "a_dead_app_is_a_502_not_a_hang()"
       ]
     },
     {
@@ -134108,6 +134605,7 @@
         "restart()",
         "status_json()",
         "the_rules_equal_the_declared_table()",
+        "a_fresh_install_keeps_the_api_alive_by_default_2004()",
         "server_off_means_no_content_listeners_but_the_admin_surface_stays_in_every_keep_alive_state()",
         "the_admin_surface_is_bound_in_every_state()",
         "keep_alive_off_means_no_service_no_boot_no_sticky_no_wake()",
@@ -134515,7 +135013,7 @@
         "shell_path()",
         "spawn(&mut self, channel: ChannelId, cmd: Option<String>, handle: russh::server::Handle)",
         "auth_publickey_offered(&mut self, _user: &str, offer: PublicKeyOffer<'_>)",
-        "auth_publickey(&mut self, _user: &str, key: VerifiedPublicKey<'_>)",
+        "auth_publickey(&mut self, user: &str, key: VerifiedPublicKey<'_>)",
         "channel_open_session(&mut self, _channel: Channel<Msg>, reply: russh::server::ChannelOpenHandle, _session: &mut Session)",
         "pty_request(\n        &mut self,\n        channel: ChannelId,\n        term: &str,\n        col_width: u32,\n        row_height: u32,\n        _pix_width: u32,\n        _pix_height: u32,\n        _modes: &[(russh::Pty, u32)",
         "shell_request(&mut self, channel: ChannelId, session: &mut Session)",
@@ -135524,7 +136022,11 @@
         "PagesSection",
         "ServedPages",
         "FormCard",
-        "SubPage"
+        "SubPage",
+        "AuthLive",
+        "AuthSubPage",
+        "SubPageBody",
+        "SecretRow"
       ],
       "imports": [
         "androidx.compose.foundation.background",
@@ -135584,7 +136086,12 @@
         "ServedPages(tick: Int, bump: ()",
         "FormCard(f: JSONObject, actions: Actions)",
         "GitSites(tick: Int, bump: ()",
-        "SubPage(route: String, tick: Int, bump: ()"
+        "SubPage(route: String, tick: Int, bump: ()",
+        "AuthLive(bump: ()",
+        "AuthSubPage(tab: String)",
+        "SubPageBody(p: JSONObject, actions: Actions)",
+        "SecretRow(key: String, sc: JSONObject)",
+        "ask(then: (String)"
       ]
     },
     {
@@ -135637,6 +136144,7 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
+        "SshdSection",
         "SshdPage",
         "doorFacts",
         "bindText",
@@ -135663,9 +136171,11 @@
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.unit.dp",
         "com.diegonmarcos.cloudwebserver.Api",
+        "com.diegonmarcos.cloudwebserver.Decl",
         "org.json.JSONObject"
       ],
       "symbols": [
+        "SshdSection(page: String?)",
         "SshdPage()",
         "doorFacts(d: JSONObject)",
         "bindText(d: JSONObject)",
@@ -136162,6 +136672,39 @@
       ]
     },
     {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/test/java/com/diegonmarcos/cloudwebserver/AuthNativeTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AuthNativeTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.junit4.createComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onNodeWithText",
+        "com.diegonmarcos.cloudwebserver.ui.SshdSection",
+        "com.diegonmarcos.cloudwebserver.ui.SubPageBody",
+        "com.diegonmarcos.cloudwebserver.ui.rememberActions",
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "java.io.File",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "buildJson()",
+        "nav()",
+        "class AuthNativeTest"
+      ]
+    },
+    {
       "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/test/java/com/diegonmarcos/cloudwebserver/FleetTokenVaultTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -136539,6 +137082,24 @@
       ],
       "imports": [],
       "symbols": [
+        "check()",
+        "mutate()"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/test/test-c3-webserver-auth-native.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "pass()",
+        "fail()",
+        "check()",
+        "mutate()"
+      ],
+      "imports": [],
+      "symbols": [
+        "pass()",
+        "fail()",
         "check()",
         "mutate()"
       ]
@@ -138018,9 +138579,9 @@
         "com.diegonmarcos.cloudc3.pages.HomeFragment",
         "com.diegonmarcos.cloudc3.pages.InfraFragment",
         "com.diegonmarcos.cloudc3.pages.OrchFragment",
+        "com.diegonmarcos.cloudc3.pages.NetworkFragment",
         "com.diegonmarcos.cloudc3.pages.OpsFragment",
-        "com.diegonmarcos.cloudc3.pages.PagedFragment",
-        "com.diegonmarcos.cloudc3.pages.c3KitPalette"
+        "com.diegonmarcos.cloudc3.pages.ServicesFragment"
       ],
       "symbols": [
         "onCreate(savedInstanceState: Bundle?)",
@@ -139232,6 +139793,65 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/NavViews.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NavViews",
+        "SubTabsFragment",
+        "LinkPageFragment"
+      ],
+      "imports": [
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.unit.dp",
+        "android.os.Bundle",
+        "androidx.fragment.app.Fragment",
+        "com.diegonmarcos.cloudc3.Declarations",
+        "com.diegonmarcos.cloudc3.R",
+        "com.diegonmarcos.cloudc3.cloud.C3StackFragment",
+        "com.diegonmarcos.cloudc3.cloud.Services",
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRow",
+        "com.diegonmarcos.superapp.uikit.KitComposeFragment",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull"
+      ],
+      "symbols": [
+        "spec(opsMaps: JsonObject, id: String)",
+        "strings(o: JsonObject?, k: String)",
+        "tabs(opsMaps: JsonObject, id: String)",
+        "s(k: String)",
+        "infraPage(opsMaps: JsonObject, id: String)",
+        "link(opsMaps: JsonObject, id: String)",
+        "names(opsMaps: JsonObject, id: String, pub: List<Pair<String, String>>, all: List<String>)",
+        "palette()",
+        "Content()",
+        "newInstance(page: String)",
+        "newInstance(target: String)",
+        "navViewTable(id: String)",
+        "class NavViews",
+        "class Tab",
+        "class SubTabsFragment",
+        "class LinkPageFragment"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/NetGraph.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -140287,7 +140907,7 @@
         "Chip(label: String, selected: Boolean, tag: String, onClick: ()",
         "palette()",
         "Content()",
-        "newInstance(project: String? = null)",
+        "newInstance(project: String? = null, only: Set<String>? = null)",
         "class RoutesTags",
         "class RoutesStateStore",
         "class PrefsRoutesStateStore",
@@ -140413,6 +141033,8 @@
         "ContainersFragment",
         "OrchFragment",
         "OpsFragment",
+        "NetworkFragment",
+        "ServicesFragment",
         "ConfigsFragment",
         "FleetConfigsPageFragment",
         "UndeclaredPageFragment"
@@ -140456,6 +141078,8 @@
         "class ContainersFragment",
         "class OrchFragment",
         "class OpsFragment",
+        "class NetworkFragment",
+        "class ServicesFragment",
         "class ConfigsFragment",
         "class FleetConfigsPageFragment",
         "class is",
@@ -140597,6 +141221,142 @@
         "class TopologyFocus",
         "class TopologyLiveState",
         "class TopologyViewFragment"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/VpnModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VpnModel"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.intOrNull"
+      ],
+      "symbols": [
+        "str(k: String)",
+        "arr(k: String)",
+        "cfg(opsMaps: JsonObject)",
+        "viaRelay(endpoint: String)",
+        "aliasOf(mesh: JsonObject, allowedIps: List<String>)",
+        "peers(mesh: JsonObject, wg: List<NetLive.WgVm>?, cfg: Cfg)",
+        "probe(ps: List<Probe>, id: String)",
+        "tiers(mesh: JsonObject, wg: List<NetLive.WgVm>?, wgWhy: String, probes: List<Probe>, cfg: Cfg)",
+        "carried(t: String)",
+        "activePath(tiers: List<Tier>)",
+        "health(mesh: JsonObject, wg: List<NetLive.WgVm>?, wgWhy: String, probes: List<Probe>, cfg: Cfg)",
+        "p(id: String, label: String)",
+        "keys(mesh: JsonObject, probes: List<Probe>)",
+        "class VpnModel",
+        "class State",
+        "class Cfg",
+        "class Tier",
+        "class Peer",
+        "class Probe",
+        "class Key",
+        "class Line"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/VpnPages.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VpnTags",
+        "VpnLiveState",
+        "VpnScreen",
+        "VpnFragment"
+      ],
+      "imports": [
+        "android.os.Bundle",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.material3.Text",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "com.diegonmarcos.cloudc3.Declarations",
+        "com.diegonmarcos.superapp.uikit.KitComposeFragment",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.superapp.uikit.KitStoreCaption",
+        "com.diegonmarcos.superapp.uikit.KitStoreDot",
+        "com.diegonmarcos.superapp.uikit.KitStoreName",
+        "com.diegonmarcos.superapp.uikit.KitStoreRow",
+        "com.diegonmarcos.superapp.uikit.KitStoreRowLine",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.launch",
+        "kotlinx.coroutines.withContext",
+        "kotlinx.serialization.json.JsonObject"
+      ],
+      "symbols": [
+        "page(view: String)",
+        "row(view: String, name: String)",
+        "ink(s: VpnModel.State, neutral: Color)",
+        "glyph(s: VpnModel.State)",
+        "Title(text: String)",
+        "Note(text: String)",
+        "StateRow(view: String, label: String, state: VpnModel.State, detail: String, word: String = state.name.lowercase()",
+        "VpnScreen( view: String, mesh: JsonObject, cfg: VpnModel.Cfg, wg: List<NetLive.WgVm>?, wgWhy: String, probes: List<VpnModel.Probe>, running: Boolean = false, onRun: ()",
+        "palette()",
+        "Content()",
+        "newInstance(view: String)",
+        "class VpnTags",
+        "class VpnLiveState",
+        "class VpnFragment"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/VpnProbes.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VpnProbes"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull",
+        "java.net.InetAddress",
+        "java.net.InetSocketAddress",
+        "java.net.Socket",
+        "java.net.URL",
+        "javax.net.ssl.HttpsURLConnection",
+        "javax.net.ssl.SSLSocket",
+        "javax.net.ssl.SSLSocketFactory"
+      ],
+      "symbols": [
+        "resolve(name: String)",
+        "tcp(host: String, port: Int, timeoutMs: Int)",
+        "tls(host: String, port: Int, timeoutMs: Int)",
+        "https(url: String, accept: String, timeoutMs: Int)",
+        "hubIp(mesh: JsonObject)",
+        "parseTrace(body: String)",
+        "run(id: String, mesh: JsonObject, wg: List<NetLive.WgVm>?, cfg: VpnModel.Cfg, io: Io, now: ()",
+        "ms()",
+        "fail(e: Throwable)",
+        "skip(why: String)",
+        "class VpnProbes",
+        "class Io",
+        "class SystemIo"
       ]
     },
     {
@@ -141631,6 +142391,35 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/NavParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NavParityTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.C3Nav.Target",
+        "com.diegonmarcos.cloudc3.pages.NavViews",
+        "com.diegonmarcos.cloudc3.pages.VpnTags",
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "java.io.File",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "appDir()",
+        "read(p: String)",
+        "names(id: String)",
+        "class NavParityTest"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/NetGraphLayoutTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -142262,6 +143051,44 @@
         "show(view: String, focus: String? = null, onPivot: (String, String)",
         "drawsTreeAndMissing(view: String)",
         "class TopologyScreensComposeTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/VpnTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VpnTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.NetLive",
+        "com.diegonmarcos.cloudc3.pages.VpnModel",
+        "com.diegonmarcos.cloudc3.pages.VpnProbes",
+        "com.diegonmarcos.cloudc3.pages.VpnTags",
+        "java.io.File",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "appDir()",
+        "read(p: String)",
+        "section(sid: String)",
+        "id(o: JsonObject)",
+        "wg(handshake: String, endpoint: String = \"35.226.147.64:51820\", ips: String = \"10.0.0.3/32\")",
+        "tcp(host: String, port: Int, timeoutMs: Int)",
+        "fakeIo(body: String)",
+        "resolve(name: String)",
+        "tls(host: String, port: Int, timeoutMs: Int)",
+        "https(url: String, accept: String, timeoutMs: Int)",
+        "class VpnTest"
       ]
     },
     {
@@ -433452,6 +434279,24 @@
         "ok()",
         "bad()",
         "check()"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/test/test-dms-1999.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ok()",
+        "bad()",
+        "check()",
+        "mut()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "bad()",
+        "check()",
+        "mut()"
       ]
     },
     {
