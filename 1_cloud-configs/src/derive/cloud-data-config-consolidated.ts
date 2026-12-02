@@ -766,6 +766,14 @@ function main() {
     port_fallback: native.wireguard?.port_fallback ?? null,
     port_fallback_proto: native.wireguard?.port_fallback_proto ?? "udp",
     hub: native.wireguard?.wg_hub ?? null,
+    // Direct spoke-to-spoke /32 peers on wg0 (#1989). Declared in config.json
+    // native.wireguard.direct_spoke_peers; only a literal true turns it on, so
+    // an absent or malformed value stays hub-and-spoke. wireguard.nix reads
+    // this field. Rollout precondition (see direct_spoke_peers_description in
+    // config.json): both ends of every pair must carry the peer AND UDP 51820
+    // must be open between the spokes' public addresses; one VM at a time
+    // blackholes the pair in both directions.
+    direct_spoke_peers: native.wireguard?.direct_spoke_peers === true,
     peers: wgPeers,
     clients: Object.fromEntries(
       Object.entries(native.wireguard?.clients ?? {}).map(([name, client]: [string, any]) => [

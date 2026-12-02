@@ -175,6 +175,8 @@
       "port_fallback": 443,
       "port_fallback_proto": "udp",
       "port_fallback_description": "Hub-side NAT redirect (deployed Phase 4 via firewall.nix): udp/443 → udp/51820 on gcp-proxy. Clients on networks blocking udp/51820 (airports, hotels) switch to this port.",
+      "direct_spoke_peers": false,
+      "direct_spoke_peers_description": "Switch for direct spoke-to-spoke /32 peers on wg0 (#1989, wireguard.nix directSpokePeers). false or absent = hub-and-spoke: every VM spoke carries the hub peer only. Rollout precondition before setting true: a direct pair works only when BOTH ends carry the peer AND UDP 51820 is allowed between the two spokes' public addresses (OCI security lists and the host firewall). Enabling it one VM at a time blackholes the pair in BOTH directions, because the /32 wins cryptokey routing over the hub subnet on the side that has it and the handshake never completes. So it must be activated on ALL spokes in one watched window (oci-mail is an opt-in home-manager VM and does not ship with the others), or be made safe first. Incident 2026-12-01: only oci-apps received the peers and lost oci-mail and oci-analytics over the mesh for about 22 hours.",
       "wg_hub": "gcp-E2-f_0",
       "peers": [
         "oci-E2-f_0",
