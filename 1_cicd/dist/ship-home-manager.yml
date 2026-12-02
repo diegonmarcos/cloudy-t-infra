@@ -411,6 +411,26 @@ jobs:
               bash "$AUTH" workflow_run "$GITHUB_EVENT_PATH"
             fi
           fi
+          # 4. CONTENT consent (#2025), FAIL CLOSED. Blocks 2-3 judge the
+          #    TRIGGER (this push's commits, the upstream head's HEAD^..HEAD),
+          #    but the build ships the whole checkout. On 2026-12-01 an
+          #    input-only gen-configs refresh (no marker needed) shipped the
+          #    earlier unmarked b_infra commit 3eea40f to oci-apps. Every
+          #    commit since the revision live on THIS VM (merges by full
+          #    range) that touches a b_infra path its build reads must carry
+          #    the marker, or the job goes red before anything ships. A
+          #    dispatch with confirm_fleet_deploy=true consents to the whole
+          #    content (block 2) and is how an operator clears a refusal.
+          case "${{ github.event_name }}" in
+            push|workflow_run)
+              CONSENT=".github/workflows/scripts/cloud-ship-hm-content-consent.sh"
+              if [ ! -f "$CONSENT" ]; then
+                echo "::error::content-consent gate is missing ($CONSENT). Refusing to deploy ${VM} without it."
+                exit 1
+              fi
+              bash "$CONSENT" gate "$VM" "${{ github.run_id }}"
+              ;;
+          esac
           echo "skip=false" >> "$GITHUB_OUTPUT"
 
       # Detect transient VMs (Spot/preemptible) — failure is non-fatal.
@@ -443,6 +463,7 @@ jobs:
         uses: ./.github/actions/resolve-builder-image
 
       - name: Ship
+        id: ship
         if: steps.gate.outputs.skip != 'true'
         # Transient VMs (Spot instances, preemptible, manually stopped) are
         # often unreachable. continue-on-error makes the matrix green even
@@ -496,3 +517,12 @@ jobs:
             -e VM="${{ matrix.vm }}" \
             -e HM_DEADLINE_EPOCH \
             cloud-builder ship-hm ${{ matrix.vm }}
+
+      # The source revision now live on this VM, read by the next run's
+      # content-consent gate (cloud-ship-hm-content-consent.sh, #2025). The
+      # checkout above is the upstream head for workflow_run, github.sha
+      # otherwise, so HEAD is exactly what the Ship step built. Only after a
+      # successful Ship: a failed one leaves the older revision as the base.
+      - name: Record deployed source revision
+        if: steps.gate.outputs.skip != 'true' && steps.ship.outcome == 'success'
+        run: echo "::notice::hm-deployed-source ${{ matrix.vm }} $(git rev-parse HEAD)"

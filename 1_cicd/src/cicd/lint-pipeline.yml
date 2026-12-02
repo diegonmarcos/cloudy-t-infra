@@ -387,6 +387,10 @@ jobs:
         # itself, not as a confusing absence further down.
         run: bash 9_others/test/test_every_tester_is_registered.sh
       - name: Phase 55 — the registered testers (data-driven, not a YAML list)
+        # #2025: runs even when Phase 54 is red. A red Phase 54 (an
+        # unregistered tester) used to skip this step, so registered guards
+        # such as test_wireguard_direct_spoke_peers.sh never executed.
+        if: ${{ !cancelled() }}
         # status "run" is fatal on failure; status "quarantine" is executed and
         # asserted to STILL fail, so a quarantine can never decay into a silent
         # skip. No continue-on-error here on purpose — a tester whose exit code
