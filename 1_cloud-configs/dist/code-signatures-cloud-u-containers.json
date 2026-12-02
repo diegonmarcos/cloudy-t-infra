@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2829,
+    "files": 2835,
     "by_lang": {
       "sh": 227,
       "js": 132,
       "nix": 230,
-      "py": 537,
-      "ts": 1328,
+      "py": 538,
+      "ts": 1333,
       "rust": 375
     },
     "by_role": {
@@ -20,13 +20,13 @@
       "hook": 69,
       "file": 366,
       "nix-module": 20,
-      "python": 518,
-      "module": 830,
+      "python": 519,
+      "module": 834,
       "script": 10,
       "flake": 106,
       "entrypoint": 73,
       "compose": 104,
-      "mcp-tool": 152,
+      "mcp-tool": 153,
       "workflow-dag": 9,
       "rust-module": 371
     }
@@ -5579,6 +5579,39 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/health-history.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseFreeMem",
+        "memToStored",
+        "memFromStored",
+        "healthRecordFor",
+        "uptimeWindowHours",
+        "latencySeries",
+        "latestPerVm",
+        "handshakeAgeSeconds",
+        "parseWgShow",
+        "HealthRecordIn",
+        "MemReading",
+        "HistRow",
+        "WgPeer"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseFreeMem(text: string | undefined | null)",
+        "memToStored(m: MemReading | null)",
+        "memFromStored(s: string | null | undefined)",
+        "healthRecordFor(o: {\n  vm: string;\n  ok: boolean;\n  latencyMs: number;\n  containersUp: number;\n  containersTotal: number;\n  diskPercent?: number | null;\n  memText?: string | null;\n  error?: string | null;\n})",
+        "uptimeWindowHours(q: { days?: number | null; hours?: number | null })",
+        "pct(sorted: number[], p: number)",
+        "latencySeries(rows: HistRow[])",
+        "latestPerVm(rows: HistRow[], nowMs: number)",
+        "handshakeAgeSeconds(s: string)",
+        "parseWgShow(text: string)"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/health-match.ts",
       "lang": "ts",
       "role": "module",
@@ -5918,11 +5951,13 @@
         "./async-ssh.js",
         "./jev.js",
         "./db.js",
-        "./notify.js"
+        "./notify.js",
+        "./health-history.js"
       ],
       "symbols": [
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
+        "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
         "extractBlock(output: string, startMarker: string, endMarker: string | null)",
         "parsePercent(s?: string)",
         "parseNetBytes(s?: string)",
@@ -12287,7 +12322,8 @@
         "../../shared/libs/db.js",
         "../../shared/libs/config.js",
         "../../shared/libs/ops.js",
-        "../../shared/libs/poller.js"
+        "../../shared/libs/poller.js",
+        "../../shared/libs/health-history.js"
       ],
       "symbols": [
         "computeSlo(vm: string | undefined, targetPercent: number, hours: number)"
@@ -12370,7 +12406,8 @@
         "../../shared/libs/config.js",
         "../../shared/libs/files.js",
         "../../shared/libs/paths.js",
-        "fs"
+        "fs",
+        "../../shared/libs/health-history.js"
       ],
       "symbols": []
     },
@@ -13287,6 +13324,39 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/health-history.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseFreeMem",
+        "memToStored",
+        "memFromStored",
+        "healthRecordFor",
+        "uptimeWindowHours",
+        "latencySeries",
+        "latestPerVm",
+        "handshakeAgeSeconds",
+        "parseWgShow",
+        "HealthRecordIn",
+        "MemReading",
+        "HistRow",
+        "WgPeer"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseFreeMem(text: string | undefined | null)",
+        "memToStored(m: MemReading | null)",
+        "memFromStored(s: string | null | undefined)",
+        "healthRecordFor(o: {\n  vm: string;\n  ok: boolean;\n  latencyMs: number;\n  containersUp: number;\n  containersTotal: number;\n  diskPercent?: number | null;\n  memText?: string | null;\n  error?: string | null;\n})",
+        "uptimeWindowHours(q: { days?: number | null; hours?: number | null })",
+        "pct(sorted: number[], p: number)",
+        "latencySeries(rows: HistRow[])",
+        "latestPerVm(rows: HistRow[], nowMs: number)",
+        "handshakeAgeSeconds(s: string)",
+        "parseWgShow(text: string)"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/health-match.ts",
       "lang": "ts",
       "role": "module",
@@ -13626,11 +13696,13 @@
         "./async-ssh.js",
         "./jev.js",
         "./db.js",
-        "./notify.js"
+        "./notify.js",
+        "./health-history.js"
       ],
       "symbols": [
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
+        "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
         "extractBlock(output: string, startMarker: string, endMarker: string | null)",
         "parsePercent(s?: string)",
         "parseNetBytes(s?: string)",
@@ -14120,6 +14192,18 @@
         "node:assert/strict",
         "node:fs",
         "./code/shared/libs/fleet-data-core.ts"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-health-history.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "./code/shared/libs/health-history.ts"
       ],
       "symbols": []
     },
@@ -28264,6 +28348,39 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/health-history.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseFreeMem",
+        "memToStored",
+        "memFromStored",
+        "healthRecordFor",
+        "uptimeWindowHours",
+        "latencySeries",
+        "latestPerVm",
+        "handshakeAgeSeconds",
+        "parseWgShow",
+        "HealthRecordIn",
+        "MemReading",
+        "HistRow",
+        "WgPeer"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseFreeMem(text: string | undefined | null)",
+        "memToStored(m: MemReading | null)",
+        "memFromStored(s: string | null | undefined)",
+        "healthRecordFor(o: {\n  vm: string;\n  ok: boolean;\n  latencyMs: number;\n  containersUp: number;\n  containersTotal: number;\n  diskPercent?: number | null;\n  memText?: string | null;\n  error?: string | null;\n})",
+        "uptimeWindowHours(q: { days?: number | null; hours?: number | null })",
+        "pct(sorted: number[], p: number)",
+        "latencySeries(rows: HistRow[])",
+        "latestPerVm(rows: HistRow[], nowMs: number)",
+        "handshakeAgeSeconds(s: string)",
+        "parseWgShow(text: string)"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/health-match.ts",
       "lang": "ts",
       "role": "module",
@@ -28603,11 +28720,13 @@
         "./async-ssh.js",
         "./jev.js",
         "./db.js",
-        "./notify.js"
+        "./notify.js",
+        "./health-history.js"
       ],
       "symbols": [
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
+        "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
         "extractBlock(output: string, startMarker: string, endMarker: string | null)",
         "parsePercent(s?: string)",
         "parseNetBytes(s?: string)",
@@ -29982,6 +30101,39 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/health-history.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "parseFreeMem",
+        "memToStored",
+        "memFromStored",
+        "healthRecordFor",
+        "uptimeWindowHours",
+        "latencySeries",
+        "latestPerVm",
+        "handshakeAgeSeconds",
+        "parseWgShow",
+        "HealthRecordIn",
+        "MemReading",
+        "HistRow",
+        "WgPeer"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseFreeMem(text: string | undefined | null)",
+        "memToStored(m: MemReading | null)",
+        "memFromStored(s: string | null | undefined)",
+        "healthRecordFor(o: {\n  vm: string;\n  ok: boolean;\n  latencyMs: number;\n  containersUp: number;\n  containersTotal: number;\n  diskPercent?: number | null;\n  memText?: string | null;\n  error?: string | null;\n})",
+        "uptimeWindowHours(q: { days?: number | null; hours?: number | null })",
+        "pct(sorted: number[], p: number)",
+        "latencySeries(rows: HistRow[])",
+        "latestPerVm(rows: HistRow[], nowMs: number)",
+        "handshakeAgeSeconds(s: string)",
+        "parseWgShow(text: string)"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/health-match.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -30321,11 +30473,13 @@
         "./async-ssh.js",
         "./jev.js",
         "./db.js",
-        "./notify.js"
+        "./notify.js",
+        "./health-history.js"
       ],
       "symbols": [
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
+        "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
         "extractBlock(output: string, startMarker: string, endMarker: string | null)",
         "parsePercent(s?: string)",
         "parseNetBytes(s?: string)",
@@ -66786,6 +66940,29 @@
         "run()",
         "check(cond, msg)",
         "class H"
+      ]
+    },
+    {
+      "path": "user-comm_tools-stalwart/src/test-apply-security.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "serve(fake)",
+        "run(helper, cfg, fake)",
+        "suite(helper, quiet=False)",
+        "check(cond, msg)",
+        "class Fake"
+      ],
+      "imports": [
+        "http.server",
+        "json"
+      ],
+      "symbols": [
+        "serve(fake)",
+        "run(helper, cfg, fake)",
+        "suite(helper, quiet=False)",
+        "check(cond, msg)",
+        "class Fake"
       ]
     },
     {
