@@ -2591,5 +2591,9 @@
       "cwd": "src/code",
       "_doc": "Mutation proof: the Go router is made to change one tool description; the parity harness must go red (the grep passes only if it reported differing steps, not on a build error)."
     }
+  },
+  "runtime": {
+    "oom_score_adj": -900,
+    "_why_oom_score_adj": "#1659: every MCP server on oci-apps is in the last tier the kernel OOM killer picks (_shared/test/oom-mcp-tier.json, tier mcp; _shared/oom-priority.json). This Go port of the fleet MCP router (#1874, shadow stage) declares an mcp block on oci-apps, so it joins the tier like cloudy-all-mcp. Restart policy stays no. Applied by _shared/oom-priority.nix to the rendered compose on this service's next ship."
   }
 }
