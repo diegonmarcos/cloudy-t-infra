@@ -6,17 +6,17 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2835,
+    "files": 2841,
     "by_lang": {
-      "sh": 227,
+      "sh": 229,
       "js": 132,
       "nix": 230,
       "py": 538,
       "ts": 1333,
-      "rust": 375
+      "rust": 379
     },
     "by_role": {
-      "shell": 201,
+      "shell": 203,
       "hook": 69,
       "file": 366,
       "nix-module": 20,
@@ -28,7 +28,7 @@
       "compose": 104,
       "mcp-tool": 153,
       "workflow-dag": 9,
-      "rust-module": 371
+      "rust-module": 375
     }
   },
   "files": [
@@ -22953,6 +22953,206 @@
       ]
     },
     {
+      "path": "infra-obs_reports/src/src/cloud-xray/build.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [],
+      "imports": [
+        "$ROOT/../_crate_engine.sh"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-obs_reports/src/src/cloud-xray/src/engine.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "vm_family",
+        "service_family",
+        "layers",
+        "band",
+        "light_id",
+        "mem_status",
+        "disk_status",
+        "load_status",
+        "handshake_status",
+        "container_status",
+        "build",
+        "closure",
+        "findings",
+        "vm_sections",
+        "service_sections",
+        "layer_sections",
+        "diff_section",
+        "sections_from_json",
+        "envelope",
+        "vm_report",
+        "service_report",
+        "full_report",
+        "layers_report",
+        "markdown",
+        "Tcp",
+        "VmObs",
+        "SvcObs",
+        "Fleet",
+        "Run",
+        "SRow"
+      ],
+      "imports": [
+        "crate::parse::",
+        "health_core::diff::",
+        "health_core::graph::",
+        "health_core::json::",
+        "health_core::model::",
+        "health_core::redact",
+        "std::collections::"
+      ],
+      "symbols": [
+        "vm_family(id: &str)",
+        "service_family(name: &str)",
+        "layers()",
+        "band(st: Status)",
+        "light_id(l: Light)",
+        "mem_status(avail_pct: u64)",
+        "disk_status(pct: u64)",
+        "load_status(load5: f64, cpus: u32)",
+        "handshake_status(age_s: u64)",
+        "container_status(c: Option<&Container>)",
+        "blocked(&self, needs: &[String])",
+        "push(&mut self, id: String, layer: &str, kind: &str, entity: &str, name: String, needs: Vec<String>, vm: &str, reading: (Status, String)",
+        "facts(v: &VmObs)",
+        "disk_key(mount: &str)",
+        "build(f: &Fleet, at: &str)",
+        "closure(b: &Built, seed: &[String])",
+        "findings(checks: &[Check], roots: &[String])",
+        "worst(checks: &[&Check])",
+        "row(k: &str, v: &str)",
+        "vrow(k: &str, v: &str)",
+        "sec(id: &str, title: &str, layer: &str, checks: &[&Check], rows: Vec<SRow>)",
+        "band_of(b: &Built, id: &str)",
+        "vm_sections(v: &VmObs, f: &Fleet, b: &Built, prefix: &str)",
+        "service_sections(svc: &SvcObs, f: &Fleet, b: &Built)",
+        "layer_sections(checks: &[Check])",
+        "diff_section(id: &str, title: &str, prev: Option<&str>, cur: &[Section])",
+        "sections_from_json(j: &Json)",
+        "set(j: &mut Json, key: &str, v: Json)",
+        "envelope(engine: &str, run: &Run, subject: Option<(&str, &str)",
+        "subset(b: &Built, ids: &BTreeSet<String>)",
+        "vm_report(v: &VmObs, f: &Fleet, b: &Built, run: &Run, prev: Option<&str>)",
+        "service_report(svc: &SvcObs, f: &Fleet, b: &Built, run: &Run, prev: Option<&str>)",
+        "full_report(f: &Fleet, b: &Built, run: &Run, prev: Option<&str>)",
+        "layers_report(b: &Built, run: &Run)",
+        "markdown(j: &Json)"
+      ]
+    },
+    {
+      "path": "infra-obs_reports/src/src/cloud-xray/src/main.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "cloud_xray::engine::",
+        "cloud_xray::parse",
+        "health_core::model::Status",
+        "health_core::prober",
+        "reports_common::context::",
+        "reports_common::run_state::",
+        "reports_common::ssh::ssh_exec",
+        "serde_json::json",
+        "std::path::Path",
+        "std::time::Duration"
+      ],
+      "symbols": [
+        "valid_subject(s: &str)",
+        "tcp(addr: String)",
+        "collect_vm(mut v: VmObs)",
+        "collect_svc(mut s: SvcObs, wg_ip: Option<String>)",
+        "write(out: &Out)",
+        "prev(family: &str)",
+        "main()"
+      ]
+    },
+    {
+      "path": "infra-obs_reports/src/src/cloud-xray/src/parse.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "sections",
+        "available_pct",
+        "parse_uptime",
+        "parse_loadavg",
+        "parse_free",
+        "parse_df",
+        "parse_containers",
+        "parse_failed",
+        "parse_handshakes",
+        "parse_vm",
+        "Mem",
+        "Disk",
+        "Container",
+        "Handshake",
+        "VmFacts"
+      ],
+      "imports": [
+        "std::collections::BTreeMap",
+        "super::"
+      ],
+      "symbols": [
+        "sections(out: &str)",
+        "available_pct(&self)",
+        "first(m: &BTreeMap<String, Vec<String>>, k: &str)",
+        "parse_uptime(line: &str)",
+        "parse_loadavg(line: &str)",
+        "parse_free(lines: &[String])",
+        "parse_df(lines: &[String])",
+        "parse_containers(ps: &[String], inspect: &[String])",
+        "parse_failed(lines: &[String])",
+        "parse_handshakes(lines: &[String])",
+        "parse_vm(out: &str)",
+        "a_full_answer_parses_every_block()",
+        "a_cut_off_answer_is_incomplete_and_missing_blocks_are_none()",
+        "an_empty_docker_block_is_zero_containers()",
+        "free_without_the_available_column_is_unread()",
+        "df_skips_header_and_garbage()",
+        "the_script_marks_every_block_and_ends()"
+      ]
+    },
+    {
+      "path": "infra-obs_reports/src/src/cloud-xray/tests/engine.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "cloud_xray::engine::",
+        "cloud_xray::parse::",
+        "health_core::json::",
+        "health_core::model::"
+      ],
+      "symbols": [
+        "up(addr: &str)",
+        "down(addr: &str)",
+        "hub_facts()",
+        "vm(id: &str, ip: &str, hub: bool, key: &str)",
+        "svc(name: &str, vm_id: &str, port: Option<u16>, ctrs: &[&str], tcp: Option<Tcp>)",
+        "fleet()",
+        "st(b: &Built, id: &str)",
+        "thresholds_at_every_edge()",
+        "container_readings()",
+        "readings_of_the_fixture_fleet()",
+        "attribution_names_the_container_not_the_port()",
+        "a_dead_hub_explains_every_spoke()",
+        "ssh_failure_is_a_root_and_its_error_is_redacted()",
+        "a_cut_off_answer_warns_and_missing_blocks_are_not_served()",
+        "mesh_peer_readings()",
+        "findings_put_roots_first_then_warnings()",
+        "per_vm_and_per_service_reports_carry_their_chain()",
+        "x4_lists_every_container_including_undeclared_and_missing()",
+        "the_diff_reports_band_changes_and_ignores_jitter()",
+        "layer_report_lights()",
+        "every_report_meets_the_c3_report_v1_contract()"
+      ]
+    },
+    {
       "path": "infra-obs_reports/src/src/reports-common/src/caddy_audit.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -23570,6 +23770,20 @@
       "symbols": [
         "ok()",
         "nope()"
+      ]
+    },
+    {
+      "path": "infra-obs_reports/src/test-xray-entrypoint.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "gate_only()",
+        "check()"
+      ],
+      "imports": [],
+      "symbols": [
+        "gate_only()",
+        "check()"
       ]
     },
     {
