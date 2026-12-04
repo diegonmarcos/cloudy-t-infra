@@ -6,9 +6,9 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25533,
+    "files": 25534,
     "by_lang": {
-      "sh": 935,
+      "sh": 936,
       "js": 602,
       "py": 303,
       "kotlin": 14444,
@@ -20,7 +20,7 @@
     "by_role": {
       "hook": 166,
       "file": 2271,
-      "shell": 759,
+      "shell": 760,
       "script": 375,
       "python": 119,
       "module": 6480,
@@ -11427,10 +11427,15 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
+        "StripChips",
+        "StripChipText",
         "DeviceStatusSource"
       ],
       "imports": [
+        "android.app.ActivityManager",
         "android.content.Context",
+        "android.os.Environment",
+        "android.os.StatFs",
         "com.diegonmarcos.superapp.boards.network.NetTableReader",
         "com.diegonmarcos.superapp.network.NetUsageSpan",
         "com.diegonmarcos.superapp.network.NetValue",
@@ -11440,11 +11445,19 @@
         "rows(ctx: Context, section: String, limit: Int)",
         "networkFacts(ctx: Context, pub: PublicIp.Info?, pubFailed: Boolean)",
         "networkUsage(ctx: Context)",
+        "chips(ctx: Context)",
+        "ram(c: StripChips)",
+        "storage(c: StripChips)",
+        "cpu(c: StripChips)",
+        "cpuLevel(c: StripChips)",
         "sectionOf(id: String)",
         "merge(primary: List<ResRow>, extra: List<ResRow>)",
         "read(ctx: Context, id: String, limit: Int = 0)",
         "dropdownRows(ctx: Context, section: String)",
+        "readChips(ctx: Context)",
         "class DeviceStatusProvider",
+        "class StripChips",
+        "class StripChipText",
         "class DeviceStatusSource",
         "class PlatformDeviceStatus"
       ]
@@ -17213,7 +17226,6 @@
       "imports": [
         "com.diegonmarcos.superapp.uikit.KitDenseMaterial",
         "android.app.Activity",
-        "android.app.ActivityManager",
         "android.content.BroadcastReceiver",
         "android.content.Context",
         "android.content.Intent",
@@ -17224,10 +17236,8 @@
         "android.net.NetworkCapabilities",
         "android.net.NetworkRequest",
         "android.os.BatteryManager",
-        "android.os.Environment",
         "android.os.Handler",
         "android.os.Looper",
-        "android.os.StatFs",
         "android.util.Base64",
         "android.view.View",
         "androidx.compose.foundation.background",
@@ -17250,7 +17260,10 @@
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableIntStateOf",
         "androidx.compose.runtime.mutableStateMapOf",
-        "androidx.compose.runtime.mutableStateOf"
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment"
       ],
       "symbols": [
         "petOf(toolId: String)",
@@ -29289,6 +29302,7 @@
       "symbols": [
         "item(pkg: String, unread: Boolean, ts: Long, acc: String = \"\", folder: String = \"\", fleet: Boolean = false)",
         "rows(ctx: android.content.Context, section: String, limit: Int)",
+        "chips(ctx: android.content.Context)",
         "class Boards2017Test"
       ]
     },
@@ -41436,6 +41450,20 @@
         "ok()",
         "bad()",
         "strip()"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/test/test-strip-chips-2017.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "mut()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "mut()"
       ]
     },
     {
