@@ -6,19 +6,19 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2846,
+    "files": 2848,
     "by_lang": {
       "sh": 229,
-      "js": 132,
+      "js": 133,
       "nix": 230,
       "py": 538,
-      "ts": 1338,
+      "ts": 1339,
       "rust": 379
     },
     "by_role": {
       "shell": 203,
       "hook": 69,
-      "file": 366,
+      "file": 367,
       "nix-module": 20,
       "python": 519,
       "module": 838,
@@ -26,7 +26,7 @@
       "flake": 106,
       "entrypoint": 73,
       "compose": 104,
-      "mcp-tool": 154,
+      "mcp-tool": 155,
       "workflow-dag": 9,
       "rust-module": 375
     }
@@ -7889,6 +7889,32 @@
       ]
     },
     {
+      "path": "infra-api_cloud-services-mcp/src/code/mcp/tools/analytics-reports.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "matomoReportParams",
+        "matomoGoalRows",
+        "umamiMetricsPath",
+        "isoOf",
+        "umamiGoalDefs",
+        "umamiGoalBody",
+        "MATOMO_REPORT_METHODS",
+        "MATOMO_PERIODS",
+        "UMAMI_METRIC_TYPES",
+        "UMAMI_TYPE_ALIAS"
+      ],
+      "imports": [],
+      "symbols": [
+        "matomoReportParams(a: {\n  idSite: string; method: string; period: string; date: string; filter_limit?: number; flat?: boolean; idGoal?: string;\n})",
+        "matomoGoalRows(defs: unknown, perGoal: Record<string, unknown>)",
+        "umamiMetricsPath(websiteId: string, startAt: string, endAt: string, type: string, limit: number)",
+        "isoOf(t: string)",
+        "umamiGoalDefs(list: unknown)",
+        "umamiGoalBody(websiteId: string, g: { type: string; value: string }, startAt: string, endAt: string)"
+      ]
+    },
+    {
       "path": "infra-api_cloud-services-mcp/src/code/mcp/tools/authelia.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -8042,9 +8068,11 @@
         "@modelcontextprotocol/sdk/server/mcp.js",
         "zod",
         "../../shared/http.js",
-        "../../registry/index.js"
+        "../../registry/index.js",
+        "./analytics-reports.js"
       ],
       "symbols": [
+        "matomoApiData(method: string, params: Record<string, string> = {})",
         "matomoApiCall(method: string, params: Record<string, string> = {})",
         "registerMatomoTools(server: McpServer)"
       ]
@@ -8321,9 +8349,11 @@
         "@modelcontextprotocol/sdk/server/mcp.js",
         "zod",
         "../../shared/http.js",
-        "../../registry/index.js"
+        "../../registry/index.js",
+        "./analytics-reports.js"
       ],
       "symbols": [
+        "umamiResult(method: string, path: string, body?: string)",
         "umamiApi(method: string, path: string, body?: string)",
         "registerUmamiTools(server: McpServer)"
       ]
@@ -8617,6 +8647,18 @@
         "apt",
         "title"
       ]
+    },
+    {
+      "path": "infra-api_cloud-services-mcp/src/test-analytics-reports.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "node:url"
+      ],
+      "symbols": []
     },
     {
       "path": "infra-api_cloud-services-mcp/src/test-startup-imports.mjs",
