@@ -1049,7 +1049,7 @@
       }
     },
     "jev-sidecar-go": {
-      "category": "ai",
+      "category": "tools",
       "vm": "oci-A1-f_0",
       "folder": "infra-ai_jev-sidecar-go",
       "description": "Go port of jev-gate (the Jev pre-flight gate: agent hooks, decide/outcome/precision and the sidecar `serve` with POST /decide/<use>, POST /outcome/<use>, GET /health, GET /precision), shadow stage: runs next to the Python jev-sidecar on its own port with no key, outcome journal and budget of its own, outside every request path (ticket #1879)",
@@ -1102,6 +1102,7 @@
         "category": "Ops-API-MCP"
       },
       "bind_host": "10.0.0.6",
+      "_why_category": "Same category as the Python jev-sidecar it shadows. It read \"ai\", a category _shared/compose-defaults.json memory_limit.by_category has no default for (test-kg-store-memory-ceiling.mjs M12). Nothing renders it: this service declares its own runtime.mem_limit.",
       "resources": {
         "mem_limit": "64M",
         "mem_reservation": "8M"
@@ -7378,7 +7379,8 @@
           "cwd": "src/code"
         },
         "parity-compare": {
-          "cmd": "PARITY_REQUIRE=1 go test -count=1 -tags parity -v -run TestParity ./parity/",
+          "cmd": "PYREF=$(ls -d /opt/hostedtoolcache/Python/3.11*/x64/bin/python3 2>/dev/null | tail -1); ${PYREF:-python3} -m venv /tmp/ntfy-parity-venv && PATH=/tmp/ntfy-parity-venv/bin:$PATH PARITY_REQUIRE=1 go test -count=1 -tags parity -v -run TestParity ./parity/",
+          "_why_python": "The side-cars run on python:3.11-slim and the harness execs python3 from PATH: the reference must be CPython 3.11 (3.13 added a style block to http.server's error page, so the runner's newer python3 made /feed/<unknown>.atom differ). Same toolcache 3.11 the other parity testers use; ntfy-go-tests.yml pins 3.11 with setup-python.",
           "cwd": "src/code",
           "_doc": "Reference = the original Python sidecars (infra-obs_ntfy/src/code, unmodified) driven through parity/ref.py. Broker decide() over 12000 generated event steps on four policies, digest summarize()/read_history(), the topic scanner, the GitHub Atom parser and classifier, the syslog alert parser and the whole RSS gateway HTTP surface must be identical. See parity/parity_test.go."
         }
@@ -12299,7 +12301,8 @@
           "cwd": "src/code"
         },
         "parity-compare": {
-          "cmd": "PARITY_REQUIRE=1 go test -count=1 -tags parity -v -run TestParity ./parity/",
+          "cmd": "PYREF=$(ls -d /opt/hostedtoolcache/Python/3.11*/x64/bin/python3 2>/dev/null | tail -1); ${PYREF:-python3} -m venv /tmp/mm-parity-venv && /tmp/mm-parity-venv/bin/pip install -q -r ../../../user-comm_chat-mattermost/src/code/requirements-bridge.txt && PATH=/tmp/mm-parity-venv/bin:$PATH PARITY_REQUIRE=1 go test -count=1 -tags parity -v -run TestParity ./parity/",
+          "_why_python": "The harness execs python3 from PATH and the reference ntfy-bridge.py imports websocket, requests and Pillow: without its requirements-bridge.txt the bootstrap died on 'No module named websocket'. A CPython 3.11 venv with those requirements, as mm-bridge-go-tests.yml sets up.",
           "cwd": "src/code",
           "_doc": "Reference = the original ntfy-bridge.py (user-comm_chat-mattermost/src/code, unmodified, CPython 3.11) driven through parity/ref.py against identical servers: the whole bootstrap request transcript against a stateful fake Mattermost (fresh and established scenarios), the /c3 slash and button handler over HTTP, the ntfy stream bridge and the pure helpers must be identical. See parity/parity_test.go."
         }
