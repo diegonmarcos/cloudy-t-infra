@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25527,
+    "files": 25529,
     "by_lang": {
       "sh": 935,
       "js": 602,
       "py": 299,
-      "kotlin": 14442,
+      "kotlin": 14444,
       "ts": 8382,
       "java": 662,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 119,
       "module": 6480,
       "java": 661,
-      "kotlin": 14439,
+      "kotlin": 14441,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -143327,8 +143327,11 @@
         "unguarded(workflows: Collection<String>, ops: Collection<String>, reports: Collection<String>)",
         "replacedLines(id: String)",
         "canRun(e: Engine)",
+        "xrayRun(kind: String?, subject: String, declared: Collection<String>)",
         "runBody(kind: String?)",
         "runLabel(e: Engine)",
+        "failureWhy(kind: String, message: String)",
+        "notPublished(why: String)",
         "parseObj(t: String)",
         "s(k: String)",
         "l(k: String)",
@@ -143338,6 +143341,8 @@
         "prim(v: kotlinx.serialization.json.JsonElement)",
         "chk(o: JsonObject)",
         "parse(e: Engine, text: String)",
+        "cardStatus(s: HealthModel.St)",
+        "fromReport(r: HealthModel.Report)",
         "parseWorkflowRuns(text: String)",
         "classifyWorkflow(file: String, state: String, text: String?)",
         "runVerdict(r: Run)",
@@ -143356,12 +143361,7 @@
         "class Run",
         "class Chk",
         "class Phase",
-        "class Parsed",
-        "class Body",
-        "class Idle",
-        "class Why",
-        "class Got",
-        "class Last"
+        "class Parsed"
       ]
     },
     {
@@ -143379,6 +143379,9 @@
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.ui.res.stringResource",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
@@ -143391,6 +143394,7 @@
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.text.style.TextDecoration",
         "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cloudc3.R",
         "com.diegonmarcos.superapp.uikit.KitStoreRow",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette"
       ],
@@ -143402,9 +143406,10 @@
         "check(id: String, phase: String, i: Int)",
         "history(id: String)",
         "noToken(id: String)",
+        "runSubject(kind: String, subject: String)",
         "NoTokenLine(text: String, tag: String, onOpen: (()",
-        "EnginesBody(items: List<EngineItem>, runs: List<EnginesModel.Run>?, runsWhy: String, onRun: (EnginesModel.Engine)",
-        "EngineCard(i: EngineItem, runs: List<EnginesModel.Run>?, runsWhy: String, onRun: (EnginesModel.Engine)",
+        "EnginesBody( items: List<EngineItem>, runs: List<EnginesModel.Run>?, runsWhy: String, /** #1978 the declared subjects of the per-subject X-ray runs: xray-vm to the VM ids, xray-service to the service names. */ subjects: Map<String, List<String>> = emptyMap()",
+        "EngineCard( i: EngineItem, runs: List<EnginesModel.Run>?, runsWhy: String, onRun: (EnginesModel.Engine)",
         "PhaseRows(engine: String, ph: EnginesModel.Phase)",
         "class EngineTags",
         "class EngineItem"
@@ -148019,6 +148024,75 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/XrayEngineCardComposeTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "XrayEngineCardComposeTest"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.test.assertCountEquals",
+        "androidx.compose.ui.test.hasTestTag",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onNodeWithText",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performScrollTo",
+        "com.diegonmarcos.cloudc3.pages.EngineItem",
+        "com.diegonmarcos.cloudc3.pages.EngineTags",
+        "com.diegonmarcos.cloudc3.pages.EnginesBody",
+        "com.diegonmarcos.cloudc3.pages.EnginesModel",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "java.io.File",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode"
+      ],
+      "symbols": [
+        "evaluate()",
+        "class XrayEngineCardComposeTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/XrayEngineCardTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "XrayEngineCardTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.EnginesModel",
+        "com.diegonmarcos.cloudc3.pages.FleetLive",
+        "com.diegonmarcos.cloudc3.pages.XrayModel",
+        "java.io.File",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "class XrayEngineCardTest"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/build.sh",
       "lang": "sh",
       "role": "shell",
@@ -148246,6 +148320,7 @@
         "load(p)",
         "project_of(cp, c)",
         "stack_label(d)",
+        "source_pages(me_build, tpl)",
         "build(app=APP, me=None)",
         "emit(nodes, ind)",
         "render(text, pages)",
@@ -148258,6 +148333,7 @@
         "load(p)",
         "project_of(cp, c)",
         "stack_label(d)",
+        "source_pages(me_build, tpl)",
         "build(app=APP, me=None)",
         "emit(nodes, ind)",
         "render(text, pages)",

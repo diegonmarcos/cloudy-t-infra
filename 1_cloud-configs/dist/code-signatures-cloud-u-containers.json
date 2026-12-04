@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2848,
+    "files": 2853,
     "by_lang": {
       "sh": 229,
       "js": 133,
       "nix": 230,
       "py": 538,
-      "ts": 1339,
+      "ts": 1344,
       "rust": 379
     },
     "by_role": {
@@ -21,12 +21,12 @@
       "file": 367,
       "nix-module": 20,
       "python": 519,
-      "module": 838,
+      "module": 842,
       "script": 10,
       "flake": 106,
       "entrypoint": 73,
       "compose": 104,
-      "mcp-tool": 155,
+      "mcp-tool": 156,
       "workflow-dag": 9,
       "rust-module": 375
     }
@@ -5221,6 +5221,9 @@
         "getDb",
         "recordHealthCheck",
         "getHealthHistory",
+        "recordServiceEvents",
+        "getServiceEvents",
+        "getLatestServiceEvents",
         "getUptimeReport",
         "recordAudit",
         "getAuditLog",
@@ -5244,16 +5247,14 @@
         "recordAlertFired",
         "recordAlertResolved",
         "ackAlert",
-        "getActiveAlerts",
-        "getAlertHistory",
-        "insertLogLines",
-        "searchLogLines"
+        "getActiveAlerts"
       ],
       "imports": [
         "better-sqlite3",
         "fs",
         "path",
-        "os"
+        "os",
+        "./service-events.js"
       ],
       "symbols": [
         "ensureDir(dir: string)",
@@ -5261,6 +5262,10 @@
         "initSchema(db: Database.Database)",
         "recordHealthCheck(record: HealthRecord)",
         "getHealthHistory(query: HealthHistoryQuery = {})",
+        "recordServiceEvents(events: ServiceEvent[])",
+        "toServiceEvent(r: Record<string, unknown>)",
+        "getServiceEvents(query: ServiceEventQuery = {})",
+        "getLatestServiceEvents(before?: string, vm?: string, name?: string)",
         "getUptimeReport(vm?: string, hours = 24)",
         "recordAudit(tool: string, target: string, result: string, source = \"mcp\")",
         "getAuditLog(query: AuditQuery = {})",
@@ -5590,12 +5595,14 @@
         "uptimeWindowHours",
         "latencySeries",
         "latestPerVm",
+        "shortKeyFp",
         "handshakeAgeSeconds",
         "parseWgShow",
         "HealthRecordIn",
         "MemReading",
         "HistRow",
-        "WgPeer"
+        "WgPeer",
+        "WgInterfaceKey"
       ],
       "imports": [],
       "symbols": [
@@ -5607,6 +5614,7 @@
         "pct(sorted: number[], p: number)",
         "latencySeries(rows: HistRow[])",
         "latestPerVm(rows: HistRow[], nowMs: number)",
+        "shortKeyFp(key: string | undefined | null)",
         "handshakeAgeSeconds(s: string)",
         "parseWgShow(text: string)"
       ]
@@ -5952,12 +5960,14 @@
         "./jev.js",
         "./db.js",
         "./notify.js",
-        "./health-history.js"
+        "./health-history.js",
+        "./service-events.js"
       ],
       "symbols": [
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
         "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
+        "safeServiceEvents(vm: string, cur: ServiceState[])",
         "extractBlock(output: string, startMarker: string, endMarker: string | null)",
         "parsePercent(s?: string)",
         "parseNetBytes(s?: string)",
@@ -6104,6 +6114,36 @@
         "securityDocker(vmNameOrAlias: string)",
         "securitySshKeys(vmNameOrAlias: string)",
         "securityTokens()"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/service-events.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseDockerInspect",
+        "diffServiceStates",
+        "stateFromEvent",
+        "applyEvents",
+        "serviceUptime",
+        "restartHistory",
+        "ServiceState",
+        "ServiceEventKind",
+        "ServiceEvent",
+        "INSPECT_FORMAT",
+        "INSPECT_CMD",
+        "keyOf",
+        "ServiceUptime"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseDockerInspect(vm: string, text: string | null | undefined)",
+        "ev(ts: string, s: ServiceState, kind: ServiceEventKind, detail: string)",
+        "diffServiceStates(prev: ReadonlyMap<string, ServiceState>, vm: string, cur: ServiceState[], ts: string)",
+        "stateFromEvent(e: ServiceEvent)",
+        "applyEvents(known: Map<string, ServiceState>, cur: ServiceState[], events: ServiceEvent[])",
+        "serviceUptime(events: ServiceEvent[], from: string, to: string)",
+        "restartHistory(events: ServiceEvent[])"
       ]
     },
     {
@@ -12384,7 +12424,8 @@
         "../../shared/libs/config.js",
         "../../shared/libs/ops.js",
         "../../shared/libs/poller.js",
-        "../../shared/libs/health-history.js"
+        "../../shared/libs/health-history.js",
+        "../../shared/libs/service-events.js"
       ],
       "symbols": [
         "computeSlo(vm: string | undefined, targetPercent: number, hours: number)"
@@ -13028,6 +13069,9 @@
         "getDb",
         "recordHealthCheck",
         "getHealthHistory",
+        "recordServiceEvents",
+        "getServiceEvents",
+        "getLatestServiceEvents",
         "getUptimeReport",
         "recordAudit",
         "getAuditLog",
@@ -13051,16 +13095,14 @@
         "recordAlertFired",
         "recordAlertResolved",
         "ackAlert",
-        "getActiveAlerts",
-        "getAlertHistory",
-        "insertLogLines",
-        "searchLogLines"
+        "getActiveAlerts"
       ],
       "imports": [
         "better-sqlite3",
         "fs",
         "path",
-        "os"
+        "os",
+        "./service-events.js"
       ],
       "symbols": [
         "ensureDir(dir: string)",
@@ -13068,6 +13110,10 @@
         "initSchema(db: Database.Database)",
         "recordHealthCheck(record: HealthRecord)",
         "getHealthHistory(query: HealthHistoryQuery = {})",
+        "recordServiceEvents(events: ServiceEvent[])",
+        "toServiceEvent(r: Record<string, unknown>)",
+        "getServiceEvents(query: ServiceEventQuery = {})",
+        "getLatestServiceEvents(before?: string, vm?: string, name?: string)",
         "getUptimeReport(vm?: string, hours = 24)",
         "recordAudit(tool: string, target: string, result: string, source = \"mcp\")",
         "getAuditLog(query: AuditQuery = {})",
@@ -13397,12 +13443,14 @@
         "uptimeWindowHours",
         "latencySeries",
         "latestPerVm",
+        "shortKeyFp",
         "handshakeAgeSeconds",
         "parseWgShow",
         "HealthRecordIn",
         "MemReading",
         "HistRow",
-        "WgPeer"
+        "WgPeer",
+        "WgInterfaceKey"
       ],
       "imports": [],
       "symbols": [
@@ -13414,6 +13462,7 @@
         "pct(sorted: number[], p: number)",
         "latencySeries(rows: HistRow[])",
         "latestPerVm(rows: HistRow[], nowMs: number)",
+        "shortKeyFp(key: string | undefined | null)",
         "handshakeAgeSeconds(s: string)",
         "parseWgShow(text: string)"
       ]
@@ -13759,12 +13808,14 @@
         "./jev.js",
         "./db.js",
         "./notify.js",
-        "./health-history.js"
+        "./health-history.js",
+        "./service-events.js"
       ],
       "symbols": [
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
         "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
+        "safeServiceEvents(vm: string, cur: ServiceState[])",
         "extractBlock(output: string, startMarker: string, endMarker: string | null)",
         "parsePercent(s?: string)",
         "parseNetBytes(s?: string)",
@@ -13911,6 +13962,36 @@
         "securityDocker(vmNameOrAlias: string)",
         "securitySshKeys(vmNameOrAlias: string)",
         "securityTokens()"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/service-events.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseDockerInspect",
+        "diffServiceStates",
+        "stateFromEvent",
+        "applyEvents",
+        "serviceUptime",
+        "restartHistory",
+        "ServiceState",
+        "ServiceEventKind",
+        "ServiceEvent",
+        "INSPECT_FORMAT",
+        "INSPECT_CMD",
+        "keyOf",
+        "ServiceUptime"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseDockerInspect(vm: string, text: string | null | undefined)",
+        "ev(ts: string, s: ServiceState, kind: ServiceEventKind, detail: string)",
+        "diffServiceStates(prev: ReadonlyMap<string, ServiceState>, vm: string, cur: ServiceState[], ts: string)",
+        "stateFromEvent(e: ServiceEvent)",
+        "applyEvents(known: Map<string, ServiceState>, cur: ServiceState[], events: ServiceEvent[])",
+        "serviceUptime(events: ServiceEvent[], from: string, to: string)",
+        "restartHistory(events: ServiceEvent[])"
       ]
     },
     {
@@ -14337,6 +14418,18 @@
         "node:assert/strict",
         "node:fs",
         "./code/shared/libs/reports-data.ts"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-service-events.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "./code/shared/libs/service-events.ts"
       ],
       "symbols": []
     },
@@ -28300,6 +28393,9 @@
         "getDb",
         "recordHealthCheck",
         "getHealthHistory",
+        "recordServiceEvents",
+        "getServiceEvents",
+        "getLatestServiceEvents",
         "getUptimeReport",
         "recordAudit",
         "getAuditLog",
@@ -28323,16 +28419,14 @@
         "recordAlertFired",
         "recordAlertResolved",
         "ackAlert",
-        "getActiveAlerts",
-        "getAlertHistory",
-        "insertLogLines",
-        "searchLogLines"
+        "getActiveAlerts"
       ],
       "imports": [
         "better-sqlite3",
         "fs",
         "path",
-        "os"
+        "os",
+        "./service-events.js"
       ],
       "symbols": [
         "ensureDir(dir: string)",
@@ -28340,6 +28434,10 @@
         "initSchema(db: Database.Database)",
         "recordHealthCheck(record: HealthRecord)",
         "getHealthHistory(query: HealthHistoryQuery = {})",
+        "recordServiceEvents(events: ServiceEvent[])",
+        "toServiceEvent(r: Record<string, unknown>)",
+        "getServiceEvents(query: ServiceEventQuery = {})",
+        "getLatestServiceEvents(before?: string, vm?: string, name?: string)",
         "getUptimeReport(vm?: string, hours = 24)",
         "recordAudit(tool: string, target: string, result: string, source = \"mcp\")",
         "getAuditLog(query: AuditQuery = {})",
@@ -28669,12 +28767,14 @@
         "uptimeWindowHours",
         "latencySeries",
         "latestPerVm",
+        "shortKeyFp",
         "handshakeAgeSeconds",
         "parseWgShow",
         "HealthRecordIn",
         "MemReading",
         "HistRow",
-        "WgPeer"
+        "WgPeer",
+        "WgInterfaceKey"
       ],
       "imports": [],
       "symbols": [
@@ -28686,6 +28786,7 @@
         "pct(sorted: number[], p: number)",
         "latencySeries(rows: HistRow[])",
         "latestPerVm(rows: HistRow[], nowMs: number)",
+        "shortKeyFp(key: string | undefined | null)",
         "handshakeAgeSeconds(s: string)",
         "parseWgShow(text: string)"
       ]
@@ -29031,12 +29132,14 @@
         "./jev.js",
         "./db.js",
         "./notify.js",
-        "./health-history.js"
+        "./health-history.js",
+        "./service-events.js"
       ],
       "symbols": [
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
         "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
+        "safeServiceEvents(vm: string, cur: ServiceState[])",
         "extractBlock(output: string, startMarker: string, endMarker: string | null)",
         "parsePercent(s?: string)",
         "parseNetBytes(s?: string)",
@@ -29183,6 +29286,36 @@
         "securityDocker(vmNameOrAlias: string)",
         "securitySshKeys(vmNameOrAlias: string)",
         "securityTokens()"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/service-events.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseDockerInspect",
+        "diffServiceStates",
+        "stateFromEvent",
+        "applyEvents",
+        "serviceUptime",
+        "restartHistory",
+        "ServiceState",
+        "ServiceEventKind",
+        "ServiceEvent",
+        "INSPECT_FORMAT",
+        "INSPECT_CMD",
+        "keyOf",
+        "ServiceUptime"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseDockerInspect(vm: string, text: string | null | undefined)",
+        "ev(ts: string, s: ServiceState, kind: ServiceEventKind, detail: string)",
+        "diffServiceStates(prev: ReadonlyMap<string, ServiceState>, vm: string, cur: ServiceState[], ts: string)",
+        "stateFromEvent(e: ServiceEvent)",
+        "applyEvents(known: Map<string, ServiceState>, cur: ServiceState[], events: ServiceEvent[])",
+        "serviceUptime(events: ServiceEvent[], from: string, to: string)",
+        "restartHistory(events: ServiceEvent[])"
       ]
     },
     {
@@ -30072,6 +30205,9 @@
         "getDb",
         "recordHealthCheck",
         "getHealthHistory",
+        "recordServiceEvents",
+        "getServiceEvents",
+        "getLatestServiceEvents",
         "getUptimeReport",
         "recordAudit",
         "getAuditLog",
@@ -30095,16 +30231,14 @@
         "recordAlertFired",
         "recordAlertResolved",
         "ackAlert",
-        "getActiveAlerts",
-        "getAlertHistory",
-        "insertLogLines",
-        "searchLogLines"
+        "getActiveAlerts"
       ],
       "imports": [
         "better-sqlite3",
         "fs",
         "path",
-        "os"
+        "os",
+        "./service-events.js"
       ],
       "symbols": [
         "ensureDir(dir: string)",
@@ -30112,6 +30246,10 @@
         "initSchema(db: Database.Database)",
         "recordHealthCheck(record: HealthRecord)",
         "getHealthHistory(query: HealthHistoryQuery = {})",
+        "recordServiceEvents(events: ServiceEvent[])",
+        "toServiceEvent(r: Record<string, unknown>)",
+        "getServiceEvents(query: ServiceEventQuery = {})",
+        "getLatestServiceEvents(before?: string, vm?: string, name?: string)",
         "getUptimeReport(vm?: string, hours = 24)",
         "recordAudit(tool: string, target: string, result: string, source = \"mcp\")",
         "getAuditLog(query: AuditQuery = {})",
@@ -30441,12 +30579,14 @@
         "uptimeWindowHours",
         "latencySeries",
         "latestPerVm",
+        "shortKeyFp",
         "handshakeAgeSeconds",
         "parseWgShow",
         "HealthRecordIn",
         "MemReading",
         "HistRow",
-        "WgPeer"
+        "WgPeer",
+        "WgInterfaceKey"
       ],
       "imports": [],
       "symbols": [
@@ -30458,6 +30598,7 @@
         "pct(sorted: number[], p: number)",
         "latencySeries(rows: HistRow[])",
         "latestPerVm(rows: HistRow[], nowMs: number)",
+        "shortKeyFp(key: string | undefined | null)",
         "handshakeAgeSeconds(s: string)",
         "parseWgShow(text: string)"
       ]
@@ -30803,12 +30944,14 @@
         "./jev.js",
         "./db.js",
         "./notify.js",
-        "./health-history.js"
+        "./health-history.js",
+        "./service-events.js"
       ],
       "symbols": [
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
         "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
+        "safeServiceEvents(vm: string, cur: ServiceState[])",
         "extractBlock(output: string, startMarker: string, endMarker: string | null)",
         "parsePercent(s?: string)",
         "parseNetBytes(s?: string)",
@@ -30955,6 +31098,36 @@
         "securityDocker(vmNameOrAlias: string)",
         "securitySshKeys(vmNameOrAlias: string)",
         "securityTokens()"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/service-events.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "parseDockerInspect",
+        "diffServiceStates",
+        "stateFromEvent",
+        "applyEvents",
+        "serviceUptime",
+        "restartHistory",
+        "ServiceState",
+        "ServiceEventKind",
+        "ServiceEvent",
+        "INSPECT_FORMAT",
+        "INSPECT_CMD",
+        "keyOf",
+        "ServiceUptime"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseDockerInspect(vm: string, text: string | null | undefined)",
+        "ev(ts: string, s: ServiceState, kind: ServiceEventKind, detail: string)",
+        "diffServiceStates(prev: ReadonlyMap<string, ServiceState>, vm: string, cur: ServiceState[], ts: string)",
+        "stateFromEvent(e: ServiceEvent)",
+        "applyEvents(known: Map<string, ServiceState>, cur: ServiceState[], events: ServiceEvent[])",
+        "serviceUptime(events: ServiceEvent[], from: string, to: string)",
+        "restartHistory(events: ServiceEvent[])"
       ]
     },
     {
