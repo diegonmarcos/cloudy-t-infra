@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25548,
+    "files": 25581,
     "by_lang": {
-      "sh": 939,
+      "sh": 950,
       "js": 602,
-      "py": 305,
-      "kotlin": 14453,
+      "py": 310,
+      "kotlin": 14470,
       "ts": 8382,
       "java": 662,
       "nix": 37,
@@ -20,12 +20,12 @@
     "by_role": {
       "hook": 166,
       "file": 2271,
-      "shell": 761,
-      "script": 379,
-      "python": 119,
+      "shell": 770,
+      "script": 385,
+      "python": 120,
       "module": 6480,
       "java": 661,
-      "kotlin": 14450,
+      "kotlin": 14467,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -1787,6 +1787,50 @@
       ]
     },
     {
+      "path": ".github/workflows/scripts/cloud-android-maven-mirror-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "robo_sets(code)",
+        "robo_finding(text)",
+        "blank_comments(text)",
+        "repo_blocks(code)",
+        "first_central(body)",
+        "findings(text, kind=\"mirror\")",
+        "all_findings(text)",
+        "gradle_files(root)",
+        "line_span(text, off)",
+        "one_line_stmt(text, off)",
+        "move_line(text, src, after)",
+        "fix_text(text, kts)",
+        "buildsrc_findings(root)",
+        "build_logic_findings(root)",
+        "main(argv)"
+      ],
+      "imports": [
+        "os",
+        "re",
+        "sys"
+      ],
+      "symbols": [
+        "robo_sets(code)",
+        "robo_finding(text)",
+        "blank_comments(text)",
+        "repo_blocks(code)",
+        "first_central(body)",
+        "findings(text, kind=\"mirror\")",
+        "all_findings(text)",
+        "gradle_files(root)",
+        "line_span(text, off)",
+        "one_line_stmt(text, off)",
+        "move_line(text, src, after)",
+        "fix_text(text, kts)",
+        "buildsrc_findings(root)",
+        "build_logic_findings(root)",
+        "main(argv)"
+      ]
+    },
+    {
       "path": ".github/workflows/scripts/cloud-android-mesh-membership-audit.py",
       "lang": "py",
       "role": "script",
@@ -1890,7 +1934,8 @@
         "module_dirs(root, app)",
         "app_code(root, app)",
         "check_variants(root, apps, uis, spec, exempt, bad)",
-        "paging_problems(paging, bar)",
+        "paging_problems(paging, bar, max_bottom=8)",
+        "paging_split(paging, bar)",
         "check_n1(app, ui, spec, bad)",
         "check_app(root, app, ui, spec, bad)",
         "check_section_peers(app, code, rel, bad)",
@@ -1921,7 +1966,8 @@
         "module_dirs(root, app)",
         "app_code(root, app)",
         "check_variants(root, apps, uis, spec, exempt, bad)",
-        "paging_problems(paging, bar)",
+        "paging_problems(paging, bar, max_bottom=8)",
+        "paging_split(paging, bar)",
         "check_n1(app, ui, spec, bad)",
         "check_app(root, app, ui, spec, bad)",
         "check_section_peers(app, code, rel, bad)",
@@ -2858,9 +2904,11 @@
         "manifest(buf)",
         "read_apk(path)",
         "source_time(root)",
-        "minute_of(t, floor)",
+        "tick_seconds(cfg)",
+        "minute_of(t, floor, tick=60)",
         "declared(root, app)",
         "expected(cfg, name, base, minute)",
+        "same_source(src, pub, head)",
         "judge(cfg, app, got, want, published, same_source)",
         "gh(*a)",
         "published(tag, asset, workdir)",
@@ -2876,9 +2924,11 @@
         "manifest(buf)",
         "read_apk(path)",
         "source_time(root)",
-        "minute_of(t, floor)",
+        "tick_seconds(cfg)",
+        "minute_of(t, floor, tick=60)",
         "declared(root, app)",
         "expected(cfg, name, base, minute)",
+        "same_source(src, pub, head)",
         "judge(cfg, app, got, want, published, same_source)",
         "gh(*a)",
         "published(tag, asset, workdir)",
@@ -2892,11 +2942,12 @@
       "lang": "py",
       "role": "script",
       "exports": [
-        "block(floor)",
+        "block(floor, tick=60)",
+        "tick_of(cfg)",
         "code(root, f)",
         "migrated(t)",
         "named(t)",
-        "upgrade(t, floor)",
+        "upgrade(t, floor, tick=60)",
         "apply(root, files)",
         "tracked(root)",
         "evaluate(floor, minutes)",
@@ -2907,11 +2958,12 @@
         "json"
       ],
       "symbols": [
-        "block(floor)",
+        "block(floor, tick=60)",
+        "tick_of(cfg)",
         "code(root, f)",
         "migrated(t)",
         "named(t)",
-        "upgrade(t, floor)",
+        "upgrade(t, floor, tick=60)",
         "apply(root, files)",
         "tracked(root)",
         "evaluate(floor, minutes)",
@@ -3817,6 +3869,32 @@
       ]
     },
     {
+      "path": ".github/workflows/scripts/emulator-xray-noadb.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "dump()",
+        "shot()",
+        "tap_node()",
+        "dismiss()",
+        "open_page()",
+        "scroll_to()",
+        "nfiles()",
+        "export_one()"
+      ],
+      "imports": [],
+      "symbols": [
+        "dump()",
+        "shot()",
+        "tap_node()",
+        "dismiss()",
+        "open_page()",
+        "scroll_to()",
+        "nfiles()",
+        "export_one()"
+      ]
+    },
+    {
       "path": ".github/workflows/scripts/emulator-xray-perf.sh",
       "lang": "sh",
       "role": "script",
@@ -3898,6 +3976,57 @@
       ],
       "symbols": [
         "node(desc, b)"
+      ]
+    },
+    {
+      "path": ".github/workflows/scripts/test-pdf-manifests-1949.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "filters(path)",
+        "claims(mimes, t)",
+        "view_pdf(path)",
+        "pdf_row(path)",
+        "label(a, f)",
+        "t_drive_offers_pdf()",
+        "t_notes_offers_pdf()",
+        "t_termux_not_offered_pdf()",
+        "t_nix_not_offered_pdf()",
+        "t_termux_nix_keep_send()",
+        "t_pdf_labels_distinct()",
+        "t_pdf_label_text_names_app_and_pdf()"
+      ],
+      "imports": [
+        "sys"
+      ],
+      "symbols": [
+        "filters(path)",
+        "claims(mimes, t)",
+        "view_pdf(path)",
+        "pdf_row(path)",
+        "label(a, f)",
+        "t_drive_offers_pdf()",
+        "t_notes_offers_pdf()",
+        "t_termux_not_offered_pdf()",
+        "t_nix_not_offered_pdf()",
+        "t_termux_nix_keep_send()",
+        "t_pdf_labels_distinct()",
+        "t_pdf_label_text_names_app_and_pdf()"
+      ]
+    },
+    {
+      "path": ".github/workflows/scripts/test-pdf-parity-1949.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "main(argv)"
+      ],
+      "imports": [
+        "json",
+        "xml.etree.ElementTree"
+      ],
+      "symbols": [
+        "main(argv)"
       ]
     },
     {
@@ -5345,6 +5474,50 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/cloud-android-maven-mirror-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "robo_sets(code)",
+        "robo_finding(text)",
+        "blank_comments(text)",
+        "repo_blocks(code)",
+        "first_central(body)",
+        "findings(text, kind=\"mirror\")",
+        "all_findings(text)",
+        "gradle_files(root)",
+        "line_span(text, off)",
+        "one_line_stmt(text, off)",
+        "move_line(text, src, after)",
+        "fix_text(text, kts)",
+        "buildsrc_findings(root)",
+        "build_logic_findings(root)",
+        "main(argv)"
+      ],
+      "imports": [
+        "os",
+        "re",
+        "sys"
+      ],
+      "symbols": [
+        "robo_sets(code)",
+        "robo_finding(text)",
+        "blank_comments(text)",
+        "repo_blocks(code)",
+        "first_central(body)",
+        "findings(text, kind=\"mirror\")",
+        "all_findings(text)",
+        "gradle_files(root)",
+        "line_span(text, off)",
+        "one_line_stmt(text, off)",
+        "move_line(text, src, after)",
+        "fix_text(text, kts)",
+        "buildsrc_findings(root)",
+        "build_logic_findings(root)",
+        "main(argv)"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/cloud-android-mesh-membership-audit.py",
       "lang": "py",
       "role": "script",
@@ -5448,7 +5621,8 @@
         "module_dirs(root, app)",
         "app_code(root, app)",
         "check_variants(root, apps, uis, spec, exempt, bad)",
-        "paging_problems(paging, bar)",
+        "paging_problems(paging, bar, max_bottom=8)",
+        "paging_split(paging, bar)",
         "check_n1(app, ui, spec, bad)",
         "check_app(root, app, ui, spec, bad)",
         "check_section_peers(app, code, rel, bad)",
@@ -5479,7 +5653,8 @@
         "module_dirs(root, app)",
         "app_code(root, app)",
         "check_variants(root, apps, uis, spec, exempt, bad)",
-        "paging_problems(paging, bar)",
+        "paging_problems(paging, bar, max_bottom=8)",
+        "paging_split(paging, bar)",
         "check_n1(app, ui, spec, bad)",
         "check_app(root, app, ui, spec, bad)",
         "check_section_peers(app, code, rel, bad)",
@@ -6416,9 +6591,11 @@
         "manifest(buf)",
         "read_apk(path)",
         "source_time(root)",
-        "minute_of(t, floor)",
+        "tick_seconds(cfg)",
+        "minute_of(t, floor, tick=60)",
         "declared(root, app)",
         "expected(cfg, name, base, minute)",
+        "same_source(src, pub, head)",
         "judge(cfg, app, got, want, published, same_source)",
         "gh(*a)",
         "published(tag, asset, workdir)",
@@ -6434,9 +6611,11 @@
         "manifest(buf)",
         "read_apk(path)",
         "source_time(root)",
-        "minute_of(t, floor)",
+        "tick_seconds(cfg)",
+        "minute_of(t, floor, tick=60)",
         "declared(root, app)",
         "expected(cfg, name, base, minute)",
+        "same_source(src, pub, head)",
         "judge(cfg, app, got, want, published, same_source)",
         "gh(*a)",
         "published(tag, asset, workdir)",
@@ -6450,11 +6629,12 @@
       "lang": "py",
       "role": "script",
       "exports": [
-        "block(floor)",
+        "block(floor, tick=60)",
+        "tick_of(cfg)",
         "code(root, f)",
         "migrated(t)",
         "named(t)",
-        "upgrade(t, floor)",
+        "upgrade(t, floor, tick=60)",
         "apply(root, files)",
         "tracked(root)",
         "evaluate(floor, minutes)",
@@ -6465,11 +6645,12 @@
         "json"
       ],
       "symbols": [
-        "block(floor)",
+        "block(floor, tick=60)",
+        "tick_of(cfg)",
         "code(root, f)",
         "migrated(t)",
         "named(t)",
-        "upgrade(t, floor)",
+        "upgrade(t, floor, tick=60)",
         "apply(root, files)",
         "tracked(root)",
         "evaluate(floor, minutes)",
@@ -8307,6 +8488,22 @@
       "symbols": [
         "mk()",
         "expect()"
+      ]
+    },
+    {
+      "path": "1_cicd/src/scripts/test/maven-mirror-guard.test.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "ok()",
+        "fail()",
+        "case_()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "fail()",
+        "case_()"
       ]
     },
     {
@@ -11518,6 +11715,7 @@
       "imports": [
         "android.app.ActivityManager",
         "android.content.Context",
+        "android.content.Intent",
         "android.os.Environment",
         "android.os.StatFs",
         "com.diegonmarcos.superapp.boards.network.NetTableReader",
@@ -11530,10 +11728,13 @@
         "networkFacts(ctx: Context, pub: PublicIp.Info?, pubFailed: Boolean)",
         "networkUsage(ctx: Context)",
         "chips(ctx: Context)",
+        "battery(ctx: Context, sticky: Intent?)",
         "ram(c: StripChips)",
         "storage(c: StripChips)",
         "cpu(c: StripChips)",
         "cpuLevel(c: StripChips)",
+        "batteryPct(r: com.diegonmarcos.superapp.battery.BatteryReading?)",
+        "batteryCharging(r: com.diegonmarcos.superapp.battery.BatteryReading?)",
         "sectionOf(id: String)",
         "merge(primary: List<ResRow>, extra: List<ResRow>)",
         "read(ctx: Context, id: String, limit: Int = 0)",
@@ -17319,7 +17520,6 @@
         "android.net.Network",
         "android.net.NetworkCapabilities",
         "android.net.NetworkRequest",
-        "android.os.BatteryManager",
         "android.os.Handler",
         "android.os.Looper",
         "android.util.Base64",
@@ -17347,7 +17547,8 @@
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment"
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier"
       ],
       "symbols": [
         "petOf(toolId: String)",
@@ -23613,6 +23814,7 @@
         "kotlinx.coroutines.cancel",
         "kotlinx.coroutines.launch",
         "java.net.HttpURLConnection",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
         "java.net.URL",
         "java.time.Instant",
         "java.time.ZoneId"
@@ -28432,7 +28634,7 @@
         "up()",
         "down()",
         "app(releaseUrl: String = \"http://127.0.0.1:${server.port}/r/Rootfs.apk\")",
-        "cancelInstallSheet(path: String)",
+        "cancelInstallSheet(path: String, target: String = pkg)",
         "cached(name: String, code: Long)",
         "sheet(accept: Boolean, code: Long = 7L)",
         "bytesOf(tag: String)",
@@ -29387,6 +29589,7 @@
         "item(pkg: String, unread: Boolean, ts: Long, acc: String = \"\", folder: String = \"\", fleet: Boolean = false)",
         "rows(ctx: android.content.Context, section: String, limit: Int)",
         "chips(ctx: android.content.Context)",
+        "battery(ctx: android.content.Context, sticky: android.content.Intent?)",
         "class Boards2017Test"
       ]
     },
@@ -36295,6 +36498,33 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/notificationcenter/WeatherBadgeBgNet2039Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WeatherBadgeBgNet2039Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "wiring(src: String, buildJson: String)",
+        "need(c: Boolean, what: String)",
+        "fetchToday(\")",
+        "coords(\")",
+        "theFetchGoesThroughBackgroundNet()",
+        "eachPlantedDefectIsCaught()",
+        "theJobIsDeclaredAllowedAndRefusedWithNoNetwork()",
+        "class WeatherBadgeBgNet2039Test"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/notificationcenter/WeatherBadgeLinesTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -39934,6 +40164,20 @@
         "code()",
         "hasnt_code()",
         "has_code()"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/test/test-install-watch-own-verdict-785.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "mut()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "mut()"
       ]
     },
     {
@@ -51023,7 +51267,7 @@
         "pending(ctx: Context, pkg: String)",
         "forget(ctx: Context, pkg: String)",
         "sessionAlive(ctx: Context, pkg: String)",
-        "failedFor(pkg: String)",
+        "failedFor(ctx: Context, pkg: String)",
         "sweep(ctx: Context, app: Fleet.App, now: Long = System.currentTimeMillis()",
         "onForeground(ctx: Context, fleet: List<Fleet.App>, now: Long = System.currentTimeMillis()",
         "class StoreInstallWatch",
@@ -55831,12 +56075,16 @@
       "symbols": [
         "parse(json: String?)",
         "problems(paging: NavPaging, bottomNav: List<String>)",
+        "names(paging: NavPaging, count: Int)",
         "resolve(paging: NavPaging, bottomNav: List<String>)",
         "split(ids: List<String>, perPage: Int)",
         "group(entryIds: List<String>, pages: List<List<String>>)",
         "pageOf(pages: List<List<String>>, id: String?)",
-        "settle(current: Int, dragPx: Float, velocityPx: Float, widthPx: Float, flingPx: Float, count: Int)",
-        "dragOffset(current: Int, dragPx: Float, widthPx: Float, count: Int)",
+        "settle(current: Int, dragPx: Float, velocityPx: Float, widthPx: Float, flingPx: Float, count: Int, wrap: Boolean = false)",
+        "rowOffset(page: Int, shown: Float, count: Int, wrap: Boolean)",
+        "nearest(shown: Float, target: Int, count: Int, wrap: Boolean)",
+        "expandSettle(expanded: Boolean, dragPx: Float, velocityPx: Float, heightPx: Float, flingPx: Float)",
+        "dragOffset(current: Int, dragPx: Float, widthPx: Float, count: Int, wrap: Boolean = false)",
         "initial(pages: List<List<String>>, remembered: Int?, selectedId: String?)",
         "key(pages: List<List<String>>)",
         "class NavPaging",
@@ -55876,8 +56124,11 @@
         "allPages()",
         "section(id: String?)",
         "bottomSections()",
+        "barIds()",
         "bottomPages()",
         "bottomPageIds()",
+        "bottomPageNames()",
+        "bottomPagesWrap()",
         "pagingProblems()",
         "stripSurface(sectionId: String?, darkTheme: Boolean, pageId: String? = null)",
         "problems()",
@@ -57267,6 +57518,23 @@
       "symbols": [
         "explicit(pages: List<List<String>>)",
         "class NavBarPages2043Test"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/test/kotlin/com/diegonmarcos/superapp/bottomnav/NavBarPages2050Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NavBarPages2050Test"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "class NavBarPages2050Test"
       ]
     },
     {
@@ -61421,6 +61689,7 @@
       ],
       "imports": [
         "android.app.job.JobInfo",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
         "android.app.job.JobParameters",
         "android.app.job.JobScheduler",
         "android.app.job.JobService",
@@ -65620,6 +65889,33 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/RingReport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RingReport"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "step()",
+        "shows()",
+        "toJson()",
+        "fromJson(o: JSONObject)",
+        "encode(list: List<RingReport>)",
+        "decode(s: String?)",
+        "put(list: List<RingReport>, r: RingReport)",
+        "open(list: List<RingReport>, key: String)",
+        "startDirectly(r: RingReport, inFront: Boolean)",
+        "volumeDownKey(d: ClockData)",
+        "isVolumeDown(before: Int, after: Int)",
+        "class RingReport",
+        "class Step"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/Sun.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -65821,6 +66117,24 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/RingReportTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RingReportTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "class RingReportTest"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/WheelPresetsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -65977,6 +66291,7 @@
         "dismissAll(ctx: Context)",
         "snooze(ctx: Context, key: String)",
         "snoozeFor(ctx: Context, key: String, minutes: Int)",
+        "volumeDown(ctx: Context)",
         "unsnooze(ctx: Context, key: String)",
         "ringNow(ctx: Context, key: String)",
         "control(ctx: Context, op: String, key: String)",
@@ -66075,6 +66390,37 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/src/main/java/com/diegonmarcos/clocktools/ClockRingReports.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ClockRingReports"
+      ],
+      "imports": [
+        "android.app.KeyguardManager",
+        "android.app.NotificationManager",
+        "android.content.Context",
+        "android.os.Build",
+        "android.os.PowerManager",
+        "android.util.Log",
+        "androidx.core.content.pm.PackageInfoCompat"
+      ],
+      "symbols": [
+        "prefs(ctx: Context)",
+        "all(ctx: Context)",
+        "last(ctx: Context)",
+        "write(ctx: Context, r: RingReport)",
+        "update(ctx: Context, key: String, f: (RingReport)",
+        "begin(ctx: Context, ring: Ring, fullScreenAttached: Boolean)",
+        "posted(ctx: Context, key: String)",
+        "check(ctx: Context, key: String)",
+        "tried(ctx: Context, key: String)",
+        "launched(ctx: Context, d: ClockData)",
+        "stopped(ctx: Context, key: String, by: String)",
+        "class ClockRingReports"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/clock-tools/src/main/java/com/diegonmarcos/clocktools/ClockService.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -66089,9 +66435,15 @@
         "android.app.PendingIntent",
         "android.app.Service",
         "android.content.Context",
+        "android.content.BroadcastReceiver",
         "android.content.Intent",
+        "android.content.IntentFilter",
         "android.content.pm.ServiceInfo",
+        "android.media.AudioManager",
         "android.media.MediaPlayer",
+        "android.media.VolumeProvider",
+        "android.media.session.MediaSession",
+        "android.media.session.PlaybackState",
         "android.media.RingtoneManager",
         "android.net.Uri",
         "android.os.Handler",
@@ -66112,9 +66464,18 @@
         "onStartCommand(intent: Intent?, flags: Int, startId: Int)",
         "onDestroy()",
         "refresh()",
+        "reportRing(ring: Ring, fullScreenAttached: Boolean)",
+        "volumeOn()",
+        "onAdjustVolume(direction: Int)",
+        "onReceive(c: Context, i: Intent)",
+        "volumeOff()",
+        "volumeKey(direction: Int)",
+        "snapshot()",
+        "volumeChanged()",
         "ring(d: ClockData)",
         "play(sound: String)",
         "quiet()",
+        "current()",
         "needed(d: ClockData)",
         "running()",
         "sync(ctx: Context, d: ClockData)",
@@ -66151,6 +66512,7 @@
       "imports": [
         "android.os.Build",
         "android.os.Bundle",
+        "android.view.KeyEvent",
         "android.view.WindowManager",
         "androidx.activity.ComponentActivity",
         "androidx.activity.compose.setContent",
@@ -66184,6 +66546,8 @@
       ],
       "symbols": [
         "onCreate(savedInstanceState: Bundle?)",
+        "onDestroy()",
+        "onKeyDown(keyCode: Int, event: KeyEvent?)",
         "RingScreen(onDone: ()",
         "class RingActivity"
       ]
@@ -66332,6 +66696,8 @@
         "RingingBar(d: ClockData)",
         "AlarmsScreen(modifier: Modifier = Modifier)",
         "fullScreenOnce()",
+        "RingReportCard()",
+        "yn(b: Boolean)",
         "inWords(ms: Long)",
         "PermissionBanners()",
         "Banner(text: String, tag: String = \"\", onFix: ()",
@@ -66361,9 +66727,7 @@
         "bar(zone: String)",
         "setDefault(zone: String)",
         "tab(id: String)",
-        "rememberStopwatch()",
-        "class ClockMetrics",
-        "class ClockTags"
+        "rememberStopwatch()"
       ]
     },
     {
@@ -66591,6 +66955,34 @@
         "tap()",
         "keep_ui()",
         "mapxy()"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/test/clock-2036b-walk.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "shot()",
+        "dump()",
+        "find_xy()",
+        "tap()",
+        "keep_ui()",
+        "ring_on_day()",
+        "evidence()",
+        "unlock()",
+        "lock()"
+      ],
+      "imports": [],
+      "symbols": [
+        "shot()",
+        "dump()",
+        "find_xy()",
+        "tap()",
+        "keep_ui()",
+        "ring_on_day()",
+        "evidence()",
+        "unlock()",
+        "lock()"
       ]
     },
     {
@@ -121880,6 +122272,7 @@
       "exports": [
         "BottomSpec",
         "BottomTags",
+        "NavBarExpanded",
         "NavBarPageDotCurrent",
         "NavBarPageStore",
         "LocalNavBarPageStore",
@@ -121896,6 +122289,10 @@
         "androidx.compose.animation.core.CubicBezierEasing",
         "androidx.compose.animation.core.animateDpAsState",
         "androidx.compose.animation.core.tween",
+        "androidx.compose.animation.animateContentSize",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.semantics.CustomAccessibilityAction",
+        "androidx.compose.ui.semantics.customActions",
         "androidx.compose.foundation.gestures.Orientation",
         "androidx.compose.foundation.gestures.draggable",
         "androidx.compose.foundation.gestures.rememberDraggableState",
@@ -121926,14 +122323,11 @@
         "androidx.compose.foundation.layout.consumeWindowInsets",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.WindowInsetsSides",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.heightIn",
-        "androidx.compose.foundation.layout.offset"
+        "androidx.compose.foundation.layout.fillMaxSize"
       ],
       "symbols": [
         "labelSize(label: String, room: Dp)",
+        "nameInk(dark: Boolean, current: Boolean)",
         "dotInk(dark: Boolean, current: Boolean)",
         "cellWidth(barWidth: Dp, count: Int)",
         "selectedInk(dark: Boolean)",
@@ -121945,6 +122339,8 @@
         "label(id: String)",
         "page(index: Int)",
         "dot(index: Int)",
+        "expandedPage(index: Int)",
+        "pageName(index: Int)",
         "read(key: String)",
         "write(key: String, page: Int)",
         "NavBarBottom( entries: List<BottomNavEntry>, selectedId: String?, onSelect: (BottomNavEntry)",
@@ -122919,6 +123315,71 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/test/kotlin/com/diegonmarcos/superapp/navbarbottom/NavBarBottom2050Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NavBarBottom2050Test"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "android.graphics.Bitmap",
+        "android.graphics.Canvas",
+        "android.view.View",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.filled.Build",
+        "androidx.compose.material.icons.filled.Favorite",
+        "androidx.compose.material.icons.filled.Home",
+        "androidx.compose.material.icons.filled.Inventory",
+        "androidx.compose.material.icons.filled.Link",
+        "androidx.compose.material.icons.filled.Mail",
+        "androidx.compose.material.icons.filled.Person",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.geometry.Rect",
+        "androidx.compose.ui.graphics.PixelMap",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "androidx.compose.ui.graphics.toPixelMap",
+        "androidx.compose.ui.graphics.vector.rememberVectorPainter",
+        "androidx.compose.ui.platform.LocalView",
+        "androidx.compose.ui.semantics.SemanticsActions",
+        "androidx.compose.ui.semantics.SemanticsNode",
+        "androidx.compose.ui.semantics.getOrNull",
+        "androidx.compose.ui.test.assertTextEquals",
+        "androidx.compose.ui.test.isDisplayed",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performTouchInput",
+        "androidx.compose.ui.test.swipeDown",
+        "androidx.compose.ui.test.swipeLeft",
+        "androidx.compose.ui.test.swipeRight",
+        "androidx.compose.ui.test.swipeUp",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavEntry",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse"
+      ],
+      "symbols": [
+        "evaluate()",
+        "read(key: String)",
+        "write(key: String, page: Int)",
+        "show(n: List<String> = emptyList()",
+        "node(tag: String)",
+        "bounds(tag: String)",
+        "exists(tag: String)",
+        "displayed(id: String)",
+        "pageOffset(p: Int)",
+        "swipe(dir: String)",
+        "pixels(tag: String)",
+        "class NavBarBottom2050Test",
+        "class Mem"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/test/kotlin/com/diegonmarcos/superapp/navbarbottom/NavBarBottomPages2043Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -123709,6 +124170,7 @@
         "com.diegonmarcos.superapp.updater.cache.ApkCache",
         "com.diegonmarcos.superapp.updater.install.UpdateInstaller",
         "com.diegonmarcos.superapp.updater.source.Download",
+        "com.diegonmarcos.superapp.updater.source.DownloadMeter",
         "android.content.Context",
         "android.util.Log",
         "androidx.work.CoroutineWorker",
@@ -124556,6 +125018,40 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/updater/src/main/java/com/diegonmarcos/superapp/updater/source/DownloadMeter.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DownloadMeter"
+      ],
+      "imports": [
+        "android.content.Context",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "com.diegonmarcos.superapp.core.BackgroundNetEngine",
+        "kotlinx.coroutines.asContextElement",
+        "java.io.FilterInputStream",
+        "java.io.InputStream",
+        "java.util.concurrent.ConcurrentHashMap",
+        "java.util.concurrent.atomic.AtomicLong",
+        "kotlin.coroutines.CoroutineContext"
+      ],
+      "symbols": [
+        "job(ctx: Context, jobId: String)",
+        "element(jobId: String)",
+        "currentJob()",
+        "wrap(input: InputStream)",
+        "count(ctx: Context, jobId: String, n: Long)",
+        "flush()",
+        "close()",
+        "read()",
+        "read(b: ByteArray, off: Int, len: Int)",
+        "skip(n: Long)",
+        "class DownloadMeter",
+        "class Meter",
+        "class Counted"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/updater/src/main/java/com/diegonmarcos/superapp/updater/source/EngineLegs.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -124805,6 +125301,7 @@
         "com.diegonmarcos.superapp.updater.install.ShellInstall",
         "com.diegonmarcos.superapp.updater.install.UpdateInstaller",
         "com.diegonmarcos.superapp.updater.source.UpdateChecker",
+        "com.diegonmarcos.superapp.updater.source.DownloadMeter",
         "android.content.Context",
         "com.diegonmarcos.superapp.core.DataSyncBudget",
         "com.diegonmarcos.superapp.core.StoreNotifyGate",
@@ -124922,6 +125419,37 @@
         "entries()",
         "plan(bound: Long = Long.MAX_VALUE, landed: Set<String> = emptySet()",
         "class ApkCachePurgeTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/updater/src/test/java/com/diegonmarcos/superapp/updater/source/DownloadMeter2039Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DownloadMeter2039Test"
+      ],
+      "imports": [
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.runBlocking",
+        "kotlinx.coroutines.withContext",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.ByteArrayInputStream",
+        "java.io.File"
+      ],
+      "symbols": [
+        "reset()",
+        "drain(s: java.io.InputStream)",
+        "everyByteReadIsCountedOnceAndNothingIsRefused()",
+        "aWorkerNamesItsJobAndTheNameFollowsTheRunAcrossThreads()",
+        "wiring(t: Map<String, String>)",
+        "need(c: Boolean, w: String)",
+        "theDownloadsAndTheWorkersAreWiredAndThePlantedDefectsAreCaught()",
+        "closingTheCountedStreamFlushesOnce()",
+        "theCountedStreamCountsSingleBytesAndSkips()",
+        "class DownloadMeter2039Test"
       ]
     },
     {
@@ -126426,6 +126954,7 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
+        "SiteMirrorBackgroundNet",
         "SiteMirrorStore",
         "PinRecorder",
         "SiteMirrorRunner",
@@ -126458,6 +126987,9 @@
         "java.util.concurrent.TimeUnit"
       ],
       "symbols": [
+        "admit(ctx: Context, jobId: String, userInitiated: Boolean)",
+        "count(ctx: Context, jobId: String, bytes: Long)",
+        "counted(ctx: Context, jobId: String, f: Fetcher = http)",
         "cache(ctx: Context)",
         "prefs(ctx: Context)",
         "pinned(ctx: Context, defaults: List<String>)",
@@ -126491,12 +127023,10 @@
         "start()",
         "stop()",
         "applyRate(on: Boolean)",
+        "class SiteMirrorBackgroundNet",
         "class SiteMirrorStore",
         "class PinRecorder",
-        "class Job",
-        "class SiteMirrorRunner",
-        "class State",
-        "class GpuRefreshRate"
+        "class Job"
       ]
     },
     {
@@ -134242,7 +134772,8 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "SiteOffline"
+        "SiteOffline",
+        "BrowserSiteMirrorNet"
       ],
       "imports": [
         "android.app.Activity",
@@ -134254,6 +134785,8 @@
         "com.diegonmarcos.cloudlib.web.SiteCache",
         "com.diegonmarcos.cloudlib.web.SiteMirrorRunner",
         "com.diegonmarcos.cloudlib.web.SiteMirrorStore",
+        "com.diegonmarcos.cloudlib.web.SiteMirrorBackgroundNet",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
         "com.diegonmarcos.superapp.browser.BrowserHostHooks"
       ],
       "symbols": [
@@ -134262,7 +134795,11 @@
         "install(ctx: Context)",
         "handToCopy(app: Context, req: WebResourceRequest)",
         "seedDeclared(ctx: Context)",
-        "class SiteOffline"
+        "admit(ctx: Context, jobId: String, userInitiated: Boolean)",
+        "count(ctx: Context, jobId: String, bytes: Long)",
+        "class SiteOffline",
+        "class BrowserSiteMirrorNet",
+        "class Meter"
       ]
     },
     {
@@ -135517,6 +136054,43 @@
         "words(t: String)",
         "class BrowserAgentTest",
         "class Model"
+      ]
+    },
+    {
+      "path": "ac_cloud-browser/app/src/test/java/com/diegonmarcos/cloudbrowser/BrowserBackgroundNet2039Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BrowserBackgroundNet2039Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudbrowser.offline.BrowserSiteMirrorNet",
+        "com.diegonmarcos.cloudlib.web.Fetched",
+        "com.diegonmarcos.cloudlib.web.Fetcher",
+        "com.diegonmarcos.cloudlib.web.SiteMirrorBackgroundNet",
+        "com.diegonmarcos.cloudlib.web.SiteMirrorStore",
+        "com.diegonmarcos.superapp.browser.download.DlResumeJob",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "java.io.File"
+      ],
+      "symbols": [
+        "theThreeJobsAreDeclaredWithTheirRules()",
+        "countedFetchesReachTheSeamUnderTheirJob()",
+        "admit(ctx: android.content.Context, jobId: String, userInitiated: Boolean)",
+        "count(ctx: android.content.Context, jobId: String, bytes: Long)",
+        "theInstalledSeamAsksBackgroundNet()",
+        "wiring(t: Map<String, String>)",
+        "need(c: Boolean, w: String)",
+        "theWiringHoldsAndThePlantedDefectsAreCaught()",
+        "class BrowserBackgroundNet2039Test"
       ]
     },
     {
@@ -236608,6 +237182,8 @@
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.PeriodicWorkRequestBuilder",
         "androidx.work.WorkManager",
+        "androidx.work.workDataOf",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
         "org.fossify.phone.BuildConfig",
         "java.util.concurrent.TimeUnit"
       ],
@@ -236633,7 +237209,8 @@
         "androidx.work.WorkerParameters",
         "org.fossify.phone.BuildConfig",
         "kotlinx.coroutines.Dispatchers",
-        "kotlinx.coroutines.withContext"
+        "kotlinx.coroutines.withContext",
+        "com.diegonmarcos.superapp.core.BackgroundNet"
       ],
       "symbols": [
         "doWork()",
@@ -237324,6 +237901,20 @@
         "check()",
         "bad()",
         "mutant()"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/test/test-dialer-updater-bgnet-2039.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "mutate()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "mutate()"
       ]
     },
     {
@@ -241636,6 +242227,7 @@
         "com.diegonmarcos.cloudlib.sharedstore.StoreExec.Companion.q"
       ],
       "symbols": [
+        "vfsFlags(cacheMode: String, metered: Boolean)",
         "validId(id: String)",
         "validRcloneSource(s: String)",
         "servePort(id: String)",
@@ -241653,13 +242245,13 @@
         "key(id: String)",
         "keyStage(id: String)",
         "confStage(id: String)",
-        "mountScript(s: Spec, mountpointInGuest: String = s.mountpoint, withKey: Boolean = false)",
+        "mountScript(s: Spec, mountpointInGuest: String = s.mountpoint, withKey: Boolean = false, metered: Boolean = false)",
         "unmountScript(s: Spec, fusermount: String = \"fusermount3\")",
         "statusScript()",
         "parseStatus(out: String)",
         "isMounted(live: List<Live>, s: Spec)",
         "logTail(s: Spec)",
-        "serveScript(id: String, source: String, port: Int, cacheMode: String)",
+        "serveScript(id: String, source: String, port: Int, cacheMode: String, metered: Boolean = false)",
         "stopServeScript(id: String)",
         "serveRunningScript(id: String)",
         "toJson(specs: List<Spec>)",
@@ -241784,7 +242376,8 @@
         "kotlinx.coroutines.flow.MutableStateFlow",
         "kotlinx.coroutines.flow.update",
         "kotlinx.coroutines.launch",
-        "kotlinx.coroutines.withContext"
+        "kotlinx.coroutines.withContext",
+        "com.diegonmarcos.superapp.core.BackgroundNet"
       ],
       "symbols": [
         "write(file: File, text: String)",
@@ -241803,6 +242396,7 @@
         "deleteRemote(name: String, done: (String?)",
         "showRemote(name: String, done: (Result<Pair<String, Map<String, String>>>)",
         "shared(name: String, done: (Result<List<RcloneProviders.SharedDrive>>)",
+        "meteredNoFill()",
         "serve(name: String, cacheMode: String = FuseWire.DEFAULT_CACHE_MODE)",
         "stopServe(name: String)",
         "fuseNote(id: String, text: String)",
@@ -247637,6 +248231,32 @@
       "symbols": [
         "caps(devFuse: Boolean = true, rw: Boolean = true, kernel: Boolean = true, proot: Boolean = true, fm3: Boolean = true, rclone: Boolean = true, sshfs: Boolean = true)",
         "class FuseWireTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-drive/app/src/test/java/com/diegonmarcos/clouddrive/storage/MountMetered2039Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MountMetered2039Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "unmeteredMountsKeepTheirFlags()",
+        "meteredMountsReadOnlyWhatIsAskedFor()",
+        "theJobIsDeclaredNeverOnMetered()",
+        "wiring(sc: String, ops: String)",
+        "serve(name: String\")",
+        "everyStartPathAsksTheNetworkAndThePlantedDefectsAreCaught()",
+        "class MountMetered2039Test"
       ]
     },
     {
@@ -254685,12 +255305,14 @@
         "dagger.assisted.Assisted",
         "dagger.assisted.AssistedInject",
         "kotlinx.coroutines.flow.first",
-        "okhttp3.Request"
+        "okhttp3.Request",
+        "com.diegonmarcos.superapp.core.Session"
       ],
       "symbols": [
         "doWork()",
-        "downloadInto( provider: RemoteMediaProvider, asset: CloudMediaEntity, size: Variant, key: String, authHeaders: Map<String, String>, client: okhttp3.OkHttpClient )",
-        "networkFor(wifiOnly: Boolean)",
+        "work(s: Session)",
+        "downloadInto( provider: RemoteMediaProvider, asset: CloudMediaEntity, size: Variant, key: String, authHeaders: Map<String, String>, client: okhttp3.OkHttpClient, s: Session )",
+        "networkFor(wifiOnly: Boolean, jobId: String = GalleryBackgroundNet.JOB_OFFLINE_PINS)",
         "triggerNow(workManager: WorkManager, wifiOnly: Boolean)",
         "class CloudOfflineDownloadWorker",
         "class Variant"
@@ -254731,7 +255353,6 @@
         "androidx.work.Constraints",
         "androidx.work.CoroutineWorker",
         "androidx.work.ExistingPeriodicWorkPolicy",
-        "androidx.work.NetworkType",
         "androidx.work.PeriodicWorkRequestBuilder",
         "androidx.work.WorkManager",
         "androidx.work.WorkerParameters",
@@ -254751,6 +255372,7 @@
       ],
       "symbols": [
         "doWork()",
+        "work()",
         "schedule( workManager: WorkManager, intervalMinutes: Long = 60, wifiOnly: Boolean = true )",
         "cancel(workManager: WorkManager)",
         "class CloudSyncWorker"
@@ -254781,7 +255403,6 @@
         "androidx.work.ExistingPeriodicWorkPolicy",
         "androidx.work.ExistingWorkPolicy",
         "androidx.work.ForegroundInfo",
-        "androidx.work.NetworkType",
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.PeriodicWorkRequestBuilder",
         "androidx.work.WorkManager",
@@ -254803,7 +255424,8 @@
         "kotlinx.coroutines.flow.first",
         "com.diegonmarcos.mediacenter.feature_node.domain.util.getUri",
         "androidx.work.workDataOf",
-        "java.security.MessageDigest"
+        "java.security.MessageDigest",
+        "java.util.concurrent.TimeUnit"
       ],
       "symbols": [
         "doWork()",
@@ -254820,6 +255442,25 @@
         "class CloudUploadWorker",
         "class UploadTask",
         "class UploadedAsset"
+      ]
+    },
+    {
+      "path": "ac_cloud-gallery/app/src/main/kotlin/com/diegonmarcos/mediacenter/cloud/sync/GalleryBackgroundNet.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "GalleryBackgroundNet"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.work.NetworkType",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "com.diegonmarcos.superapp.core.Session"
+      ],
+      "symbols": [
+        "network(jobId: String, userChoseMetered: Boolean)",
+        "counted(ctx: Context, jobId: String, userChoseMetered: Boolean, block: suspend (Session)",
+        "class GalleryBackgroundNet"
       ]
     },
     {
@@ -262998,6 +263639,8 @@
         "com.diegonmarcos.mediacenter.cloud.core.ProviderType",
         "com.diegonmarcos.mediacenter.cloud.core.capabilities.RemoteMediaProvider",
         "com.diegonmarcos.mediacenter.cloud.image.CloudFetcherRegistryHolder",
+        "com.diegonmarcos.mediacenter.cloud.sync.GalleryBackgroundNet",
+        "com.diegonmarcos.superapp.core.Session",
         "com.diegonmarcos.mediacenter.core.util.ProgressThrottler",
         "com.diegonmarcos.mediacenter.feature_node.domain.model.Media",
         "com.diegonmarcos.mediacenter.feature_node.domain.util.getUri",
@@ -263021,6 +263664,7 @@
         "copyMedia(vararg sets: Pair<T, String>)",
         "copyMedia( from: Media.UriMedia, path: String, )",
         "doWork()",
+        "work()",
         "copyOne(src: Uri, destPath: String, mimeTypeHint: String? = null, labelHint: String? = null, onBytesCopied: suspend (Int)",
         "openCloudInputStream(cloudUri: Uri)",
         "class MediaCopyWorker"
@@ -263099,13 +263743,14 @@
         "androidx.work.CoroutineWorker",
         "androidx.work.ExistingWorkPolicy",
         "androidx.work.ForegroundInfo",
-        "androidx.work.NetworkType",
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.OutOfQuotaPolicy",
         "androidx.work.WorkManager",
         "androidx.work.WorkerParameters",
         "androidx.work.workDataOf",
         "com.diegonmarcos.mediacenter.R",
+        "com.diegonmarcos.mediacenter.cloud.sync.GalleryBackgroundNet",
+        "com.diegonmarcos.superapp.core.Session",
         "com.diegonmarcos.mediacenter.core.ml.DownloadInfo",
         "com.diegonmarcos.mediacenter.core.ml.ModelGroup",
         "com.diegonmarcos.mediacenter.core.ml.ModelManager",
@@ -284191,6 +284836,38 @@
       ]
     },
     {
+      "path": "ac_cloud-gallery/app/src/test/java/com/diegonmarcos/mediacenter/cloud/GalleryBackgroundNet2039Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "GalleryBackgroundNet2039Test"
+      ],
+      "imports": [
+        "androidx.work.NetworkType",
+        "com.diegonmarcos.mediacenter.cloud.sync.CloudOfflineDownloadWorker",
+        "com.diegonmarcos.mediacenter.cloud.sync.GalleryBackgroundNet",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "tree()",
+        "wiring(t: Map<String, String>)",
+        "need(c: Boolean, what: String)",
+        "theWiringHolds()",
+        "eachPlantedDefectIsCaught()",
+        "everyJobIsDeclaredUserOnly()",
+        "theOfflineDownloadRuleIsUnchanged()",
+        "aRunThatTurnsMeteredStopsUnlessTheUserChoseMobileData()",
+        "class GalleryBackgroundNet2039Test"
+      ]
+    },
+    {
       "path": "ac_cloud-gallery/app/src/test/java/com/diegonmarcos/mediacenter/cloud/GalleryDataRule2039Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -288644,6 +289321,24 @@
       "symbols": []
     },
     {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/bgnet/MailBackgroundNet.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MailBackgroundNet"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.work.NetworkType",
+        "com.diegonmarcos.superapp.core.BackgroundNet"
+      ],
+      "symbols": [
+        "network(jobId: String, userInitiated: Boolean = false)",
+        "counted(ctx: Context, jobId: String, block: suspend ()",
+        "class MailBackgroundNet"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/contacts/AndroidContacts.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -288771,11 +289466,11 @@
         "androidx.work.BackoffPolicy",
         "androidx.work.Constraints",
         "androidx.work.ExistingWorkPolicy",
-        "androidx.work.NetworkType",
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.WorkManager",
         "androidx.work.workDataOf",
-        "java.util.concurrent.TimeUnit"
+        "java.util.concurrent.TimeUnit",
+        "app.sterna.bgnet.MailBackgroundNet"
       ],
       "symbols": [
         "enqueue( context: Context, accountId: String, id: String, delayMillis: Long = 0, keepExisting: Boolean = false, )",
@@ -289288,17 +289983,18 @@
         "androidx.work.Constraints",
         "androidx.work.CoroutineWorker",
         "androidx.work.ExistingWorkPolicy",
-        "androidx.work.NetworkType",
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.WorkManager",
         "androidx.work.WorkerParameters",
         "androidx.work.workDataOf",
         "app.sterna.container",
         "app.sterna.push.NewMailNotifier",
-        "java.util.concurrent.TimeUnit"
+        "java.util.concurrent.TimeUnit",
+        "app.sterna.bgnet.MailBackgroundNet"
       ],
       "symbols": [
         "doWork()",
+        "work()",
         "schedule(context: Context, accountId: String, mailboxId: String, holdBackMs: Long)",
         "cancel(context: Context, accountId: String, mailboxId: String)",
         "workName(accountId: String, mailboxId: String)",
@@ -289347,7 +290043,6 @@
         "androidx.work.CoroutineWorker",
         "androidx.work.ExistingPeriodicWorkPolicy",
         "androidx.work.ExistingWorkPolicy",
-        "androidx.work.NetworkType",
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.OutOfQuotaPolicy",
         "androidx.work.PeriodicWorkRequestBuilder",
@@ -289355,10 +290050,12 @@
         "androidx.work.WorkerParameters",
         "app.sterna.container",
         "app.sterna.core.data.account.MailProtocol",
-        "java.util.concurrent.TimeUnit"
+        "java.util.concurrent.TimeUnit",
+        "app.sterna.bgnet.MailBackgroundNet"
       ],
       "symbols": [
         "doWork()",
+        "work()",
         "constraints()",
         "ensureScheduled(context: Context)",
         "runNow(context: Context)",
@@ -289380,7 +290077,6 @@
         "androidx.work.Constraints",
         "androidx.work.CoroutineWorker",
         "androidx.work.ExistingWorkPolicy",
-        "androidx.work.NetworkType",
         "androidx.work.OneTimeWorkRequest",
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.WorkManager",
@@ -289388,7 +290084,8 @@
         "androidx.work.await",
         "androidx.work.workDataOf",
         "app.sterna.container",
-        "java.util.concurrent.TimeUnit"
+        "java.util.concurrent.TimeUnit",
+        "app.sterna.bgnet.MailBackgroundNet"
       ],
       "symbols": [
         "doWork()",
@@ -289423,7 +290120,6 @@
         "androidx.work.CoroutineWorker",
         "androidx.work.ExistingPeriodicWorkPolicy",
         "androidx.work.ExistingWorkPolicy",
-        "androidx.work.NetworkType",
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.OutOfQuotaPolicy",
         "androidx.work.PeriodicWorkRequestBuilder",
@@ -289434,10 +290130,12 @@
         "app.sterna.core.data.mail.FullSyncSchedule",
         "app.sterna.core.data.mail.MeteredDayBudget",
         "kotlinx.coroutines.flow.first",
-        "java.util.concurrent.TimeUnit"
+        "java.util.concurrent.TimeUnit",
+        "app.sterna.bgnet.MailBackgroundNet"
       ],
       "symbols": [
         "doWork()",
+        "work()",
         "shouldContinue(pending: Boolean, stopped: Boolean, meteredRun: Boolean, meteredLeft: Int)",
         "constraints()",
         "expeditedConstraints()",
@@ -289873,13 +290571,13 @@
         "androidx.work.Constraints",
         "androidx.work.CoroutineWorker",
         "androidx.work.ExistingPeriodicWorkPolicy",
-        "androidx.work.NetworkType",
         "androidx.work.PeriodicWorkRequestBuilder",
         "androidx.work.WorkManager",
         "androidx.work.WorkerParameters",
         "app.sterna.container",
         "app.sterna.core.data.account.MailProtocol",
-        "java.util.concurrent.TimeUnit"
+        "java.util.concurrent.TimeUnit",
+        "app.sterna.bgnet.MailBackgroundNet"
       ],
       "symbols": [
         "doWork()",
@@ -290167,16 +290865,17 @@
         "androidx.work.Constraints",
         "androidx.work.CoroutineWorker",
         "androidx.work.ExistingWorkPolicy",
-        "androidx.work.NetworkType",
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.OutOfQuotaPolicy",
         "androidx.work.WorkManager",
         "androidx.work.WorkerParameters",
         "androidx.work.workDataOf",
-        "app.sterna.container"
+        "app.sterna.container",
+        "app.sterna.bgnet.MailBackgroundNet"
       ],
       "symbols": [
         "doWork()",
+        "work()",
         "enqueue(context: Context, accountId: String, resetInbox: Boolean = false)",
         "class PushFetchWorker"
       ]
@@ -290659,11 +291358,11 @@
         "androidx.work.BackoffPolicy",
         "androidx.work.Constraints",
         "androidx.work.ExistingWorkPolicy",
-        "androidx.work.NetworkType",
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.WorkManager",
         "androidx.work.workDataOf",
-        "java.util.concurrent.TimeUnit"
+        "java.util.concurrent.TimeUnit",
+        "app.sterna.bgnet.MailBackgroundNet"
       ],
       "symbols": [
         "enqueue( context: Context, id: Long, initialDelayMillis: Long = 0, keepExisting: Boolean = false, )",
@@ -290704,11 +291403,11 @@
         "android.content.Context",
         "androidx.work.Constraints",
         "androidx.work.ExistingWorkPolicy",
-        "androidx.work.NetworkType",
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.WorkManager",
         "androidx.work.workDataOf",
-        "java.util.concurrent.TimeUnit"
+        "java.util.concurrent.TimeUnit",
+        "app.sterna.bgnet.MailBackgroundNet"
       ],
       "symbols": [
         "enqueue( context: Context, id: Long, initialDelayMillis: Long, keepExisting: Boolean = false, )",
@@ -299058,6 +299757,34 @@
         "offencesUnder(root: File)",
         "scan(root: File)",
         "class NoPrivateHostInTreeTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/bgnet/MailBackgroundNet2039Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MailBackgroundNet2039Test"
+      ],
+      "imports": [
+        "androidx.work.NetworkType",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "src(relative: String)",
+        "everyJobIsDeclaredAllowedAndKeepsTheConnectedConstraint()",
+        "theBuildJsonDeclaresExactlyTheJobsTheCodeNames()",
+        "everyConstraintComesFromItsOwnJob()",
+        "theUnpinnedWorkersCountEachRun()",
+        "anUndeclaredJobWouldWaitForWiFi()",
+        "class MailBackgroundNet2039Test"
       ]
     },
     {
@@ -328109,6 +328836,20 @@
       "symbols": [
         "ok()",
         "bad()"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/test/test-mail-bgnet-2039.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "mutate()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "mutate()"
       ]
     },
     {
@@ -437279,6 +438020,7 @@
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.WorkManager",
         "androidx.work.WorkerParameters",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
         "kotlinx.coroutines.Dispatchers",
         "kotlinx.coroutines.withContext",
         "java.io.File",
@@ -437304,6 +438046,8 @@
         "hardRefresh(ctx: Context, pageId: String)",
         "refill(ctx: Context, pageId: String, pageUrl: String)",
         "doWork()",
+        "work()",
+        "withBackgroundNet(net: NetworkType, jobId: String)",
         "cancel(ctx: Context)",
         "schedule(ctx: Context, trigger: String = \"start\")",
         "onReceive(ctx: Context, intent: android.content.Intent)",
@@ -437323,9 +438067,7 @@
         "list(key: String)",
         "destroy()",
         "class LnktreeCache",
-        "class LnktreePrefetchWorker",
-        "class LnktreePrefetchScheduler",
-        "class LnktreeUpdateReceiver"
+        "class LnktreePrefetchWorker"
       ]
     },
     {
@@ -437440,19 +438182,26 @@
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.input.nestedscroll.nestedScroll",
         "androidx.compose.ui.platform.testTag",
         "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse",
         "com.diegonmarcos.superapp.bottomnav.navEntry",
         "com.diegonmarcos.superapp.bottomnav.rememberBottomNavCollapse",
-        "com.diegonmarcos.superapp.navbarbottom.NavBarBottom"
+        "com.diegonmarcos.superapp.navbarbottom.LocalNavBarPageStore",
+        "com.diegonmarcos.superapp.navbarbottom.NavBarBottom",
+        "com.diegonmarcos.superapp.navbarbottom.NavBarPageStore",
+        "com.diegonmarcos.superapp.navbarbottom.PAGE_PREFS"
       ],
       "symbols": [
         "pillFor(sectionId: String?)",
+        "read(key: String)",
+        "write(key: String, page: Int)",
         "MeBottomBar( selectedSectionId: String?, onOpen: (String)",
         "MeBody( selectedSectionId: String?, onOpen: (String)",
-        "class MeBottomNav"
+        "class MeBottomNav",
+        "class SelectionPageStore"
       ]
     },
     {
@@ -438189,6 +438938,8 @@
         "byId(id: String?)",
         "bottom()",
         "bottomPages()",
+        "bottomPageNames()",
+        "bottomPagesWrap()",
         "pagingProblems()",
         "settings()",
         "default()",
@@ -438836,6 +439587,9 @@
         "ids(a: JSONArray)",
         "groups(s: String)",
         "page(s: String, p: String)",
+        "leaves(s: String)",
+        "walk(a: JSONArray, dir: String)",
+        "file(rel: String)",
         "collections(s: String)",
         "class BuroLlcDeclTest"
       ]
@@ -439118,6 +439872,29 @@
       ],
       "symbols": [
         "class CacheThenLiveDecl1951Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/CloudMeBackgroundNet2039Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CloudMeBackgroundNet2039Test"
+      ],
+      "imports": [
+        "androidx.work.NetworkType",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "bothJobsAreDeclaredNeverOnMetered()",
+        "theConstraintIsUnmeteredEvenIfThePageDeclarationSaidAnyNetwork()",
+        "aRunOnAMeteredNetworkIsRefusedEvenByTheUser()",
+        "class CloudMeBackgroundNet2039Test"
       ]
     },
     {
@@ -439829,6 +440606,66 @@
       ]
     },
     {
+      "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/MeBottomNav2050Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MeBottomNav2050Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.ComponentName",
+        "android.graphics.Bitmap",
+        "android.graphics.Canvas",
+        "android.view.View",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.LocalView",
+        "androidx.compose.ui.test.assertTextEquals",
+        "androidx.compose.ui.test.isDisplayed",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performTouchInput",
+        "androidx.compose.ui.test.swipeDown",
+        "androidx.compose.ui.test.swipeLeft",
+        "androidx.compose.ui.test.swipeRight",
+        "androidx.compose.ui.test.swipeUp",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavTags",
+        "com.diegonmarcos.superapp.navbarbottom.BottomTags",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment"
+      ],
+      "symbols": [
+        "evaluate()",
+        "show(select: String = \"lnktree\")",
+        "displayed(id: String)",
+        "exists(tag: String)",
+        "bar()",
+        "screenshot(name: String)",
+        "storePage(page: Int, selectedThen: String)",
+        "class MeBottomNav2050Test"
+      ]
+    },
+    {
       "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/MeBottomNavPages2043Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -439942,6 +440779,7 @@
         "bounds(tag: String)",
         "labelCount()",
         "reveal(id: String)",
+        "x(id: String)",
         "class MeBottomNavTest"
       ]
     },
@@ -441367,6 +442205,22 @@
       "symbols": []
     },
     {
+      "path": "ac_cloud-me/test/emulator-me-bgnet-metered-2039.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "say()",
+        "bad()",
+        "uid_bytes()"
+      ],
+      "imports": [],
+      "symbols": [
+        "say()",
+        "bad()",
+        "uid_bytes()"
+      ]
+    },
+    {
       "path": "ac_cloud-me/test/emulator-me-cache-1951.sh",
       "lang": "sh",
       "role": "shell",
@@ -441488,6 +442342,44 @@
         "forward()",
         "evalweb()",
         "walk_tab()"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/test/emulator-me-nav-2050.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "fail()",
+        "ok()",
+        "wake()",
+        "launcher()",
+        "open_route()",
+        "alive()",
+        "dump()",
+        "shot()",
+        "has()",
+        "dumped()",
+        "shown()",
+        "bar()",
+        "want_page()"
+      ],
+      "imports": [
+        "$HERE/walk-no-autoupdate.sh"
+      ],
+      "symbols": [
+        "fail()",
+        "ok()",
+        "wake()",
+        "launcher()",
+        "open_route()",
+        "alive()",
+        "dump()",
+        "shot()",
+        "has()",
+        "dumped()",
+        "shown()",
+        "bar()",
+        "want_page()"
       ]
     },
     {
@@ -441769,6 +442661,23 @@
       ]
     },
     {
+      "path": "ac_cloud-me/test/nav-snapshot.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "snapshot(app)"
+      ],
+      "imports": [
+        "hashlib",
+        "json",
+        "os",
+        "sys"
+      ],
+      "symbols": [
+        "snapshot(app)"
+      ]
+    },
+    {
       "path": "ac_cloud-me/test/nav-tree-dump.py",
       "lang": "py",
       "role": "python",
@@ -441812,6 +442721,24 @@
         "pixels(png)",
         "bounds(node)",
         "projhome(png, xml)"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/test/test-bottom-nav-2050.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ok()",
+        "bad()",
+        "check()",
+        "mut()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "bad()",
+        "check()",
+        "mut()"
       ]
     },
     {
@@ -441984,6 +442911,20 @@
       "symbols": [
         "bad()",
         "cv_ok()"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/test/test-me-bgnet-2039.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "mutate()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "mutate()"
       ]
     },
     {
@@ -444233,6 +445174,8 @@
         "androidx.work.OneTimeWorkRequestBuilder",
         "androidx.work.PeriodicWorkRequestBuilder",
         "androidx.work.WorkManager",
+        "androidx.work.workDataOf",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
         "java.util.concurrent.TimeUnit"
       ],
       "symbols": [
@@ -444256,7 +445199,8 @@
         "androidx.work.CoroutineWorker",
         "androidx.work.WorkerParameters",
         "kotlinx.coroutines.Dispatchers",
-        "kotlinx.coroutines.withContext"
+        "kotlinx.coroutines.withContext",
+        "com.diegonmarcos.superapp.core.BackgroundNet"
       ],
       "symbols": [
         "doWork()",
@@ -444332,6 +445276,20 @@
         "bad()",
         "scratch()",
         "plant()"
+      ]
+    },
+    {
+      "path": "ac_cloud-myterminal/test/test-myterminal-updater-bgnet-2039.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "mutate()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "mutate()"
       ]
     },
     {
@@ -444525,6 +445483,7 @@
         "androidx.test.ext.junit.runners.AndroidJUnit4",
         "androidx.test.platform.app.InstrumentationRegistry",
         "com.diegonmarcos.superapp.core.FleetConfig",
+        "java.io.File",
         "org.json.JSONArray",
         "org.json.JSONObject",
         "org.junit.Assert.assertEquals",
@@ -444543,6 +445502,7 @@
         "schema()",
         "canonical(v: Any?)",
         "call(method: String, body: JSONObject? = null)",
+        "seedOwnManifest()",
         "snapshot()",
         "restore()",
         "the_handshake_says_the_manifest_comes_from_the_app_itself()",
@@ -582902,6 +583862,70 @@
       ]
     },
     {
+      "path": "ac_cloud-tasks/app/src/test/java/com/diegonmarcos/cloudagenda/ClockRing2036bTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ClockRing2036bTest"
+      ],
+      "imports": [
+        "android.app.Notification",
+        "android.app.NotificationManager",
+        "android.content.Intent",
+        "android.media.AudioManager",
+        "android.os.Looper",
+        "android.os.PowerManager",
+        "android.view.KeyEvent",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.core.content.pm.PackageInfoCompat",
+        "com.diegonmarcos.clocktools.Alarm",
+        "com.diegonmarcos.clocktools.AlarmAlert",
+        "com.diegonmarcos.clocktools.ClockAlerts",
+        "com.diegonmarcos.clocktools.ClockData",
+        "com.diegonmarcos.clocktools.ClockEngine",
+        "com.diegonmarcos.clocktools.ClockLogic",
+        "com.diegonmarcos.clocktools.ClockNotifications",
+        "com.diegonmarcos.clocktools.ClockReceiver",
+        "com.diegonmarcos.clocktools.ClockRingReports",
+        "com.diegonmarcos.clocktools.ClockService",
+        "com.diegonmarcos.clocktools.Ring",
+        "com.diegonmarcos.clocktools.RingActivity",
+        "com.diegonmarcos.clocktools.RingReport",
+        "com.diegonmarcos.clocktools.ui.AlarmsScreen",
+        "com.diegonmarcos.clocktools.ui.ClockTags",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.Robolectric",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.android.controller.ServiceController"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "ringing()",
+        "ring()",
+        "card()",
+        "titles(n: Notification)",
+        "stored()",
+        "report()",
+        "afterCheck()",
+        "started()",
+        "class ClockRing2036bTest",
+        "class name"
+      ]
+    },
+    {
       "path": "ac_cloud-tasks/app/src/test/java/com/diegonmarcos/cloudagenda/ClockWorld2034Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -591274,6 +592298,7 @@
         "mutate()",
         "session_start_rechecks()",
         "sha_gated()",
+        "pty_deadline_wired()",
         "refreshes_when_staged()",
         "no_storage_tree()"
       ],
@@ -591285,6 +592310,7 @@
         "mutate()",
         "session_start_rechecks()",
         "sha_gated()",
+        "pty_deadline_wired()",
         "refreshes_when_staged()",
         "no_storage_tree()"
       ]
