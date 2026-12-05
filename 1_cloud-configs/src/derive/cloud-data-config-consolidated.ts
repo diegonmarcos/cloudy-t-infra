@@ -19,7 +19,7 @@
 // Run: tsx cloud-data-config-consolidated.ts
 
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, lstatSync } from "fs";
-import { serviceUpstream } from "./service-upstream.js";
+import { meshUpstream, serviceUpstream } from "./service-upstream.js";
 import { resolve, join } from "path";
 
 import { scanBuildJsons, normalizeToContainers, CATEGORY_PREFIX, type BuildJsonEntry, type ContainerSpec } from "./parsers/build-json.js";
@@ -404,8 +404,9 @@ function main() {
     const primaryContainer = Object.values(containers).find(c => c.port === entry.port) ?? Object.values(containers)[0];
     // #1686: a container served from Cloud Run declares cloud_run_bridge.host (the gcp-idtoken-bridge
     // listener, same port as before): Caddy and probes then dial the bridge instead of the oci-apps box.
-    // #2051 host and port rules in service-upstream.ts (mesh_port: a TLS service's plain mesh listener for the hub vhost).
+    // #2051 host and port rules in service-upstream.ts; mesh_upstream (mesh_port) is for the hub mesh vhost only.
     const computedUpstream = serviceUpstream(entry.port, primaryContainer as any, vmWgIp);
+    const computedMeshUpstream = meshUpstream(primaryContainer as any, vmWgIp);
 
     // Derive container names from containers spec
     const containerNames = Object.values(containers).map(c => c.container_name);
@@ -438,6 +439,7 @@ function main() {
       ...(entry.port != null ? { port: entry.port } : {}),
       ...(entry.dns ? { dns: entry.dns } : {}),
       ...(computedUpstream ? { upstream: computedUpstream } : {}),
+      ...(computedMeshUpstream ? { mesh_upstream: computedMeshUpstream } : {}),
       // Containers (new schema)
       containers,
       container_names: containerNames.length > 0 ? containerNames : compose.containers,

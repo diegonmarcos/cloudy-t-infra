@@ -943,7 +943,8 @@ function deriveCaddy(c: any): DerivedFile[] {
     const ctsArr = Object.values(svc.containers ?? {}) as any[];
     if (ctsArr.length > 0 && ctsArr.every(c => c.public === false)) continue;
     const vm = vms[svc.vm];
-    let upstream: string = svc.upstream;
+    // #2051 the hub mesh vhost dials the container's plain mesh listener when it declares one (mesh_port); public vhosts keep svc.upstream
+    let upstream: string = svc.mesh_upstream ?? svc.upstream;
     if (vm?.wg_ip && upstream.startsWith(`${vm.wg_ip}:`)) {
       const newIp = resolveVmIpForCaddy(vm);
       upstream = upstream.replace(`${vm.wg_ip}:`, `${newIp}:`);
