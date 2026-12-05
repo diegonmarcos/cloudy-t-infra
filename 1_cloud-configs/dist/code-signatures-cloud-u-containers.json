@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2853,
+    "files": 2854,
     "by_lang": {
       "sh": 229,
       "js": 133,
       "nix": 230,
       "py": 538,
-      "ts": 1344,
+      "ts": 1345,
       "rust": 379
     },
     "by_role": {
@@ -21,7 +21,7 @@
       "file": 367,
       "nix-module": 20,
       "python": 519,
-      "module": 842,
+      "module": 843,
       "script": 10,
       "flake": 106,
       "entrypoint": 73,
@@ -3459,11 +3459,21 @@
         "scan",
         "get",
         "call",
+        "meshUrls",
+        "setMeshHttp",
+        "meshOrigin",
+        "parseMeshUrls",
+        "meshRoute",
+        "rosterFromLogsIndex",
+        "meshFetch",
         "PHONES",
         "PORT_DEVCONTROL",
         "PORT_FIRST",
         "PORT_LAST",
-        "App"
+        "App",
+        "MESH_PORT",
+        "MeshReq",
+        "HttpLike"
       ],
       "imports": [
         "node:child_process",
@@ -3485,7 +3495,16 @@
         "get(\n  port: number,\n  path: string,\n  query: Record<string, string> = {},\n  timeoutSec = 20,\n)",
         "call(\n  a: App,\n  path: string,\n  query: Record<string, string> = {},\n  timeoutSec = 20,\n)",
         "qs(query: Record<string, string>)",
-        "fetchUrl(url: string, timeoutSec: number)"
+        "meshUrls()",
+        "setMeshHttp(h: HttpLike)",
+        "viaMesh(url: string, timeoutSec: number, errors: string[])",
+        "fetchUrl(url: string, timeoutSec: number)",
+        "fetchUrlSsh(url: string, timeoutSec: number)",
+        "meshOrigin(raw: string)",
+        "parseMeshUrls(raw: string | undefined)",
+        "meshRoute(loopbackUrl: string, timeoutSec = 30)",
+        "rosterFromLogsIndex(body: string)",
+        "meshFetch(origin: string, req: MeshReq, token: string, http: HttpLike, timeoutSec: number)"
       ]
     },
     {
@@ -6609,6 +6628,7 @@
         "PATH",
         "CLOUDSDK_CONFIG",
         "SUPERAPP_PHONES",
+        "SUPERAPP_MESH_URLS",
         "volumes",
         "healthcheck",
         "test",
@@ -8829,7 +8849,8 @@
         "node:assert",
         "node:child_process",
         "../../lib-mcp/src/device.js",
-        "../../lib-mcp/src/tools.js"
+        "../../lib-mcp/src/tools.js",
+        "../../lib-mcp/src/mesh.js"
       ],
       "symbols": []
     },
@@ -8865,6 +8886,8 @@
         "scan",
         "get",
         "call",
+        "meshUrls",
+        "setMeshHttp",
         "PHONES",
         "PORT_DEVCONTROL",
         "PORT_FIRST",
@@ -8873,7 +8896,8 @@
       ],
       "imports": [
         "node:child_process",
-        "node:async_hooks"
+        "node:async_hooks",
+        "./mesh.js"
       ],
       "symbols": [
         "phoneAlias(q: string)",
@@ -8891,7 +8915,11 @@
         "get(\n  port: number,\n  path: string,\n  query: Record<string, string> = {},\n  timeoutSec = 20,\n)",
         "call(\n  a: App,\n  path: string,\n  query: Record<string, string> = {},\n  timeoutSec = 20,\n)",
         "qs(query: Record<string, string>)",
-        "fetchUrl(url: string, timeoutSec: number)"
+        "meshUrls()",
+        "setMeshHttp(h: HttpLike)",
+        "viaMesh(url: string, timeoutSec: number, errors: string[])",
+        "fetchUrl(url: string, timeoutSec: number)",
+        "fetchUrlSsh(url: string, timeoutSec: number)"
       ]
     },
     {
@@ -8924,6 +8952,29 @@
         "registerGrouped(server: McpServer, reg: ToolRegistry)",
         "registerLegacy(server: McpServer, reg: ToolRegistry)",
         "class ToolRegistry"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-superapp-mcp/src/code/lib-mcp/src/mesh.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "meshOrigin",
+        "parseMeshUrls",
+        "meshRoute",
+        "rosterFromLogsIndex",
+        "meshFetch",
+        "MESH_PORT",
+        "MeshReq",
+        "HttpLike"
+      ],
+      "imports": [],
+      "symbols": [
+        "meshOrigin(raw: string)",
+        "parseMeshUrls(raw: string | undefined)",
+        "meshRoute(loopbackUrl: string, timeoutSec = 30)",
+        "rosterFromLogsIndex(body: string)",
+        "meshFetch(origin: string, req: MeshReq, token: string, http: HttpLike, timeoutSec: number)"
       ]
     },
     {
@@ -9219,7 +9270,8 @@
         "environment",
         "PORT",
         "MCP_HTTP_HOST",
-        "SUPERAPP_PHONES"
+        "SUPERAPP_PHONES",
+        "SUPERAPP_MESH_URLS"
       ]
     },
     {
