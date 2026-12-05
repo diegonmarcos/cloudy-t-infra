@@ -185,6 +185,18 @@ lib.mkIf enabled {
     # default route, which must come from RA, tells you the VM can actually
     # answer off-subnet traffic like a WireGuard handshake from a v6-only WiFi.
     # Reporting them together would let a half-working state read as success.
+    # #2052 the drop-in was unchanged since 2026-08 and the address was gone from the interface
+    # (networkd held it in 10-netplan-ens3.network, ens3 did not): the unchanged-skip above meant no
+    # deploy ever put it back, so the hub had no public IPv6, vpn's AAAA answered nothing and the
+    # v6 masquerade for the meshes had no source address. Re-assert it, additively: "addr replace"
+    # of the one terraform-assigned /128 adds or refreshes that address only and touches no route
+    # (the default route keeps coming from RA), so it cannot cut the hub off.
+    if ! ${pkgs.iproute2}/bin/ip -6 addr show dev "$IFACE" scope global 2>/dev/null | ${pkgs.gnugrep}/bin/grep -qF "${analyticsIpv6}/"; then
+      $SUDO ${pkgs.iproute2}/bin/ip -6 addr replace ${analyticsIpv6Cidr} dev "$IFACE" 2>&1 || true
+      echo "[ipv6-guest] ${analyticsIpv6Cidr} was missing on $IFACE — re-asserted"
+      V6=$(${pkgs.iproute2}/bin/ip -6 addr show dev "$IFACE" scope global 2>/dev/null \
+           | ${pkgs.gawk}/bin/awk '/inet6/ {print $2; exit}')
+    fi
     if [ -n "$V6" ]; then
       echo "[ipv6-guest] address OK — $IFACE has global IPv6 $V6"
     else
