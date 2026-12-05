@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25581,
+    "files": 25585,
     "by_lang": {
-      "sh": 950,
+      "sh": 951,
       "js": 602,
       "py": 310,
-      "kotlin": 14470,
+      "kotlin": 14473,
       "ts": 8382,
       "java": 662,
       "nix": 37,
@@ -20,12 +20,12 @@
     "by_role": {
       "hook": 166,
       "file": 2271,
-      "shell": 770,
+      "shell": 771,
       "script": 385,
       "python": 120,
       "module": 6480,
       "java": 661,
-      "kotlin": 14467,
+      "kotlin": 14470,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -20603,6 +20603,7 @@
         "step(nowMs: ()",
         "probeOne(s: Spec, route: Route, c: Ctx, io: C3MeshProbe.Io, timeoutMs: Int, nowMs: ()",
         "row(ok: Boolean?, path: String, detail: String)",
+        "endpointTcp443(host: String, c: Ctx, io: C3MeshProbe.Io, timeoutMs: Int, nowMs: ()",
         "hostPort(s: Spec)",
         "limitOf(s: Spec, timeoutMs: Int)",
         "daemons(prefix: String)",
@@ -20618,7 +20619,8 @@
         "class Spec",
         "class Route",
         "class Row",
-        "class Ctx"
+        "class Ctx",
+        "class EndpointReach"
       ]
     },
     {
@@ -34757,6 +34759,39 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/network/mesh/MeshPeerEndpoint2052Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MeshPeerEndpoint2052Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "com.diegonmarcos.superapp.fleetxray.mesh.C3MeshProbe",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "java.util.concurrent.CopyOnWriteArrayList"
+      ],
+      "symbols": [
+        "query(server: String, name: String, timeoutMs: Int, padTo: Int)",
+        "systemResolve(name: String)",
+        "tcp(host: String, port: Int, timeoutMs: Int)",
+        "tcpFrom(host: String, port: Int, timeoutMs: Int, via: String)",
+        "https(url: String, timeoutMs: Int)",
+        "httpsVia(url: String, timeoutMs: Int, via: String)",
+        "ctx(health: Health)",
+        "probe(io: Io, health: Health = Health.FRESH)",
+        "class MeshPeerEndpoint2052Test",
+        "class Io"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/network/mesh/MeshProber1900Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -34800,6 +34835,31 @@
         "class ScriptIo",
         "class FakeReach",
         "class RecBinder"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/network/mesh/MeshProber2051Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MeshProber2051Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "priv(d: MeshDecl.Decl = decl)",
+        "meshDirectNamesAreNeverProbedOn443()",
+        "mailAndC3InfraApiUseTheirServedPorts()",
+        "noRowIsLost()",
+        "aHostWithoutADeclaredUrlKeepsTheHttpsDefault()",
+        "class MeshProber2051Test"
       ]
     },
     {
@@ -41002,6 +41062,24 @@
         "ok()",
         "bad()",
         "check()"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/test/test-peer-endpoint-2052.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ok()",
+        "bad()",
+        "check()",
+        "mut()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "bad()",
+        "check()",
+        "mut()"
       ]
     },
     {
@@ -65907,7 +65985,7 @@
         "encode(list: List<RingReport>)",
         "decode(s: String?)",
         "put(list: List<RingReport>, r: RingReport)",
-        "open(list: List<RingReport>, key: String)",
+        "open(list: List<RingReport>, key: String, since: Long? = null)",
         "startDirectly(r: RingReport, inFront: Boolean)",
         "volumeDownKey(d: ClockData)",
         "isVolumeDown(before: Int, after: Int)",
@@ -66410,10 +66488,11 @@
         "all(ctx: Context)",
         "last(ctx: Context)",
         "write(ctx: Context, r: RingReport)",
-        "update(ctx: Context, key: String, f: (RingReport)",
+        "update(ctx: Context, key: String, since: Long? = sinceOf(ctx, key)",
+        "sinceOf(ctx: Context, key: String)",
         "begin(ctx: Context, ring: Ring, fullScreenAttached: Boolean)",
         "posted(ctx: Context, key: String)",
-        "check(ctx: Context, key: String)",
+        "check(ctx: Context, key: String, since: Long? = sinceOf(ctx, key)",
         "tried(ctx: Context, key: String)",
         "launched(ctx: Context, d: ClockData)",
         "stopped(ctx: Context, key: String, by: String)",
@@ -66441,7 +66520,6 @@
         "android.content.pm.ServiceInfo",
         "android.media.AudioManager",
         "android.media.MediaPlayer",
-        "android.media.VolumeProvider",
         "android.media.session.MediaSession",
         "android.media.session.PlaybackState",
         "android.media.RingtoneManager",
@@ -66466,7 +66544,6 @@
         "refresh()",
         "reportRing(ring: Ring, fullScreenAttached: Boolean)",
         "volumeOn()",
-        "onAdjustVolume(direction: Int)",
         "onReceive(c: Context, i: Intent)",
         "volumeOff()",
         "volumeKey(direction: Int)",
@@ -327592,6 +327669,29 @@
         "getVacationResponse_nullAndNoCallWhenCapabilityAbsent()",
         "setVacationResponse_sendsFieldsAndSucceeds()",
         "setVacationResponse_throwsOnNotUpdated()"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/jmap/src/test/kotlin/app/sterna/core/jmap/JmapSessionMeshTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "JmapSessionMeshTest"
+      ],
+      "imports": [
+        "app.sterna.core.jmap.model.JmapSession",
+        "okhttp3.HttpUrl.Companion.toHttpUrl",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertSame",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "aMeshServedSessionMovesEveryAdvertisedUrlOntoTheMeshOrigin()",
+        "aPubliclyServedSessionIsUntouched()",
+        "aLookalikeHostIsNotTheMesh()",
+        "urlsAlreadyOnTheMeshOriginStay()",
+        "theDefaultPortIsNotSpelled()",
+        "class JmapSessionMeshTest"
       ]
     },
     {
