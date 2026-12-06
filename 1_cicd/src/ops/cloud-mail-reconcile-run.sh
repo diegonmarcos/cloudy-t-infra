@@ -49,10 +49,21 @@ EOF
 
 if [ "$MODE" = run ]; then
   echo "═══ Starting $DAG on oci-apps (MAX_REPAIR and the presence re-check apply as declared) ═══"
+  # Detached (#2057): a long-held ssh session was reset mid-run on 2026-12-06 (run 47641435954), and a
+  # DAG tied to that session's `docker exec` dies with it. Start it inside the container, detached, then
+  # poll its status over short ssh calls until it leaves the running state (bounded at ~50 min).
   # shellcheck disable=SC2086
-  if ! ssh $SSH_OPTS oci-apps "timeout 3000 docker exec dagu dagu start $DAG" 2>&1 | tail -40; then
-    echo "::warning::dagu start returned non-zero; the report below shows what ran"
-  fi
+  ssh $SSH_OPTS oci-apps "docker exec -d dagu dagu start $DAG" || { echo "::error::could not start $DAG"; exit 1; }
+  sleep 20
+  for _ in $(seq 1 100); do
+    # shellcheck disable=SC2086
+    st=$(ssh $SSH_OPTS oci-apps "docker exec dagu dagu status $DAG 2>&1 | grep -E '^Result:|Status:|\\[running\\]|\\[(failed|finished|succeeded|success)\\]' | tail -3" 2>/dev/null || echo "status-unreachable")
+    echo "[$(date -u +%H:%M:%SZ)] $(printf '%s' "$st" | tr '\n' ' ')"
+    # A run still in progress may print "Result: Running"; only a final result ends the wait. If a
+    # run was already in progress, dagu refuses the second start and this waits for that one.
+    case "$st" in *Result:*[Rr]unning*|*Result:*[Qq]ueued*) ;; *Result:*) break ;; esac
+    sleep 30
+  done
 fi
 
 echo "═══ $DAG report ($MODE) ═══"
