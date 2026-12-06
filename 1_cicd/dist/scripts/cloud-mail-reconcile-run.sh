@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/ops/cloud-mail-reconcile-run.sh
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+# ── Dispatchable trigger for the declared mail repair: the health_mail-reconcile Dagu DAG (#2057) ──
+#
+# Gmail is the durable primary. Mail that reached Gmail but not maddy/Stalwart (a Worker leg or an
+# edge outage, e.g. the 2026-12-06 hub caddy stall) is repaired by the health_mail-reconcile DAG
+# on oci-apps (cloud-u-containers infra-obs_dagu/src/dags/health_mail-reconcile.yaml): it diffs
+# Gmail against maddy and Stalwart by Message-ID, re-fetches the missing raw MIME from Gmail and
+# re-injects it into maddy over SMTP (maddy dual-writes to Stalwart), capped by MAX_REPAIR and
+# idempotent (presence is re-checked first; an ambiguous send is never retried in-run). It runs
+# every 3 h. This script lets CI run it on demand, over the mesh, the way Health Mail Full runs.
+#
+# MODE=status  read-only: the DAG's current status and the tail of its latest run's step logs
+#              (how many messages it found missing, and whether it repaired them).
+# MODE=run     start the DAG now (same declared steps, same cap), then print the same report.
+#
+# Nothing here reads or prints a secret; the DAG uses the credentials it already has on oci-apps.
+set -euo pipefail
+MODE="${MODE:-status}"
+DAG="health_mail-reconcile"
+SSH_OPTS="${SSH_OPTS:--o BatchMode=yes -o ConnectTimeout=20}"
+
+case "$MODE" in
+  status|run) ;;
+  *) echo "::error::MODE must be status or run, got '$MODE'"; exit 2 ;;
+esac
+
+report() {
+  # shellcheck disable=SC2086
+  ssh $SSH_OPTS oci-apps bash -s -- "$DAG" <<'EOF'
+set -u
+dag="$1"
+echo "── dagu status $dag ──"
+docker exec dagu dagu status "$dag" 2>&1 | tail -20 || echo "(status unavailable)"
+echo "── latest run, step logs (tail) ──"
+latest=$(docker exec dagu sh -c "ls -1dt /var/lib/dagu/data/logs/*/$dag* /var/lib/dagu/logs/*/$dag* /var/lib/dagu/data/logs/$dag* 2>/dev/null | head -1")
+if [ -z "$latest" ]; then
+  latest=$(docker exec dagu sh -c "find /var/lib/dagu -maxdepth 5 -type d -name '$dag*' 2>/dev/null | head -1")
+fi
+if [ -z "$latest" ]; then echo "(no run log directory found for $dag)"; exit 0; fi
+echo "log dir: $latest"
+docker exec dagu sh -c "find '$latest' -type f -name '*.log' 2>/dev/null | xargs -r ls -1t 2>/dev/null | head -6" | while read -r f; do
+  echo "── $f ──"
+  docker exec dagu sh -c "tail -25 '$f'" 2>/dev/null
+done
+EOF
+}
+
+if [ "$MODE" = run ]; then
+  echo "═══ Starting $DAG on oci-apps (MAX_REPAIR and the presence re-check apply as declared) ═══"
+  # shellcheck disable=SC2086
+  if ! ssh $SSH_OPTS oci-apps "timeout 3000 docker exec dagu dagu start $DAG" 2>&1 | tail -40; then
+    echo "::warning::dagu start returned non-zero; the report below shows what ran"
+  fi
+fi
+
+echo "═══ $DAG report ($MODE) ═══"
+report

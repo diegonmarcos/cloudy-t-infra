@@ -1,0 +1,66 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/cicd/mail_reconcile_run.yml
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+# Dispatchable trigger for the declared mail repair (#2057): the health_mail-reconcile Dagu DAG on
+# oci-apps diffs Gmail against maddy and Stalwart by Message-ID and re-injects the missing mail into
+# maddy (which dual-writes to Stalwart), capped by MAX_REPAIR and idempotent. It also runs every 3 h
+# on its own; this runs it on demand after an outage.
+#   mode=status (default): read-only, the DAG's status and its latest run's step logs.
+#   mode=run: start the DAG now, then the same report.
+# Script: 1_cicd/src/ops/cloud-mail-reconcile-run.sh. Then rerun Health Mail Full to verify.
+name: Mail reconcile run
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "status (read-only) | run (start the repair DAG now)"
+        required: true
+        default: status
+        type: choice
+        options: [status, run]
+
+# Same fleet-wide WG lock as Health Mail Full: one runner on the mesh at a time.
+concurrency:
+  group: ship-wg-runner
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  reconcile:
+    name: Mail reconcile (${{ inputs.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/init-submodules
+        with:
+          include: I_cloud
+      - name: Install runtime deps (wireguard-tools, jq)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+      - name: WireGuard up
+        env:
+          CLOUD_CONFIG_JSON: ${{ github.workspace }}/1_cloud-configs/dist/_cloud-data-consolidated.json
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-setup-wireguard.sh
+      - name: Setup SSH config
+        env:
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-ssh-config.sh
+      - name: Run
+        env:
+          MODE: ${{ inputs.mode }}
+        run: bash 1_cicd/src/ops/cloud-mail-reconcile-run.sh
