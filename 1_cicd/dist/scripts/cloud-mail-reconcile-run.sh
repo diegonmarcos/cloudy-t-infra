@@ -45,13 +45,15 @@ dag="$1"
 echo "── dagu status $dag ──"
 docker exec dagu dagu status "$dag" 2>&1 | tail -20 || echo "(status unavailable)"
 echo "── latest run, step logs (tail) ──"
-latest=$(docker exec dagu sh -c "ls -1dt /var/lib/dagu/data/logs/*/$dag* /var/lib/dagu/logs/*/$dag* /var/lib/dagu/data/logs/$dag* 2>/dev/null | head -1")
+# Dagu keeps run logs under the dagu user's XDG data dir (seen 2026-12-06:
+# /root/.local/share/dagu/logs/<dag>/dag-run_<ts>_<id>/run_<ts>_<id>/<step>.<ts>.out).
+latest=$(docker exec dagu sh -c "ls -1dt /root/.local/share/dagu/logs/$dag/dag-run_*/run_* /var/lib/dagu/data/logs/$dag/dag-run_*/run_* 2>/dev/null | head -1")
 if [ -z "$latest" ]; then
-  latest=$(docker exec dagu sh -c "find /var/lib/dagu -maxdepth 5 -type d -name '$dag*' 2>/dev/null | head -1")
+  latest=$(docker exec dagu sh -c "find /root/.local/share/dagu /var/lib/dagu -maxdepth 6 -type d -name 'run_*' -path '*$dag*' 2>/dev/null | sort | tail -1")
 fi
 if [ -z "$latest" ]; then echo "(no run log directory found for $dag)"; exit 0; fi
 echo "log dir: $latest"
-docker exec dagu sh -c "find '$latest' -type f -name '*.log' 2>/dev/null | xargs -r ls -1t 2>/dev/null | head -6" | while read -r f; do
+docker exec dagu sh -c "find '$latest' -type f \\( -name '*.out' -o -name '*.err' -o -name '*.log' \\) 2>/dev/null | xargs -r ls -1t 2>/dev/null | head -6" | while read -r f; do
   echo "── $f ──"
   docker exec dagu sh -c "tail -25 '$f'" 2>/dev/null
 done
