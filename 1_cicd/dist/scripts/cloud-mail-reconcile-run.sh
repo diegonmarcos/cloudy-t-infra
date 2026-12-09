@@ -25,6 +25,7 @@
 # MODE=status  read-only: the DAG's current status and the tail of its latest run's step logs
 #              (how many messages it found missing, and whether it repaired them).
 # MODE=run     start the DAG now (same declared steps, same cap), then print the same report.
+#              MAX_REPAIR_RUN=N raises the cap for this one run only (after a known, fixed outage).
 #
 # Nothing here reads or prints a secret; the DAG uses the credentials it already has on oci-apps.
 set -euo pipefail
@@ -35,6 +36,13 @@ SSH_OPTS="${SSH_OPTS:--o BatchMode=yes -o ConnectTimeout=20}"
 case "$MODE" in
   status|run) ;;
   *) echo "::error::MODE must be status or run, got '$MODE'"; exit 2 ;;
+esac
+# #2057: optional one-run cap override (the DAG's MAX_REPAIR_RUN param); integer only.
+MAX_REPAIR_RUN="${MAX_REPAIR_RUN:-}"
+case "$MAX_REPAIR_RUN" in
+  '') START_ARGS="" ;;
+  *[!0-9]*) echo "::error::max_repair must be a whole number, got '$MAX_REPAIR_RUN'"; exit 2 ;;
+  *) START_ARGS=" -- MAX_REPAIR_RUN=$MAX_REPAIR_RUN"; echo "repair cap for this run: $MAX_REPAIR_RUN" ;;
 esac
 
 report() {
@@ -66,7 +74,7 @@ if [ "$MODE" = run ]; then
   # DAG tied to that session's `docker exec` dies with it. Start it inside the container, detached, then
   # poll its status over short ssh calls until it leaves the running state (bounded at ~50 min).
   # shellcheck disable=SC2086
-  ssh $SSH_OPTS oci-apps "docker exec -d dagu dagu start $DAG" || { echo "::error::could not start $DAG"; exit 1; }
+  ssh $SSH_OPTS oci-apps "docker exec -d dagu dagu start $DAG$START_ARGS" || { echo "::error::could not start $DAG"; exit 1; }
   sleep 20
   for _ in $(seq 1 100); do
     # shellcheck disable=SC2086

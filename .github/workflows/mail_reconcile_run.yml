@@ -28,6 +28,11 @@ on:
         default: status
         type: choice
         options: [status, run]
+      max_repair:
+        description: "run only: raise the DAG's repair cap for this one run (empty = the declared 200). Use after a known, fixed outage."
+        required: false
+        default: ""
+        type: string
 
 # Same fleet-wide WG lock as Health Mail Full: one runner on the mesh at a time.
 concurrency:
@@ -63,4 +68,5 @@ jobs:
       - name: Run
         env:
           MODE: ${{ inputs.mode }}
+          MAX_REPAIR_RUN: ${{ inputs.max_repair }}
         run: bash 1_cicd/src/ops/cloud-mail-reconcile-run.sh
