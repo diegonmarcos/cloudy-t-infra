@@ -8085,7 +8085,9 @@
             "poll_max_wait_s": 50,
             "allowed_from": "6431508617",
             "health_window_s": 600,
-            "check_interval_s": 60
+            "check_interval_s": 60,
+            "read_rate_per_min": 240,
+            "read_max_waiters": 16
           }
         }
       },
@@ -8113,6 +8115,7 @@
           "wg_only": true,
           "auth": "none",
           "_auth_doc": "auth none: the app gates every call itself with its own bearer (C3BOT_RELAY_TOKEN, 401 without it; /health is open). The fleet forward_auth would reject this token and buffer SSE; the route stays WG-only. streaming:true keeps SSE and WebSocket unbuffered.",
+          "_public_doc": "#2065: the public route is c3-pvt.diegonmarcos.com/c3bot-relay/* behind the shared edge gate (fleet bearer in Authorization, checked by introspect at the front edge and the hub). The relay then checks its own credential: the read-and-claim-only C3BOT_RELAY_READ_TOKEN in X-Relay-Authorization (the edge strips X-Fleet-Authorization at the front edge, so the relay token travels in its own header). Long-poll (/poll?wait<=50) passes both Caddy hops unbuffered. Mesh first (http://10.0.0.6:3119), public bearer fallback (rules/addressing.md).",
           "domain": "mcp.diegonmarcos.com"
         }
       },
@@ -8148,7 +8151,7 @@
         "type": "rest",
         "base_path": "/c3bot-relay",
         "display_name": "c3bot Telegram relay",
-        "description": "Telegram <-> c3 relay: WS /ws, SSE /events, long-poll /poll, POST /send.",
+        "description": "Telegram <-> c3 relay: WS /ws, SSE /events, long-poll /poll, POST /send. #2065: a read-and-claim-only token (C3BOT_RELAY_READ_TOKEN, header only) may use /poll, /events, /claim, /release; rate-limited and logged.",
         "auth": "bearer"
       }
     },
