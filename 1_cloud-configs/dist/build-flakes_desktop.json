@@ -7933,7 +7933,8 @@
         }
       },
       "declared_ports": {
-        "app": 3119
+        "app": 3119,
+        "standby": 3139
       },
       "health": {
         "path": "/health"
@@ -7955,6 +7956,11 @@
           "cwd": "src/code"
         }
       },
+      "standby": {
+        "enabled": true,
+        "host_port": 3139,
+        "_doc": "#1873 2026-12-09: the Go port (infra-ops_c3bot-relay-go, stage live) serves 10.0.0.6:3119 with this service's secrets and state volume. This Node relay stays declared and running as the rollback, in standby: it listens on 10.0.0.6:3139 instead, with the Bot A token blanked (failover degraded: no setWebhook, deleteWebhook, getUpdates or sendMessage, so Telegram has one consumer only) and no state file (it never writes the shared c3bot-relay/state.json the Go relay owns). Its .secrets file in /opt/containers/c3bot-relay stays the single on-disk copy both read. Rollback: remove this block and follow _doc_cutover in infra-ops_c3bot-relay-go/build.json."
+      },
       "api": {
         "has_api": true,
         "has_web_ui": true,
@@ -7975,14 +7981,14 @@
       "description": "Go port of c3bot-relay (Telegram <-> c3 relay: WebSocket /ws, SSE /events, long-poll /poll, POST /send, /claim lease, webhook + getUpdates failover), shadow stage: runs next to the Node container on its own port, own container and own state, with ephemeral secrets and no Telegram access, outside every request path (ticket #1873)",
       "enabled": true,
       "flake": "infra-ops_c3bot-relay-go",
-      "port": 3129,
+      "port": 3119,
       "dns": "c3bot-relay-go.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.6:3129",
+      "upstream": "10.0.0.6:3119",
       "containers": {
         "app": {
           "container_name": "c3bot-relay-go",
           "image": "ghcr.io/diegonmarcos/c3bot-relay-go:latest",
-          "port": 3129,
+          "port": 3119,
           "port_env": "PORT",
           "public": false,
           "proxy": null,
@@ -7998,7 +8004,9 @@
             "buffer_size": 500,
             "max_clients": 32,
             "poll_max_wait_s": 50,
-            "allowed_from": "6431508617"
+            "allowed_from": "6431508617",
+            "health_window_s": 600,
+            "check_interval_s": 60
           }
         }
       },
@@ -8006,7 +8014,7 @@
         "c3bot-relay-go"
       ],
       "all_ports": [
-        "3129"
+        "3119"
       ],
       "all_dns": [],
       "compose": {
@@ -8018,7 +8026,8 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 3129
+        "app": 3119,
+        "shadow_was": 3129
       },
       "health": {
         "path": "/health"
@@ -8046,10 +8055,24 @@
           "cmd": "PARITY_REQUIRE=1 go test -count=1 -tags parity -v -run 'TestHandover' ./parity/",
           "cwd": "src/code",
           "_doc": "Cutover contract (#1873): a state file written by the Node relay, read by the Go port, must give the same replay, cursor, dedupe and next sequence number as a Node restart; the rollback direction (Go writes, Node reads) likewise. TestHandoverMutations requires four mutations (lost state file, dropped dedupe set, truncated ring, wrong allow-list) to be caught. See parity/handover_test.go."
+        },
+        "cutover-declarations": {
+          "cmd": "bash test-cutover-declarations.sh",
+          "cwd": "src",
+          "_doc": "#1873: Go stage live <=> Node standby; same app port; secrets and state volume point at the Node deploy; four mutations must be caught."
         }
       },
       "_doc_shadow": "Shadow stage (#1873). The live Node relay (container c3bot-relay, port 3119, its own vault secrets) is untouched. This container has NO env_file and mounts no secret: the shadow-ephemeral flag (env SHADOW_EPHEMERAL, value one) makes the process generate a random bearer and webhook value at start and ignore any bot credential, so it cannot read or acknowledge the live queue, cannot post to Telegram and cannot claim a lease on the live relay; nothing outside the process can call its API. It logs a periodic `shadow-selfcheck PASS|FAIL` of its own contract. State lives on a tmpfs (/state, uid 65532): the Ship's generated Dockerfile cannot pre-create a writable volume dir for the nonroot user, and the persistence logic is covered by the Go tests and the parity run.",
       "_doc_addressing": "No mesh name, no Caddy route and no client wiring on purpose during the shadow stage: only the container itself dials its bind address (10.0.0.6:3129, oci-apps WG IP), so it needs no Hickory row and no Caddy fallback-map entry. Switch-over (real secrets, mesh name, route) is a separate step after the shadow has run clean.",
+      "stage": "live",
+      "cutover": {
+        "secrets_env_file": "/opt/containers/c3bot-relay/.secrets",
+        "state_volume": "c3bot-relay_c3bot_relay_state",
+        "state_file": "/state/c3bot-relay/state.json",
+        "state_uid": "1000:1000",
+        "webhook_url": "https://c3-pub.diegonmarcos.com/c3bot-webhook"
+      },
+      "_doc_cutover": "#1873 2026-12-09: cut over. The Go relay owns 10.0.0.6:3119 (the port every client and the Caddy routes mcp.diegonmarcos.com/c3bot-relay and c3-pub /c3bot-webhook already dial; no route or DNS change), runs with the real secrets (env_file = the decrypted .secrets of the infra-ops_c3bot-relay deploy dir, the same vault entry; no second copy of the bot credential) and mounts the Node relay's state volume (c3bot-relay_c3bot_relay_state, file c3bot-relay/state.json, uid 1000 = the node user that owns it), so the event ring, cursor and dedupe keys carry over (handover-parity tester). stage=live turns SHADOW_EPHEMERAL off and the webhook/getUpdates failover tick on. The Node relay stays declared in infra-ops_c3bot-relay as the rollback, in standby (build.json standby block): host port 3139, Bot A token and state file blanked so it never talks to Telegram and never writes the shared state. Rollback: here set stage to shadow and ports.app back to ports.shadow_was (3129, ephemeral, tmpfs), and in infra-ops_c3bot-relay drop the standby block; ship infra-ops_c3bot-relay-go first (frees 3119), then infra-ops_c3bot-relay. The shared state file means no event, cursor or dedupe key is lost either way. Parity: per-service tests 48252208605 (unit, 95-line parity, Node tests).",
       "api": {
         "has_api": true,
         "has_web_ui": false,

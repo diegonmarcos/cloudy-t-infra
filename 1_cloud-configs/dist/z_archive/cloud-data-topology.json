@@ -4692,7 +4692,8 @@
         }
       },
       "declared_ports": {
-        "app": 3119
+        "app": 3119,
+        "standby": 3139
       },
       "health": {
         "path": "/health"
@@ -4709,14 +4710,14 @@
       "vm": "oci-A1-f_0",
       "folder": "infra-ops_c3bot-relay-go",
       "description": "Go port of c3bot-relay (Telegram <-> c3 relay: WebSocket /ws, SSE /events, long-poll /poll, POST /send, /claim lease, webhook + getUpdates failover), shadow stage: runs next to the Node container on its own port, own container and own state, with ephemeral secrets and no Telegram access, outside every request path (ticket #1873)",
-      "port": 3129,
+      "port": 3119,
       "dns": "c3bot-relay-go.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.6:3129",
+      "upstream": "10.0.0.6:3119",
       "containers": {
         "app": {
           "container_name": "c3bot-relay-go",
           "image": "ghcr.io/diegonmarcos/c3bot-relay-go:latest",
-          "port": 3129,
+          "port": 3119,
           "port_env": "PORT",
           "public": false,
           "proxy": null,
@@ -4732,7 +4733,9 @@
             "buffer_size": 500,
             "max_clients": 32,
             "poll_max_wait_s": 50,
-            "allowed_from": "6431508617"
+            "allowed_from": "6431508617",
+            "health_window_s": 600,
+            "check_interval_s": 60
           }
         }
       },
@@ -4740,7 +4743,7 @@
         "c3bot-relay-go"
       ],
       "all_ports": [
-        "3129"
+        "3119"
       ],
       "all_dns": [],
       "compose": {
@@ -4752,7 +4755,8 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 3129
+        "app": 3119,
+        "shadow_was": 3129
       },
       "health": {
         "path": "/health"
