@@ -304,14 +304,20 @@ fi
 # from the runner (connect timeout on oci-mail, scp closed mid-transfer on
 # oci-analytics, run 37152832299, #856) failed the whole VM's ship. Every
 # caller is idempotent and none pipes stdin, so a resend is safe.
+# The retry banners go to STDERR: callers capture the remote command's stdout
+# (FREE_KB=$(ssh_vm "df ...")), and log() prints to stdout, so a banner on
+# stdout became part of the captured value. Home-manager run 48262384974
+# (gcp-proxy, 2026-12-09): one dropped transport, then "FATAL: unparseable df
+# output" because FREE_KB held the retry banner plus the number.
+# Guard: 9_others/test/test_hm_ssh_retry_stdout.sh.
 _SSH_RETRY_ATTEMPTS="${SSH_RETRY_ATTEMPTS:-4}"
 _ssh_retry() {
     local _t=1 _rc
     while :; do
         "$@" && _rc=0 || _rc=$?
         [ "$_rc" -ne 255 ] && return "$_rc"
-        [ "$_t" -ge "$_SSH_RETRY_ATTEMPTS" ] && { log "ssh transport to ${DEPLOY_HOST} failed (255) after ${_t} attempts"; return 255; }
-        log "ssh transport to ${DEPLOY_HOST} dropped (255) — retry ${_t}/$((_SSH_RETRY_ATTEMPTS-1)) in $((10*_t))s"
+        [ "$_t" -ge "$_SSH_RETRY_ATTEMPTS" ] && { log "ssh transport to ${DEPLOY_HOST} failed (255) after ${_t} attempts" >&2; return 255; }
+        log "ssh transport to ${DEPLOY_HOST} dropped (255) — retry ${_t}/$((_SSH_RETRY_ATTEMPTS-1)) in $((10*_t))s" >&2
         sleep $((10*_t)); _t=$((_t+1))
     done
 }
