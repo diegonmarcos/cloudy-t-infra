@@ -69,5 +69,19 @@ jobs:
             got="$(gcloud compute instances describe "$n" --zone="$z" --project="$P" --format='value(machineType.basename())')"
             if [ "$got" = "$want" ]; then echo "OK  $n machine type $got"; else fail "$n live machine type $got, declared $want"; fi
           done
+          # #2066: no live Cloud Run env may carry a secret-looking name or value as a literal (Secret Manager refs
+          # only). Only service and variable NAMES are printed, never values.
+          REGION="$(jq -r .provider.region "$TFJ")"
+          gcloud run services list --project="$P" --region="$REGION" --format=json > "$RUNNER_TEMP/run.json"
+          LEAKS="$(jq -r '.[] | .metadata.name as $s | (.spec.template.spec.containers // [])[] | (.env // [])[]
+                  | select(has("value"))
+                  | select((.name | test("SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|PRIVATE|COOKIE|CREDENTIAL"; "i"))
+                           or (.value | test("GOCSPX-|AIza|ghp_|github_pat_|-----BEGIN")))
+                  | "\($s) \(.name)"' "$RUNNER_TEMP/run.json")"
+          rm -f "$RUNNER_TEMP/run.json"
+          if [ -n "$LEAKS" ]; then
+            printf '%s\n' "$LEAKS" | while read -r s v; do echo "::error::Cloud Run $s env $v is a plaintext secret (use a Secret Manager ref, #2066)"; done
+            BAD=$((BAD + 1))
+          else echo "OK  no plaintext secret env on Cloud Run"; fi
           [ "$BAD" -eq 0 ] || { echo "FAIL: $BAD live free-tier drift(s)"; exit 1; }
           echo "PASS: live project matches the declared removals and machine types"
