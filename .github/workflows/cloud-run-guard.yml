@@ -45,6 +45,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Registry assertions (each proven red)
         run: python3 c_vps/vps_gcloud/test/test-cloud-run.py
+      - name: Free-tier guard (#2063; min 0, throttled, bounded, free machine types, no GPU, 1 EUR budget; each proven red)
+        run: python3 c_vps/vps_gcloud/test/test-free-tier.py
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_wrapper: false

@@ -66,13 +66,51 @@
     "thresholds": [0.5, 0.9, 1.0]
   },
 
+  "_free_tier_doc": "#2063: the project must stay inside the GCP Always Free tier (owner order 2026-12-09). c_vps/vps_gcloud/test/test-free-tier.py fails CI on: Cloud Run min_instances > 0, cpu_throttling off, max_instances missing or above the cap, cpu/memory above the cap; a machine type outside free_machine_types (unless listed in free_tier.exceptions with a ticket); any gpu/accelerator; the 1 EUR budget missing; Vertex AI Data Access logs undeclared.",
+  "free_tier": {
+    "free_machine_types": ["e2-micro"],
+    "free_regions": ["us-central1", "us-west1", "us-east1"],
+    "cloud_run_max_instances_cap": 2,
+    "cloud_run_max_cpu": 2,
+    "cloud_run_max_memory_gib": 8,
+    "limits_per_month": {
+      "cloud_run_vcpu_seconds": 180000,
+      "cloud_run_gib_seconds": 360000,
+      "cloud_run_requests": 2000000,
+      "gcs_standard_gb_month": 5,
+      "artifact_registry_gb": 0.5,
+      "compute_egress_gb_north_america": 1,
+      "pd_standard_gb": 30
+    },
+    "exceptions": [
+      { "kind": "machine_type", "name": "gcp-proxy", "value": "e2-small", "ticket": "#1989", "note": "owner-approved resize 2026-11-30; #2063 presents the e2-micro / OCI-hub options, the owner decides" }
+    ]
+  },
+
+  "budget_free_tier": {
+    "_doc": "#2063 second budget (add-only; the 30 EUR budget above stays): alerts at 0.10, 0.50 and 1 EUR so any spend outside the free tier is seen within a day.",
+    "display_name": "GCP free tier 1 EUR",
+    "currency": "EUR",
+    "amount": 1,
+    "thresholds": [0.1, 0.5, 1.0]
+  },
+
+  "audit_logs": [
+    { "service": "aiplatform.googleapis.com", "log_types": ["DATA_READ", "DATA_WRITE"], "_doc": "#2063: Vertex AI calls (Veo 3, Gemini Image, Dec 7-8 2026, 10.59 EUR) were unattributable because Data Access logs were off; this records the caller principal of every prediction." }
+  ],
+
   "_cloud_run_doc": "Cloud Run (serverless containers) fleet registry. One entry per service: runtime, image, env, secret NAMES (Secret Manager; never values), GCS volumes, route, state (live-unmanaged | declared). main.tf creates only managed=true entries; the cloud-c3 Infra page Serverless Cont reads this list.",
 
   "cloud_run_registry": {
     "region": "us-central1",
     "repository_id": "ghcr",
     "upstream": "https://ghcr.io",
-    "description": "Remote repo proxying ghcr.io so Cloud Run can pull the fleet's GHCR images (amd64 manifests only)"
+    "description": "Remote repo proxying ghcr.io so Cloud Run can pull the fleet's GHCR images (amd64 manifests only)",
+    "cleanup": {
+      "_doc": "#2063 the repo is a pull-through cache of ghcr.io (every image is re-pullable upstream); 2.27 GB cached vs 0.5 GB free. Keep the 2 newest versions per package, delete cached versions older than 14 days.",
+      "keep_recent": 2,
+      "delete_older_than_days": 14
+    }
   },
 
   "cloud_run_secret_sources": {
@@ -172,7 +210,9 @@
         {
           "name": "finterm-data",
           "bucket": "diegonmarcos-infra-prod-finterm-data",
-          "mount_path": "/data"
+          "mount_path": "/data",
+          "soft_delete_retention_s": 0,
+          "_soft_delete_doc": "#2063: gcsfuse rewrites the whole 42 MB finterm.db about 200 times a day; with the 7-day default soft delete that kept 1484 old copies = 61.4 GiB (measured 2026-12-09) vs 5 GB free. Retention 0 stops new copies; copies already soft-deleted expire on their own schedule (nothing is purged by the apply)."
         }
       ],
       "persistence": "SQLite on a GCS volume with max_instances 1 (single writer). Cloud SQL is the later option if write contention or gcsfuse locking bites.",

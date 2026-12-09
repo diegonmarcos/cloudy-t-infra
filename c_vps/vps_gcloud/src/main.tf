@@ -217,6 +217,28 @@ resource "google_artifact_registry_repository" "ghcr_remote" {
       }
     }
   }
+  # #2063 free tier (0.5 GB): the cache keeps the newest versions, older cached versions are dropped (re-pullable from ghcr.io).
+  cleanup_policy_dry_run = false
+  dynamic "cleanup_policies" {
+    for_each = try(local.cloud_run_registry.cleanup, null) == null ? [] : [local.cloud_run_registry.cleanup]
+    content {
+      id     = "keep-recent"
+      action = "KEEP"
+      most_recent_versions {
+        keep_count = cleanup_policies.value.keep_recent
+      }
+    }
+  }
+  dynamic "cleanup_policies" {
+    for_each = try(local.cloud_run_registry.cleanup, null) == null ? [] : [local.cloud_run_registry.cleanup]
+    content {
+      id     = "delete-old"
+      action = "DELETE"
+      condition {
+        older_than = "${cleanup_policies.value.delete_older_than_days * 86400}s"
+      }
+    }
+  }
 }
 
 resource "google_storage_bucket" "cloud_run_volumes" {
@@ -225,6 +247,13 @@ resource "google_storage_bucket" "cloud_run_volumes" {
   location                    = upper(local.config.provider.region)
   uniform_bucket_level_access = true
   public_access_prevention    = "enforced"
+  # #2063: a volume may declare soft_delete_retention_s (0 = off) so gcsfuse rewrites do not pile up billed soft-deleted copies.
+  dynamic "soft_delete_policy" {
+    for_each = try(each.value.soft_delete_retention_s, null) == null ? [] : [each.value.soft_delete_retention_s]
+    content {
+      retention_duration_seconds = soft_delete_policy.value
+    }
+  }
   lifecycle {
     prevent_destroy = true
   }
@@ -394,6 +423,48 @@ resource "google_billing_budget" "main" {
     for_each = local.config.budget.thresholds
     content {
       threshold_percent = threshold_rules.value
+    }
+  }
+}
+
+# #2063 second budget, add-only: alerts from 0.10 EUR so spend outside the free tier is seen at once.
+resource "google_billing_budget" "free_tier" {
+  count           = try(local.config.budget_free_tier, null) == null ? 0 : 1
+  provider        = google-beta
+  billing_account = local.config.budget.billing_account
+  display_name    = local.config.budget_free_tier.display_name
+
+  budget_filter {
+    projects = ["projects/${local.config.provider.project_id}"]
+  }
+
+  amount {
+    specified_amount {
+      currency_code = local.config.budget_free_tier.currency
+      units         = tostring(local.config.budget_free_tier.amount)
+    }
+  }
+
+  dynamic "threshold_rules" {
+    for_each = local.config.budget_free_tier.thresholds
+    content {
+      threshold_percent = threshold_rules.value
+    }
+  }
+}
+
+# =============================================================================
+# Audit logs (#2063: Data Access logs so every Vertex AI caller is recorded)
+# =============================================================================
+
+resource "google_project_iam_audit_config" "svc" {
+  for_each = { for a in try(local.config.audit_logs, []) : a.service => a }
+  project  = local.config.provider.project_id
+  service  = each.key
+  dynamic "audit_log_config" {
+    for_each = each.value.log_types
+    content {
+      log_type = audit_log_config.value
     }
   }
 }
