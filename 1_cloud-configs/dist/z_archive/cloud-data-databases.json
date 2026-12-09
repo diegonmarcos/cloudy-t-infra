@@ -49,9 +49,9 @@
       "container_key": "app",
       "type": "redis",
       "enabled": true,
-      "vm": "gcp-E2-f_0",
-      "vm_alias": "gcp-proxy",
-      "wg_ip": "10.0.0.1",
+      "vm": "oci-A1-f_0",
+      "vm_alias": "oci-apps",
+      "wg_ip": "10.0.0.6",
       "image": "redis:8.10.2-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0",
       "port": 6379,
       "dns": "redis.mesh.diegonmarcos.com",
@@ -61,7 +61,7 @@
       ],
       "resources": null,
       "backup": true,
-      "connection": "redis://10.0.0.1:6379"
+      "connection": "redis://10.0.0.6:6379"
     },
     {
       "service": "dagu",
@@ -787,9 +787,9 @@
         "container_key": "app",
         "type": "redis",
         "enabled": true,
-        "vm": "gcp-E2-f_0",
-        "vm_alias": "gcp-proxy",
-        "wg_ip": "10.0.0.1",
+        "vm": "oci-A1-f_0",
+        "vm_alias": "oci-apps",
+        "wg_ip": "10.0.0.6",
         "image": "redis:8.10.2-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0",
         "port": 6379,
         "dns": "redis.mesh.diegonmarcos.com",
@@ -799,7 +799,7 @@
         ],
         "resources": null,
         "backup": true,
-        "connection": "redis://10.0.0.1:6379"
+        "connection": "redis://10.0.0.6:6379"
       },
       {
         "service": "authelia",
@@ -1134,6 +1134,26 @@
           ],
           "resources": null,
           "backup": true
+        },
+        {
+          "service": "redis",
+          "container": "redis",
+          "container_key": "app",
+          "type": "redis",
+          "enabled": true,
+          "vm": "oci-A1-f_0",
+          "vm_alias": "oci-apps",
+          "wg_ip": "10.0.0.6",
+          "image": "redis:8.10.2-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0",
+          "port": 6379,
+          "dns": "redis.mesh.diegonmarcos.com",
+          "healthcheck": "redis-cli -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG",
+          "volumes": [
+            "/data/redis:/data"
+          ],
+          "resources": null,
+          "backup": true,
+          "connection": "redis://10.0.0.6:6379"
         },
         {
           "service": "dagu",
@@ -1543,26 +1563,6 @@
       "wg_ip": "10.0.0.1",
       "user": "diego",
       "databases": [
-        {
-          "service": "redis",
-          "container": "redis",
-          "container_key": "app",
-          "type": "redis",
-          "enabled": true,
-          "vm": "gcp-E2-f_0",
-          "vm_alias": "gcp-proxy",
-          "wg_ip": "10.0.0.1",
-          "image": "redis:8.10.2-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0",
-          "port": 6379,
-          "dns": "redis.mesh.diegonmarcos.com",
-          "healthcheck": "redis-cli -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG",
-          "volumes": [
-            "/data/redis:/data"
-          ],
-          "resources": null,
-          "backup": true,
-          "connection": "redis://10.0.0.1:6379"
-        },
         {
           "service": "authelia",
           "container": "authelia",
