@@ -13,6 +13,9 @@
 #   4. the engine's deploying verbs (ship, redeploy, rollout, compose, up, deploy) are routed to the
 #      retire step before the main dispatch, and the build-only verbs are skipped
 #   5. ship-reconcile skips a service on a VM in its retired_hosts (expected absent, not drift)
+#   6. a MOVED service (deploy.host = new home, retired_hosts = old host): the old copy is retired, the new
+#      home is never listed, DEPLOY_HOST is unchanged afterwards, a stuck old copy fails the ship
+#   7. ship, redeploy and rollout call step_retire_moved_hosts only after step_cutover_gate
 # Each check is proven red by its own mutation of a copy of the scripts.
 # Usage: bash 9_others/test/test_retired_hosts.sh
 set -u
@@ -74,6 +77,18 @@ EOF
     step_retire_from_host 2>/dev/null; echo "r3=$?"; echo "left3=$(tr '\n' ' ' < "$W/state")"
     jq 'del(.deploy.retired_hosts)' "$W/build.json" > "$W/b2.json"; CONFIG="$W/b2.json"
     service_retired_on_host && echo m3=yes || echo m3=no
+    # 6. a MOVED service: new home oci-apps, old copy on gcp-proxy retired after the new one is up
+    jq '.deploy.host = "oci-apps"' "$W/build.json" > "$W/b3.json"; CONFIG="$W/b3.json"; DEPLOY_HOST=oci-apps
+    service_retired_on_host && echo m4=yes || echo m4=no
+    echo "others=$(retired_other_hosts | tr '\n' ' ')"
+    printf 'postlite-npm\npostlite-ntfy\ncaddy\n' > "$W/state"; printf 'postlite-npm\npostlite-ntfy\n' > "$W/project"; : > "$W/stuck"
+    rm -f "$DEPLOY_PATH/.retired"
+    step_retire_moved_hosts 2>/dev/null; echo "mv1=$?"; echo "home=$DEPLOY_HOST"
+    echo "left4=$(tr '\n' ' ' < "$W/state")"; [ -f "$DEPLOY_PATH/.retired" ] && echo marker2=yes || echo marker2=no
+    printf 'postlite-npm\ncaddy\n' > "$W/state"; : > "$W/project"; echo postlite-npm > "$W/stuck"
+    step_retire_moved_hosts 2>/dev/null; echo "mv2=$?"
+    jq '.deploy.retired_hosts = ["oci-apps"]' "$W/b3.json" > "$W/b4.json"; CONFIG="$W/b4.json"
+    echo "others2=$(retired_other_hosts | tr '\n' ' ')"
   )"
   want() { printf '%s\n' "$out" | grep -Fxq "$1" || { echo "  FAIL $2"; bad=$((bad+1)); }; }
   want m1=yes "1 listed host is retired"
@@ -86,6 +101,20 @@ EOF
   want r2=1   "3 a container that stays present fails the step"
   want r3=1   "3b a project with an undeclared container is refused"
   want "left3=postlite-npm postlite-ntfy postlite-authelia " "3b nothing is touched when refused"
+  want m4=no "6 the new home of a moved service is not retired"
+  want "others=gcp-proxy " "6 the old host of a moved service is listed for retirement"
+  want "others2=" "6 the deploy host itself is never listed for retirement"
+  want mv1=0 "6 the old copy is retired after a move"
+  want home=oci-apps "6 DEPLOY_HOST stays the new home after retiring the old copy"
+  want "left4=caddy " "6 every declared container is gone from the old host, others untouched"
+  want marker2=yes "6 .retired marker written on the old host"
+  want mv2=1 "6 an old copy that stays present fails the ship"
+  # 7. ship, redeploy and rollout retire the old copy only after the health + cutover gates
+  for verb in ship redeploy rollout; do
+    local A; A="$(awk -v v="    $verb)" 'index($0, v) == 1 {p=1} p {print} p && /;;[[:space:]]*(#.*)?$/ {exit}' "$EN")"
+    printf '%s\n' "$A" | tr '\n' ' ' | grep -Eq 'step_cutover_gate.*step_retire_moved_hosts' \
+      || { echo "  FAIL 7 $verb does not retire a moved service's old copy after its gates"; bad=$((bad+1)); }
+  done
   # 4. dispatch guard before the main case, deploying verbs routed, build-only verbs skipped
   local G; G="$(extract "$EN" '^if service_retired_on_host; then' '^case "\$\{1:-all\}" in')"
   printf '%s\n' "$G" | grep -Eq 'ship\|redeploy\|rollout\|compose\|up\|deploy\)' && printf '%s\n' "$G" | grep -q 'step_retire_from_host; exit' \
@@ -118,5 +147,11 @@ mut "leftover check dropped"        e 's/\[ -z "\$_rfh_left" \] ||/true ||/'
 mut "membership ignores the host"   e 's/index(\$h) != null/length >= 0/'
 mut "ship not routed"               e 's/ship|redeploy|rollout|compose|up|deploy)/redeploy|rollout|compose|up|deploy)/'
 mut "reconcile skip removed"        r 's/index(\$vm) != null/index("never") != null/'
+mut "moved: old copy never retired" e 's/^    _rmh_hosts="\$(retired_other_hosts)"$/    _rmh_hosts=""/'
+mut "moved: deploy host not excluded" e 's/| select(. != \$h)//'
+mut "moved: failure swallowed"      e 's/|| { log_error "\$SERVICE_NAME is up on \$DEPLOY_HOST but could not be retired from \$_rmh_h"; return 1; }/|| true/'
+mut "moved: ship arm skips it"      e '/^        CUTOVER_ARMED=""$/{n;/^        step_retire_moved_hosts$/d}'
+mut "moved: rollout skips it"       e 's/CUTOVER_ARMED=""; step_retire_moved_hosts ;;/CUTOVER_ARMED="" ;;/'
+
 [ "$weak" -eq 0 ] || { echo "FAIL: $weak mutation(s) not caught"; exit 1; }
 echo "PASS: retired_hosts behaves and every mutation turns the tester red"

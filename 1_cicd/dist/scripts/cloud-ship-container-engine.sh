@@ -757,6 +757,26 @@ step_retire_from_host() {
     log "retired from $DEPLOY_HOST: $(echo $_rfh_names) absent, .retired marker written"
 }
 
+# A MOVED service (#2063, hub services to oci-apps): deploy.host is the new home and deploy.retired_hosts
+# names the old one(s). After the new home is up and has passed step_health + step_cutover_gate, every
+# OTHER listed host is retired with the same step (compose down, data kept, .retired marker, absence
+# check), one subshell per host so DEPLOY_HOST stays the new home. A failure fails the ship: the old copy
+# would otherwise keep running beside the new one (and vm-images-pull-up.sh would resurrect it).
+retired_other_hosts() {
+    [ -f "$CONFIG" ] || return 0
+    jq -r --arg h "${DEPLOY_HOST:-}" '(.deploy.retired_hosts // [])[] | select(. != $h)' "$CONFIG" 2>/dev/null || true
+}
+
+step_retire_moved_hosts() {
+    _rmh_hosts="$(retired_other_hosts)"
+    [ -n "$_rmh_hosts" ] || return 0
+    for _rmh_h in $_rmh_hosts; do
+        log "═══ $SERVICE_NAME moved to $DEPLOY_HOST: retiring the old copy on $_rmh_h ═══"
+        ( DEPLOY_HOST="$_rmh_h"; step_retire_from_host ) \
+            || { log_error "$SERVICE_NAME is up on $DEPLOY_HOST but could not be retired from $_rmh_h"; return 1; }
+    done
+}
+
 # ── Main ─────────────────────────────────────────────────────────────
 echo "========================================"
 echo "  Build: $SERVICE_NAME"
@@ -918,6 +938,7 @@ case "${1:-all}" in
         # real bound port and passes the declared probe; otherwise the EXIT handler restores it.
         step_cutover_gate
         CUTOVER_ARMED=""
+        step_retire_moved_hosts
         ;;
     ship-build)
         # Build + push images, render configs/secrets — NO deploy.
@@ -962,8 +983,9 @@ case "${1:-all}" in
         DOCKER_IMAGE_CHANGED=1; export DOCKER_IMAGE_CHANGED
         step_build; step_secrets; rewrite_compose_image_refs
         CUTOVER_ARMED=1; step_deploy; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""
+        step_retire_moved_hosts
         ;;
-    rollout)  step_pull; rewrite_compose_image_refs; CUTOVER_ARMED=1; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED="" ;;   # image-only reconcile, no rebuild
+    rollout)  step_pull; rewrite_compose_image_refs; CUTOVER_ARMED=1; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""; step_retire_moved_hosts ;;   # image-only reconcile, no rebuild
     clean)    rm -rf "$DIST_DIR" "$SERVICE_DIR/.result" "$SERVICE_DIR/.result-docs" "$SERVICE_DIR/.dist-hash"; log "Cleaned" ;;
     clean-remote) step_clean_remote "${2:-}" ;;
     *)
