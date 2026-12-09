@@ -96,6 +96,13 @@
     "thresholds": [0.1, 0.5, 1.0]
   },
 
+  "_artifact_registry_repos_doc": "#2063 standard (non-remote) Artifact Registry repos adopted into state (import.sh) only to carry cleanup policies; prevent_destroy keeps terraform from ever deleting a repo. Free tier: 0.5 GB storage per billing account.",
+  "artifact_registry_repos": [
+    { "repository_id": "antigravity-repo", "region": "us-central1", "description": "Antigravity container repository",
+      "cleanup": { "keep_recent": 3, "delete_older_than_days": 14,
+        "_doc": "owner-approved 2026-12-09: 2.72 GB of agy image versions vs 0.5 GB free. KEEP the 3 newest versions (incl. the one agy:latest points to; KEEP overrides DELETE), DELETE versions older than 14 days." } }
+  ],
+
   "_absent_doc": "#2063 owner-approved removals (2026-12-09). Each entry is a live object that must not exist. phase=adopt: import.sh imports it into state (google_billing_budget.absent / google_project_iam_member.absent) and the apply leaves it unchanged. phase=deleted: it leaves the for_each, so the next ship-terraform apply destroys it. Entries stay as the record (add-only); an entry is never set back to adopt.",
   "absent": {
     "budgets": [

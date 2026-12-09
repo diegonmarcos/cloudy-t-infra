@@ -453,6 +453,41 @@ resource "google_billing_budget" "free_tier" {
   }
 }
 
+# #2063 standard Artifact Registry repos, adopted by import.sh only to carry cleanup policies (terraform.json
+# artifact_registry_repos). prevent_destroy: a repo and its images are never deleted by terraform.
+resource "google_artifact_registry_repository" "standard" {
+  for_each      = { for r in try(local.config.artifact_registry_repos, []) : r.repository_id => r }
+  location      = each.value.region
+  repository_id = each.key
+  format        = "DOCKER"
+  mode          = "STANDARD_REPOSITORY"
+  description   = each.value.description
+  cleanup_policy_dry_run = false
+  dynamic "cleanup_policies" {
+    for_each = try(each.value.cleanup, null) == null ? [] : [each.value.cleanup]
+    content {
+      id     = "keep-recent"
+      action = "KEEP"
+      most_recent_versions {
+        keep_count = cleanup_policies.value.keep_recent
+      }
+    }
+  }
+  dynamic "cleanup_policies" {
+    for_each = try(each.value.cleanup, null) == null ? [] : [each.value.cleanup]
+    content {
+      id     = "delete-old"
+      action = "DELETE"
+      condition {
+        older_than = "${cleanup_policies.value.delete_older_than_days * 86400}s"
+      }
+    }
+  }
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 # =============================================================================
 # Owner-approved removals (#2063, terraform.json .absent)
 # =============================================================================

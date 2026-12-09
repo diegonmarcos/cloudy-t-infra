@@ -107,6 +107,16 @@ def check(cfg, tf):
     if not os.path.isfile(LIVE):
         bad.append("live guard workflow %s missing" % os.path.relpath(LIVE))
 
+    repos = cfg.get("artifact_registry_repos", [])
+    if "antigravity-repo" not in {r.get("repository_id") for r in repos}:
+        bad.append("artifact_registry_repos: antigravity-repo cleanup policy undeclared (2.72 GB vs 0.5 GB free)")
+    for r in repos:
+        c = r.get("cleanup") or {}
+        if not (isinstance(c.get("keep_recent"), int) and c["keep_recent"] >= 1 and isinstance(c.get("delete_older_than_days"), int)):
+            bad.append("artifact_registry_repos %s: cleanup needs keep_recent >= 1 and delete_older_than_days" % r.get("repository_id"))
+    if not re.search(r'resource "google_artifact_registry_repository" "standard" \{.*?prevent_destroy\s*=\s*true', tf, re.S):
+        bad.append("main.tf: google_artifact_registry_repository.standard without prevent_destroy = true")
+
     if "min_instance_count = try(each.value.min_instances, 0)" not in tf:
         bad.append("main.tf: Cloud Run min_instance_count default is not 0")
     if not re.search(r"max_instance_count\s*=\s*try\(each\.value\.max_instances,\s*[12]\)", tf):
@@ -153,6 +163,9 @@ def mutations(cfg, tf):
         "budget 30 EUR": m(lambda c: c["budget_free_tier"].__setitem__("amount", 30)),
         "vertex audit removed": m(lambda c: c.__setitem__("audit_logs", [])),
         "free_tier block removed": m(lambda c: c.pop("free_tier")),
+        "antigravity-repo policy removed": m(lambda c: c.__setitem__("artifact_registry_repos", [])),
+        "AR keep_recent 0": m(lambda c: c["artifact_registry_repos"][0]["cleanup"].__setitem__("keep_recent", 0)),
+        "tf AR repo destroyable": m(lambda t: t.replace("prevent_destroy = true", "prevent_destroy = false"), True),
         "vertex API entry removed": m(lambda c: c["absent"].__setitem__("apis", [])),
         "vertex API phase enabled": m(lambda c: c["absent"]["apis"][0].__setitem__("phase", "enabled")),
         "aiplatform.user entry removed": m(lambda c: c["absent"].__setitem__("iam_members", [])),

@@ -91,6 +91,15 @@ for name in $(jq -r '.instances[]?.name // empty' terraform.json 2>/dev/null); d
 done
 
 echo ""
+echo "=== Standard Artifact Registry repos (cleanup policies, #2063) ==="
+for rid in $(jq -r '.artifact_registry_repos[]?.repository_id // empty' terraform.json 2>/dev/null); do
+  [ -n "$rid" ] || continue
+  reg="$(jq -r --arg r "$rid" '.artifact_registry_repos[] | select(.repository_id==$r) | .region' terraform.json 2>/dev/null)"
+  tf_adopt "google_artifact_registry_repository.standard[\"$rid\"]" \
+    "projects/${PROJECT}/locations/${reg}/repositories/${rid}"
+done
+
+echo ""
 echo "=== Owner-approved removals, phase=adopt (#2063, terraform.json .absent) ==="
 BILLING_ACCOUNT="$(jq -r '.budget.billing_account // empty' terraform.json 2>/dev/null)"
 for id in $(jq -r '.absent.budgets[]? | select(.phase=="adopt") | .id' terraform.json 2>/dev/null); do
