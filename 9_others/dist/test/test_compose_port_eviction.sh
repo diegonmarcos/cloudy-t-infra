@@ -66,6 +66,8 @@ EVICT_LINE=$(grep -n 'EVICT_PORTS="for hp in' "$STEP" | head -1 | cut -d: -f1)
 COMPOSE_FILE="$WORK/docker-compose.yml"
 printf '%s\n' '{"services":{"cloud-services-mcp":{"ports":["10.0.0.6:3101:3101"]}}}' > "$COMPOSE_FILE"
 
+# #1873: evictions call _ship_park (park, not delete; covered by test_ship_cutover_fail_closed.sh).
+# Here it records like the `docker rm -f` it replaced, so these assertions keep their meaning.
 build_and_run() {
   # _cnames is what build.json declares; _hostbinds is scraped from the compose.
   _cnames="$1 "
@@ -76,7 +78,7 @@ build_and_run() {
   # >/dev/null: the payload narrates each eviction into the CI log, which is
   # the point of it — but here only the stub's record of what it removed is
   # the result being asserted on.
-  printf '%s\n' "$EVICT_PORTS" | sh >/dev/null
+  printf '%s\n' '_ship_park() { docker rm -f "$1"; }' "$EVICT_PORTS" | sh >/dev/null
   cat "$WORK/removed" 2>/dev/null | sort | tr '\n' ' ' | sed 's/ $//'
 }
 

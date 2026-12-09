@@ -547,7 +547,27 @@ rsync_with_retry() {
 # kept that way intentionally, the exit-status guard now does the work.
 CURRENT_STEP=""
 DOCKER_IMAGE_CHANGED=""
-trap '_exit_status=$?; if [ -n "$CURRENT_STEP" ] && [ "$_exit_status" -ne 0 ]; then log_error "Step '\''$CURRENT_STEP'\'' failed (exit $_exit_status)"; fi' EXIT
+# #1873: the same handler also settles a fail-closed cutover. While CUTOVER_ARMED is set (from
+# step_compose until step_cutover_gate passed), a non-zero exit restores every container the
+# compose payload parked (cutover_restore, cloud-ship-container-step-deploy-cutover.sh). TERM/INT
+# (a cancelled or timed-out job) exit through it too, so a cancel mid-cutover is restored.
+# _ENGINE_TMP_FILES replaces the EXIT trap step_compose used to install for its temp script,
+# which silently dropped this handler.
+CUTOVER_ARMED=""
+_ENGINE_TMP_FILES=""
+_engine_on_exit() {
+    _exit_status=$?
+    if [ -n "${CURRENT_STEP:-}" ] && [ "$_exit_status" -ne 0 ]; then log_error "Step '$CURRENT_STEP' failed (exit $_exit_status)"; fi
+    if [ -n "${CUTOVER_ARMED:-}" ] && [ "$_exit_status" -ne 0 ] && command -v cutover_restore >/dev/null 2>&1; then
+        CUTOVER_ARMED=""
+        cutover_restore || log_error "cutover: RESTORE FAILED: check the parked containers on $DEPLOY_HOST by hand"
+    fi
+    [ -z "${_ENGINE_TMP_FILES:-}" ] || rm -f $_ENGINE_TMP_FILES
+    return "$_exit_status"
+}
+trap _engine_on_exit EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
 
 # ── Source all step files ─────────────────────────────────────────────
 # Steps are in the same directory as this engine (1_cicd/src/scripts/)
@@ -577,6 +597,7 @@ for _step in \
     cloud-ship-container-step-deploy-compose.sh \
     cloud-ship-container-step-deploy-drain.sh \
     cloud-ship-container-step-deploy-health.sh \
+    cloud-ship-container-step-deploy-cutover.sh \
     cloud-ship-container-step-status.sh \
     cloud-ship-container-step-logs.sh \
     cloud-ship-container-step-runtime.sh \
@@ -683,8 +704,8 @@ case "${1:-all}" in
     secrets)  step_secrets ;;
     verify)   step_verify_secrets ;;
     deploy)   step_deploy ;;
-    compose)  step_compose ;;
-    up)       step_compose ;;   # alias: pull + up -d --no-build on VM
+    compose)  CUTOVER_ARMED=1; step_compose; step_cutover_gate; CUTOVER_ARMED="" ;;
+    up)       CUTOVER_ARMED=1; step_compose; step_cutover_gate; CUTOVER_ARMED="" ;;   # alias: pull + up -d --no-build on VM
     pull)     step_pull ;;
     down)     step_down ;;
     restart)  step_restart ;;
@@ -792,6 +813,8 @@ case "${1:-all}" in
         # (2026-06). `up -d` starts stopped containers; step_compose derives its
         # recreate/pull policy from $DOCKER_IMAGE_CHANGED + $CONFIG_CHANGED, so on
         # an unchanged stack this is a near-no-op that still heals a shed stack.
+        # #1873: armed from here; a failure up to step_cutover_gate restores parked containers.
+        CUTOVER_ARMED=1
         step_compose
 
         # Persist hashes AFTER compose succeeds (Bug #2 fix) so future runs still
@@ -816,6 +839,10 @@ case "${1:-all}" in
         # unhealthy, dumping the last log lines. Skips cleanly when there is
         # no deploy target (local services).
         step_health
+        # #1873: a container displaced by this deploy is deleted only once the new one owns the
+        # real bound port and passes the declared probe; otherwise the EXIT handler restores it.
+        step_cutover_gate
+        CUTOVER_ARMED=""
         ;;
     ship-build)
         # Build + push images, render configs/secrets — NO deploy.
@@ -858,9 +885,10 @@ case "${1:-all}" in
         # item 3 pins by digest (DEPLOY_IMAGE_DIGEST) this is what makes the
         # split deploy actually deploy what build just built.
         DOCKER_IMAGE_CHANGED=1; export DOCKER_IMAGE_CHANGED
-        step_build; step_secrets; rewrite_compose_image_refs; step_deploy; step_compose; step_health
+        step_build; step_secrets; rewrite_compose_image_refs
+        CUTOVER_ARMED=1; step_deploy; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""
         ;;
-    rollout)  step_pull; rewrite_compose_image_refs; step_compose; step_health ;;   # image-only reconcile, no rebuild
+    rollout)  step_pull; rewrite_compose_image_refs; CUTOVER_ARMED=1; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED="" ;;   # image-only reconcile, no rebuild
     clean)    rm -rf "$DIST_DIR" "$SERVICE_DIR/.result" "$SERVICE_DIR/.result-docs" "$SERVICE_DIR/.dist-hash"; log "Cleaned" ;;
     clean-remote) step_clean_remote "${2:-}" ;;
     *)

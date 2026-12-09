@@ -41,6 +41,9 @@ BLOCK=$(sed -n "${START},${END}p" "$STEP")
   && { pass=$((pass+1)); echo "  ok   FOREIGN_GATE precedes down on the standard and custom paths"; } \
   || { fail=$((fail+1)); echo "  FAIL FOREIGN_GATE is not ahead of down on both payload paths"; }
 
+# #1873: evictions call _ship_park (park, not delete; covered by test_ship_cutover_fail_closed.sh).
+# Here it records like the `docker rm -f` it replaced, so these assertions keep their meaning.
+_ship_park() { docker rm -f "$1"; }
 run() {  # $1 = declared names, $2 = compose text, $3 = running names
   : > "$WORK/removed"; printf '%s\n' $3 > "$WORK/running"
   COMPOSE_FILE="$WORK/docker-compose.yml"; printf '%s\n' "$2" > "$COMPOSE_FILE"

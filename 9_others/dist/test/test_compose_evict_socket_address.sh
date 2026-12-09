@@ -106,10 +106,13 @@ listen() { printf 'LISTEN 0 511 %s 0.0.0.0:* users:(("nginx",pid=%s,fd=6))\n' "$
 
 reset() { rm -rf "$FIX"; mkdir -p "$FIX/proc" "$FIX/names"; echo before > "$FIX/phase"; }
 
+# #1873: evictions call _ship_park (park, not delete; covered by test_ship_cutover_fail_closed.sh).
+# Here it records like the `docker rm -f` it replaced, so these assertions keep their meaning.
 # run <shell> <port> <our declared names>: PRE before `down`, RUN after it.
 # Prints the sorted container names the stub was asked to remove.
 run() {
-  { evict_socket_pre "$2" "$3"
+  { printf '%s\n' '_ship_park() { docker rm -f "$1"; }'   # see the #1873 note above
+    evict_socket_pre "$2" "$3"
     printf 'echo after > "%s/phase"\n' "$FIX"       # `docker compose down`
     evict_socket_run "$2"; } > "$WORK/payload.sh"
   case "$1" in

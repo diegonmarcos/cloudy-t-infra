@@ -255,7 +255,11 @@ echo "[ghcr] $_me: had no working ghcr.io credential — mirrored root'"'"'s (VM
             case " $_composed " in *" $_n "*) _evict="$_evict $_n" ;; *) _foreign="$_foreign $_n" ;; esac
         done
     fi
-    [ -n "${_evict// /}" ] && EVICT_NAMED="for c in $_evict; do docker rm -f \"\$c\" 2>/dev/null || true; done"
+    # #1873 fail-closed cutover: every eviction below PARKS the old container (restart policy
+    # off, stopped, renamed <name>.ship-parked, recorded in $DEPLOY_PATH/.ship-parked) instead
+    # of `docker rm -f`. It is deleted only after the new deploy passed step_health and
+    # step_cutover_gate; any failure before that restores it (cloud-ship-container-step-deploy-cutover.sh).
+    [ -n "${_evict// /}" ] && EVICT_NAMED="for c in $_evict; do _ship_park \"\$c\" || true; done"
     FOREIGN_GATE=""
     [ -n "$_foreign" ] && FOREIGN_GATE="for c in$_foreign; do [ \"\$(docker inspect -f {{.State.Running}} \"\$c\" 2>/dev/null)\" = true ] || { echo \"[compose] ERROR: \$c is declared by this service but its compose does not create it, and it is not running: refusing to stop the running containers. Deploy the service whose compose renders \$c first (#1886).\" >&2; exit 1; }; done"
 
@@ -295,7 +299,7 @@ echo "[ghcr] $_me: had no working ghcr.io credential — mirrored root'"'"'s (VM
     _hostbinds="$(grep -oE '"[0-9][0-9.]*:[0-9]+:[0-9]+"' "$COMPOSE_FILE" 2>/dev/null \
         | tr -d '"' | sed 's/:[0-9]*$//' | sort -u | tr '\n' ' ' || true)"
 
-    [ -n "$_hostbinds" ] && EVICT_PORTS="for hp in $_hostbinds; do for c in \$(docker ps --format '{{.Names}} {{.Ports}}' | grep -F \"\$hp->\" | cut -d' ' -f1); do case \" $_cnames \" in *\" \$c \"*) ;; *) echo \"[compose] evicting \$c — it holds \$hp, which this service declares\"; docker rm -f \"\$c\" >/dev/null 2>&1 || true ;; esac; done; done"
+    [ -n "$_hostbinds" ] && EVICT_PORTS="for hp in $_hostbinds; do for c in \$(docker ps --format '{{.Names}} {{.Ports}}' | grep -F \"\$hp->\" | cut -d' ' -f1); do case \" $_cnames \" in *\" \$c \"*) ;; *) echo \"[compose] evicting \$c — it holds \$hp, which this service declares\"; _ship_park \"\$c\" || true ;; esac; done; done"
 
     # ...and the blind spot in the above: it reads bindings off the RENDERED
     # compose, so a service on network_mode:host declares none and _hostbinds
@@ -346,12 +350,18 @@ echo "[ghcr] $_me: had no working ghcr.io credential — mirrored root'"'"'s (VM
         esac
     fi
 
+    # #1873: after the evictions, refuse to `up` when a container could not be parked (it was
+    # restarted in place instead); the engine then restores whatever was parked (fail closed).
+    SHIP_PARK_GATE="$(ship_park_gate)"
+
     if [ "$COMPOSE_CUSTOM" = "true" ]; then
         # ── Custom compose script: self-contained, used by both ship + container-init ──
         # Generated in a tmpdir (ship transient — never pollutes dist/ or git working tree).
         SCRIPT_NAME="build-step-compose-custom.sh"
         TMP_SCRIPT="$(mktemp -t compose-custom.XXXXXX.sh)"
-        trap 'rm -f "$TMP_SCRIPT"' EXIT
+        # Cleanup rides the engine's EXIT handler (_engine_on_exit). A `trap ... EXIT` here replaced
+        # that handler, and with it the #1873 cutover restore and the failed-step log line.
+        _ENGINE_TMP_FILES="$TMP_SCRIPT"
         log "Generating $SCRIPT_NAME (flags: $COMPOSE_UP_FLAGS)"
         {
             cat <<'COMPOSE_HEADER'
@@ -400,6 +410,8 @@ if ! docker compose $COMPOSE_FILE_FLAG $ENV_FILE_FLAG pull; then
 fi
 PULL_GATE
             fi
+            # #1873: the park helper every eviction below calls.
+            ship_park_lib
             # #1886: a declared container this compose does not create must be live before `down`.
             [ -n "$FOREIGN_GATE" ] && printf '%s\n' "$FOREIGN_GATE"
             # Before `down`: record which addresses our own containers listen on.
@@ -408,6 +420,7 @@ PULL_GATE
             [ -n "$EVICT_NAMED" ] && echo "$EVICT_NAMED"
             [ -n "$EVICT_PORTS" ] && echo "$EVICT_PORTS"
             [ -n "$EVICT_SOCKET" ] && echo "$EVICT_SOCKET"
+            echo "$SHIP_PARK_GATE"
             # Gate already pulled → up must not re-pull (would re-hit the failure
             # on the cache-fallback path). Swap always→missing for the up line.
             _CUSTOM_UP_FLAGS="$COMPOSE_UP_FLAGS"
@@ -426,7 +439,7 @@ PULL_GATE
             "cd $DEPLOY_PATH && sh $SCRIPT_NAME; _rc=\$?; rm -f $SCRIPT_NAME; exit \$_rc" \
             "compose-custom-$(basename "$DEPLOY_PATH")" "$_cnames"
         rm -f "$TMP_SCRIPT"
-        trap - EXIT
+        _ENGINE_TMP_FILES=""
     else
         # ── Standard: direct docker compose up ──
         # v2 layout: prefer compose/.secrets; fall back to ./.secrets. The flag
@@ -443,6 +456,8 @@ PULL_GATE
         # GHCR-repair block above. PAYLOAD is built with double quotes only (no
         # single quotes) so it can be single-quote-wrapped for fish→bash verbatim.
         CF="-f $REMOTE_COMPOSE_REL --project-directory ."
+        # #1873: the park helper (multi-line text, defined before any eviction) and its gate.
+        SHIP_PARK_DEF="$(ship_park_lib)"
         ENV_FILE_PROBE='ENV_FILE_FLAG="$([ -f compose/.secrets ] && echo --env-file compose/.secrets || { [ -f .secrets ] && echo --env-file .secrets; })"'
         # #1686: a service moved to Cloud Run keeps its compose under `profiles: [cloud-run]` (Rule 16: the
         # declaration stays). With every service profile-gated, `up` fails "no service selected" AFTER `down`
@@ -461,9 +476,11 @@ PULL_GATE
             # doesn't re-hit the failing pull.
             _STD_UP_FLAGS="${COMPOSE_UP_FLAGS/--pull always/--pull missing}"
             PULL_GATE="docker compose $CF \$ENV_FILE_FLAG pull || { for _img in \$(docker compose $CF \$ENV_FILE_FLAG config --images 2>/dev/null); do docker image inspect \"\$_img\" >/dev/null 2>&1 || { echo \"ERROR: \$_img neither pullable nor cached — refusing teardown\" >&2; exit 1; }; done; }"
-            PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }docker compose $CF \$ENV_FILE_FLAG up -d $_STD_UP_FLAGS"
+            PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
+${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $_STD_UP_FLAGS"
         else
-            PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }docker compose $CF \$ENV_FILE_FLAG up -d $COMPOSE_UP_FLAGS"
+            PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
+${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $COMPOSE_UP_FLAGS"
         fi
         # Detached + poll, NOT one long-held ssh: the pull/extract can run for
         # minutes with an almost-idle ssh channel, which is exactly when the
@@ -551,7 +568,7 @@ _es_cid() { sudo sed -nE 's#.*[-/]([0-9a-f]{64})(\.scope)?$#\1#p' "/proc/$1/cgro
 _es_name() { docker inspect --format '{{.Name}}' "$1" 2>/dev/null | sed 's#^/##'; }
 _es_listeners() { sudo ss -lntpH "sport = :$1" 2>/dev/null | while read -r _es_st _es_rq _es_sq _es_loc _es_peer _es_proc; do _es_addr=$(_es_norm "$_es_loc"); for _es_p in $(printf '%s\n' "$_es_proc" | grep -oE 'pid=[0-9]+' | cut -d= -f2 | sort -u); do printf '%s %s\n' "$_es_addr" "$_es_p"; done; :; done; }
 _es_own_binds() { _es_listeners "$1" | while read -r _es_addr _es_p; do _es_c=$(_es_cid "$_es_p"); [ -n "$_es_c" ] || continue; _es_n=$(_es_name "$_es_c"); [ -n "$_es_n" ] || continue; if _es_mine "$_es_n"; then printf '%s\n' "$_es_addr"; fi; :; done | sort -u | tr '\n' ' '; }
-_es_decide() { for _es_b in $5; do if _es_overlap "$_es_b" "$3"; then echo "[compose] evicting $1 — it holds $3:$4, which overlaps this service's bind $_es_b:$4"; docker rm -f "$2" >/dev/null 2>&1 || true; return 0; fi; done; echo "[compose] keeping $1 — it holds $3:$4, which does not overlap this service's bind ($5) on :$4"; }
+_es_decide() { for _es_b in $5; do if _es_overlap "$_es_b" "$3"; then echo "[compose] evicting $1 — it holds $3:$4, which overlaps this service's bind $_es_b:$4"; _ship_park "$2" || true; return 0; fi; done; echo "[compose] keeping $1 — it holds $3:$4, which does not overlap this service's bind ($5) on :$4"; }
 _es_evict() { _es_bind=${2:-0.0.0.0}; _es_listeners "$1" | while read -r _es_addr _es_p; do _es_c=$(_es_cid "$_es_p"); [ -n "$_es_c" ] || continue; _es_n=$(_es_name "$_es_c"); [ -n "$_es_n" ] || continue; if ! _es_mine "$_es_n"; then _es_decide "$_es_n" "$_es_c" "$_es_addr" "$1" "$_es_bind"; fi; :; done; docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | while read -r _es_n _es_ports; do if ! _es_mine "$_es_n"; then for _es_pp in $(printf '%s\n' "$_es_ports" | tr ',' ' '); do case "$_es_pp" in *":$1->"*) _es_decide "$_es_n" "$_es_n" "$(_es_norm "${_es_pp%%->*}")" "$1" "$_es_bind"; break ;; esac; done; fi; :; done; }
 EVICT_SOCKET_LIB
 }
@@ -588,4 +605,53 @@ compose_bound_app_port() {
               | select(test("^[0-9a-fA-F.:\\[\\]]*:[0-9]+$")) | sub(".*:"; "")))' 2>/dev/null \
         | grep -E '^[0-9]+$' | sort -u || true)"
     if [ "$(printf '%s\n' "$_cb_ports" | grep -c .)" = 1 ]; then printf '%s\n' "$_cb_ports"; else printf '%s\n' "$_cb_app"; fi
+}
+
+# ── Fail-closed eviction: park, never delete (#1873) ────────────────────────
+# ship_park_lib emits the VM-side POSIX text of `_ship_park <container id|name>`, which every
+# eviction in the compose payload calls instead of `docker rm -f`. The old container is kept
+# restorable: restart policy set to `no` (so a docker daemon restart cannot bring it back onto
+# the port), stopped, renamed <name>.ship-parked, and recorded as `<name>|<restart policy>|<was
+# running>` in the ledger $_SP_LEDGER (default .ship-parked in $DEPLOY_PATH, the payload's cwd).
+# A container that cannot be renamed is put back as it was (policy + started again) and
+# .ship-park-failed is written, which ship_park_gate turns into a refusal to `up`.
+# The ledger is settled by the engine (cloud-ship-container-step-deploy-cutover.sh):
+#   step_cutover_gate  new container owns the real bound port and passes the declared probe
+#                      -> parked containers deleted, ledger removed
+#   cutover_restore    any failure while armed (compose, post-hook, health, gate) -> the new
+#                      containers go down and every parked container is renamed back,
+#                      its restart policy restored and, if it was running, started again.
+# A parked name that already exists (an unfinished earlier ship) is replaced, and its stale
+# ledger line dropped, so one name never has two ledger entries.
+ship_park_lib() {
+    cat <<'SHIP_PARK_LIB'
+_ship_park() {
+  _sp_l=${_SP_LEDGER:-.ship-parked}
+  _sp_n=$(docker inspect --format '{{.Name}}' "$1" 2>/dev/null | sed 's#^/##')
+  [ -n "$_sp_n" ] || return 0
+  case "$_sp_n" in *.ship-parked) return 0 ;; esac
+  _sp_pol=$(docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$1" 2>/dev/null)  || _sp_pol=no
+  [ -n "$_sp_pol" ] || _sp_pol=no
+  _sp_run=$(docker inspect --format '{{.State.Running}}' "$1" 2>/dev/null) || _sp_run=false
+  [ "$_sp_run" = true ] || _sp_run=false
+  docker rm -f "$_sp_n.ship-parked" >/dev/null 2>&1 || true
+  if [ -f "$_sp_l" ]; then grep -v "^$_sp_n|" "$_sp_l" > "$_sp_l.tmp" || true; mv "$_sp_l.tmp" "$_sp_l"; fi
+  docker update --restart=no "$1" >/dev/null 2>&1 || true
+  docker stop -t 20 "$1" >/dev/null 2>&1 || true
+  if docker rename "$1" "$_sp_n.ship-parked" >/dev/null 2>&1; then
+    printf '%s|%s|%s\n' "$_sp_n" "$_sp_pol" "$_sp_run" >> "$_sp_l"
+    echo "[compose] parked $_sp_n as $_sp_n.ship-parked (stopped, kept for rollback until this deploy passes its cutover gate)"
+  else
+    docker update --restart="$_sp_pol" "$1" >/dev/null 2>&1 || true
+    [ "$_sp_run" = true ] && { docker start "$1" >/dev/null 2>&1 || true; }
+    echo "[compose] ERROR: could not park $_sp_n (rename failed): put back as it was" >&2
+    : > .ship-park-failed
+  fi
+  return 0
+}
+SHIP_PARK_LIB
+}
+
+ship_park_gate() {
+    printf '%s\n' 'if [ -f .ship-park-failed ]; then rm -f .ship-park-failed; echo "[compose] ERROR: an old container could not be parked; refusing to start the new one over it (#1873 fail closed)" >&2; exit 1; fi'
 }
