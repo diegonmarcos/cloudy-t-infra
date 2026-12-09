@@ -291,6 +291,12 @@ for vm in $VMS; do
     # service is skipped rather than being allowed to abort the fleet sweep —
     # losing 67 services' worth of answer to one malformed declaration is a far
     # worse outcome than the malformed declaration itself.
+    # #2063 deploy.retired_hosts: the service is declared ABSENT on this VM. Its containers are expected
+    # to be gone, so they are neither `absent` findings nor re-ship candidates here.
+    if jq -e --arg vm "$vm" '(.deploy.retired_hosts // []) | index($vm) != null' "$bj" >/dev/null 2>&1; then
+      note "  $dir: retired from $vm (deploy.retired_hosts) — expected absent, not reconciled"
+      continue
+    fi
     _names=""; _jqerr=""
     # One row per container: <name>\t<one_shot>. one_shot is how an exited
     # init job is told apart from a dead long-runner (#560).

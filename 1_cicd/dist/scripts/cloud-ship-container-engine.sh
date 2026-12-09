@@ -704,10 +704,59 @@ _ship_build_phase() {
     step_verify_secrets || log_warn "verify-secrets reported offenders (warn mode)"
 }
 
+# ── deploy.retired_hosts (#2063): a service declared ABSENT on a host ────
+# build.json `deploy.retired_hosts: ["<host>", ...]` says the service must not run on that host (owner
+# order 2026-12-09, option 1-A: hub services off gcp-proxy for the e2-micro move). Ship never honoured
+# `enabled: false`, and vm-images-pull-up.sh resurrects every /opt/containers/*/ without a .retired marker
+# (that is how postlite-* came back on 2026-11-30). So on a retired host every deploying verb brings the
+# service's containers DOWN instead: compose down --remove-orphans (named volumes stay, bind-mounted data
+# is never touched), docker rm -f of any same-named stray, the .retired marker written, then a check that
+# no declared container is left. No build, no image push, no compose up, no liveness gate. ship-reconcile
+# skips the host for this service (expected-absent, not drift). Un-retire = remove the host from the list;
+# deploy-rsync clears the marker on the next real deploy. Test: 9_others/src/test/test_retired_hosts.sh.
+service_retired_on_host() {
+    [ -n "${DEPLOY_HOST:-}" ] && [ -f "$CONFIG" ] || return 1
+    jq -e --arg h "$DEPLOY_HOST" '(.deploy.retired_hosts // []) | index($h) != null' "$CONFIG" >/dev/null 2>&1
+}
+
+step_retire_from_host() {
+    CURRENT_STEP="retire-from-host"
+    log "═══ $SERVICE_NAME is retired from $DEPLOY_HOST (deploy.retired_hosts): containers DOWN, data kept ═══"
+    [ -n "$DEPLOY_PATH" ] || { log_error "deploy.retired_hosts needs deploy.remote_path"; return 1; }
+    _rfh_names="$(declared_container_names "$CONFIG")" || return 1
+    if ssh_with_retry "$DEPLOY_HOST" "bash -c 'test -f \"$DEPLOY_PATH/$REMOTE_COMPOSE_REL\"'" 2>/dev/null; then
+        _compose_remote "down --remove-orphans" || { log_error "compose down failed on $DEPLOY_HOST"; return 1; }
+    else
+        log "no compose file at $DEPLOY_HOST:$DEPLOY_PATH/$REMOTE_COMPOSE_REL — removing containers by name only"
+    fi
+    for _rfh_n in $_rfh_names; do
+        ssh_with_retry "$DEPLOY_HOST" "bash -c 'docker rm -f \"$_rfh_n\" >/dev/null 2>&1 || true'" || true
+    done
+    ssh_with_retry "$DEPLOY_HOST" "bash -c 'mkdir -p \"$DEPLOY_PATH\" && date -Is > \"$DEPLOY_PATH/.retired\"'" \
+        || { log_error "could not write $DEPLOY_HOST:$DEPLOY_PATH/.retired (discovery would resurrect it)"; return 1; }
+    _rfh_left=""
+    for _rfh_n in $_rfh_names; do
+        if ssh_with_retry "$DEPLOY_HOST" "bash -c 'docker ps -a --format {{.Names}} | grep -Fxq \"$_rfh_n\"'" 2>/dev/null; then
+            _rfh_left="$_rfh_left $_rfh_n"
+        fi
+    done
+    [ -z "$_rfh_left" ] || { log_error "still present on $DEPLOY_HOST after retire:$_rfh_left"; return 1; }
+    log "retired from $DEPLOY_HOST: $(echo $_rfh_names) absent, .retired marker written"
+}
+
 # ── Main ─────────────────────────────────────────────────────────────
 echo "========================================"
 echo "  Build: $SERVICE_NAME"
 echo "========================================"
+
+if service_retired_on_host; then
+    case "${1:-all}" in
+        ship|redeploy|rollout|compose|up|deploy)
+            step_retire_from_host; exit $? ;;
+        ship-build|docker|push|pull|restart|configs-push|compose-build|health)
+            log "$SERVICE_NAME is retired from $DEPLOY_HOST (deploy.retired_hosts) — '$1' skipped"; exit 0 ;;
+    esac
+fi
 
 case "${1:-all}" in
     docker)   step_docker ;;

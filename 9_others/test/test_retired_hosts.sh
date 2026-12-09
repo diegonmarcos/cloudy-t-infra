@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# #2063 deploy.retired_hosts: a service declared ABSENT on a host (owner order 2026-12-09, option 1-A:
+# hub services off gcp-proxy for the e2-micro move). Ship ignored `enabled: false` and the host-side
+# discovery (vm-images-pull-up.sh) resurrects any /opt/containers/*/ without a .retired marker, so
+# postlite-* came back on the hub on 2026-11-30. This tester runs the REAL engine functions
+# (service_retired_on_host, step_retire_from_host, declared_container_names, _compose_remote) against a
+# fake docker and a local stand-in for ssh, and checks the dispatch guard and the reconcile skip:
+#   1. retired_hosts membership is exact (listed host yes, other host no, no field no)
+#   2. retire on the host: compose down, every declared container gone, .retired marker written, rc 0
+#   3. a container that will not go away fails the step (rc 1), never a silent green
+#   4. the engine's deploying verbs (ship, redeploy, rollout, compose, up, deploy) are routed to the
+#      retire step before the main dispatch, and the build-only verbs are skipped
+#   5. ship-reconcile skips a service on a VM in its retired_hosts (expected absent, not drift)
+# Each check is proven red by its own mutation of a copy of the scripts.
+# Usage: bash 9_others/test/test_retired_hosts.sh
+set -u
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+while [ ! -d "$ROOT/1_cicd/src/scripts" ] && [ "$ROOT" != "/" ]; do ROOT="$(dirname "$ROOT")"; done
+S="$ROOT/1_cicd/src/scripts"
+command -v jq >/dev/null || { echo "FAIL: jq required"; exit 1; }
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+
+# fake docker: state file holds the container names that exist on the "host".
+mkdir -p "$T/bin"
+cat > "$T/bin/docker" <<'EOF'
+#!/usr/bin/env bash
+st="$FAKE_STATE"; echo "docker $*" >> "$FAKE_LOG"
+case "$1" in
+  compose) case " $* " in *" down "*) grep -Fxv -f "$FAKE_PROJECT" "$st" > "$st.n" 2>/dev/null; mv "$st.n" "$st";; esac ;;
+  rm) n="${@: -1}"; grep -Fxq "$n" "$FAKE_STUCK" 2>/dev/null && exit 1; grep -Fxv "$n" "$st" > "$st.n"; mv "$st.n" "$st" ;;
+  ps) cat "$st" ;;
+esac
+exit 0
+EOF
+chmod +x "$T/bin/docker"
+
+extract() { # extract <file> <first-line-regex> <stop-line-regex>: the lines from first up to (not incl.) stop
+  awk -v a="$2" -v b="$3" '$0 ~ a {p=1} p && $0 ~ b && !($0 ~ a) {exit} p' "$1"
+}
+
+run_checks() { # run_checks <engine> <reconcile> <runtime>: prints failures, returns their count
+  local EN="$1" RC="$2" RT="$3" bad=0
+  local W; W="$(mktemp -d "$T/w.XXXX")"
+  {
+    extract "$EN" '^declared_container_names\(\)' '^# ── SSH/rsync'
+    extract "$EN" '^service_retired_on_host\(\)' '^# ── Main'
+    extract "$RT" '^_compose_remote\(\)' '^# C\)'
+  } > "$W/fns.sh"
+  cat > "$W/build.json" <<'EOF'
+{ "deploy": { "host": "gcp-proxy", "remote_path": "/x", "retired_hosts": ["gcp-proxy"] },
+  "containers": { "a": { "container_name": "postlite-npm" }, "b": { "container_name": "postlite-ntfy" } } }
+EOF
+  printf 'postlite-npm\npostlite-ntfy\ncaddy\n' > "$W/state"
+  printf 'postlite-npm\npostlite-ntfy\n' > "$W/project"
+  : > "$W/stuck"; : > "$W/log"
+  out="$(
+    export PATH="$T/bin:$PATH" FAKE_STATE="$W/state" FAKE_LOG="$W/log" FAKE_PROJECT="$W/project" FAKE_STUCK="$W/stuck"
+    log() { :; }; log_error() { echo "E: $*" >&2; }
+    ssh_with_retry() { shift; eval "$1"; }
+    CONFIG="$W/build.json"; DEPLOY_PATH="$W/remote"; REMOTE_COMPOSE_REL="docker-compose.yml"; SERVICE_NAME=postlite
+    mkdir -p "$DEPLOY_PATH"; : > "$DEPLOY_PATH/docker-compose.yml"
+    . "$W/fns.sh" 2>/dev/null
+    DEPLOY_HOST=gcp-proxy; service_retired_on_host && echo m1=yes || echo m1=no
+    DEPLOY_HOST=oci-apps;  service_retired_on_host && echo m2=yes || echo m2=no
+    DEPLOY_HOST=gcp-proxy
+    step_retire_from_host 2>/dev/null; echo "r1=$?"
+    echo "left1=$(tr '\n' ' ' < "$W/state")"; [ -f "$DEPLOY_PATH/.retired" ] && echo marker=yes || echo marker=no
+    grep -q 'compose .*down --remove-orphans' "$W/log" && echo down=yes || echo down=no
+    printf 'postlite-npm\ncaddy\n' > "$W/state"; : > "$W/project"; echo postlite-npm > "$W/stuck"
+    step_retire_from_host 2>/dev/null; echo "r2=$?"
+    jq 'del(.deploy.retired_hosts)' "$W/build.json" > "$W/b2.json"; CONFIG="$W/b2.json"
+    service_retired_on_host && echo m3=yes || echo m3=no
+  )"
+  want() { printf '%s\n' "$out" | grep -Fxq "$1" || { echo "  FAIL $2"; bad=$((bad+1)); }; }
+  want m1=yes "1 listed host is retired"
+  want m2=no  "1 other host is not retired"
+  want m3=no  "1 no retired_hosts field means not retired"
+  want r1=0   "2 retire step succeeds"
+  want "left1=caddy " "2 every declared container is gone, others untouched"
+  want marker=yes "2 .retired marker written"
+  want down=yes "2 compose down --remove-orphans ran"
+  want r2=1   "3 a container that stays present fails the step"
+  # 4. dispatch guard before the main case, deploying verbs routed, build-only verbs skipped
+  local G; G="$(extract "$EN" '^if service_retired_on_host; then' '^case "\$\{1:-all\}" in')"
+  printf '%s\n' "$G" | grep -Eq 'ship\|redeploy\|rollout\|compose\|up\|deploy\)' && printf '%s\n' "$G" | grep -q 'step_retire_from_host; exit' \
+    || { echo "  FAIL 4 deploying verbs are not routed to step_retire_from_host before the main dispatch"; bad=$((bad+1)); }
+  printf '%s\n' "$G" | grep -Eq 'ship-build\|docker\|push' || { echo "  FAIL 4 build-only verbs are not skipped on a retired host"; bad=$((bad+1)); }
+  # 5. reconcile skip
+  grep -q "retired_hosts // \[\]) | index(\$vm) != null' \"\$bj\"" "$RC" && grep -A3 'index($vm) != null' "$RC" | grep -q continue \
+    || { echo "  FAIL 5 ship-reconcile does not skip a service on a retired VM"; bad=$((bad+1)); }
+  return $bad
+}
+
+echo "── real scripts"
+run_checks "$S/cloud-ship-container-engine.sh" "$S/cloud-ship-reconcile.sh" "$S/cloud-ship-container-step-runtime.sh"
+real=$?
+[ "$real" -eq 0 ] && echo "  ok   all checks green" || { echo "FAIL: $real check(s) red on the real scripts"; exit 1; }
+
+mut() { # mut <name> <file-key> <sed-expr>
+  local M="$T/m"; rm -rf "$M"; mkdir -p "$M"
+  cp "$S/cloud-ship-container-engine.sh" "$M/e"; cp "$S/cloud-ship-reconcile.sh" "$M/r"; cp "$S/cloud-ship-container-step-runtime.sh" "$M/t"
+  sed -i "$3" "$M/$2"
+  if run_checks "$M/e" "$M/r" "$M/t" >/dev/null; then echo "  FAIL mutation '$1' NOT caught"; weak=$((weak+1)); else echo "  ok   mutation '$1' caught"; fi
+}
+echo "── mutations"
+weak=0
+mut "guard removed"                 e 's/^if service_retired_on_host; then/if false; then/'
+mut "no .retired marker"            e 's#date -Is > \\"$DEPLOY_PATH/.retired\\"#true#'
+mut "no compose down"               e 's/_compose_remote "down --remove-orphans" ||/true ||/'
+mut "leftover check dropped"        e 's/\[ -z "\$_rfh_left" \] ||/true ||/'
+mut "membership ignores the host"   e 's/index(\$h) != null/length >= 0/'
+mut "ship not routed"               e 's/ship|redeploy|rollout|compose|up|deploy)/redeploy|rollout|compose|up|deploy)/'
+mut "reconcile skip removed"        r 's/index(\$vm) != null/index("never") != null/'
+[ "$weak" -eq 0 ] || { echo "FAIL: $weak mutation(s) not caught"; exit 1; }
+echo "PASS: retired_hosts behaves and every mutation turns the tester red"
