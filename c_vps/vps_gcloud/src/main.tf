@@ -409,7 +409,7 @@ resource "google_billing_budget" "main" {
   display_name    = local.config.budget.display_name
 
   budget_filter {
-    projects = ["projects/${local.config.provider.project_id}"]
+    projects = ["projects/${try(local.config.provider.project_number, local.config.provider.project_id)}"]  # #2063 the API stores the number; the id form was a perpetual diff
   }
 
   amount {
@@ -435,7 +435,7 @@ resource "google_billing_budget" "free_tier" {
   display_name    = local.config.budget_free_tier.display_name
 
   budget_filter {
-    projects = ["projects/${local.config.provider.project_id}"]
+    projects = ["projects/${try(local.config.provider.project_number, local.config.provider.project_id)}"]  # #2063 the API stores the number; the id form was a perpetual diff
   }
 
   amount {
