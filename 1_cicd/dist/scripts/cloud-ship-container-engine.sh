@@ -797,7 +797,9 @@ retired_host_ssh_opts() {
         case "$_rho_k" in "~/"*) _rho_k="$HOME/${_rho_k#\~/}" ;; esac
         if [ -f "$_rho_k" ]; then _rho_keys="$_rho_keys -o IdentityFile=$_rho_k"; fi
     done
-    printf -- '-o HostName=%s -o User=%s' "$_rho_ip" "$_rho_user"
+    # StrictHostKeyChecking=no as in the deploy alias the cloud-builder entrypoint writes: the runner has
+    # no known_hosts entry for the old host and BatchMode turns the prompt into a refusal (run 48301527443).
+    printf -- '-o HostName=%s -o User=%s -o StrictHostKeyChecking=no' "$_rho_ip" "$_rho_user"
     if [ -n "$_rho_keys" ]; then printf -- '%s -o IdentitiesOnly=yes' "$_rho_keys"; fi
     printf '\n'
 }

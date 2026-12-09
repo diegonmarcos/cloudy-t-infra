@@ -116,7 +116,7 @@ EOF
     CONFIG="$W/b3.json"; : > "$W/sshopts"
     printf 'postlite-npm\npostlite-ntfy\ncaddy\n' > "$W/state"; printf 'postlite-npm\npostlite-ntfy\n' > "$W/project"; : > "$W/stuck"
     step_retire_moved_hosts 2>/dev/null; echo "mv3=$?"
-    grep -q -- "-o HostName=10.0.0.1 -o User=diego -o IdentityFile=$W/key" "$W/sshopts" && echo route=yes || echo route=no
+    grep -q -- "-o HostName=10.0.0.1 -o User=diego -o StrictHostKeyChecking=no -o IdentityFile=$W/key" "$W/sshopts" && echo route=yes || echo route=no
     jq '.deploy.retired_hosts = ["oci-mail"]' "$W/b3.json" > "$W/b5.json"; CONFIG="$W/b5.json"
     printf 'postlite-npm\ncaddy\n' > "$W/state"
     step_retire_moved_hosts 2>/dev/null; echo "mv4=$?"; echo "left5=$(tr '\n' ' ' < "$W/state")"
@@ -147,7 +147,7 @@ EOF
   want "left4=caddy " "6 every declared container is gone from the old host, others untouched"
   want marker2=yes "6 .retired marker written on the old host"
   want mv2=1 "6 an old copy that stays present fails the ship"
-  want "opts1=-o HostName=10.0.0.1 -o User=diego -o IdentityFile=$W/key -o IdentitiesOnly=yes" "8 old host without an alias gets wg_ip, user and the deploy key"
+  want "opts1=-o HostName=10.0.0.1 -o User=diego -o StrictHostKeyChecking=no -o IdentityFile=$W/key -o IdentitiesOnly=yes" "8 old host without an alias gets wg_ip, user and the deploy key"
   want "opts2=" "8 a host with an ssh alias gets no extra options"
   want opts2rc=0 "8 a host with an ssh alias needs no GHA config entry"
   want opts3=1 "8 a host without wg_ip in the GHA config is an error"
@@ -206,6 +206,7 @@ mut "moved: no ssh route options"   e 's/SSH_OPTS="\$SSH_OPTS \$_rmh_opts"; //'
 mut "moved: route lookup ignored"   e 's/_rmh_opts="\$(retired_host_ssh_opts "\$_rmh_h")"/_rmh_opts=""/'
 mut "route: alias check dropped"    e 's/then return 0; fi$/then :; fi/'
 mut "route: no key"                 e 's/if \[ -f "\$_rho_k" \]; then/if false; then/'
+mut "route: host key prompt"       e 's/ -o StrictHostKeyChecking=no'"'"' "\$_rho_ip"/'"'"' "$_rho_ip"/'
 mut "route: first identity only"    e 's/awk .\$1=="identityfile"{print \$2}./awk '"'"'$1=="identityfile"{print $2; exit}'"'"'/'
 mut "project list: noise counted"   e '/^    _rfh_inproj="\$(printf/d'
 mut "project list: ssh failure ignored" e 's/if ! _rfh_inproj=/if false \&\& _rfh_inproj=/'
