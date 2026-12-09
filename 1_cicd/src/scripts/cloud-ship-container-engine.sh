@@ -717,7 +717,14 @@ step_retire_from_host() {
     # discovery from ever starting it again. Such a service must first drop the retired containers from
     # its rendered compose; only a project made of declared containers alone is retired here.
     _rfh_proj="$(basename "$DEPLOY_PATH" | tr '[:upper:]' '[:lower:]')"
-    _rfh_inproj="$(ssh_with_retry "$DEPLOY_HOST" "bash -c 'docker ps -a --filter label=com.docker.compose.project=$_rfh_proj --format {{.Names}}'" 2>/dev/null || true)"
+    # An unreachable host is an error, never an empty project; ssh_with_retry's retry warnings go to
+    # stdout, so only lines shaped like container names count (run 48292116726 read its own warning
+    # lines as "undeclared containers").
+    if ! _rfh_inproj="$(ssh_with_retry "$DEPLOY_HOST" "bash -c 'docker ps -a --filter label=com.docker.compose.project=$_rfh_proj --format {{.Names}}'" 2>/dev/null)"; then
+        log_error "cannot list compose project '$_rfh_proj' on $DEPLOY_HOST (ssh failed) — nothing was touched"
+        return 1
+    fi
+    _rfh_inproj="$(printf '%s\n' "$_rfh_inproj" | grep -E '^[A-Za-z0-9][A-Za-z0-9_.-]*$' || true)"
     _rfh_foreign=""
     for _rfh_c in $_rfh_inproj; do
         printf '%s\n' $_rfh_names | grep -Fxq "$_rfh_c" || _rfh_foreign="$_rfh_foreign $_rfh_c"
@@ -754,12 +761,36 @@ retired_other_hosts() {
     jq -r --arg h "${DEPLOY_HOST:-}" '(.deploy.retired_hosts // [])[] | select(. != $h)' "$CONFIG" 2>/dev/null || true
 }
 
+# The Ship deploy job writes an ssh alias for its own VM only (cloud-builder entrypoint: SSH_ALIAS), so
+# the old host usually has no alias there (run 48292116726: ssh exit 255 to gcp-proxy). When `ssh -G`
+# does not resolve the old host to another name, its wg0 address and user come from the fleet GHA
+# config (1_cloud-configs/dist/build-gha.json, the same data ship.yml reads), and the key is the deploy
+# alias's own IdentityFile (one fleet deploy key). Prints extra ssh -o options; empty when an alias exists.
+retired_host_ssh_opts() {
+    _rho_vm="$1"
+    _rho_hn="$(ssh -G "$_rho_vm" 2>/dev/null | awk '$1=="hostname"{print $2; exit}')"
+    if [ -n "$_rho_hn" ] && [ "$_rho_hn" != "$_rho_vm" ]; then return 0; fi
+    _rho_gha="${RETIRE_GHA_CONFIG:-$SERVICE_DIR/../../1_cloud-configs/dist/build-gha.json}"
+    _rho_ip="$(jq -r --arg v "$_rho_vm" '.vms[$v].wg_ip // empty' "$_rho_gha" 2>/dev/null)"
+    _rho_user="$(jq -r --arg v "$_rho_vm" '.vms[$v].user // empty' "$_rho_gha" 2>/dev/null)"
+    if [ -z "$_rho_ip" ] || [ -z "$_rho_user" ]; then
+        log_error "no ssh alias for $_rho_vm and no wg_ip/user for it in $_rho_gha"
+        return 1
+    fi
+    _rho_key="$(ssh -G "$DEPLOY_HOST" 2>/dev/null | awk '$1=="identityfile"{print $2; exit}')"
+    printf -- '-o HostName=%s -o User=%s' "$_rho_ip" "$_rho_user"
+    if [ -n "$_rho_key" ] && [ -f "$_rho_key" ]; then printf -- ' -o IdentityFile=%s -o IdentitiesOnly=yes' "$_rho_key"; fi
+    printf '\n'
+}
+
 step_retire_moved_hosts() {
     _rmh_hosts="$(retired_other_hosts)"
     [ -n "$_rmh_hosts" ] || return 0
     for _rmh_h in $_rmh_hosts; do
         log "═══ $SERVICE_NAME moved to $DEPLOY_HOST: retiring the old copy on $_rmh_h ═══"
-        ( DEPLOY_HOST="$_rmh_h"; step_retire_from_host ) \
+        _rmh_opts="$(retired_host_ssh_opts "$_rmh_h")" \
+            || { log_error "$SERVICE_NAME is up on $DEPLOY_HOST but there is no ssh route to $_rmh_h"; return 1; }
+        ( DEPLOY_HOST="$_rmh_h"; SSH_OPTS="$SSH_OPTS $_rmh_opts"; step_retire_from_host ) \
             || { log_error "$SERVICE_NAME is up on $DEPLOY_HOST but could not be retired from $_rmh_h"; return 1; }
     done
 }
