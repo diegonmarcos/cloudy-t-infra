@@ -99,7 +99,7 @@ in {
     (import ./agents/vm-pilotd.nix { inherit vmName; })
     ./agents/data-publisher.nix
     ./agents/evidence-collector.nix
-    ./agents/log-shipper.nix
+    (import ./agents/log-shipper.nix { lean = vmName == "gcp-proxy"; })
 
     # ── Shared user config
     (import ./shared/bash-config.nix { inherit vmName; })
