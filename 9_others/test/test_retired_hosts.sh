@@ -47,7 +47,7 @@ cat > "$T/bin/ssh" <<'SSHEOF'
 #!/usr/bin/env bash
 [ "$1" = "-G" ] || exit 255
 l="$(grep -m1 "^$2 " "$FAKE_ALIASES" 2>/dev/null)"
-if [ -n "$l" ]; then set -- $l; echo "hostname $2"; echo "identityfile $3"; else echo "hostname $2"; echo "identityfile /nonexistent/id_rsa"; fi
+if [ -n "$l" ]; then set -- $l; echo "hostname $2"; echo "identityfile ~/.ssh/id_absent_2063_test"; echo "identityfile $3"; else echo "hostname $2"; echo "identityfile ~/.ssh/id_absent_2063_test"; fi
 SSHEOF
 chmod +x "$T/bin/ssh"
 
@@ -205,7 +205,8 @@ mut "moved: rollout skips it"       e 's/CUTOVER_ARMED=""; step_retire_moved_hos
 mut "moved: no ssh route options"   e 's/SSH_OPTS="\$SSH_OPTS \$_rmh_opts"; //'
 mut "moved: route lookup ignored"   e 's/_rmh_opts="\$(retired_host_ssh_opts "\$_rmh_h")"/_rmh_opts=""/'
 mut "route: alias check dropped"    e 's/then return 0; fi$/then :; fi/'
-mut "route: no key"                 e 's/if \[ -n "\$_rho_key" \] \&\& \[ -f "\$_rho_key" \]; then/if false; then/'
+mut "route: no key"                 e 's/if \[ -f "\$_rho_k" \]; then/if false; then/'
+mut "route: first identity only"    e 's/awk .\$1=="identityfile"{print \$2}./awk '"'"'$1=="identityfile"{print $2; exit}'"'"'/'
 mut "project list: noise counted"   e '/^    _rfh_inproj="\$(printf/d'
 mut "project list: ssh failure ignored" e 's/if ! _rfh_inproj=/if false \&\& _rfh_inproj=/'
 

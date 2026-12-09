@@ -790,9 +790,15 @@ retired_host_ssh_opts() {
         log_error "no ssh alias for $_rho_vm and no wg_ip/user for it in $_rho_gha"
         return 1
     fi
-    _rho_key="$(ssh -G "$DEPLOY_HOST" 2>/dev/null | awk '$1=="identityfile"{print $2; exit}')"
+    # ssh -G lists the default identities too (~/.ssh/id_rsa, ...), unexpanded and often first, so
+    # take every listed file that exists (~ expanded); run 48299383182 offered none and was refused.
+    _rho_keys=""
+    for _rho_k in $(ssh -G "$DEPLOY_HOST" 2>/dev/null | awk '$1=="identityfile"{print $2}'); do
+        case "$_rho_k" in "~/"*) _rho_k="$HOME/${_rho_k#\~/}" ;; esac
+        if [ -f "$_rho_k" ]; then _rho_keys="$_rho_keys -o IdentityFile=$_rho_k"; fi
+    done
     printf -- '-o HostName=%s -o User=%s' "$_rho_ip" "$_rho_user"
-    if [ -n "$_rho_key" ] && [ -f "$_rho_key" ]; then printf -- ' -o IdentityFile=%s -o IdentitiesOnly=yes' "$_rho_key"; fi
+    if [ -n "$_rho_keys" ]; then printf -- '%s -o IdentitiesOnly=yes' "$_rho_keys"; fi
     printf '\n'
 }
 
