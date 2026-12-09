@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25685,
+    "files": 25687,
     "by_lang": {
       "sh": 964,
       "js": 602,
       "py": 311,
-      "kotlin": 14559,
+      "kotlin": 14561,
       "ts": 8382,
       "java": 662,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 121,
       "module": 6480,
       "java": 661,
-      "kotlin": 14556,
+      "kotlin": 14558,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -102742,6 +102742,8 @@
         "mailbox_json(&self, m: &FMailbox)",
         "changes(&self, log: &[(u64, String, Kind)",
         "handle(&mut self, method: &str, a: &Value)",
+        "resolve_references(args: &Value, answered: &[Value])",
+        "pointer(v: &Value, path: &str)",
         "download(&self, blob_id: &str)",
         "post(&self, body: &str)",
         "iso_round_trips_through_the_store_parser()"
@@ -102797,8 +102799,16 @@
       "role": "rust-module",
       "exports": [
         "is_kind",
+        "reference",
+        "get_result",
+        "changes_result",
+        "query_result",
         "new",
         "call",
+        "call_many",
+        "email_head",
+        "email_query_changes",
+        "query_args",
         "mailbox_get",
         "mailbox_changes",
         "email_get",
@@ -102811,7 +102821,8 @@
         "GetResult",
         "Changes",
         "QueryResult",
-        "Jmap"
+        "Jmap",
+        "QueryChanges"
       ],
       "imports": [
         "serde_json::"
@@ -102822,8 +102833,16 @@
         "is_kind(&self, k: &str)",
         "fmt(&self, f: &mut std::fmt::Formatter<'_>)",
         "strs(v: &Value)",
+        "reference(tag: &str, name: &str, path: &str)",
+        "get_result(a: &Value)",
+        "changes_result(a: &Value)",
+        "query_result(a: &Value, position: usize)",
         "new(transport: &'a dyn Transport, account_id: &str)",
         "call(&self, method: &str, args: Value)",
+        "call_many(&self, calls: &[(&str, Value)",
+        "email_head(&self, mailbox_id: &str, limit: usize, properties: &[String])",
+        "email_query_changes(&self, mailbox_id: &str, since_query_state: &str, max: usize)",
+        "query_args(&self, mailbox_id: &str, position: usize, limit: usize)",
         "get(&self, method: &str, ids: Option<&[String]>, properties: Option<&[String]>, extra: Option<Value>)",
         "changes(&self, method: &str, since: &str, max: usize)",
         "mailbox_get(&self, ids: Option<&[String]>)",
@@ -103105,6 +103124,8 @@
         "epoch_ms",
         "mailbox_ids_of",
         "upsert_email",
+        "patch_email",
+        "has_message",
         "set_membership",
         "memberships_of",
         "delete_email",
@@ -103113,9 +103134,7 @@
         "local_count",
         "member_ids",
         "sync_state",
-        "put_sync_state",
-        "unfetched_newest",
-        "put_body"
+        "put_sync_state"
       ],
       "imports": [
         "rusqlite::",
@@ -103146,6 +103165,8 @@
         "kw(v: &Value, k: &str)",
         "mailbox_ids_of(v: &Value)",
         "upsert_email(conn: &Connection, account: &str, v: &Value, seq: i64)",
+        "patch_email(conn: &Connection, account: &str, v: &Value, seq: i64)",
+        "has_message(conn: &Connection, account: &str, id: &str)",
         "set_membership(conn: &Connection, account: &str, email: &str, now: &[String], received_ms: i64, seq: i64)",
         "memberships_of(conn: &Connection, account: &str, email: &str)",
         "delete_email(conn: &Connection, account: &str, id: &str, seq: i64)",
@@ -103161,9 +103182,7 @@
         "put_reader(conn: &Connection, account: &str, id: &str, p: &crate::reader::Parsed, now_ms: i64)",
         "has_raw(conn: &Connection, account: &str, id: &str)",
         "get_reader(conn: &Connection, account: &str, id: &str)",
-        "get_raw(conn: &Connection, account: &str, id: &str)",
-        "blob_id(conn: &Connection, account: &str, id: &str)",
-        "unraw_newest(conn: &Connection, account: &str, mailbox: &str, n: usize, max_size: i64)"
+        "get_raw(conn: &Connection, account: &str, id: &str)"
       ]
     },
     {
@@ -103198,6 +103217,12 @@
         "d_prefetch_raw()",
         "d_body_bytes()",
         "d_verify_after()",
+        "d_mode()",
+        "d_head_newest()",
+        "d_head_bodies()",
+        "d_body_chunk()",
+        "d_true()",
+        "d_delta_every()",
         "new(account: &str, jmap_account_id: &str)",
         "all_properties(&self)",
         "over_budget(&self)",
@@ -103205,8 +103230,16 @@
         "jerr(e: JmapError)",
         "fetch_and_store(x: &Ctx, ids: &[String])",
         "sync_mailboxes(x: &Ctx, state: Option<&str>, rep: &mut SyncReport)",
+        "apply_mailbox_all(x: &Ctx, all: &crate::jmap::GetResult, rep: &mut SyncReport)",
+        "delta(x: &Ctx, rep: &mut SyncReport)",
+        "email_round(x: &Ctx, since: &str, max: usize)",
+        "apply_email_round(x: &Ctx, ch: &Changes, created: &GetResult, updated: &GetResult, rep: &mut SyncReport)",
+        "maybe_delta(x: &Ctx, rep: &mut SyncReport)",
         "apply_email_changes(x: &Ctx, since: &str, rep: &mut SyncReport)",
-        "walk_mailbox(x: &Ctx, mb: &store::MailboxRow, reason: &str, refresh: bool)",
+        "walk_mailbox(x: &Ctx, mb: &store::MailboxRow, reason: &str, refresh: bool, rep: &mut SyncReport)",
+        "verify_mailbox(x: &Ctx, mb: &store::MailboxRow, rep: &mut SyncReport)",
+        "head_fill(x: &Ctx, boxes: &[store::MailboxRow], rep: &mut SyncReport)",
+        "bodies_of(x: &Ctx, mailbox: &str, n: usize)",
         "prefetch_bodies(x: &Ctx)",
         "blob_ids(x: &Ctx, ids: &[String])",
         "download_and_store(c: &rusqlite::Connection, account: &str, t: &dyn Transport, id: &str, blob: &str)",
@@ -103269,7 +103302,11 @@
         "tmp_db(name: &str)",
         "a_v1_store_opens_as_v2_with_its_data_and_the_new_columns()",
         "a_failed_step_leaves_the_version_where_it_was()",
-        "content_rows_count_real_bytes_and_eviction_shrinks_the_store()"
+        "content_rows_count_real_bytes_and_eviction_shrinks_the_store()",
+        "posts(f: &FakeJmap)",
+        "calls_since(f: &FakeJmap, from: usize)",
+        "t2064_delta_is_one_round_trip_and_updated_asks_two_properties()",
+        "t2064_delta_writes_the_state_token_with_the_rows_so_a_failed_write_replays()"
       ]
     },
     {
@@ -316896,6 +316933,29 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/core/data/src/main/kotlin/app/sterna/core/data/mail/SyncScheduler.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CorePassPlan",
+        "SyncScheduler"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.add",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.put",
+        "kotlinx.serialization.json.putJsonArray"
+      ],
+      "symbols": [
+        "plan( conditions: PrefetchConditions, link: LinkClass, interactive: Boolean, accountHeld: Boolean, serverBatch: Int, )",
+        "coreConfig( plan: CorePassPlan, localAccountId: String, jmapAccountId: String, properties: List<String>, budgetMs: Long?, )",
+        "class range",
+        "class CorePassPlan",
+        "class SyncScheduler"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/core/data/src/main/kotlin/app/sterna/core/data/mail/SyncStateStore.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -325459,6 +325519,27 @@
         "aRequestSmallerThanTheServerLimitIsLeftAlone()",
         "aServerAdvertisingNothingUsableStillLeavesAWalkThatAdvances()",
         "class SyncPagingTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/SyncScheduler2064Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SyncScheduler2064Test"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "repoFile(path: String)",
+        "class SyncScheduler2064Test",
+        "class cap"
       ]
     },
     {
