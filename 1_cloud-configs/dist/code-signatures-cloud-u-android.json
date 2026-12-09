@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25616,
+    "files": 25624,
     "by_lang": {
-      "sh": 959,
+      "sh": 960,
       "js": 602,
       "py": 310,
-      "kotlin": 14496,
+      "kotlin": 14503,
       "ts": 8382,
       "java": 662,
       "nix": 37,
@@ -20,12 +20,12 @@
     "by_role": {
       "hook": 166,
       "file": 2271,
-      "shell": 779,
+      "shell": 780,
       "script": 385,
       "python": 120,
       "module": 6480,
       "java": 661,
-      "kotlin": 14493,
+      "kotlin": 14500,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -66348,6 +66348,11 @@
         "java.time.ZoneId"
       ],
       "symbols": [
+        "of(id: String)",
+        "restores(d: ClockData, now: Long, zone: ZoneId)",
+        "after(r: Restore, now: Long)",
+        "encode()",
+        "decode(s: String?)",
         "counts(a: Alarm)",
         "shown(d: ClockData)",
         "kind(a: Alarm)",
@@ -66357,6 +66362,8 @@
         "dayOffset(n: Next, now: Long, zone: ZoneId)",
         "skip(d: ClockData, id: Long, now: Long, zone: ZoneId)",
         "class NextCard",
+        "class Restore",
+        "class Guard",
         "class Next"
       ]
     },
@@ -66553,6 +66560,27 @@
         "at(d: Int, h: Int, mi: Int)",
         "range(id: Long, start: Int = 22 * 60, end: Int = 7 * 60, days: Int = ClockLogic.ALL_DAYS, label: String = \"Night\")",
         "class Clock2056Test"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/Clock2060Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Clock2060Test"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.time.LocalDateTime",
+        "java.time.ZoneId"
+      ],
+      "symbols": [
+        "on(id: Long, minute: Int)",
+        "class Clock2060Test"
       ]
     },
     {
@@ -66892,6 +66920,9 @@
         "load(ctx: Context)",
         "config(ctx: Context)",
         "update(ctx: Context, f: (ClockData)",
+        "nextGuard(ctx: Context)",
+        "restoreNext(ctx: Context, reason: NextCard.Restore)",
+        "restore(ctx: Context)",
         "reschedule(ctx: Context)",
         "settle(ctx: Context, d: ClockData)",
         "saveAlarm(ctx: Context, alarm: Alarm)",
@@ -66924,10 +66955,7 @@
         "beep(ctx: Context)",
         "pauseMedia(ctx: Context)",
         "canExact(ctx: Context)",
-        "schedule(ctx: Context, plan: List<ClockLogic.Wakeup>)",
-        "fireIntent(ctx: Context, key: String, flags: Int)",
-        "isScheduled(ctx: Context, key: String)",
-        "openIntent(ctx: Context, modeId: String?)"
+        "schedule(ctx: Context, plan: List<ClockLogic.Wakeup>)"
       ]
     },
     {
@@ -67127,6 +67155,29 @@
         "cancelRingFallback(ctx: Context)",
         "ringService(ctx: Context, d: ClockData)",
         "alarmCards(ctx: Context, d: ClockData, now: Long)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/src/main/java/com/diegonmarcos/clocktools/ClockStartup.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ClockStartup"
+      ],
+      "imports": [
+        "android.content.ContentProvider",
+        "android.content.ContentValues",
+        "android.database.Cursor",
+        "android.net.Uri"
+      ],
+      "symbols": [
+        "onCreate()",
+        "query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?)",
+        "getType(uri: Uri)",
+        "insert(uri: Uri, values: ContentValues?)",
+        "delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?)",
+        "update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?)",
+        "class ClockStartup"
       ]
     },
     {
@@ -67331,6 +67382,7 @@
         "DndAccessCard(granted: Boolean, filter: Int, onAllow: ()",
         "RingReportCard()",
         "yn(b: Boolean)",
+        "NextCardGuardLine(d: ClockData, resumes: Int)",
         "inWords(ms: Long)",
         "PermissionBanners()",
         "Banner(text: String, tag: String = \"\", action: String = stringResource(R.string.clock_open_perms)",
@@ -67359,8 +67411,7 @@
         "alarmTitle(id: Long)",
         "alarmTime(id: Long)",
         "dndDay(name: String)",
-        "mode(id: String)",
-        "dnd(id: String)"
+        "mode(id: String)"
       ]
     },
     {
@@ -67717,6 +67768,38 @@
         "lock()",
         "unlock()",
         "seed()",
+        "open_alarms()"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/test/clock-2060-walk.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "shot()",
+        "dump()",
+        "find_xy()",
+        "tap()",
+        "keep_ui()",
+        "type_text()",
+        "at_time()",
+        "card()",
+        "shade()",
+        "collapse()",
+        "open_alarms()"
+      ],
+      "imports": [],
+      "symbols": [
+        "shot()",
+        "dump()",
+        "find_xy()",
+        "tap()",
+        "keep_ui()",
+        "type_text()",
+        "at_time()",
+        "card()",
+        "shade()",
+        "collapse()",
         "open_alarms()"
       ]
     },
@@ -242191,7 +242274,7 @@
         "com.diegonmarcos.clouddrive.ui.Pill"
       ],
       "symbols": [
-        "OverviewPage(storage: StorageCoordinator)",
+        "OverviewPage(storage: StorageCoordinator, prefs: com.diegonmarcos.clouddrive.DrivePrefs? = null, onOpenPage: (String)",
         "TerminalLinks(links: List<TerminalLink>)",
         "openTerminal(ctx: android.content.Context, l: TerminalLink)",
         "openStore(ctx: android.content.Context, l: TerminalLink)",
@@ -242243,6 +242326,114 @@
         "class Files",
         "class Unavailable",
         "class RecentMedia"
+      ]
+    },
+    {
+      "path": "ac_cloud-drive/app/src/main/java/com/diegonmarcos/clouddrive/manage/StorageMap.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MapKind",
+        "AppPart",
+        "MapNode",
+        "StorageMapModel",
+        "StorageMap",
+        "MapRect",
+        "MapCell",
+        "Squarify",
+        "MapTap",
+        "MapNav"
+      ],
+      "imports": [
+        "com.diegonmarcos.clouddrive.Declarations",
+        "kotlin.math.max",
+        "kotlin.math.min"
+      ],
+      "symbols": [
+        "build(volume: VolumeUsage?, apps: Map<AppGroup, AppTotals>?, data: List<DataScanner.Item>?)",
+        "appsNode(apps: Map<AppGroup, AppTotals>?)",
+        "bytesOf(t: AppTotals, p: AppPart)",
+        "dataNode(items: List<DataScanner.Item>?)",
+        "percent(part: Long, whole: Long)",
+        "layout(values: List<Double>, bounds: MapRect)",
+        "worst(row: List<Double>, side: Double)",
+        "cells(node: MapNode, bounds: MapRect, header: Double, inset: Double)",
+        "tap(n: MapNode)",
+        "open(n: MapNode = current)",
+        "up()",
+        "upTo(index: Int)",
+        "rebase(root: MapNode)",
+        "class MapKind",
+        "class AppPart",
+        "class MapNode",
+        "class StorageMapModel",
+        "class StorageMap",
+        "class MapRect",
+        "class MapCell",
+        "class Squarify",
+        "class MapTap",
+        "class Drill",
+        "class Open",
+        "class None",
+        "class MapNav"
+      ]
+    },
+    {
+      "path": "ac_cloud-drive/app/src/main/java/com/diegonmarcos/clouddrive/manage/StorageMapView.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StorageMapView"
+      ],
+      "imports": [
+        "androidx.compose.foundation.ExperimentalFoundationApi",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.combinedClickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.BoxWithConstraints",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.heightIn",
+        "androidx.compose.foundation.layout.offset",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.material3.LinearProgressIndicator",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.collectAsState",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.res.colorResource",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics"
+      ],
+      "symbols": [
+        "StorageMapSection(local: List<VolumeUsage>?, prefs: DrivePrefs?, onOpenPage: (String)",
+        "MapStatus(text: String, error: Boolean = false)",
+        "mapLabel(n: MapNode)",
+        "mapColor(n: MapNode, siblings: List<MapNode>)",
+        "StorageMapView(model: StorageMapModel, onOpen: (page: String, filter: DataFilter?)",
+        "LegendRow(n: MapNode, color: Color, whole: Long, nested: Boolean, onTap: ()"
       ]
     },
     {
@@ -246465,6 +246656,9 @@
         "dataItem(id: String, i: Int)",
         "terminalLink(id: String)",
         "terminalGet(id: String)",
+        "mapCell(id: String)",
+        "mapLegend(id: String)",
+        "mapCrumb(i: Int)",
         "dataVolume(id: String)",
         "topIslandInsets()",
         "ToolbarIsland( title: String, subtitle: String? = null, modifier: Modifier = Modifier, leading: (@Composable ()",
@@ -246475,10 +246669,7 @@
         "PillRow(modifier: Modifier = Modifier, content: @Composable RowScope.()",
         "SectionHeader(title: String, count: Int? = null, action: String? = null, onAction: (()",
         "ProgressCard(title: String, detail: String, fraction: Float? = null, onCancel: (()",
-        "StorageBar(usage: Pair<Long, Long>, label: String, modifier: Modifier = Modifier, tag: String = DriveTags.FILES_STORAGE_BAR)",
-        "EmptyState(icon: ImageVector, title: String, hint: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: (()",
-        "ErrorState(message: String, modifier: Modifier = Modifier, onRetry: (()",
-        "LoadingState(modifier: Modifier = Modifier)"
+        "StorageBar(usage: Pair<Long, Long>, label: String, modifier: Modifier = Modifier, tag: String = DriveTags.FILES_STORAGE_BAR)"
       ]
     },
     {
@@ -248541,6 +248732,104 @@
         "aFleetIdMissingFromTheRegistryOrAThrowingProbeNeverCrashes()",
         "buildJsonDeclaresBothTerminalsByFleetIdAndKeepsEveryOverviewSource()",
         "class OverviewTerminalsTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-drive/app/src/test/java/com/diegonmarcos/clouddrive/manage/StorageMap2062Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StorageMap2062Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.clouddrive.Declarations",
+        "java.io.File",
+        "kotlin.math.abs",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "app(pkg: String, fleet: Boolean, app: Long, data: Long, cache: Long)",
+        "layoutErrors(layout: (List<Double>, MapRect)",
+        "sumErrors(build: (VolumeUsage?, Map<AppGroup, AppTotals>?, List<DataScanner.Item>?)",
+        "walk(n: MapNode)",
+        "node(id: String)",
+        "f(n: MapNode)",
+        "drillErrors(nav: (MapNode)",
+        "tap(n: MapNode)",
+        "open()",
+        "up()",
+        "upTo(i: Int)",
+        "rebase(r: MapNode)",
+        "current()",
+        "areasAreProportional()",
+        "sumsEqualTheTotalAndTheTablesNumbers()",
+        "drillDownGoesInAndOpensTheSubpage()",
+        "nestedCellsAreProportionalInsideTheirParent()",
+        "percentLabels()",
+        "layoutMutantsAreCaught()",
+        "sumMutantsAreCaught()",
+        "drillMutantsAreCaught()",
+        "rebase(r2: MapNode)",
+        "src(rel: String)",
+        "wiringErrors(overview: String, view: String, manage: String)",
+        "theMapIsWiredAtTheBottomToTheTablesSources()",
+        "class StorageMap2062Test",
+        "class MapNavLike"
+      ]
+    },
+    {
+      "path": "ac_cloud-drive/app/src/test/java/com/diegonmarcos/clouddrive/manage/StorageMapScreen2062Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StorageMapScreen2062Test"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "android.graphics.Bitmap",
+        "android.graphics.Canvas",
+        "android.os.Looper",
+        "android.view.View",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onAllNodesWithText",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onNodeWithText",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performScrollTo",
+        "com.diegonmarcos.clouddrive.Declarations",
+        "com.diegonmarcos.clouddrive.ui.DriveTags",
+        "com.diegonmarcos.clouddrive.ui.DriveTheme",
+        "java.io.File",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode"
+      ],
+      "symbols": [
+        "evaluate()",
+        "idle()",
+        "shot(name: String)",
+        "model()",
+        "drawsTheMapAndDrillsIntoLocalDataThenOpensTheSubpage()",
+        "class StorageMapScreen2062Test"
       ]
     },
     {
@@ -585086,6 +585375,59 @@
         "title(n: Notification)",
         "text(n: Notification)",
         "class ClockNext2055Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-tasks/app/src/test/java/com/diegonmarcos/cloudagenda/ClockPersist2060Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ClockPersist2060Test"
+      ],
+      "imports": [
+        "android.app.Notification",
+        "android.app.NotificationManager",
+        "android.app.PendingIntent",
+        "android.content.Intent",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.ui.test.assertTextContains",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "com.diegonmarcos.clocktools.Alarm",
+        "com.diegonmarcos.clocktools.ClockAlerts",
+        "com.diegonmarcos.clocktools.ClockBootReceiver",
+        "com.diegonmarcos.clocktools.ClockData",
+        "com.diegonmarcos.clocktools.ClockEngine",
+        "com.diegonmarcos.clocktools.ClockLogic",
+        "com.diegonmarcos.clocktools.ClockReceiver",
+        "com.diegonmarcos.clocktools.ClockStartup",
+        "com.diegonmarcos.clocktools.NextCard",
+        "com.diegonmarcos.clocktools.ui.AlarmsScreen",
+        "com.diegonmarcos.clocktools.ui.ClockTags",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.Robolectric",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode",
+        "java.time.ZoneId"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "card()",
+        "swipe()",
+        "class ClockPersist2060Test"
       ]
     },
     {
