@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25687,
+    "files": 25692,
     "by_lang": {
       "sh": 964,
       "js": 602,
       "py": 311,
-      "kotlin": 14561,
+      "kotlin": 14566,
       "ts": 8382,
       "java": 662,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 121,
       "module": 6480,
       "java": 661,
-      "kotlin": 14558,
+      "kotlin": 14563,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -297785,6 +297785,50 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/message/ReaderBodyFetchRow.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ReaderBodyFetchRow",
+        "READER_BODY_FETCH_ROW_TAG"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.OutlinedButton",
+        "androidx.compose.material3.Surface",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.unit.dp",
+        "app.sterna.R"
+      ],
+      "symbols": [
+        "ReaderBodyFetchRow( notDownloaded: Boolean, preview: String?, cut: Boolean, loadingFull: Boolean, onRetry: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/message/ReaderBodyState.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ReaderBodyState"
+      ],
+      "imports": [
+        "app.sterna.core.jmap.model.Email"
+      ],
+      "symbols": [
+        "waitsForLink(t: Throwable)",
+        "isCut(email: Email)",
+        "class ReaderBodyState"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/message/ReaderViewPool.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -309653,6 +309697,33 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/message/ReaderBodyState2064Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ReaderBodyState2064Test"
+      ],
+      "imports": [
+        "app.sterna.core.data.mail.MessageUnavailableException",
+        "app.sterna.core.data.mail.NetworkOnOpenPathException",
+        "app.sterna.core.data.mail.SignInRequiredException",
+        "app.sterna.core.jmap.model.Email",
+        "app.sterna.core.jmap.model.EmailBodyValue",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "load(emailId: String, accountId: String?, settled: Boolean)",
+        "watchQueuedBody(\")",
+        "openAttachment(part: EmailBodyPart, ownerId: String)",
+        "scanAttachment(\")",
+        "src(relative: String)",
+        "class ReaderBodyState2064Test"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/message/ReaderBodyTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -314036,14 +314107,14 @@
         "cachedDomainEmails(accountId: String, mailboxIds: List<String>, domain: String)",
         "upsertRows(emails: List<EmailEntity>)",
         "upsertAll(emails: List<EmailEntity>)",
+        "clearKeywords(accountId: String, ids: List<String>)",
+        "insertKeywords(rows: List<EmailKeywordEntity>)",
         "mailboxesOf(accountId: String, ids: List<String>)",
         "membershipsOf(accountId: String, emailId: String)",
         "clearMemberships(accountId: String, ids: List<String>)",
         "observeExtraScopes()",
         "upsertMemberships(rows: List<EmailMailboxEntity>)",
-        "membershipIdsForMailbox(accountId: String, mailboxId: String)",
-        "replaceMemberships(accountId: String, memberships: Map<String, Set<String>>)",
-        "projectionCursorSeq(accountId: String, mailboxId: String)"
+        "membershipIdsForMailbox(accountId: String, mailboxId: String)"
       ]
     },
     {
@@ -314301,6 +314372,51 @@
         "newLocalDraftId()",
         "class LocalDraftState",
         "class LocalDraftEntity"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/main/kotlin/app/sterna/core/data/db/LocalReads.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "EmailKeywordEntity",
+        "ThreadEntity",
+        "FetchQueueEntity",
+        "EmailKeywords",
+        "LOCAL_READS_TRIGGERS_SQL",
+        "THREADS_REBUILD_SQL",
+        "LOCAL_READS_CREATE_SQL",
+        "EMAILS_V41_SQL",
+        "LocalReadsDao"
+      ],
+      "imports": [
+        "androidx.room.Dao",
+        "androidx.room.Entity",
+        "androidx.room.Index",
+        "androidx.room.Query",
+        "androidx.room.Upsert",
+        "kotlinx.coroutines.flow.Flow"
+      ],
+      "symbols": [
+        "encode(keywords: Map<String, Boolean>?)",
+        "decode(text: String?)",
+        "with(text: String?, keyword: String, value: Boolean)",
+        "threadRecompute(acc: String, thr: String)",
+        "withKeyword(accountId: String, keyword: String, limit: Int = 500)",
+        "observeKeywords(accountId: String, emailId: String)",
+        "thread(accountId: String, threadId: String)",
+        "threadMembers(accountId: String, threadId: String)",
+        "enqueueFetch(row: FetchQueueEntity)",
+        "queuedFetches(limit: Int = 50)",
+        "observeQueued(accountId: String, emailId: String)",
+        "fetched(accountId: String, emailId: String, partKey: String)",
+        "fetchFailed(accountId: String, emailId: String, partKey: String, error: String?)",
+        "dropAccount(accountId: String)",
+        "class EmailKeywordEntity",
+        "class ThreadEntity",
+        "class FetchQueueEntity",
+        "class EmailKeywords",
+        "class LocalReadsDao"
       ]
     },
     {
@@ -314852,7 +314968,9 @@
         "emailPartDao()",
         "jmapSessionDao()",
         "pendingOpDao()",
+        "localReadsDao()",
         "build(context: Context)",
+        "onCreate(db: SupportSQLiteDatabase)",
         "onOpen(db: SupportSQLiteDatabase)",
         "migrationSteps()",
         "class SternaDatabase"
@@ -316473,6 +316591,8 @@
         "requeue(op: Op, why: String)",
         "requeueIfSending(op: Op, why: String, countAttempt: Boolean)",
         "fail(op: Op, why: String)",
+        "localKeyword(accountId: String, emailId: String, keyword: String)",
+        "setLocalKeyword(accountId: String, emailId: String, keyword: String, value: Boolean)",
         "revert(op: Op)",
         "undoQueued(accountId: String, undoGroup: String)",
         "retryFailed(id: Long)",
@@ -316484,9 +316604,7 @@
         "delete(id: Long)",
         "op(r: Map<String, Any?>)",
         "backoffMs(attempts: Int)",
-        "asLong(v: Any)",
-        "class PendingOps",
-        "class Sql"
+        "asLong(v: Any)"
       ]
     },
     {
@@ -316949,6 +317067,7 @@
       ],
       "symbols": [
         "plan( conditions: PrefetchConditions, link: LinkClass, interactive: Boolean, accountHeld: Boolean, serverBatch: Int, )",
+        "bodyValueCap(link: LinkClass)",
         "coreConfig( plan: CorePassPlan, localAccountId: String, jmapAccountId: String, properties: List<String>, budgetMs: Long?, )",
         "class range",
         "class CorePassPlan",
@@ -319644,6 +319763,35 @@
         "theRegisteredMigrationsCarryAPublishedInstallAllTheWayToTheLocalDraftsTable()",
         "theRegisteredMigrationsReachTheDeclaredSchemaVersion()",
         "class LocalDraftsMigrationSqlTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/db/LocalReads2064Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LocalReads2064Test"
+      ],
+      "imports": [
+        "app.sterna.core.data.mail.SyncScheduler",
+        "app.sterna.core.data.mail.LinkClass",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Before",
+        "org.junit.Test",
+        "java.sql.Connection",
+        "java.sql.DriverManager"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "exec(s: String)",
+        "email(id: String, thread: String, sortKey: Long, seen: Boolean = false, from: String = \"ann@example.org\", attach: Boolean = false)",
+        "thread(t: String)",
+        "all(sql: String)",
+        "n(v: Any?)",
+        "class LocalReads2064Test"
       ]
     },
     {
@@ -329352,7 +329500,7 @@
         "getEmailHeaders( session: JmapSession, accountId: String, emailId: String, auth: JmapAuth, )",
         "getEmailsHeaders( session: JmapSession, accountId: String, ids: List<String>, auth: JmapAuth, )",
         "getEmailsWithBody( session: JmapSession, accountId: String, ids: List<String>, auth: JmapAuth, )",
-        "getEmailsWithBodyChunk( session: JmapSession, accountId: String, ids: List<String>, auth: JmapAuth, callTimeoutMs: Long = BODY_CHUNK_CALL_TIMEOUT_MS, )",
+        "getEmailsWithBodyChunk( session: JmapSession, accountId: String, ids: List<String>, auth: JmapAuth, callTimeoutMs: Long = BODY_CHUNK_CALL_TIMEOUT_MS, // #2064 step 8 (design B.5.5)",
         "postTolerant(url: String, authHeader: String, payload: JsonObject, callTimeoutMs: Long)",
         "withUnsubscribeHeaderFallback( session: JmapSession, call: suspend (withUnsubscribeHeaders: Boolean)",
         "withReceiptHeaderFallback( session: JmapSession, call: suspend (withReceiptHeader: Boolean)",
