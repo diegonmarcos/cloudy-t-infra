@@ -52,7 +52,9 @@ cat > "$WORK/bin/sudo" <<STUB
 #!/bin/sh
 if [ "\$1" = ss ]; then
   phase=\$(cat "$FIX/phase")
-  [ -f "$FIX/ss.\$phase" ] && cat "$FIX/ss.\$phase"
+  # honour the "sport = :<port>" filter like the real ss (#1873: a standby on another port)
+  eval "flt=\\\${\$#}"; port=\${flt##*:}
+  [ -f "$FIX/ss.\$phase" ] && grep -E " [^ ]*:\$port " "$FIX/ss.\$phase"
   exit 0
 fi
 cmd=\$1; shift
@@ -171,6 +173,47 @@ for SH in sh bash; do
   ck "[$SH] empty port: no eviction, payload completes" "$(run $SH 8080 'x ')" ""
 done
 
+echo "== standby on another port never evicts the live listener (#1873) =="
+# 2026-12-09 08:19Z: the Node c3bot-relay shipped as a standby (compose env PORT=3139) while
+# build.json kept .ports.app 3119; keyed on .ports.app its deploy evicted the Go relay that held
+# 10.0.0.6:3119. The evicted port must come from what the rendered compose binds.
+command -v compose_bound_app_port >/dev/null || { echo "FAIL: compose_bound_app_port not defined in $STEP"; exit 1; }
+mkcompose() { printf '# header\n# lines\n%s\n' "$2" > "$WORK/$1.yml"; }
+printf '{"ports":{"app":3119,"standby":3139}}' > "$WORK/node.json"
+printf '{"ports":{"app":3119}}' > "$WORK/go.json"
+printf '{"ports":{"app":4182}}' > "$WORK/ip.json"
+printf '{"name":"no-app-port"}' > "$WORK/none.json"
+mkcompose standby '{"services":{"c3bot-relay":{"network_mode":"host","environment":{"PORT":"3139","HTTP_HOST":"10.0.0.6"}}}}'
+mkcompose live    '{"services":{"c3bot-relay-go":{"network_mode":"host","command":["/usr/local/bin/c3bot-relay","-listen","10.0.0.6:3119"],"environment":{"PORT":"3119"}}}}'
+mkcompose gunicorn '{"services":{"introspect-proxy":{"network_mode":"host","command":["gunicorn","--bind","10.0.0.1:4182","main:app"],"environment":{"PORT":"4182"}}}}'
+mkcompose noport  '{"services":{"x":{"network_mode":"host","environment":{"TZ":"Europe/Paris"}}}}'
+mkcompose multi   '{"services":{"a":{"network_mode":"host","environment":{"PORT":"4180"}},"b":{"network_mode":"host","environment":{"PORT":"4181"}}}}'
+mkcompose bridged '{"services":{"x":{"ports":["10.0.0.6:9000:9000"],"environment":{"PORT":"9000"}}}}'
+ck "standby compose (env PORT 3139, .ports.app 3119) -> 3139" "$(compose_bound_app_port "$WORK/standby.yml" "$WORK/node.json")" "3139"
+ck "live compose (-listen 10.0.0.6:3119) -> 3119" "$(compose_bound_app_port "$WORK/live.yml" "$WORK/go.json")" "3119"
+ck "gunicorn --bind 10.0.0.1:4182 -> 4182" "$(compose_bound_app_port "$WORK/gunicorn.yml" "$WORK/ip.json")" "4182"
+ck "no PORT in compose -> .ports.app" "$(compose_bound_app_port "$WORK/noport.yml" "$WORK/node.json")" "3119"
+ck "several ports in compose -> .ports.app" "$(compose_bound_app_port "$WORK/multi.yml" "$WORK/node.json")" "3119"
+ck "bridged services are ignored -> .ports.app" "$(compose_bound_app_port "$WORK/bridged.yml" "$WORK/node.json")" "3119"
+ck "no .ports.app -> empty (no socket eviction, as before)" "$(compose_bound_app_port "$WORK/standby.yml" "$WORK/none.json")" ""
+ID_GO="$(hex 400)"
+for SH in sh bash; do
+  # The 08:19Z shape: Go relay holds 10.0.0.6:3119; the Node standby (not running) deploys.
+  reset; container 400 c3bot-relay-go
+  listen before 10.0.0.6:3119 400; listen after 10.0.0.6:3119 400
+  P="$(compose_bound_app_port "$WORK/standby.yml" "$WORK/node.json")"
+  ck "[$SH] standby deploy on :$P keeps the live Go relay on 10.0.0.6:3119" "$(run $SH "$P" 'c3bot-relay ')" ""
+  # Mutation: keyed on .ports.app (the old code) the same deploy evicts it. Proves the case bites.
+  reset; container 400 c3bot-relay-go
+  listen before 10.0.0.6:3119 400; listen after 10.0.0.6:3119 400
+  ck "[$SH] mutation: keyed on .ports.app 3119 the standby evicts the live relay" "$(run $SH 3119 'c3bot-relay ')" "$ID_GO"
+  # The real takeover still evicts: the live compose binds 3119, the old holder goes.
+  reset; container 500 c3bot-relay
+  listen before 10.0.0.6:3119 500; listen after 10.0.0.6:3119 500
+  P="$(compose_bound_app_port "$WORK/live.yml" "$WORK/go.json")"
+  ck "[$SH] a compose that binds :3119 still evicts the old holder" "$(run $SH "$P" 'c3bot-relay-go ')" "$(hex 500)"
+done
+
 echo "== wiring in the step =="
 # The capture must run BEFORE `down` (afterwards our own listener is gone and
 # every bind reads as unknown) and the eviction after it, on both paths.
@@ -180,6 +223,8 @@ custom="$(grep -n -e 'printf .%s\\n. "$EVICT_SOCKET_PRE"' -e "echo 'docker compo
 set -- $custom
 [ "$#" -eq 2 ] && [ "$1" -lt "$2" ] && ck "custom path: capture echoed before down" ok ok \
   || ck "custom path: capture echoed before down" "$custom" "two line numbers, capture first"
+wired="$(grep -c '_appport="$(compose_bound_app_port "$COMPOSE_FILE" "$SERVICE_DIR/build.json")"' "$STEP")"
+ck "socket eviction port comes from compose_bound_app_port (#1873)" "$wired" "1"
 old="$(grep -c 'it holds :$_appport' "$STEP")"
 ck "the port-only eviction line is gone" "$old" "0"
 

@@ -336,7 +336,9 @@ echo "[ghcr] $_me: had no working ghcr.io credential — mirrored root'"'"'s (VM
     EVICT_SOCKET_PRE=""
     EVICT_SOCKET=""
     if grep -q '"network_mode":"host"' "$COMPOSE_FILE" 2>/dev/null; then
-        _appport="$(jq -r '.ports.app // empty' "$SERVICE_DIR/build.json" 2>/dev/null)"
+        # #1873: the port the rendered compose actually binds, not build.json .ports.app blindly (see
+        # compose_bound_app_port below; .ports.app stays the fallback and the on/off switch).
+        _appport="$(compose_bound_app_port "$COMPOSE_FILE" "$SERVICE_DIR/build.json")"
         case "$_appport" in
             ''|*[!0-9]*) ;;
             *) EVICT_SOCKET_PRE="$(evict_socket_pre "$_appport" "$_cnames")"
@@ -563,4 +565,27 @@ evict_socket_pre() {
 
 evict_socket_run() {
     printf '_es_evict %s "$_es_own" || true\n' "$1"
+}
+
+# ── Which port does a host-network compose really bind? (#1873) ─────────────
+# compose_bound_app_port <rendered compose file> <build.json>
+# Socket eviction used to key on build.json .ports.app alone. On 2026-12-09 08:19Z
+# (Ship 48255805954) the Node c3bot-relay was redeployed as a standby on :3139
+# (compose env PORT=3139) while its build.json kept .ports.app 3119 for the Caddy
+# route; its deploy evicted the Go relay that had just taken 10.0.0.6:3119, and
+# nothing served :3119 for ~35 minutes. A standby on another port must never evict
+# the live listener. The bind is read from the host-network services of the
+# rendered compose: environment.PORT and any `<addr>:<port>` command argument
+# (`-listen 10.0.0.6:3119`, gunicorn `--bind 10.0.0.1:4182`). Exactly one distinct
+# port there wins; none, several, or no .ports.app in build.json fall back to the
+# old behaviour (.ports.app, or empty = no socket eviction).
+compose_bound_app_port() {
+    _cb_app="$(jq -r '.ports.app // empty' "$2" 2>/dev/null)"
+    case "$_cb_app" in ''|*[!0-9]*) return 0 ;; esac
+    _cb_ports="$(grep -v '^#' "$1" 2>/dev/null | jq -r '.services[]? | select(.network_mode == "host")
+        | ((.environment.PORT? // empty | tostring),
+           ((.command // []) | if type == "array" then .[] else empty end | tostring
+              | select(test("^[0-9a-fA-F.:\\[\\]]*:[0-9]+$")) | sub(".*:"; "")))' 2>/dev/null \
+        | grep -E '^[0-9]+$' | sort -u || true)"
+    if [ "$(printf '%s\n' "$_cb_ports" | grep -c .)" = 1 ]; then printf '%s\n' "$_cb_ports"; else printf '%s\n' "$_cb_app"; fi
 }
