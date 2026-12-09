@@ -1249,8 +1249,18 @@ REMOTE_REPAIR
             # tests (test_step_docker_root_docker_repair.sh) can grep the
             # canonical SSH+docker-login form to assert ordering against the
             # controller-side /root/.docker/config.json repair guard above.
-            log "  [5/7] docker login ghcr.io on $RUNNER_HOST (host daemon — for runner-image pull)"
-            ssh $SSH_OPTS "$RUNNER_HOST" "cat $REMOTE_TOKEN_FILE | docker login ghcr.io -u $GHCR_USER --password-stdin >/dev/null"
+            # #2069: the login goes into a PER-JOB DOCKER_CONFIG on the runner host, never into the
+            # SSH user's ~/.docker/config.json. On oci-apps the runner host IS a deploy VM and that
+            # file is the deploy user's registry credential (step-deploy-compose reads it for every
+            # `docker compose pull`). Logging in there with this job's ephemeral GITHUB_TOKEN (ghs_)
+            # replaced the long-lived credential; once the job ended the ghs_ entry expired and the
+            # ghcr-hygiene activation logged it out, leaving {"auths":{}}: "NO working ghcr.io
+            # credential on this VM" in every later deploy (Ship 48268442105). The same directory
+            # is exported to the job's `docker run` (runner-image pull) and removed with the job.
+            # Guard: 9_others/test/test_builder_docker_config_isolated.sh.
+            REMOTE_DOCKER_CONFIG="/tmp/${SERVICE_NAME}-docker-config-$$"
+            log "  [5/7] docker login ghcr.io on $RUNNER_HOST (job-scoped DOCKER_CONFIG — for runner-image pull)"
+            ssh $SSH_OPTS "$RUNNER_HOST" "umask 077 && mkdir -p $REMOTE_DOCKER_CONFIG && cat $REMOTE_TOKEN_FILE | DOCKER_CONFIG=$REMOTE_DOCKER_CONFIG docker login ghcr.io -u $GHCR_USER --password-stdin >/dev/null"
 
             # Build + login + push happen INSIDE the cloud-builder-x container.
             # Token is mounted from the SSH-staged file (no vault dep on VM).
@@ -1324,6 +1334,7 @@ if [ -n "\$_free_gb" ] && [ "\$_free_gb" -lt $_min_free_gb ]; then
     docker image prune -af --filter 'until=168h' >/dev/null 2>&1 || true
     echo "[disk] \$(df -PBG /var/lib/docker | awk 'NR==2{print \$4}') free after prune"
 fi
+export DOCKER_CONFIG=$REMOTE_DOCKER_CONFIG
 docker run --rm \
     -v /var/run/docker.sock:/var/run/docker.sock \
     -v $REMOTE_TOKEN_FILE:/tmp/ghcr-token:ro \
@@ -1419,7 +1430,7 @@ DISPATCH_EOF
             _job_exit=$(echo "$_job_status" | sed -n 's/^exit=//p')
             _PUSHED_DIGEST="$(printf '%s\n' "$_job_tail" | sed -n 's/^PUSHED_DIGEST=//p' | tail -1)"
             # Cleanup remote artefacts before deciding pass/fail
-            ssh_with_retry "$RUNNER_HOST" "rm -f $JOB_CMD $JOB_LOG $JOB_STATUS; rm -f $REMOTE_TOKEN_FILE; chmod -R u+w $REMOTE_BUILD_DIR 2>/dev/null; rm -rf $REMOTE_BUILD_DIR" 2>/dev/null || true
+            ssh_with_retry "$RUNNER_HOST" "rm -f $JOB_CMD $JOB_LOG $JOB_STATUS; rm -f $REMOTE_TOKEN_FILE; rm -rf $REMOTE_DOCKER_CONFIG; chmod -R u+w $REMOTE_BUILD_DIR 2>/dev/null; rm -rf $REMOTE_BUILD_DIR" 2>/dev/null || true
 
             if [ -z "$_job_exit" ]; then
                 log_error "Build job $JOB_ID did not complete within ${_poll_max}s"
