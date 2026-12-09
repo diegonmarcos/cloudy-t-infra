@@ -724,14 +724,27 @@ step_retire_from_host() {
     log "═══ $SERVICE_NAME is retired from $DEPLOY_HOST (deploy.retired_hosts): containers DOWN, data kept ═══"
     [ -n "$DEPLOY_PATH" ] || { log_error "deploy.retired_hosts needs deploy.remote_path"; return 1; }
     _rfh_names="$(declared_container_names "$CONFIG")" || return 1
-    if ssh_with_retry "$DEPLOY_HOST" "bash -c 'test -f \"$DEPLOY_PATH/$REMOTE_COMPOSE_REL\"'" 2>/dev/null; then
-        _compose_remote "down --remove-orphans" || { log_error "compose down failed on $DEPLOY_HOST"; return 1; }
-    else
-        log "no compose file at $DEPLOY_HOST:$DEPLOY_PATH/$REMOTE_COMPOSE_REL — removing containers by name only"
+    # Refuse BEFORE touching anything when the remote compose project also runs a container this
+    # build.json does not declare (e.g. postlite-authelia, authelia's sidecar, lives in the postlite
+    # project on the hub): a project-wide down would take it out, and the .retired marker would stop
+    # discovery from ever starting it again. Such a service must first drop the retired containers from
+    # its rendered compose; only a project made of declared containers alone is retired here.
+    _rfh_proj="$(basename "$DEPLOY_PATH" | tr '[:upper:]' '[:lower:]')"
+    _rfh_inproj="$(ssh_with_retry "$DEPLOY_HOST" "bash -c 'docker ps -a --filter label=com.docker.compose.project=$_rfh_proj --format {{.Names}}'" 2>/dev/null || true)"
+    _rfh_foreign=""
+    for _rfh_c in $_rfh_inproj; do
+        printf '%s\n' $_rfh_names | grep -Fxq "$_rfh_c" || _rfh_foreign="$_rfh_foreign $_rfh_c"
+    done
+    if [ -n "$_rfh_foreign" ]; then
+        log_error "compose project '$_rfh_proj' on $DEPLOY_HOST also runs undeclared container(s):$_rfh_foreign — refusing to retire (nothing was touched)"
+        return 1
     fi
     for _rfh_n in $_rfh_names; do
         ssh_with_retry "$DEPLOY_HOST" "bash -c 'docker rm -f \"$_rfh_n\" >/dev/null 2>&1 || true'" || true
     done
+    if ssh_with_retry "$DEPLOY_HOST" "bash -c 'test -f \"$DEPLOY_PATH/$REMOTE_COMPOSE_REL\"'" 2>/dev/null; then
+        _compose_remote "down --remove-orphans" || { log_error "compose down failed on $DEPLOY_HOST"; return 1; }
+    fi
     ssh_with_retry "$DEPLOY_HOST" "bash -c 'mkdir -p \"$DEPLOY_PATH\" && date -Is > \"$DEPLOY_PATH/.retired\"'" \
         || { log_error "could not write $DEPLOY_HOST:$DEPLOY_PATH/.retired (discovery would resurrect it)"; return 1; }
     _rfh_left=""

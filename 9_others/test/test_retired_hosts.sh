@@ -8,6 +8,8 @@
 #   1. retired_hosts membership is exact (listed host yes, other host no, no field no)
 #   2. retire on the host: compose down, every declared container gone, .retired marker written, rc 0
 #   3. a container that will not go away fails the step (rc 1), never a silent green
+#   3b. a compose project that also runs an UNDECLARED container (postlite-authelia, authelia's sidecar,
+#      lives in the postlite project on the hub) is refused before anything is touched (rc 1, all kept)
 #   4. the engine's deploying verbs (ship, redeploy, rollout, compose, up, deploy) are routed to the
 #      retire step before the main dispatch, and the build-only verbs are skipped
 #   5. ship-reconcile skips a service on a VM in its retired_hosts (expected absent, not drift)
@@ -28,7 +30,7 @@ st="$FAKE_STATE"; echo "docker $*" >> "$FAKE_LOG"
 case "$1" in
   compose) case " $* " in *" down "*) grep -Fxv -f "$FAKE_PROJECT" "$st" > "$st.n" 2>/dev/null; mv "$st.n" "$st";; esac ;;
   rm) n="${@: -1}"; grep -Fxq "$n" "$FAKE_STUCK" 2>/dev/null && exit 1; grep -Fxv "$n" "$st" > "$st.n"; mv "$st.n" "$st" ;;
-  ps) cat "$st" ;;
+  ps) case " $* " in *"label=com.docker.compose.project="*) grep -Fx -f "$FAKE_PROJECT" "$st" ;; *) cat "$st" ;; esac ;;
 esac
 exit 0
 EOF
@@ -68,6 +70,8 @@ EOF
     grep -q 'compose .*down --remove-orphans' "$W/log" && echo down=yes || echo down=no
     printf 'postlite-npm\ncaddy\n' > "$W/state"; : > "$W/project"; echo postlite-npm > "$W/stuck"
     step_retire_from_host 2>/dev/null; echo "r2=$?"
+    printf 'postlite-npm\npostlite-ntfy\npostlite-authelia\n' > "$W/state"; cp "$W/state" "$W/project"; : > "$W/stuck"
+    step_retire_from_host 2>/dev/null; echo "r3=$?"; echo "left3=$(tr '\n' ' ' < "$W/state")"
     jq 'del(.deploy.retired_hosts)' "$W/build.json" > "$W/b2.json"; CONFIG="$W/b2.json"
     service_retired_on_host && echo m3=yes || echo m3=no
   )"
@@ -80,6 +84,8 @@ EOF
   want marker=yes "2 .retired marker written"
   want down=yes "2 compose down --remove-orphans ran"
   want r2=1   "3 a container that stays present fails the step"
+  want r3=1   "3b a project with an undeclared container is refused"
+  want "left3=postlite-npm postlite-ntfy postlite-authelia " "3b nothing is touched when refused"
   # 4. dispatch guard before the main case, deploying verbs routed, build-only verbs skipped
   local G; G="$(extract "$EN" '^if service_retired_on_host; then' '^case "\$\{1:-all\}" in')"
   printf '%s\n' "$G" | grep -Eq 'ship\|redeploy\|rollout\|compose\|up\|deploy\)' && printf '%s\n' "$G" | grep -q 'step_retire_from_host; exit' \
@@ -107,6 +113,7 @@ weak=0
 mut "guard removed"                 e 's/^if service_retired_on_host; then/if false; then/'
 mut "no .retired marker"            e 's#date -Is > \\"$DEPLOY_PATH/.retired\\"#true#'
 mut "no compose down"               e 's/_compose_remote "down --remove-orphans" ||/true ||/'
+mut "foreign-container refusal dropped" e 's/if \[ -n "\$_rfh_foreign" \]; then/if false; then/'
 mut "leftover check dropped"        e 's/\[ -z "\$_rfh_left" \] ||/true ||/'
 mut "membership ignores the host"   e 's/index(\$h) != null/length >= 0/'
 mut "ship not routed"               e 's/ship|redeploy|rollout|compose|up|deploy)/redeploy|rollout|compose|up|deploy)/'
