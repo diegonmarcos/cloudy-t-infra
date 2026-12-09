@@ -105,5 +105,10 @@ while IFS='|' read -r role member; do
     "${PROJECT} ${role} ${member}"
 done
 
+for api in $(jq -r '.absent.apis[]? | select(.phase=="adopt") | .service' terraform.json 2>/dev/null); do
+  [ -n "$api" ] || continue
+  tf_adopt "google_project_service.absent[\"$api\"]" "${PROJECT}/${api}"
+done
+
 echo ""
 echo "=== Done. Pipeline will now run terraform plan + apply ==="

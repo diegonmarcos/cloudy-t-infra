@@ -464,6 +464,7 @@ resource "google_billing_budget" "free_tier" {
 locals {
   absent_budgets = { for b in try(local.config.absent.budgets, []) : b.id => b if b.phase == "adopt" }
   absent_iam     = { for m in try(local.config.absent.iam_members, []) : "${m.role} ${m.member}" => m if m.phase == "adopt" }
+  absent_apis    = { for a in try(local.config.absent.apis, []) : a.service => a if a.phase == "adopt" }
 }
 
 resource "google_billing_budget" "absent" {
@@ -489,6 +490,16 @@ resource "google_billing_budget" "absent" {
       threshold_percent = threshold_rules.value
     }
   }
+}
+
+# Destroy = disable the API. disable_dependent_services stays false: if another enabled API depends on it,
+# the apply fails loudly instead of silently turning that one off too.
+resource "google_project_service" "absent" {
+  for_each                   = local.absent_apis
+  project                    = local.config.provider.project_id
+  service                    = each.key
+  disable_on_destroy         = true
+  disable_dependent_services = false
 }
 
 resource "google_project_iam_member" "absent" {

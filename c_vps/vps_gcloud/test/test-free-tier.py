@@ -8,6 +8,9 @@ The project must stay inside the GCP Always Free tier. CI fails when the declara
     ticket), a region outside the free regions, a non pd-standard disk or more than 30 GB, any gpu / accelerator
   - Billing: the 1 EUR budget (budget_free_tier) missing or above 1
   - Audit: Vertex AI Data Access logs undeclared
+  - Removals (absent): Vertex AI API (aiplatform.googleapis.com) and roles/aiplatform.user on diego-cli must stay
+    declared absent, every entry phase adopt|deleted, the API removal must disable on destroy, nothing in main.tf
+    may enable aiplatform, and the live guard workflow gcp-free-tier-live.yml must exist (owner approval 2026-12-09)
   - main.tf: the Cloud Run defaults must stay min 0 / max bounded / cpu_idle true
 Every check is then proven red by its own mutation (a guard that cannot fail is not a guard).
   python3 c_vps/vps_gcloud/test/test-free-tier.py [terraform.json] [main.tf]
@@ -17,6 +20,7 @@ import copy, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "src", "terraform.json")
 TF = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "src", "main.tf")
+LIVE = os.path.join(HERE, "..", "..", "..", "1_cicd", "src", "cicd", "gcp-free-tier-live.yml")
 
 
 def gib(mem):
@@ -86,6 +90,23 @@ def check(cfg, tf):
     if not {"DATA_READ", "DATA_WRITE"} <= al.get("aiplatform.googleapis.com", set()):
         bad.append("Vertex AI Data Access audit logs (aiplatform DATA_READ+DATA_WRITE) undeclared")
 
+    ab = cfg.get("absent") if isinstance(cfg.get("absent"), dict) else {}
+    for kind in ("budgets", "iam_members", "apis"):
+        for e in ab.get(kind, []):
+            if e.get("phase") not in ("adopt", "deleted"):
+                bad.append("absent.%s entry %r: phase must be adopt or deleted" % (kind, e.get("id") or e.get("role") or e.get("service")))
+    if "aiplatform.googleapis.com" not in {a.get("service") for a in ab.get("apis", [])}:
+        bad.append("absent.apis: Vertex AI API (aiplatform.googleapis.com) no longer declared off")
+    if not any(m.get("role") == "roles/aiplatform.user" and str(m.get("member", "")).startswith("serviceAccount:diego-cli@")
+               for m in ab.get("iam_members", [])):
+        bad.append("absent.iam_members: roles/aiplatform.user on diego-cli no longer declared removed")
+    if not re.search(r'resource "google_project_service" "absent" \{[^}]*disable_on_destroy\s*=\s*true', tf):
+        bad.append("main.tf: google_project_service.absent missing or not disable_on_destroy = true")
+    if re.search(r'service\s*=\s*"aiplatform\.googleapis\.com"', tf):
+        bad.append("main.tf: a resource enables aiplatform.googleapis.com")
+    if not os.path.isfile(LIVE):
+        bad.append("live guard workflow %s missing" % os.path.relpath(LIVE))
+
     if "min_instance_count = try(each.value.min_instances, 0)" not in tf:
         bad.append("main.tf: Cloud Run min_instance_count default is not 0")
     if not re.search(r"max_instance_count\s*=\s*try\(each\.value\.max_instances,\s*[12]\)", tf):
@@ -132,6 +153,12 @@ def mutations(cfg, tf):
         "budget 30 EUR": m(lambda c: c["budget_free_tier"].__setitem__("amount", 30)),
         "vertex audit removed": m(lambda c: c.__setitem__("audit_logs", [])),
         "free_tier block removed": m(lambda c: c.pop("free_tier")),
+        "vertex API entry removed": m(lambda c: c["absent"].__setitem__("apis", [])),
+        "vertex API phase enabled": m(lambda c: c["absent"]["apis"][0].__setitem__("phase", "enabled")),
+        "aiplatform.user entry removed": m(lambda c: c["absent"].__setitem__("iam_members", [])),
+        "budget phase typo": m(lambda c: c["absent"]["budgets"][0].__setitem__("phase", "keep")),
+        "tf api keeps on destroy": m(lambda t: t.replace("disable_on_destroy         = true", "disable_on_destroy         = false"), True),
+        "tf enables aiplatform": m(lambda t: t + '\nresource "google_project_service" "v" { service = "aiplatform.googleapis.com" }\n', True),
         "tf min default 1": m(lambda t: t.replace("try(each.value.min_instances, 0)", "try(each.value.min_instances, 1)"), True),
         "tf max default 100": m(lambda t: re.sub(r"try\(each\.value\.max_instances,\s*1\)", "try(each.value.max_instances, 100)", t), True),
         "tf cpu_idle default false": m(lambda t: t.replace("try(each.value.cpu_throttling, true)", "try(each.value.cpu_throttling, false)"), True),
