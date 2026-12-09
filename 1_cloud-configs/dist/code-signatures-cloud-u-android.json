@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25694,
+    "files": 25695,
     "by_lang": {
       "sh": 964,
       "js": 602,
       "py": 311,
-      "kotlin": 14568,
+      "kotlin": 14569,
       "ts": 8382,
       "java": 662,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 121,
       "module": 6480,
       "java": 661,
-      "kotlin": 14565,
+      "kotlin": 14566,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -316599,9 +316599,16 @@
         "queuedFor(accountId: String, emailId: String)",
         "mailboxIdsOf(emailIds: List<String>)",
         "update(patches: Map<String, Map<String, Boolean?>>)",
+        "setMailboxes(create: Map<String, Pair<String, String?>>, rename: Map<String, String>)",
         "serverGone(emailIds: List<String>)",
         "acknowledged(newState: String?, emailIds: List<String>)",
         "replay(accountId: String, server: Server, effects: Effects, limit: Int = 500)",
+        "createMailbox(accountId: String, localId: String, name: String, parentId: String?)",
+        "renameMailbox(accountId: String, mailboxId: String, name: String)",
+        "dropLocalMailbox(accountId: String, mailboxId: String)",
+        "replayMailboxes(accountId: String, server: Server)",
+        "rewriteMailboxId(accountId: String, localId: String, serverId: String)",
+        "mailboxOps(accountId: String, mailboxId: String)",
         "stillSending(id: Long)",
         "primaryOf(accountId: String, emailId: String)",
         "supersede(op: Op, why: String)",
@@ -316614,14 +316621,7 @@
         "undoQueued(accountId: String, undoGroup: String)",
         "retryFailed(id: Long)",
         "discardFailed(id: Long)",
-        "pruneSuperseded()",
-        "dropAccount(accountId: String)",
-        "importReadQueue(file: java.io.File?)",
-        "insert( accountId: String, kind: String, emailId: String?, mailboxId: String?, args: JsonObject, base: JsonObject?, undoGroup: String?, )",
-        "delete(id: Long)",
-        "op(r: Map<String, Any?>)",
-        "backoffMs(attempts: Int)",
-        "asLong(v: Any)"
+        "pruneSuperseded()"
       ]
     },
     {
@@ -322101,6 +322101,45 @@
         "clearBindings()",
         "close()",
         "class FolderMembershipListSqlTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/FolderOps2064Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FolderOps2064Test"
+      ],
+      "imports": [
+        "app.sterna.core.data.db.PENDING_OPS_CREATE_SQL",
+        "app.sterna.core.jmap.MailboxSetOutcome",
+        "app.sterna.core.jmap.model.EmailSetResult",
+        "kotlinx.coroutines.runBlocking",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Test",
+        "java.sql.Connection",
+        "java.sql.DriverManager"
+      ],
+      "symbols": [
+        "tx(block: ()",
+        "exec(sql: String, vararg args: Any?)",
+        "rows(sql: String, vararg args: Any?)",
+        "mailboxIdsOf(emailIds: List<String>)",
+        "update(patches: Map<String, Map<String, Boolean?>>)",
+        "setMailboxes(create: Map<String, Pair<String, String?>>, rename: Map<String, String>)",
+        "serverGone(emailIds: List<String>)",
+        "acknowledged(newState: String?, emailIds: List<String>)",
+        "setUp()",
+        "tearDown()",
+        "exec(s: String)",
+        "one(q: String, vararg a: Any?)",
+        "class FolderOps2064Test",
+        "class JdbcSql",
+        "class FakeServer"
       ]
     },
     {
@@ -329479,7 +329518,8 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "JmapClient"
+        "JmapClient",
+        "MailboxSetOutcome"
       ],
       "imports": [
         "app.sterna.core.jmap.model.CrawlPage",
