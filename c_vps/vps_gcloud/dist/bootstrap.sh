@@ -4,9 +4,9 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : c_vps/vps_gcloud/src/bootstrap.sh
-# ║   Engine : 1_workflows/src/scripts/cloud-ship-terraform-engine.sh
-# ║   Rebuild: ./1_workflows/build.sh
+# ║   Source : cloudy-t-infra/c_vps/vps_gcloud/src/bootstrap.sh
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-terraform-engine.sh
+# ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
 # ║   Manual edits will be overwritten on next build.                ║
 # ║                                                                  ║
@@ -53,8 +53,18 @@ grubby --update-kernel ALL --args selinux=0 >/dev/null 2>&1 || true
 sed -i 's/^SELINUX=.*/SELINUX=disabled/' /etc/selinux/config 2>/dev/null || true
 
 # ── 3. Install Docker (moby-engine) and dependencies ────────────────
+# Fedora's moby-engine ships /usr/bin/containerd-shim-runc-v2 with a newer
+# shim ABI than the nix-installed dockerd HM later deploys. Mismatch breaks
+# `docker run` with "unsupported shim version (3): not implemented".
+# We install moby-engine for the daemon binaries (so VM has docker pre-HM),
+# but mask the system shim so HM's dockerd uses its own bundled shim from
+# /nix/store/...-docker-containerd-*/bin/containerd-shim-runc-v2 via the
+# Environment=PATH= injected by HM's container/init.nix module.
 log "3/8 install docker + activation deps"
 dnf install -y moby-engine gawk findutils which curl >/dev/null 2>&1
+# Remove Fedora's shim binary so PATH lookup falls through to HM's nix-store
+# version once HM activation has run. Idempotent: -f no-op when missing.
+rm -f /usr/bin/containerd-shim-runc-v2
 systemctl enable --now docker
 
 # ── 4. Add diego user to docker group ───────────────────────────────

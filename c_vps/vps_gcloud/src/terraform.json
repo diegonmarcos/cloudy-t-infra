@@ -96,6 +96,19 @@
     "thresholds": [0.1, 0.5, 1.0]
   },
 
+  "_absent_doc": "#2063 owner-approved removals (2026-12-09). Each entry is a live object that must not exist. phase=adopt: import.sh imports it into state (google_billing_budget.absent / google_project_iam_member.absent) and the apply leaves it unchanged. phase=deleted: it leaves the for_each, so the next ship-terraform apply destroys it. Entries stay as the record (add-only); an entry is never set back to adopt.",
+  "absent": {
+    "budgets": [
+      { "id": "3a9ccaf2-4bd7-464d-8f67-2326be946465", "display_name": "GCP Spot GPU 30 EUR", "amount": 30, "currency": "EUR", "thresholds": [0.5, 0.9, 1.0], "phase": "adopt", "why": "duplicate of google_billing_budget.main (80f84b2d-cb00-4cb6-9165-67fe8459dd84), created outside state" },
+      { "id": "a4de6bd5-aeb9-41a3-8dd3-660ee05f45b3", "display_name": "GCP Spot GPU 30 EUR", "amount": 30, "currency": "EUR", "thresholds": [0.5, 0.9, 1.0], "phase": "adopt", "why": "duplicate of google_billing_budget.main (80f84b2d-cb00-4cb6-9165-67fe8459dd84), created outside state" },
+      { "id": "c50838ca-4d05-4d89-8f81-ba05f130dcb1", "display_name": "GCP Spot GPU 30 EUR", "amount": 30, "currency": "EUR", "thresholds": [0.5, 0.9, 1.0], "phase": "adopt", "why": "duplicate of google_billing_budget.main (80f84b2d-cb00-4cb6-9165-67fe8459dd84), created outside state" },
+      { "id": "db5bd7d7-6204-4c92-951d-329f18dd33d0", "display_name": "GCP Spot GPU 30 EUR", "amount": 30, "currency": "EUR", "thresholds": [0.5, 0.9, 1.0], "phase": "adopt", "why": "duplicate of google_billing_budget.main (80f84b2d-cb00-4cb6-9165-67fe8459dd84), created outside state" }
+    ],
+    "iam_members": [
+      { "role": "roles/aiplatform.user", "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com", "phase": "adopt", "why": "Vertex AI (Veo 3, Gemini Image) cost 10.59 EUR on Dec 7-8 2026; no fleet code calls Vertex as this principal" }
+    ]
+  },
+
   "audit_logs": [
     { "service": "aiplatform.googleapis.com", "log_types": ["DATA_READ", "DATA_WRITE"], "_doc": "#2063: Vertex AI calls (Veo 3, Gemini Image, Dec 7-8 2026, 10.59 EUR) were unattributable because Data Access logs were off; this records the caller principal of every prediction." }
   ],

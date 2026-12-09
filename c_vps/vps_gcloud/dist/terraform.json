@@ -1,7 +1,7 @@
 {
   "_generated": {
     "warning": "DO NOT EDIT — generated file, not a source of truth",
-    "source": "cloud-infra/c_vps/vps_gcloud/src/terraform.json",
+    "source": "cloudy-t-infra/c_vps/vps_gcloud/src/terraform.json",
     "engine": "1_cicd/src/scripts/cloud-ship-terraform-engine.sh",
     "rebuild": "./9_others/build.sh"
   },
@@ -9,6 +9,7 @@
     "name": "google",
     "version": "~> 5.0",
     "project_id": "diegonmarcos-infra-prod",
+    "project_number": "514615763870",
     "region": "us-central1",
     "zone": "us-central1-a"
   },
@@ -64,8 +65,8 @@
       "name": "gcp-proxy",
       "alias": "gcp-proxy",
       "instance_id": "projects/diegonmarcos-infra-prod/zones/us-central1-a/instances/gcp-proxy",
-      "description": "always-on free tier e2-micro (Fedora) — replacement for arch-1",
-      "machine_type": "e2-micro",
+      "description": "always-on hub (Fedora), e2-small since 2026-11-30 (#1989: the 1 GB e2-micro hub ran out of memory and was unreachable for a day; owner pre-approved the ~US$12/mo resize) — replacement for arch-1",
+      "machine_type": "e2-small",
       "image": "projects/fedora-cloud/global/images/family/fedora-cloud-42-x86-64",
       "disk_size_gb": 30,
       "disk_type": "pd-standard",
@@ -106,5 +107,500 @@
       1.0
     ]
   },
-  "description": "⚠ GENERATED — DO NOT EDIT · SoT: cloud-infra/c_vps/vps_gcloud/src/terraform.json · Engine: 1_cicd/src/scripts/cloud-ship-terraform-engine.sh · Rebuild: ./9_others/build.sh"
+  "_free_tier_doc": "#2063: the project must stay inside the GCP Always Free tier (owner order 2026-12-09). c_vps/vps_gcloud/test/test-free-tier.py fails CI on: Cloud Run min_instances > 0, cpu_throttling off, max_instances missing or above the cap, cpu/memory above the cap; a machine type outside free_machine_types (unless listed in free_tier.exceptions with a ticket); any gpu/accelerator; the 1 EUR budget missing; Vertex AI Data Access logs undeclared.",
+  "free_tier": {
+    "free_machine_types": [
+      "e2-micro"
+    ],
+    "free_regions": [
+      "us-central1",
+      "us-west1",
+      "us-east1"
+    ],
+    "cloud_run_max_instances_cap": 2,
+    "cloud_run_max_cpu": 2,
+    "cloud_run_max_memory_gib": 8,
+    "limits_per_month": {
+      "cloud_run_vcpu_seconds": 180000,
+      "cloud_run_gib_seconds": 360000,
+      "cloud_run_requests": 2000000,
+      "gcs_standard_gb_month": 5,
+      "artifact_registry_gb": 0.5,
+      "compute_egress_gb_north_america": 1,
+      "pd_standard_gb": 30
+    },
+    "exceptions": [
+      {
+        "kind": "machine_type",
+        "name": "gcp-proxy",
+        "value": "e2-small",
+        "ticket": "#1989",
+        "note": "owner-approved resize 2026-11-30; #2063 presents the e2-micro / OCI-hub options, the owner decides"
+      }
+    ]
+  },
+  "budget_free_tier": {
+    "_doc": "#2063 second budget (add-only; the 30 EUR budget above stays): alerts at 0.10, 0.50 and 1 EUR so any spend outside the free tier is seen within a day.",
+    "display_name": "GCP free tier 1 EUR",
+    "currency": "EUR",
+    "amount": 1,
+    "thresholds": [
+      0.1,
+      0.5,
+      1.0
+    ]
+  },
+  "_absent_doc": "#2063 owner-approved removals (2026-12-09). Each entry is a live object that must not exist. phase=adopt: import.sh imports it into state (google_billing_budget.absent / google_project_iam_member.absent) and the apply leaves it unchanged. phase=deleted: it leaves the for_each, so the next ship-terraform apply destroys it. Entries stay as the record (add-only); an entry is never set back to adopt.",
+  "absent": {
+    "budgets": [
+      {
+        "id": "3a9ccaf2-4bd7-464d-8f67-2326be946465",
+        "display_name": "GCP Spot GPU 30 EUR",
+        "amount": 30,
+        "currency": "EUR",
+        "thresholds": [
+          0.5,
+          0.9,
+          1.0
+        ],
+        "phase": "adopt",
+        "why": "duplicate of google_billing_budget.main (80f84b2d-cb00-4cb6-9165-67fe8459dd84), created outside state"
+      },
+      {
+        "id": "a4de6bd5-aeb9-41a3-8dd3-660ee05f45b3",
+        "display_name": "GCP Spot GPU 30 EUR",
+        "amount": 30,
+        "currency": "EUR",
+        "thresholds": [
+          0.5,
+          0.9,
+          1.0
+        ],
+        "phase": "adopt",
+        "why": "duplicate of google_billing_budget.main (80f84b2d-cb00-4cb6-9165-67fe8459dd84), created outside state"
+      },
+      {
+        "id": "c50838ca-4d05-4d89-8f81-ba05f130dcb1",
+        "display_name": "GCP Spot GPU 30 EUR",
+        "amount": 30,
+        "currency": "EUR",
+        "thresholds": [
+          0.5,
+          0.9,
+          1.0
+        ],
+        "phase": "adopt",
+        "why": "duplicate of google_billing_budget.main (80f84b2d-cb00-4cb6-9165-67fe8459dd84), created outside state"
+      },
+      {
+        "id": "db5bd7d7-6204-4c92-951d-329f18dd33d0",
+        "display_name": "GCP Spot GPU 30 EUR",
+        "amount": 30,
+        "currency": "EUR",
+        "thresholds": [
+          0.5,
+          0.9,
+          1.0
+        ],
+        "phase": "adopt",
+        "why": "duplicate of google_billing_budget.main (80f84b2d-cb00-4cb6-9165-67fe8459dd84), created outside state"
+      }
+    ],
+    "iam_members": [
+      {
+        "role": "roles/aiplatform.user",
+        "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com",
+        "phase": "adopt",
+        "why": "Vertex AI (Veo 3, Gemini Image) cost 10.59 EUR on Dec 7-8 2026; no fleet code calls Vertex as this principal"
+      }
+    ]
+  },
+  "audit_logs": [
+    {
+      "service": "aiplatform.googleapis.com",
+      "log_types": [
+        "DATA_READ",
+        "DATA_WRITE"
+      ],
+      "_doc": "#2063: Vertex AI calls (Veo 3, Gemini Image, Dec 7-8 2026, 10.59 EUR) were unattributable because Data Access logs were off; this records the caller principal of every prediction."
+    }
+  ],
+  "_cloud_run_doc": "Cloud Run (serverless containers) fleet registry. One entry per service: runtime, image, env, secret NAMES (Secret Manager; never values), GCS volumes, route, state (live-unmanaged | declared). main.tf creates only managed=true entries; the cloud-c3 Infra page Serverless Cont reads this list.",
+  "cloud_run_registry": {
+    "region": "us-central1",
+    "repository_id": "ghcr",
+    "upstream": "https://ghcr.io",
+    "description": "Remote repo proxying ghcr.io so Cloud Run can pull the fleet's GHCR images (amd64 manifests only)",
+    "cleanup": {
+      "_doc": "#2063 the repo is a pull-through cache of ghcr.io (every image is re-pullable upstream); 2.27 GB cached vs 0.5 GB free. Keep the 2 newest versions per package, delete cached versions older than 14 days.",
+      "keep_recent": 2,
+      "delete_older_than_days": 14
+    }
+  },
+  "cloud_run_secret_sources": {
+    "_doc": "#1686 Secret Manager secret name -> key in the decrypted vault env (CI only). cloud-ship-terraform-deploy-apply.sh builds TF_VAR_cloud_run_secret_values from it; main.tf creates the secret, its version and the runtime-SA secretAccessor grant. A managed service whose secret has no value is held back (output cloud_run_skipped_missing_secrets), never failing the apply.",
+    "cloudy-browser-headless-token": "Linux-Containers/user-data_cloudy-browser-headless/src/secrets.yaml#BROWSER_TOKEN"
+  },
+  "cloud_run_services": [
+    {
+      "name": "agy",
+      "label": "Antigravity (agy)",
+      "managed": false,
+      "state": "live-unmanaged",
+      "region": "us-central1",
+      "source": {
+        "repo": "cloudy-u-containers",
+        "path": "user-ai_antigravity"
+      },
+      "image": "us-central1-docker.pkg.dev/diegonmarcos-infra-prod/antigravity-repo/agy:latest",
+      "port": 8080,
+      "build": {
+        "workflow": "cloudy-u-containers/.github/workflows/cloud-run-images.yml",
+        "ghcr": "ghcr.io/diegonmarcos/agy-cloudrun",
+        "platform": "linux/amd64",
+        "adopt_image": "us-central1-docker.pkg.dev/diegonmarcos-infra-prod/ghcr/diegonmarcos/agy-cloudrun:latest"
+      },
+      "cpu": "2",
+      "memory": "2Gi",
+      "min_instances": 0,
+      "max_instances": 1,
+      "cpu_throttling": true,
+      "startup_cpu_boost": true,
+      "execution_environment": "EXECUTION_ENVIRONMENT_GEN2",
+      "session_affinity": true,
+      "timeout_s": 3600,
+      "invoker": "public",
+      "env": {},
+      "secret_env": {
+        "OAUTH_CLIENT_ID": "agy-oauth-client-id",
+        "OAUTH_CLIENT_SECRET": "agy-oauth-client-secret",
+        "COOKIE_SECRET": "agy-cookie-secret",
+        "ALLOWED_EMAIL": "agy-allowed-email"
+      },
+      "volumes": [
+        {
+          "name": "persist-vol",
+          "bucket": "diegonmarcos-infra-prod-antigravity-persist",
+          "mount_path": "/persist",
+          "create_bucket": false
+        }
+      ],
+      "persistence": "GCS volume (gcsfuse) on /persist: dotfiles, agy/claude state, workspace, git clones",
+      "route": {
+        "public_url": "Cloud Run URL (run.app)",
+        "auth": "oauth2-proxy (Google provider, one allowed email)"
+      },
+      "notes": "Live today with the four env values set as plain env vars; adopting it = terraform import, then managed=true moves them to Secret Manager refs. Declared min 0 + CPU throttling on (scale to zero, free tier); the live revision stays min 1 / throttling off until the adopt apply. Secret values come from the vault via cloud_run_secret_sources; the owner loads agy-oauth-client-id, agy-oauth-client-secret (rotated) and agy-allowed-email, then import + managed=true."
+    },
+    {
+      "name": "capital-stack-finterminal-api",
+      "label": "FinTerminal API",
+      "managed": true,
+      "state": "declared",
+      "region": "us-central1",
+      "from_host": "oci-apps",
+      "source": {
+        "repo": "cloudy-u-containers",
+        "path": "user-fin_capital-stack-finterminal-api"
+      },
+      "image": "us-central1-docker.pkg.dev/diegonmarcos-infra-prod/ghcr/diegonmarcos/capital-stack-finterminal-api-cloudrun:latest",
+      "port": 8340,
+      "build": {
+        "workflow": "cloudy-u-containers/.github/workflows/cloud-run-images.yml",
+        "ghcr": "ghcr.io/diegonmarcos/capital-stack-finterminal-api-cloudrun",
+        "platform": "linux/amd64"
+      },
+      "cpu": "1",
+      "memory": "512Mi",
+      "min_instances": 0,
+      "max_instances": 1,
+      "cpu_throttling": true,
+      "startup_cpu_boost": true,
+      "execution_environment": "EXECUTION_ENVIRONMENT_GEN2",
+      "session_affinity": false,
+      "timeout_s": 300,
+      "invoker": "iam",
+      "env": {
+        "FINTERM_CONTACT": "(me@diegonmarcos.com)",
+        "FINTERM_DB": "/data/finterm.db",
+        "FIN_API_HOST": "0.0.0.0",
+        "FIN_API_PORT": "8340",
+        "RUST_LOG": "info,tower_http=info",
+        "IMAGE_REVISION": "cloudy-u-containers@61f86532"
+      },
+      "secret_env": {},
+      "volumes": [
+        {
+          "name": "finterm-data",
+          "bucket": "diegonmarcos-infra-prod-finterm-data",
+          "mount_path": "/data",
+          "soft_delete_retention_s": 0,
+          "_soft_delete_doc": "#2063: gcsfuse rewrites the whole 42 MB finterm.db about 200 times a day; with the 7-day default soft delete that kept 1484 old copies = 61.4 GiB (measured 2026-12-09) vs 5 GB free. Retention 0 stops new copies; copies already soft-deleted expire on their own schedule (nothing is purged by the apply)."
+        }
+      ],
+      "persistence": "SQLite on a GCS volume with max_instances 1 (single writer). Cloud SQL is the later option if write contention or gcsfuse locking bites.",
+      "route": {
+        "edge_path": "api.diegonmarcos.com/capital-stack-finterminal-api",
+        "auth": "two_factor at the edge (unchanged)",
+        "cutover": "Caddy keeps the same-origin path and proxies it to the run.app URL with an identity token for roles/run.invoker; APK and web URLs do not change"
+      },
+      "blockers": [
+        "the VM image is arm64-only (docker.arch arm64); the amd64 -cloudrun image builds in cloud-run-images.yml and must be pushed (approved dispatch) before the first apply",
+        "edge to Cloud Run auth: Caddy must mint a Google ID token (service account) or the app must enforce its bearer; invoker stays IAM-only until then",
+        "data copy of the finterm_data volume from oci-apps to the bucket at cutover"
+      ]
+    },
+    {
+      "name": "capital-stack-finterminal-web",
+      "label": "FinTerminal Web",
+      "managed": true,
+      "state": "declared",
+      "region": "us-central1",
+      "from_host": "oci-apps",
+      "source": {
+        "repo": "cloudy-u-containers",
+        "path": "user-fin_capital-stack-finterminal-web"
+      },
+      "image": "us-central1-docker.pkg.dev/diegonmarcos-infra-prod/ghcr/diegonmarcos/capital-stack-finterminal-web-cloudrun:latest",
+      "port": 80,
+      "build": {
+        "workflow": "cloudy-u-containers/.github/workflows/cloud-run-images.yml",
+        "ghcr": "ghcr.io/diegonmarcos/capital-stack-finterminal-web-cloudrun",
+        "platform": "linux/amd64"
+      },
+      "cpu": "1",
+      "memory": "512Mi",
+      "min_instances": 0,
+      "max_instances": 2,
+      "cpu_throttling": true,
+      "invoker": "iam",
+      "env": {},
+      "secret_env": {},
+      "volumes": [],
+      "persistence": "none (static nginx)",
+      "route": {
+        "edge_path": "same edge host as /capital-stack-finterminal-api",
+        "auth": "edge (unchanged)",
+        "cutover": "the bundle calls the API at the relative path /capital-stack-finterminal-api, so the web and the API stay behind one Caddy origin that proxies both run.app upstreams"
+      },
+      "blockers": [
+        "same edge-to-Cloud-Run identity-token step as capital-stack-finterminal-api"
+      ]
+    },
+    {
+      "name": "scrappers-api",
+      "label": "Scrappers API",
+      "managed": true,
+      "state": "declared",
+      "region": "us-central1",
+      "from_host": "oci-apps",
+      "source": {
+        "repo": "cloudy-u-containers",
+        "path": "user-data_scrappers-api"
+      },
+      "image": "us-central1-docker.pkg.dev/diegonmarcos-infra-prod/ghcr/diegonmarcos/scrappers-api-cloudrun:latest",
+      "port": 3020,
+      "build": {
+        "workflow": "cloudy-u-containers/.github/workflows/cloud-run-images.yml",
+        "ghcr": "ghcr.io/diegonmarcos/scrappers-api-cloudrun",
+        "platform": "linux/amd64",
+        "dockerfile": "user-data_scrappers-api/src/Dockerfile.cloudrun"
+      },
+      "cpu": "1",
+      "memory": "512Mi",
+      "min_instances": 0,
+      "max_instances": 1,
+      "cpu_throttling": true,
+      "timeout_s": 900,
+      "invoker": "iam",
+      "env": {
+        "IMAGE_REVISION": "cloudy-u-containers@dc5a624e"
+      },
+      "secret_env": {},
+      "volumes": [],
+      "persistence": "none",
+      "route": {
+        "edge_path": "api.diegonmarcos.com/scrappers",
+        "auth": "two_factor at the edge; /scrappers/health and /scrappers/openapi.json public",
+        "cutover": "Caddy proxies the same path to the run.app URL with an identity token"
+      },
+      "blockers": [
+        "the image push (cloud-run-images.yml dispatch push=true) and the Terraform apply are the owner-approved steps"
+      ],
+      "notes": "#1429 the Cloud Browser's Scrap Tools call POST /download/youtube (yt-dlp + ffmpeg, Dockerfile.cloudrun); timeout 900 s for long downloads. The phone tries the mesh name first and this edge path second."
+    },
+    {
+      "name": "languagetool",
+      "label": "LanguageTool",
+      "managed": true,
+      "state": "declared",
+      "region": "us-central1",
+      "from_host": "oci-apps",
+      "source": {
+        "repo": "cloudy-u-containers",
+        "path": "infra-ai_languagetool"
+      },
+      "image": "us-central1-docker.pkg.dev/diegonmarcos-infra-prod/ghcr/diegonmarcos/languagetool-cloudrun:latest",
+      "port": 8010,
+      "build": {
+        "workflow": "cloudy-u-containers/.github/workflows/cloud-run-images.yml",
+        "ghcr": "ghcr.io/diegonmarcos/languagetool-cloudrun",
+        "platform": "linux/amd64",
+        "dockerfile": "infra-ai_languagetool/src/Dockerfile.cloudrun"
+      },
+      "cpu": "1",
+      "memory": "2Gi",
+      "min_instances": 0,
+      "max_instances": 1,
+      "cpu_throttling": true,
+      "startup_cpu_boost": true,
+      "timeout_s": 300,
+      "invoker": "iam",
+      "env": {
+        "Java_Xms": "512m",
+        "Java_Xmx": "1536m"
+      },
+      "secret_env": {},
+      "volumes": [],
+      "persistence": "none: rules-only, the oci-apps languagetool_data volume holds no user data (n-grams deferred)",
+      "route": {
+        "edge_path": "languagetool.diegonmarcos.com (wg_only today)",
+        "auth": "IAM invoker; callers send a Google ID token or go through the edge proxy"
+      },
+      "blockers": [
+        "callers (mesh name languagetool.mesh.diegonmarcos.com) are repointed only after the edge-to-Cloud-Run identity-token step exists"
+      ]
+    },
+    {
+      "name": "cloudy-ai-embeddings-api",
+      "label": "Embeddings API (bge-m3 + reranker)",
+      "managed": true,
+      "state": "declared",
+      "region": "us-central1",
+      "from_host": "oci-apps",
+      "source": {
+        "repo": "cloudy-u-containers",
+        "path": "infra-ai_cloudy-ai-embeddings-api"
+      },
+      "image": "us-central1-docker.pkg.dev/diegonmarcos-infra-prod/ghcr/diegonmarcos/cloudy-ai-embeddings-api-cloudrun:latest",
+      "port": 7997,
+      "build": {
+        "workflow": "cloudy-u-containers/.github/workflows/cloud-run-images.yml",
+        "ghcr": "ghcr.io/diegonmarcos/cloudy-ai-embeddings-api-cloudrun",
+        "platform": "linux/amd64",
+        "dockerfile": "infra-ai_cloudy-ai-embeddings-api/src/Dockerfile.cloudrun"
+      },
+      "cpu": "2",
+      "memory": "8Gi",
+      "min_instances": 0,
+      "max_instances": 1,
+      "concurrency": 4,
+      "cpu_throttling": true,
+      "startup_cpu_boost": true,
+      "execution_environment": "EXECUTION_ENVIRONMENT_GEN2",
+      "timeout_s": 600,
+      "startup_probe": {
+        "path": "/ready",
+        "period_s": 20,
+        "timeout_s": 5,
+        "failure_threshold": 30,
+        "_doc": "#1686: /ready answers 200 only after bge-m3 + reranker are loaded (gate.py); /health is liveness only. 30 x 20s = 10 min startup window (weights are ~4.6 GB downloaded per cold start). Same CPU/memory/min-instances as before."
+      },
+      "invoker": "iam",
+      "env": {
+        "EMBED_MODEL": "BAAI/bge-m3",
+        "RERANK_MODEL": "BAAI/bge-reranker-v2-m3",
+        "BATCH_SIZE": "8",
+        "OMP_NUM_THREADS": "2"
+      },
+      "secret_env": {},
+      "volumes": [],
+      "persistence": "HF model cache on the instance's own disk (re-downloaded on cold start, about 4.6 GB); a GCS cache volume is optional",
+      "route": {
+        "edge_path": "embeddings-api.mesh.diegonmarcos.com:7997 today",
+        "auth": "IAM invoker"
+      },
+      "blockers": [
+        "COST RISK: resident about 5 GB needs 8Gi/2 vCPU and a cold start re-downloads 4.6 GB of weights; free-tier vCPU/GiB-seconds go fast under load. Capped at max_instances 1 and concurrency 4",
+        "edge-to-Cloud-Run identity-token step for callers"
+      ]
+    },
+    {
+      "name": "cloudy-browser-headless",
+      "label": "Headless Browser API",
+      "managed": true,
+      "state": "declared",
+      "region": "us-central1",
+      "from_host": "oci-apps",
+      "source": {
+        "repo": "cloudy-u-containers",
+        "path": "user-data_cloudy-browser-headless"
+      },
+      "image": "us-central1-docker.pkg.dev/diegonmarcos-infra-prod/ghcr/diegonmarcos/cloudy-browser-headless-cloudrun:latest",
+      "port": 3118,
+      "build": {
+        "workflow": "cloudy-u-containers/.github/workflows/cloud-run-images.yml",
+        "ghcr": "ghcr.io/diegonmarcos/cloudy-browser-headless-cloudrun",
+        "platform": "linux/amd64",
+        "dockerfile": "user-data_cloudy-browser-headless/src/Dockerfile.cloudrun"
+      },
+      "cpu": "1",
+      "memory": "2Gi",
+      "min_instances": 0,
+      "max_instances": 1,
+      "cpu_throttling": true,
+      "startup_cpu_boost": true,
+      "execution_environment": "EXECUTION_ENVIRONMENT_GEN2",
+      "timeout_s": 300,
+      "invoker": "iam",
+      "env": {
+        "BASE_PATH": "/cloudy-browser-headless",
+        "MAX_SESSIONS": "4",
+        "IDLE_CLOSE_MS": "300000",
+        "CALL_TIMEOUT_MS": "30000",
+        "TZ": "Europe/Paris"
+      },
+      "secret_env": {
+        "BROWSER_TOKEN": "cloudy-browser-headless-token"
+      },
+      "volumes": [],
+      "persistence": "none (sessions are re-creatable)",
+      "route": {
+        "edge_path": "mcp.diegonmarcos.com/cloudy-browser-headless",
+        "auth": "bearer BROWSER_TOKEN in the app plus IAM invoker"
+      },
+      "notes": "Not the same engine as scrappers-api (Python yt-dlp/instaloader); kept as two entries.",
+      "blockers": []
+    },
+    {
+      "name": "cloudy-cgc-pub-graph-api",
+      "label": "CGC public graph store (SurrealDB)",
+      "managed": false,
+      "state": "declared",
+      "region": "us-central1",
+      "from_host": "oci-apps",
+      "source": {
+        "repo": "cloudy-u-containers",
+        "path": "user-ai_cloudy-cgc-pub-graph-api"
+      },
+      "image": "us-central1-docker.pkg.dev/diegonmarcos-infra-prod/ghcr/diegonmarcos/cloudy-cgc-pub-graph-api-cloudrun:latest",
+      "port": 8000,
+      "cpu": "1",
+      "memory": "2Gi",
+      "min_instances": 0,
+      "max_instances": 1,
+      "cpu_throttling": true,
+      "invoker": "iam",
+      "env": {},
+      "secret_env": {},
+      "volumes": [],
+      "persistence": "SurrealDB on RocksDB: NOT stateless; RocksDB on a gcsfuse volume is unsupported (no POSIX locks, random writes)",
+      "route": {
+        "edge_path": "unchanged (oci-apps)",
+        "auth": "unchanged"
+      },
+      "decision": "2026-11-12 architect: stays on oci-apps (RocksDB is unfit for a gcsfuse volume). Declared for the registry only; never managed."
+    }
+  ],
+  "description": "⚠ GENERATED — DO NOT EDIT · SoT: cloudy-t-infra/c_vps/vps_gcloud/src/terraform.json · Engine: 1_cicd/src/scripts/cloud-ship-terraform-engine.sh · Rebuild: ./9_others/build.sh"
 }

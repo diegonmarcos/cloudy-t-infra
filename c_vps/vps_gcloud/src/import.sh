@@ -91,4 +91,19 @@ for name in $(jq -r '.instances[]?.name // empty' terraform.json 2>/dev/null); d
 done
 
 echo ""
+echo "=== Owner-approved removals, phase=adopt (#2063, terraform.json .absent) ==="
+BILLING_ACCOUNT="$(jq -r '.budget.billing_account // empty' terraform.json 2>/dev/null)"
+for id in $(jq -r '.absent.budgets[]? | select(.phase=="adopt") | .id' terraform.json 2>/dev/null); do
+  [ -n "$id" ] && [ -n "$BILLING_ACCOUNT" ] || continue
+  tf_adopt "google_billing_budget.absent[\"$id\"]" \
+    "billingAccounts/${BILLING_ACCOUNT}/budgets/${id}"
+done
+jq -r '.absent.iam_members[]? | select(.phase=="adopt") | "\(.role)|\(.member)"' terraform.json 2>/dev/null |
+while IFS='|' read -r role member; do
+  [ -n "$role" ] && [ -n "$member" ] || continue
+  tf_adopt "google_project_iam_member.absent[\"$role $member\"]" \
+    "${PROJECT} ${role} ${member}"
+done
+
+echo ""
 echo "=== Done. Pipeline will now run terraform plan + apply ==="

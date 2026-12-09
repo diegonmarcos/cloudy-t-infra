@@ -454,6 +454,51 @@ resource "google_billing_budget" "free_tier" {
 }
 
 # =============================================================================
+# Owner-approved removals (#2063, terraform.json .absent)
+# =============================================================================
+# phase=adopt: import.sh imports the live object here; the config mirrors the
+# live values, so that apply changes nothing. phase=deleted: the key leaves the
+# for_each and the next apply destroys the object. Two applies, both through
+# ship-terraform; the terraform.json entry stays as the record.
+
+locals {
+  absent_budgets = { for b in try(local.config.absent.budgets, []) : b.id => b if b.phase == "adopt" }
+  absent_iam     = { for m in try(local.config.absent.iam_members, []) : "${m.role} ${m.member}" => m if m.phase == "adopt" }
+}
+
+resource "google_billing_budget" "absent" {
+  for_each        = local.absent_budgets
+  provider        = google-beta
+  billing_account = local.config.budget.billing_account
+  display_name    = each.value.display_name
+
+  budget_filter {
+    projects = ["projects/${try(local.config.provider.project_number, local.config.provider.project_id)}"]
+  }
+
+  amount {
+    specified_amount {
+      currency_code = each.value.currency
+      units         = tostring(each.value.amount)
+    }
+  }
+
+  dynamic "threshold_rules" {
+    for_each = each.value.thresholds
+    content {
+      threshold_percent = threshold_rules.value
+    }
+  }
+}
+
+resource "google_project_iam_member" "absent" {
+  for_each = local.absent_iam
+  project  = local.config.provider.project_id
+  role     = each.value.role
+  member   = each.value.member
+}
+
+# =============================================================================
 # Audit logs (#2063: Data Access logs so every Vertex AI caller is recorded)
 # =============================================================================
 
