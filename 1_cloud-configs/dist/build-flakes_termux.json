@@ -519,6 +519,7 @@
         "cloudy-ai-tokens-api",
         "cloudy-ai-tokens-go-api",
         "crowdsec",
+        "mcp-oauth",
         "steel-browser",
         "zap",
         "cloud-cgc-pub-mcp",
@@ -557,7 +558,7 @@
         "send",
         "vaultwarden"
       ],
-      "container_count": 106
+      "container_count": 107
     },
     "gcp-E2-f_0": {
       "ip": "35.226.147.64",
@@ -646,10 +647,9 @@
         "caddy",
         "introspect-proxy",
         "introspect-proxy-go",
-        "mcp-oauth",
         "mcp-oauth-go"
       ],
-      "container_count": 11
+      "container_count": 10
     },
     "gcp-L4-e_0": {
       "ip": "34.66.107.117",
@@ -10176,19 +10176,19 @@
     },
     "mcp-oauth": {
       "category": "sec",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-A1-f_0",
       "folder": "infra-sec_mcp-oauth",
       "description": "MCP OAuth 2.1 authorization server for mcp.diegonmarcos.com (option 31.1, approved 2026-10-28): RFC 8414/9728 discovery, RFC 7591 DCR, /authorize behind Authelia, PKCE S256 /token, opaque tokens introspected by introspect-proxy",
       "enabled": true,
       "flake": "infra-sec_mcp-oauth",
-      "port": 4183,
+      "port": 4191,
       "dns": "mcp-oauth.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:4183",
+      "upstream": "10.0.0.6:4191",
       "containers": {
         "app": {
           "container_name": "mcp-oauth",
           "image": "ghcr.io/diegonmarcos/mcp-oauth:latest",
-          "port": 4183,
+          "port": 4191,
           "port_env": null,
           "dns": "mcp-oauth.mesh.diegonmarcos.com",
           "public": true,
@@ -10209,7 +10209,7 @@
         "mcp-oauth"
       ],
       "all_ports": [
-        "4183"
+        "4191"
       ],
       "all_dns": [
         "mcp-oauth.mesh.diegonmarcos.com"
@@ -10223,7 +10223,7 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 4183
+        "app": 4191
       },
       "health": {
         "path": "/health"
@@ -10233,7 +10233,7 @@
         "category": "Net-Routing & Security"
       },
       "_status": "front door (#1252, 2026-11-17): mesh-only container made a c3-pvt route (/mcp-oauth/*, session gate, serves /authorize) and the c3-pub sinks /mcp-oauth/.well-known/*, /mcp-oauth/register, /mcp-oauth/token plus the RFC 8414/9728 path-insertion metadata URLs; ISSUER = c3-pub/mcp-oauth, AUTHORIZE_BASE = c3-pvt/mcp-oauth. Earlier status: approved/live: owner approved option 31.1 on 2026-10-28; runtime needs dist/.secrets (INTROSPECT_SECRET, FORM_SECRET) provisioned on gcp-proxy via secrets.yaml. HOST RETARGET (#1252 vs #1104, 2026-10-30): the mcp.diegonmarcos.com host is deleted by #1104, so caddy_config.mcp_oauth (host mcp.diegonmarcos.com) must NOT be derived into build-caddy*.json as is. Decision: container, image and secrets work stay; the AS front door moves to the surviving tiers (open discovery/register/token on the c3-pub allowlist under /mcp-oauth/, /authorize and the MCP tool endpoints on c3-pvt behind the session-or-bearer gate, protected-resource metadata referenced from the 401 WWW-Authenticate). Do not derive or ship the Caddy block until that retarget lands and the owner confirms it against owner decision 31 (fleet MCP clients use bearer, never OAuth; the AS serves only claude.ai-style connectors).",
-      "bind_host": "10.0.0.1",
+      "bind_host": "10.0.0.6",
       "_ship_skip": "unparked (#1252, 2026-11-12): secrets provisioned in the vault through the sops-create workflow (Linux-Containers/infra-sec_mcp-oauth/src/secrets.yaml INTROSPECT_SECRET + secrets.form.yaml FORM_SECRET; introspect-proxy gets the same introspect value as fragment secrets.mcp-oauth.yaml MCP_OAUTH_INTROSPECT_SECRET). Ship builds and deploys it to gcp-proxy (mem_limit 128M fits the e2-micro, free tier).",
       "resources": {
         "mem_reservation": "16M",
