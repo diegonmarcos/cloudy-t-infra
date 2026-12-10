@@ -8,8 +8,11 @@ name: "Vault emit sections (rebuild named sections of the profile bundle with th
 # which rebuilds ONLY the named sections and carries every other one from the committed file (it refuses when a
 # carried section's vault inputs changed since the last build, so it never re-records a hash over a stale value),
 # checks the result is the plaintext emitter output (#589) and that nothing but profile-secrets.json changed, and
-# pushes it to the vault. This repo is PUBLIC: no artifact is uploaded, no value is printed (the emitter prints only
-# the byte count), the working copy lives in a 0700 /dev/shm dir that is shredded at the end.
+# pushes it to the vault. This repo is PUBLIC: no plaintext artifact is ever uploaded, no value is printed (the emitter prints
+# only the byte count), the working copy lives in a 0700 /dev/shm dir that is shredded at the end.
+# Hand-back mode (input `recipient`, an age public key): for when no vault WRITE key is set here. The vault is cloned with
+# the read-only VAULT_DEPLOY_KEY, and the rebuilt file is encrypted with `age` to that one-time recipient and uploaded as a
+# one-day artifact. Only the holder of the matching private key (the caller) can read it; the caller commits it to the vault.
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +20,11 @@ on:
         description: "space-separated section ids of Shared/configs/schema.json to rebuild, e.g. \"fleet delivery\""
         required: true
         default: "fleet delivery"
+        type: string
+      recipient:
+        description: "hand-back mode: an age public key (age1...); the rebuilt file is returned encrypted to it instead of pushed"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -33,7 +41,9 @@ jobs:
     env:
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
       VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
+      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
       SECTIONS: ${{ inputs.sections }}
+      RECIPIENT: ${{ inputs.recipient }}
     steps:
       - name: Validate input
         run: |
@@ -41,14 +51,22 @@ jobs:
           printf '%s' "$SECTIONS" | grep -Eq '^[a-z][a-z_-]{0,30}( [a-z][a-z_-]{0,30}){0,15}$' \
             || { echo "::error::sections must be space-separated [a-z_-] ids"; exit 1; }
           [ -n "$SOPS_AGE_KEY" ] || { echo "::error::SOPS_AGE_KEY secret missing"; exit 1; }
-          [ -n "$VAULT_WRITE_DEPLOY_KEY" ] || { echo "::error::VAULT_WRITE_DEPLOY_KEY secret missing"; exit 1; }
-      - name: Install sops
+          if [ -n "$RECIPIENT" ]; then
+            printf '%s' "$RECIPIENT" | grep -Eq '^age1[0-9a-z]{58}$' || { echo "::error::recipient must be an age public key"; exit 1; }
+            [ -n "$VAULT_DEPLOY_KEY" ] || { echo "::error::VAULT_DEPLOY_KEY secret missing"; exit 1; }
+          else
+            [ -n "$VAULT_WRITE_DEPLOY_KEY" ] || { echo "::error::VAULT_WRITE_DEPLOY_KEY secret missing (or pass recipient for hand-back mode)"; exit 1; }
+          fi
+      - name: Install sops and age
         run: |
           set -eu
           curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
           sudo install -m 0755 /tmp/sops /usr/local/bin/sops
           sops --version >/dev/null
-      - name: Rebuild the sections and push to the vault
+          curl -fsSL -o /tmp/age.tgz https://github.com/FiloSottile/age/releases/download/v1.2.1/age-v1.2.1-linux-amd64.tar.gz
+          tar -xzf /tmp/age.tgz -C /tmp && sudo install -m 0755 /tmp/age/age /usr/local/bin/age
+          age --version >/dev/null
+      - name: Rebuild the sections and push to the vault (or hand back encrypted)
         run: |
           set -eu
           umask 077
@@ -57,7 +75,8 @@ jobs:
           mkdir -p ~/.config/sops/age && printf '%s\n' "$SOPS_AGE_KEY" > ~/.config/sops/age/keys.txt
           export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$VAULT_WRITE_DEPLOY_KEY" > ~/.ssh/id_deploy; chmod 600 ~/.ssh/id_deploy
+          if [ -n "$RECIPIENT" ]; then KEY="$VAULT_DEPLOY_KEY"; else KEY="$VAULT_WRITE_DEPLOY_KEY"; fi
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy; chmod 600 ~/.ssh/id_deploy
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
           export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes"
           git clone -q --depth 1 git@github.com:diegonmarcos/cloud-me-pvt-vault.git "$W/cloud-vault"
@@ -77,8 +96,23 @@ jobs:
           CHANGED="$(git status --porcelain | awk '{print $2}')"
           if [ -z "$CHANGED" ]; then echo "already current: nothing to push"; exit 0; fi
           [ "$CHANGED" = "$F" ] || { echo "::error::unexpected changes besides $F: $CHANGED"; exit 1; }
+          if [ -n "$RECIPIENT" ]; then
+            mkdir -p "$RUNNER_TEMP/handback"
+            age -r "$RECIPIENT" -o "$RUNNER_TEMP/handback/profile-secrets.json.age" "$F"
+            if grep -q '"schema_version"' "$RUNNER_TEMP/handback/profile-secrets.json.age"; then echo "::error::hand-back file is not encrypted"; exit 1; fi
+            echo "handed back encrypted: $(wc -c < "$RUNNER_TEMP/handback/profile-secrets.json.age") bytes"
+            exit 0
+          fi
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
           git add "$F"
           git commit -q -m "configs: rebuild sections $SECTIONS of profile-secrets.json (emit.py build --section, CI vault-emit-sections run ${GITHUB_RUN_ID})"
           git push -q origin HEAD
           echo "pushed: $(git rev-parse --short HEAD)"
+      - name: Upload the encrypted hand-back (ciphertext only)
+        if: ${{ inputs.recipient != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile-secrets-handback
+          path: ${{ runner.temp }}/handback/profile-secrets.json.age
+          retention-days: 1
+          if-no-files-found: ignore
