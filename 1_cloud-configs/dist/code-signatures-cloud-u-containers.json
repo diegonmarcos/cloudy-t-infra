@@ -6,27 +6,27 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2880,
+    "files": 2890,
     "by_lang": {
       "sh": 234,
-      "js": 139,
+      "js": 144,
       "nix": 230,
       "py": 541,
-      "ts": 1357,
+      "ts": 1362,
       "rust": 379
     },
     "by_role": {
       "shell": 208,
       "hook": 69,
-      "file": 371,
+      "file": 372,
       "nix-module": 20,
       "python": 522,
-      "module": 854,
+      "module": 862,
       "script": 10,
       "flake": 106,
       "entrypoint": 73,
       "compose": 104,
-      "mcp-tool": 159,
+      "mcp-tool": 160,
       "workflow-dag": 9,
       "rust-module": 375
     }
@@ -2715,7 +2715,8 @@
         "./routes/mail.js",
         "./routes/superapp.js",
         "./routes/profileConnect.js",
-        "./routes/fleetAlert.js"
+        "./routes/fleetAlert.js",
+        "./routes/c3botFeed.js"
       ],
       "symbols": [
         "buildApp()"
@@ -2779,6 +2780,21 @@
       ],
       "symbols": [
         "registerAnalytics(app: FastifyInstance, cfg: AppConfig)"
+      ]
+    },
+    {
+      "path": "infra-api_c3-public-api/src/code/api/routes/c3botFeed.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "registerC3botFeed"
+      ],
+      "imports": [
+        "fastify",
+        "../../shared/c3bot-feed.js"
+      ],
+      "symbols": [
+        "registerC3botFeed(app: FastifyInstance)"
       ]
     },
     {
@@ -2866,6 +2882,33 @@
       ],
       "symbols": [
         "registerSuperapp(app: FastifyInstance)"
+      ]
+    },
+    {
+      "path": "infra-api_c3-public-api/src/code/shared/c3bot-feed.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "feedCfg",
+        "feedWho",
+        "feedRead",
+        "feedFile",
+        "feedAnswer",
+        "feedSend",
+        "upstreamInit",
+        "FeedCfg",
+        "WAIT_MAX_S",
+        "Upstream"
+      ],
+      "imports": [],
+      "symbols": [
+        "feedCfg(env: Record<string, string | undefined>)",
+        "feedWho(headers: Record<string, string | string[] | undefined>, ip: string)",
+        "feedRead(q: Record<string, unknown>)",
+        "feedFile(id: unknown)",
+        "feedAnswer(b: unknown)",
+        "feedSend(b: unknown)",
+        "upstreamInit(cfg: FeedCfg, u: Upstream)"
       ]
     },
     {
@@ -3056,6 +3099,18 @@
         "apt",
         "title"
       ]
+    },
+    {
+      "path": "infra-api_c3-public-api/src/test-c3bot-feed.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "./code/shared/c3bot-feed.ts"
+      ],
+      "symbols": []
     },
     {
       "path": "infra-api_c3-public-api/src/test-delivery-ledger.ts",
@@ -4261,6 +4316,37 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/mcp/tools/c3-feed.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "feedConfig",
+        "createFeedSink",
+        "feedSink",
+        "FEED_TEXT_TIMEOUT_MS",
+        "FEED_FILE_TIMEOUT_MS",
+        "FEED_QUEUE_MAX",
+        "FEED_LINK_WAIT_MS",
+        "FEED_QUEUE_MAX_FILE_BYTES",
+        "FeedConfig",
+        "FeedSink"
+      ],
+      "imports": [
+        "node:crypto",
+        "./chat-mirror.js"
+      ],
+      "symbols": [
+        "feedConfig(env: Record<string, string | undefined>)",
+        "createFeedSink(opts: {\n  env?: Record<string, string | undefined>;\n  fetchImpl?: typeof fetch;\n  textTimeoutMs?: number;\n  fileTimeoutMs?: number;\n  linkWaitMs?: number;\n  queueMax?: number;\n  retryEveryMs?: number;\n} = {})",
+        "attempt(job: Job)",
+        "enqueue(job: Job)",
+        "schedule()",
+        "drain()",
+        "run(job: Job)",
+        "feedSink()"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/mcp/tools/cf-policy.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -4315,6 +4401,7 @@
       "exports": [
         "mirrorConfig",
         "formatLine",
+        "formatFeedLine",
         "createChatMirror",
         "runWithMirror",
         "chatMirror",
@@ -4334,6 +4421,7 @@
       "symbols": [
         "mirrorConfig(env: Record<string, string | undefined>)",
         "formatLine(o: MirrorOutcome)",
+        "formatFeedLine(o: MirrorOutcome)",
         "createChatMirror(opts: {\n  env?: Record<string, string | undefined>;\n  fetchImpl?: typeof fetch;\n  textTimeoutMs?: number;\n  fileTimeoutMs?: number;\n  linkWaitMs?: number;\n  queueMax?: number;\n  /** ms between automatic drain passes; 0 disables the timer (tests call drain()",
         "attempt(job: Job)",
         "enqueue(job: Job)",
@@ -4920,6 +5008,7 @@
         "zod",
         "./telegram-relay.js",
         "./chat-mirror.js",
+        "./c3-feed.js",
         "./telegram-poll.js"
       ],
       "symbols": [
@@ -6691,6 +6780,20 @@
         "node:assert/strict",
         "./mcp/tools/browser-core.ts",
         "node:fs"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/test-c3-feed.mts",
+      "lang": "ts",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "./mcp/tools/c3-feed.ts",
+        "./mcp/tools/chat-mirror.ts",
+        "(?!node:)[^"
       ],
       "symbols": []
     },
@@ -25609,6 +25712,49 @@
       ]
     },
     {
+      "path": "infra-ops_c3bot-relay/src/code/fcm.js",
+      "lang": "js",
+      "role": "module",
+      "exports": [
+        "fcmConfig",
+        "signJwt",
+        "wakeMessage",
+        "createFcm"
+      ],
+      "imports": [
+        "node:crypto"
+      ],
+      "symbols": [
+        "fcmConfig(env = process.env)",
+        "signJwt(cfg, now = Date.now()",
+        "wakeMessage(cfg, item)",
+        "createFcm({ env = process.env, fetchImpl = fetch, timeoutMs = 8000, now = ()",
+        "token(cfg)",
+        "fire(item)"
+      ]
+    },
+    {
+      "path": "infra-ops_c3bot-relay/src/code/feed.js",
+      "lang": "js",
+      "role": "module",
+      "exports": [
+        "topicOf",
+        "TOPICS",
+        "GROUP_CHAT",
+        "DM_CHAT",
+        "MAX_FILE",
+        "Feed"
+      ],
+      "imports": [
+        "node:fs",
+        "node:path"
+      ],
+      "symbols": [
+        "topicOf(thread_id)",
+        "class Feed"
+      ]
+    },
+    {
       "path": "infra-ops_c3bot-relay/src/code/lease.js",
       "lang": "js",
       "role": "module",
@@ -25654,6 +25800,8 @@
         "lease",
         "failover",
         "chatMirror",
+        "feed",
+        "fcm",
         "scopeOf",
         "readLimiter",
         "server"
@@ -25665,9 +25813,14 @@
         "./failover.js",
         "./ws.js",
         "./lease.js",
-        "./chatmirror.js"
+        "./chatmirror.js",
+        "./feed.js",
+        "./fcm.js",
+        "node:path"
       ],
       "symbols": [
+        "feedAnswer(b)",
+        "feedSend(b)",
         "cloudAnswer(req, res)",
         "doSend(msg)",
         "webhook(req, res)",
@@ -25679,6 +25832,48 @@
     },
     {
       "path": "infra-ops_c3bot-relay/src/code/test/chatmirror.test.js",
+      "lang": "js",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "node:http"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-ops_c3bot-relay/src/code/test/fcm.test.js",
+      "lang": "js",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "node:crypto",
+        "../fcm.js"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-ops_c3bot-relay/src/code/test/feed.test.js",
+      "lang": "js",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "node:fs",
+        "node:os",
+        "node:path",
+        "../feed.js"
+      ],
+      "symbols": [
+        "class tests"
+      ]
+    },
+    {
+      "path": "infra-ops_c3bot-relay/src/code/test/feedserver.test.js",
       "lang": "js",
       "role": "module",
       "exports": [],
