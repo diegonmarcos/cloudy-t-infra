@@ -6,19 +6,19 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2875,
+    "files": 2877,
     "by_lang": {
       "sh": 234,
       "js": 139,
       "nix": 230,
       "py": 541,
-      "ts": 1352,
+      "ts": 1354,
       "rust": 379
     },
     "by_role": {
       "shell": 208,
       "hook": 69,
-      "file": 370,
+      "file": 371,
       "nix-module": 20,
       "python": 522,
       "module": 851,
@@ -26,7 +26,7 @@
       "flake": 106,
       "entrypoint": 73,
       "compose": 104,
-      "mcp-tool": 158,
+      "mcp-tool": 159,
       "workflow-dag": 9,
       "rust-module": 375
     }
@@ -4272,6 +4272,7 @@
         "TEXT_TIMEOUT_MS",
         "FILE_TIMEOUT_MS",
         "QUEUE_MAX",
+        "LINK_WAIT_MS",
         "QUEUE_MAX_FILE_BYTES",
         "ChatMirror"
       ],
@@ -4281,7 +4282,7 @@
       "symbols": [
         "mirrorConfig(env: Record<string, string | undefined>)",
         "formatLine(o: MirrorOutcome)",
-        "createChatMirror(opts: {\n  env?: Record<string, string | undefined>;\n  fetchImpl?: typeof fetch;\n  textTimeoutMs?: number;\n  fileTimeoutMs?: number;\n  queueMax?: number;\n  /** ms between automatic drain passes; 0 disables the timer (tests call drain()",
+        "createChatMirror(opts: {\n  env?: Record<string, string | undefined>;\n  fetchImpl?: typeof fetch;\n  textTimeoutMs?: number;\n  fileTimeoutMs?: number;\n  linkWaitMs?: number;\n  queueMax?: number;\n  /** ms between automatic drain passes; 0 disables the timer (tests call drain()",
         "attempt(job: Job)",
         "enqueue(job: Job)",
         "schedule()",
@@ -4815,6 +4816,30 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/mcp/tools/telegram-poll.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "validatePoll",
+        "sendPollBody",
+        "pollIdsFrom",
+        "registerPollWithRelay",
+        "POLL_MAX_QUESTION",
+        "POLL_MAX_OPTION",
+        "POLL_MIN_OPTIONS",
+        "POLL_MAX_OPTIONS",
+        "PollCheck",
+        "PollInfo"
+      ],
+      "imports": [],
+      "symbols": [
+        "validatePoll(question: string, options: string[])",
+        "sendPollBody(a: { chatId: string; question: string; options: string[]; multiple: boolean; threadId?: number })",
+        "pollIdsFrom(result: unknown)",
+        "registerPollWithRelay(\n  cfg: { base: string; token: string } | null,\n  info: PollInfo,\n  fetchImpl: typeof fetch = fetch\n)"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/mcp/tools/telegram-relay.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -4842,7 +4867,8 @@
         "@modelcontextprotocol/sdk/server/mcp.js",
         "zod",
         "./telegram-relay.js",
-        "./chat-mirror.js"
+        "./chat-mirror.js",
+        "./telegram-poll.js"
       ],
       "symbols": [
         "chatId()",
@@ -6824,6 +6850,19 @@
       "imports": [
         "node:assert/strict",
         "./shared/libs/ssh-argv.ts"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/test-telegram-poll.mts",
+      "lang": "ts",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "./mcp/tools/telegram-poll.ts",
+        "./mcp/tools/chat-mirror.ts"
       ],
       "symbols": []
     },

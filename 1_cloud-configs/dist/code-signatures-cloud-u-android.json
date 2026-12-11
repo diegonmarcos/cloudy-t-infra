@@ -6,26 +6,26 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25766,
+    "files": 25776,
     "by_lang": {
-      "sh": 970,
+      "sh": 972,
       "js": 602,
       "py": 311,
-      "kotlin": 14634,
-      "ts": 8382,
+      "kotlin": 14638,
+      "ts": 8386,
       "java": 662,
       "nix": 37,
       "rust": 168
     },
     "by_role": {
       "hook": 166,
-      "file": 2271,
-      "shell": 790,
+      "file": 2272,
+      "shell": 792,
       "script": 385,
       "python": 121,
-      "module": 6480,
+      "module": 6483,
       "java": 661,
-      "kotlin": 14631,
+      "kotlin": 14635,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -66385,6 +66385,7 @@
         "channelPosts(channelId: String, perPage: Int = 60)",
         "postsSince(channelId: String, sinceMs: Long)",
         "createPost(channelId: String, message: String)",
+        "doPostAction(postId: String, actionId: String)",
         "usernames(ids: Collection<String>)",
         "markViewed(channelId: String)",
         "sendJson(method: String, path: String, body: String)",
@@ -66533,9 +66534,35 @@
         "class MattermostPost",
         "class MattermostEvent",
         "class Posted",
+        "class Edited",
         "class ChannelsChanged",
         "class MattermostMember",
         "class ChannelRow"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/chat/src/main/java/com/diegonmarcos/superapp/chat/MattermostPoll.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MattermostPoll",
+        "MattermostPolls"
+      ],
+      "imports": [
+        "org.json.JSONObject",
+        "kotlin.math.roundToInt"
+      ],
+      "symbols": [
+        "parse(props: JSONObject?)",
+        "tally(p: MattermostPoll)",
+        "totalVoters(p: MattermostPoll)",
+        "percent(count: Int, total: Int)",
+        "barFraction(count: Int, counts: List<Int>)",
+        "myChoices(p: MattermostPoll, username: String)",
+        "showResults(p: MattermostPoll, username: String)",
+        "withMyVote(p: MattermostPoll, username: String, choices: List<Int>)",
+        "class MattermostPoll",
+        "class MattermostPolls"
       ]
     },
     {
@@ -66608,6 +66635,27 @@
       ],
       "symbols": [
         "class MattermostJsonTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/chat/src/test/java/com/diegonmarcos/superapp/chat/MattermostPollTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MattermostPollTest"
+      ],
+      "imports": [
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "props(extra: String = \"\", v: String = \"1\", votes: String = \"\"\"{\"0\":[\"ann\",\"bob\"],\"1\":[\"cy\"]}\"\"\")",
+        "class MattermostPollTest"
       ]
     },
     {
@@ -176361,6 +176409,8 @@
       ],
       "imports": [
         "react",
+        "@c3_poll/index",
+        "@c3_poll/poll",
         "@utils/message_attachment",
         "@utils/url",
         "./embedded_bindings",
@@ -177185,6 +177235,7 @@
         "react",
         "react-intl",
         "react-native",
+        "@c3_poll/poll",
         "@components/files",
         "@components/formatted_text",
         "@components/jumbo_emoji",
@@ -187663,6 +187714,82 @@
         "isPendingToolResult(post: PostModel | Post)",
         "getToolApprovalStage(post: PostModel | Post, toolCalls: ToolCall[])",
         "mergeToolCalls(publicCalls: ToolCall[], privateCalls: ToolCall[] | null)"
+      ]
+    },
+    {
+      "path": "ac_cloud-chat/app/products/c3_poll/components/c3_poll.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "default"
+      ],
+      "imports": [
+        "react",
+        "react-intl",
+        "react-native",
+        "@actions/remote/integrations",
+        "@context/server",
+        "@utils/theme",
+        "../poll"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-chat/app/products/c3_poll/index.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "default"
+      ],
+      "imports": [
+        "@nozbe/watermelondb/react",
+        "rxjs/operators",
+        "@queries/servers/user",
+        "./components/c3_poll",
+        "@typings/database/database"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-chat/app/products/c3_poll/poll.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "./poll"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-chat/app/products/c3_poll/poll.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "hasC3Poll",
+        "parseC3Poll",
+        "pollActionIds",
+        "tally",
+        "totalVoters",
+        "percent",
+        "barFraction",
+        "myChoices",
+        "showResults",
+        "withMyVote",
+        "C3_POLL_VERSION",
+        "C3Poll"
+      ],
+      "imports": [],
+      "symbols": [
+        "hasC3Poll(props: unknown)",
+        "parseC3Poll(props: unknown)",
+        "pollActionIds(props: unknown)",
+        "tally(poll: C3Poll)",
+        "totalVoters(poll: C3Poll)",
+        "percent(count: number, total: number)",
+        "barFraction(count: number, counts: number[])",
+        "myChoices(poll: C3Poll, username: string)",
+        "showResults(poll: C3Poll, username: string)",
+        "withMyVote(poll: C3Poll, username: string, choices: number[])"
       ]
     },
     {
@@ -217683,6 +217810,24 @@
       "imports": [],
       "symbols": [
         "run()",
+        "mutant()"
+      ]
+    },
+    {
+      "path": "ac_cloud-chat/test/test-chat-c3-poll.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "ok()",
+        "bad()",
+        "mutant()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "ok()",
+        "bad()",
         "mutant()"
       ]
     },
@@ -584296,6 +584441,7 @@
         "com.diegonmarcos.superapp.chat.MattermostClient",
         "com.diegonmarcos.superapp.chat.MattermostEvent",
         "com.diegonmarcos.superapp.chat.MattermostLive",
+        "com.diegonmarcos.superapp.chat.MattermostPoll",
         "com.diegonmarcos.superapp.chat.MattermostPost",
         "com.diegonmarcos.superapp.chat.MattermostSession",
         "com.diegonmarcos.superapp.fleetendpoints.android.AccountClient"
@@ -584310,6 +584456,7 @@
         "send(channelId: String, text: String)",
         "usernames(ids: Set<String>)",
         "markRead(channelId: String)",
+        "vote(postId: String, actionId: String)",
         "live(onEvent: (ChatLive)",
         "session()",
         "channel(c: MattermostChannel)",
@@ -584318,6 +584465,7 @@
         "class ChatChannel",
         "class ChatLive",
         "class Posted",
+        "class Edited",
         "class ChannelsChanged",
         "class ChatBackend",
         "class Link",
@@ -584826,6 +584974,8 @@
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.setValue",
+        "com.diegonmarcos.superapp.chat.MattermostPoll",
+        "com.diegonmarcos.superapp.chat.MattermostPolls",
         "kotlinx.coroutines.CoroutineDispatcher",
         "kotlinx.coroutines.CoroutineScope",
         "kotlinx.coroutines.Dispatchers",
@@ -584839,11 +584989,14 @@
         "stop()",
         "opened(channelIds: List<String>)",
         "send(channelId: String, text: String)",
+        "vote(postId: String, choices: List<Int>)",
         "refresh()",
-        "load(meId: String)",
+        "load(meId: String, meUsername: String)",
         "startLive()",
         "onLink(up: Boolean)",
         "add(p: ChatPost, mine: Boolean)",
+        "replacePoll(postId: String, f: (MattermostPoll)",
+        "edit(p: ChatPost)",
         "publish()",
         "class TopicsAssembler",
         "class TopicsModel"
@@ -584862,6 +585015,7 @@
         "TopicsView"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.chat.MattermostPoll",
         "java.time.Instant",
         "java.time.ZoneId",
         "java.time.format.DateTimeFormatter",
@@ -585135,6 +585289,64 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/ui/PollBubble.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PollTags",
+        "PollBody"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.outlined.Check",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.cloudsuperintel.R",
+        "com.diegonmarcos.superapp.chat.MattermostPoll",
+        "com.diegonmarcos.superapp.chat.MattermostPolls"
+      ],
+      "symbols": [
+        "poll(id: String)",
+        "option(id: String, i: Int)",
+        "percent(id: String, i: Int)",
+        "bar(id: String, i: Int)",
+        "check(id: String, i: Int)",
+        "radio(id: String, i: Int)",
+        "vote(id: String)",
+        "total(id: String)",
+        "PollBody(postId: String, poll: MattermostPoll, me: String, onVote: (List<Int>)",
+        "class PollTags"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/ui/SiShell.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -585381,7 +585593,7 @@
         "DirectScreen(d: TopicsData, onSend: (String, String)",
         "ThreadPane(msgs: List<TopicMessage>, tags: Map<String, String>, target: String?, send: (String)",
         "DayChip(text: String)",
-        "Bubble(m: TopicMessage, topicTag: String?, zone: ZoneId)",
+        "Bubble(m: TopicMessage, topicTag: String?, zone: ZoneId, me: String = \"\", onVote: (String, List<Int>)",
         "colorUserBubble()",
         "Composer(enabled: Boolean, onSend: (String)",
         "class TopicsTags"
@@ -586350,6 +586562,23 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/PollFixture.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PollFixture"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.chat.MattermostPoll",
+        "com.diegonmarcos.superapp.chat.MattermostPolls",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "poll(multiple: Boolean = false, closed: Boolean = false, votes: String = \"\"\"{\"0\":[\"ann\",\"bob\"],\"1\":[\"cy\"]}\"\"\")",
+        "class PollFixture"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/TopicGroupsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -586396,6 +586625,7 @@
         "kotlinx.coroutines.CoroutineScope",
         "kotlinx.coroutines.Dispatchers",
         "kotlinx.coroutines.runBlocking",
+        "com.diegonmarcos.superapp.chat.MattermostPolls",
         "org.junit.Assert.assertEquals",
         "org.junit.Assert.assertFalse",
         "org.junit.Assert.assertTrue",
@@ -586411,6 +586641,7 @@
         "send(channelId: String, text: String)",
         "usernames(ids: Set<String>)",
         "markRead(channelId: String)",
+        "vote(postId: String, actionId: String)",
         "live(onEvent: (ChatLive)",
         "channels()",
         "model(f: Fake)",
@@ -586421,6 +586652,13 @@
         "aLivePostAppendsRaisesUnreadAndOpeningClearsIt()",
         "aNewChannelOnTheServerRefreshesTheGroup()",
         "sendingPostsToTheChannelAndShowsItAsMine()",
+        "pollModel(f: Fake = Fake(channels()",
+        "aPollPostCarriesItsPollAndMyUsernameIntoTheThread()",
+        "aVoteShowsTheResultsAtOnceAndPressesTheOptionsAction()",
+        "aMultipleChoiceVotePressesOneActionPerTickedOption()",
+        "aRefusedVoteIsTakenBack()",
+        "thePostEditedFrameUpdatesTheBubbleInPlace()",
+        "aVoteOnAPostThatIsNotAPollDoesNothing()",
         "class TopicsModelTest",
         "class Fake"
       ]
@@ -586442,8 +586680,11 @@
         "androidx.compose.ui.test.onNodeWithTag",
         "androidx.compose.ui.test.performClick",
         "androidx.compose.ui.test.performTextInput",
+        "com.diegonmarcos.cloudsuperintel.ui.PollTags",
         "com.diegonmarcos.cloudsuperintel.ui.TopicsScreen",
         "com.diegonmarcos.cloudsuperintel.ui.TopicsTags",
+        "com.github.takahirom.roborazzi.captureRoboImage",
+        "androidx.compose.ui.test.onRoot",
         "org.junit.Assert.assertEquals",
         "org.junit.Rule",
         "org.junit.Test",
@@ -586467,6 +586708,11 @@
         "theComposerWritesToTheSelectedTopicsChannel()",
         "theDirectChatIsThePaneAloneWithItsComposer()",
         "withNoServerTheDeclaredGroupShowsEmptyAndWaiting()",
+        "renderPoll(poll: com.diegonmarcos.superapp.chat.MattermostPoll, me: String = \"zed\", votes: MutableList<List<Int>> = mutableListOf()",
+        "beforeIVoteEachOptionIsARadioWithNoResults()",
+        "afterIVoteThePercentagesBarsAndMyCheckShow()",
+        "aClosedPollShowsResultsAndTakesNoVote()",
+        "aMultipleChoicePollTicksThenVotesWithTheButton()",
         "class TopicsUiTest"
       ]
     },
@@ -586754,6 +587000,24 @@
     },
     {
       "path": "ac_cloud-superintel/test/test-superintel-plugins.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "ok()",
+        "bad()",
+        "mutant()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "ok()",
+        "bad()",
+        "mutant()"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/test/test-superintel-poll.sh",
       "lang": "sh",
       "role": "shell",
       "exports": [
