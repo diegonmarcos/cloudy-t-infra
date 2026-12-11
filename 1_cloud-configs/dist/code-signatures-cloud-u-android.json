@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25748,
+    "files": 25755,
     "by_lang": {
       "sh": 968,
       "js": 602,
       "py": 311,
-      "kotlin": 14618,
+      "kotlin": 14625,
       "ts": 8382,
       "java": 662,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 121,
       "module": 6480,
       "java": 661,
-      "kotlin": 14615,
+      "kotlin": 14622,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -66180,6 +66180,17 @@
         "listCategories(userId: String, teamId: String)",
         "listChannels(userId: String, teamId: String)",
         "listChannelMembers(userId: String, teamId: String)",
+        "listPublicChannels(teamId: String)",
+        "joinChannel(channelId: String, userId: String)",
+        "me()",
+        "userByUsername(username: String)",
+        "directChannel(userId: String, otherUserId: String)",
+        "channelPosts(channelId: String, perPage: Int = 60)",
+        "postsSince(channelId: String, sinceMs: Long)",
+        "createPost(channelId: String, message: String)",
+        "usernames(ids: Collection<String>)",
+        "markViewed(channelId: String)",
+        "sendJson(method: String, path: String, body: String)",
         "getJson(path: String)",
         "open(method: String, path: String, body: String?, includeAuth: Boolean)",
         "class MattermostClient",
@@ -66252,6 +66263,57 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/chat/src/main/java/com/diegonmarcos/superapp/chat/MattermostJson.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MattermostJson"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "channel(o: JSONObject)",
+        "channels(json: String)",
+        "post(o: JSONObject)",
+        "posts(json: String)",
+        "user(json: String)",
+        "usernames(json: String)",
+        "event(text: String)",
+        "websocketUrl(serverUrl: String)",
+        "class MattermostJson"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/chat/src/main/java/com/diegonmarcos/superapp/chat/MattermostLive.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MattermostLive"
+      ],
+      "imports": [
+        "okhttp3.OkHttpClient",
+        "okhttp3.Request",
+        "okhttp3.Response",
+        "okhttp3.WebSocket",
+        "okhttp3.WebSocketListener",
+        "java.util.concurrent.TimeUnit"
+      ],
+      "symbols": [
+        "start()",
+        "connect()",
+        "onOpen(webSocket: WebSocket, response: Response)",
+        "onMessage(webSocket: WebSocket, text: String)",
+        "onFailure(webSocket: WebSocket, t: Throwable, response: Response?)",
+        "onClosed(webSocket: WebSocket, code: Int, reason: String)",
+        "retry()",
+        "close()",
+        "backoffMs(attempt: Int)",
+        "class MattermostLive"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/chat/src/main/java/com/diegonmarcos/superapp/chat/MattermostModels.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -66260,6 +66322,8 @@
         "MattermostTeam",
         "MattermostCategory",
         "MattermostChannel",
+        "MattermostPost",
+        "MattermostEvent",
         "MattermostMember",
         "ChannelRow"
       ],
@@ -66269,6 +66333,10 @@
         "class MattermostTeam",
         "class MattermostCategory",
         "class MattermostChannel",
+        "class MattermostPost",
+        "class MattermostEvent",
+        "class Posted",
+        "class ChannelsChanged",
         "class MattermostMember",
         "class ChannelRow"
       ]
@@ -66293,6 +66361,24 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/chat/src/main/java/com/diegonmarcos/superapp/chat/MattermostSession.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MattermostSession"
+      ],
+      "imports": [
+        "android.content.Context"
+      ],
+      "symbols": [
+        "connect(ctx: Context, servers: List<String>)",
+        "class MattermostSession",
+        "class Result",
+        "class Ready",
+        "class Failed"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/chat/src/test/java/com/diegonmarcos/superapp/chat/ChatCredentialsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -66308,6 +66394,23 @@
       ],
       "symbols": [
         "class ChatCredentialsTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/chat/src/test/java/com/diegonmarcos/superapp/chat/MattermostJsonTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MattermostJsonTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "class MattermostJsonTest"
       ]
     },
     {
@@ -583800,6 +583903,54 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/ChatBackend.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ChatPost",
+        "ChatChannel",
+        "ChatLive",
+        "ChatBackend",
+        "MattermostBackend"
+      ],
+      "imports": [
+        "android.content.Context",
+        "com.diegonmarcos.superapp.chat.ChatCredentials",
+        "com.diegonmarcos.superapp.chat.MattermostChannel",
+        "com.diegonmarcos.superapp.chat.MattermostClient",
+        "com.diegonmarcos.superapp.chat.MattermostEvent",
+        "com.diegonmarcos.superapp.chat.MattermostLive",
+        "com.diegonmarcos.superapp.chat.MattermostPost",
+        "com.diegonmarcos.superapp.chat.MattermostSession",
+        "com.diegonmarcos.superapp.fleetendpoints.android.AccountClient"
+      ],
+      "symbols": [
+        "connect()",
+        "publicChannels()",
+        "directChannel(username: String)",
+        "readCounts()",
+        "join(channelId: String)",
+        "posts(channelId: String, limit: Int)",
+        "send(channelId: String, text: String)",
+        "usernames(ids: Set<String>)",
+        "markRead(channelId: String)",
+        "live(onEvent: (ChatLive)",
+        "session()",
+        "channel(c: MattermostChannel)",
+        "post(p: MattermostPost)",
+        "class ChatPost",
+        "class ChatChannel",
+        "class ChatLive",
+        "class Posted",
+        "class ChannelsChanged",
+        "class ChatBackend",
+        "class Link",
+        "class Up",
+        "class Down",
+        "class MattermostBackend"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/Cost.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -584287,6 +584438,40 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/TopicsModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsAssembler",
+        "TopicsModel"
+      ],
+      "imports": [
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "kotlinx.coroutines.CoroutineDispatcher",
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.launch",
+        "kotlinx.coroutines.withContext"
+      ],
+      "symbols": [
+        "initial(decl: TopicsDecl, note: String = \"\")",
+        "build( decl: TopicsDecl, channels: List<ChatChannel>, dm: ChatChannel?, posts: Map<String, List<ChatPost>>, names: Map<String, String>, me: String, reads: Map<String, Long>, totals: Map<String, Long> = emptyMap()",
+        "start()",
+        "stop()",
+        "opened(channelIds: List<String>)",
+        "send(channelId: String, text: String)",
+        "refresh()",
+        "load(meId: String)",
+        "startLive()",
+        "add(p: ChatPost, mine: Boolean)",
+        "publish()",
+        "class TopicsAssembler",
+        "class TopicsModel"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/TopicsView.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -584730,12 +584915,14 @@
       ],
       "imports": [
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.DisposableEffect",
         "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
         "androidx.compose.ui.Modifier",
-        "com.diegonmarcos.cloudsuperintel.DmChat",
-        "com.diegonmarcos.cloudsuperintel.TopicGroups",
-        "com.diegonmarcos.cloudsuperintel.TopicsData",
-        "com.diegonmarcos.cloudsuperintel.TopicsDecl"
+        "androidx.compose.ui.platform.LocalContext",
+        "com.diegonmarcos.cloudsuperintel.MattermostBackend",
+        "com.diegonmarcos.cloudsuperintel.TopicsDecl",
+        "com.diegonmarcos.cloudsuperintel.TopicsModel"
       ],
       "symbols": [
         "TopicsHost(modifier: Modifier = Modifier)"
@@ -585818,6 +586005,46 @@
         "theRailPutsThePinnedTopicFirstAndGeneralIsFound()",
         "anUnreadableDeclarationIsEmptyNotACrash()",
         "class TopicGroupsTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/TopicsModelTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsModelTest"
+      ],
+      "imports": [
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.runBlocking",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "connect()",
+        "publicChannels()",
+        "directChannel(username: String)",
+        "readCounts()",
+        "join(channelId: String)",
+        "posts(channelId: String, limit: Int)",
+        "send(channelId: String, text: String)",
+        "usernames(ids: Set<String>)",
+        "markRead(channelId: String)",
+        "live(onEvent: (ChatLive)",
+        "channels()",
+        "model(f: Fake)",
+        "beforeAnythingTheDeclaredGroupShowsWaiting()",
+        "anUnreachableOrUnsignedServerKeepsTheDefaultWithANote()",
+        "aServerWithoutTheChannelsYetStillShowsTheDeclaredGroup()",
+        "theChannelsBecomeTheGroupWithThreadsSendersAndUnread()",
+        "aLivePostAppendsRaisesUnreadAndOpeningClearsIt()",
+        "aNewChannelOnTheServerRefreshesTheGroup()",
+        "sendingPostsToTheChannelAndShowsItAsMine()",
+        "class TopicsModelTest",
+        "class Fake"
       ]
     },
     {
