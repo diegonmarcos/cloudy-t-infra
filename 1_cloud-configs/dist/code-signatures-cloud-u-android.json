@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25797,
+    "files": 25813,
     "by_lang": {
       "sh": 973,
       "js": 602,
       "py": 312,
-      "kotlin": 14657,
+      "kotlin": 14673,
       "ts": 8386,
       "java": 662,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 122,
       "module": 6483,
       "java": 661,
-      "kotlin": 14654,
+      "kotlin": 14670,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -11880,6 +11880,30 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/boards/InboxesReport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "InboxesReport"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.devtools.UnreadReport",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "link(root: String, target: String)",
+        "looksLikeId(s: String)",
+        "displayName(name: String, kind: String, unnamed: String)",
+        "fromRead(id: String, label: String, root: String, r: Read<JSONObject>, unnamed: String = \"Unnamed\")",
+        "rss(channels: List<Channel>, news: Read<JSONObject>, label: String, unnamed: String = \"Unnamed\")",
+        "class InboxesReport",
+        "class Row",
+        "class Group",
+        "class Table",
+        "class Channel"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/boards/markets/MarketsBoard.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -16983,6 +17007,9 @@
         "com.diegonmarcos.superapp.R",
         "com.diegonmarcos.superapp.boards.Boards",
         "com.diegonmarcos.superapp.boards.InboxesBoard",
+        "com.diegonmarcos.superapp.boards.InboxesReport",
+        "com.diegonmarcos.superapp.rss.NtfyCatalog",
+        "androidx.compose.runtime.remember",
         "com.diegonmarcos.superapp.boards.MeBoard",
         "com.diegonmarcos.superapp.boards.Read",
         "com.diegonmarcos.superapp.health.ui.BarsChart",
@@ -16993,18 +17020,20 @@
         "com.diegonmarcos.superapp.health.ui.MiniMap",
         "com.diegonmarcos.superapp.health.ui.MiniRing",
         "com.diegonmarcos.superapp.health.ui.MockBadge",
-        "com.diegonmarcos.superapp.health.ui.RingSpec",
-        "com.diegonmarcos.superapp.health.ui.SegmentBar",
-        "com.diegonmarcos.superapp.health.ui.Sparkline",
-        "com.diegonmarcos.superapp.health.ui.TrackerCard"
+        "com.diegonmarcos.superapp.health.ui.RingSpec"
       ],
       "symbols": [
         "table(extId: String)",
         "header(extId: String)",
         "child(extId: String, label: String)",
         "note(extId: String)",
+        "group(extId: String, name: String)",
+        "row(extId: String, group: String, label: String)",
         "unreadAge(ts: Long, now: Long)",
-        "BoardUnreadReportBody(state: AggregatorState, limit: Int, onOpen: (String)",
+        "BoardUnreadReportBody(state: AggregatorState, @Suppress(\"UNUSED_PARAMETER\")",
+        "glyphOf(kind: String)",
+        "InboxesDashView(tables: List<InboxesReport.Table>, now: Long, onOpen: (String)",
+        "count(unread: Int, ts: Long)",
         "InboxesReportView(tables: List<InboxesBoard.Table>, now: Long, limit: Int = 0, mailFromProvider: Boolean = false, onOpen: (String)",
         "count(unread: Int, ts: Long, atLeast: Boolean)",
         "table(id: String)",
@@ -30165,6 +30194,74 @@
         "nodes()",
         "cardViolations()",
         "class InboxesBoard2017Test"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/boards/InboxesReport2093Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "InboxesReport2093Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.semantics.SemanticsNode",
+        "androidx.compose.ui.semantics.SemanticsProperties",
+        "androidx.compose.ui.semantics.getOrNull",
+        "androidx.compose.ui.test.SemanticsMatcher",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.launcher.AggregatorModel",
+        "com.diegonmarcos.superapp.launcher.AggregatorState",
+        "com.diegonmarcos.superapp.launcher.BoardReportTags",
+        "com.diegonmarcos.superapp.launcher.BoardUnreadReportBody",
+        "com.diegonmarcos.superapp.launcher.InboxesDashView",
+        "com.diegonmarcos.superapp.launcher.NotifRow",
+        "com.diegonmarcos.superapp.launcher.NtfyResult",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode",
+        "java.io.File"
+      ],
+      "symbols": [
+        "report(app: String, vararg groups: JSONObject)",
+        "group(name: String, kind: String, vararg rows: JSONObject)",
+        "row(name: String, unread: Int, kind: String = \"folder\", target: String = \"\", newest: Long = System.currentTimeMillis()",
+        "answers(vararg overrides: Pair<String, Read<JSONObject>>)",
+        "fleetMail(limit: Int)",
+        "phoneNotifications()",
+        "steps(days: Int)",
+        "places(days: Int)",
+        "taskProjects()",
+        "fleetJson(pkg: String, app: String, op: String, q: Map<String, String>)",
+        "mailWindow(limit: Int)",
+        "activeNotifications()",
+        "restore()",
+        "render(ask: (String, String, String, Map<String, String>)",
+        "node(tag: String)",
+        "texts(tag: String)",
+        "all(n: SemanticsNode)",
+        "allTexts()",
+        "tables(a: (String, String, String, Map<String, String>)",
+        "idViolations(ts: List<InboxesReport.Table>)",
+        "shadeViolations(src: String)",
+        "class InboxesReport2093Test",
+        "class Src"
       ]
     },
     {
@@ -73192,6 +73289,42 @@
         "next(prevMs: Long)",
         "afterFailures(failures: Int)",
         "class RetryBackoff"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/devtools/src/main/java/com/diegonmarcos/superapp/devtools/UnreadReport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "UnreadReport",
+        "UnreadReportProvider"
+      ],
+      "imports": [
+        "android.content.ContentProvider",
+        "android.content.ContentValues",
+        "android.content.Context",
+        "android.database.Cursor",
+        "android.net.Uri",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "java.io.File"
+      ],
+      "symbols": [
+        "toJson(r: Report)",
+        "parse(body: String)",
+        "publish(ctx: Context, r: Report)",
+        "answer(ctx: Context)",
+        "onCreate()",
+        "query(uri: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?)",
+        "getType(uri: Uri)",
+        "insert(uri: Uri, values: ContentValues?)",
+        "delete(uri: Uri, s: String?, a: Array<out String>?)",
+        "update(uri: Uri, v: ContentValues?, s: String?, a: Array<out String>?)",
+        "class UnreadReport",
+        "class Row",
+        "class Group",
+        "class Report",
+        "class UnreadReportProvider"
       ]
     },
     {
@@ -237317,6 +237450,26 @@
       ]
     },
     {
+      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/fleet/DialerUnreadReport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DialerUnreadReport"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.provider.CallLog",
+        "com.diegonmarcos.superapp.devtools.UnreadReport"
+      ],
+      "symbols": [
+        "build(entries: List<Entry>, now: Long)",
+        "rows(list: List<Entry>, kind: String)",
+        "read(ctx: Context)",
+        "class DialerUnreadReport",
+        "class Entry"
+      ]
+    },
+    {
       "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/fragments/ContactsFragment.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -239986,6 +240139,22 @@
         "manifestListsThem()",
         "servedFilesCarrySchemaVersionAndParse()",
         "class DialerDatasetsTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/test/kotlin/org/fossify/phone/fleet/DialerUnreadReportTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DialerUnreadReportTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "class DialerUnreadReportTest"
       ]
     },
     {
@@ -292390,6 +292559,26 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/agentapi/MailUnreadReport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MailUnreadReport"
+      ],
+      "imports": [
+        "app.sterna.core.data.db.UnreadFolderRow",
+        "com.diegonmarcos.superapp.devtools.UnreadReport",
+        "java.net.URLEncoder"
+      ],
+      "symbols": [
+        "enc(s: String)",
+        "unreadOf(r: UnreadFolderRow)",
+        "build(rows: List<UnreadFolderRow>, accounts: List<Acc>, now: Long)",
+        "class MailUnreadReport",
+        "class Acc"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/AppLocale.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -293399,6 +293588,7 @@
         "stripMailtoPayload()",
         "parseCloudMailLink(intent: Intent?)",
         "parseEmailOpen(intent: Intent?)",
+        "parseFolderLink(intent: Intent?)",
         "parseMailto(intent: Intent?)",
         "parseShare(intent: Intent?)",
         "onStop()",
@@ -303081,6 +303271,27 @@
         "delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?)",
         "update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?)",
         "class AgentMailContractTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/agentapi/MailUnreadReportTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MailUnreadReportTest"
+      ],
+      "imports": [
+        "app.sterna.core.data.db.UnreadFolderRow",
+        "app.sterna.agentapi.MailUnreadReport.Acc",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "row(acc: String, id: String, name: String, role: String, server: Int, cached: Int, newest: Long = 5L)",
+        "violations(rep: com.diegonmarcos.superapp.devtools.UnreadReport.Report, idsToHide: Set<String>)",
+        "class MailUnreadReportTest"
       ]
     },
     {
@@ -316171,6 +316382,7 @@
       ],
       "symbols": [
         "observeAll(accountId: String)",
+        "unreadFolders()",
         "upsertAll(mailboxes: List<MailboxEntity>)",
         "deleteAll()",
         "deleteForAccount(accountId: String)",
@@ -316706,6 +316918,18 @@
         "onOpen(db: SupportSQLiteDatabase)",
         "migrationSteps()",
         "class SternaDatabase"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/main/kotlin/app/sterna/core/data/db/UnreadFolderRow.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "UnreadFolderRow"
+      ],
+      "imports": [],
+      "symbols": [
+        "class UnreadFolderRow"
       ]
     },
     {
@@ -342847,6 +343071,32 @@
       ]
     },
     {
+      "path": "ac_cloud-matrix/features/home/impl/src/main/kotlin/io/element/android/features/home/impl/fleet/MessengerUnreadSnapshot.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MessengerUnreadSnapshot"
+      ],
+      "imports": [
+        "android.content.Context",
+        "io.element.android.features.home.impl.model.RoomListRoomSummary",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "java.io.File",
+        "java.net.URLEncoder"
+      ],
+      "symbols": [
+        "entries(rooms: List<RoomListRoomSummary>)",
+        "unreadOf(e: Entry)",
+        "toJson(list: List<Entry>, now: Long)",
+        "row(e: Entry)",
+        "group(name: String, kind: String, es: List<Entry>)",
+        "write(ctx: Context, rooms: List<RoomListRoomSummary>, now: Long = System.currentTimeMillis()",
+        "class MessengerUnreadSnapshot",
+        "class Entry"
+      ]
+    },
+    {
       "path": "ac_cloud-matrix/features/home/impl/src/main/kotlin/io/element/android/features/home/impl/HomeEvent.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -344172,6 +344422,22 @@
       ],
       "symbols": [
         "class RoomListFiltersViewTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-matrix/features/home/impl/src/test/kotlin/io/element/android/features/home/impl/fleet/MessengerUnreadSnapshotTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MessengerUnreadSnapshotTest"
+      ],
+      "imports": [
+        "com.google.common.truth.Truth.assertThat",
+        "io.element.android.features.home.impl.fleet.MessengerUnreadSnapshot.Entry",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "class MessengerUnreadSnapshotTest"
       ]
     },
     {
@@ -585743,6 +586009,21 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/SiUnreadReport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SiUnreadReport"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.devtools.UnreadReport"
+      ],
+      "symbols": [
+        "build(d: TopicsData, now: Long)",
+        "class SiUnreadReport"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/TopicGroups.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -586335,6 +586616,7 @@
       "imports": [
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.DisposableEffect",
+        "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.rememberCoroutineScope",
         "androidx.compose.ui.Modifier",
@@ -587405,6 +587687,23 @@
       "symbols": [
         "poll(multiple: Boolean = false, closed: Boolean = false, votes: String = \"\"\"{\"0\":[\"ann\",\"bob\"],\"1\":[\"cy\"]}\"\"\")",
         "class PollFixture"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/SiUnreadReportTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SiUnreadReportTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "ch(t: String, total: Long)",
+        "class SiUnreadReportTest"
       ]
     },
     {
@@ -609351,12 +609650,15 @@
       ],
       "imports": [
         "com.bitwarden.network.ssl.CertificateProvider",
+        "androidx.annotation.WorkerThread",
         "com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsKeyHost",
+        "com.x8bit.bitwarden.data.platform.manager.model.ClientCertificateState",
         "com.x8bit.bitwarden.data.platform.manager.model.ImportPrivateKeyResult"
       ],
       "symbols": [
         "getMutualTlsKeyAliases()",
         "importMutualTlsCertificate( key: ByteArray, alias: String, password: String, )",
+        "clientCertificateState()",
         "removeMutualTlsKey(alias: String, host: MutualTlsKeyHost)",
         "class CertificateManager"
       ]
@@ -609379,6 +609681,7 @@
         "com.bitwarden.core.data.repository.error.MissingPropertyException",
         "com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsCertificate",
         "com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsKeyHost",
+        "com.x8bit.bitwarden.data.platform.manager.model.ClientCertificateState",
         "com.x8bit.bitwarden.data.platform.manager.model.ImportPrivateKeyResult",
         "com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository",
         "timber.log.Timber",
@@ -609395,6 +609698,8 @@
         "java.security.cert.X509Certificate"
       ],
       "symbols": [
+        "clientCertificateState()",
+        "resolve()",
         "getMutualTlsKeyAliases()",
         "importMutualTlsCertificate( key: ByteArray, alias: String, password: String, )",
         "removeMutualTlsKey( alias: String, host: MutualTlsKeyHost, )",
@@ -609406,7 +609711,11 @@
         "getMutualTlsCertificateChain( alias: String, host: MutualTlsKeyHost, )",
         "getSystemKeySpecOrNull(alias: String)",
         "getKeyFromAndroidKeyStore(alias: String)",
-        "class CertificateManagerImpl"
+        "class CertificateManagerImpl",
+        "class Resolution",
+        "class NoneSelected",
+        "class Found",
+        "class Lost"
       ]
     },
     {
@@ -610022,6 +610331,23 @@
       "imports": [],
       "symbols": [
         "class BitwardenNotification"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/app/src/main/kotlin/com/x8bit/bitwarden/data/platform/manager/model/ClientCertificateState.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ClientCertificateState"
+      ],
+      "imports": [
+        "com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsKeyHost"
+      ],
+      "symbols": [
+        "class ClientCertificateState",
+        "class NoneSelected",
+        "class Usable",
+        "class NotAccessible"
       ]
     },
     {
@@ -615398,6 +615724,43 @@
       ]
     },
     {
+      "path": "ac_cloud-vault/app/src/main/kotlin/com/x8bit/bitwarden/fleet/ConnectionDiagnosis.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NetworkPath",
+        "NetworkPathProbe",
+        "ConnectionDiagnosis",
+        "SyncDiagnosis"
+      ],
+      "imports": [
+        "com.x8bit.bitwarden.data.platform.manager.model.ClientCertificateState",
+        "kotlinx.coroutines.flow.MutableStateFlow",
+        "kotlinx.coroutines.flow.StateFlow",
+        "java.net.Inet4Address",
+        "java.net.Inet6Address",
+        "java.net.InetAddress",
+        "java.net.NetworkInterface"
+      ],
+      "symbols": [
+        "classify(addresses: List<InetAddress>)",
+        "isMeshAddress(address: InetAddress)",
+        "current()",
+        "line(serverUrl: String, path: NetworkPath, certificate: ClientCertificateState)",
+        "certificateCause(path: NetworkPath, certificate: ClientCertificateState)",
+        "certificateLabel(certificate: ClientCertificateState)",
+        "set(value: Snapshot?)",
+        "snapshot( serverUrl: String, path: NetworkPath, certificate: ClientCertificateState, )",
+        "class NetworkPath",
+        "class NetworkPathProbe",
+        "class addresses",
+        "class list",
+        "class ConnectionDiagnosis",
+        "class SyncDiagnosis",
+        "class Snapshot"
+      ]
+    },
+    {
       "path": "ac_cloud-vault/app/src/main/kotlin/com/x8bit/bitwarden/fleet/OfflineStatus.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -615446,7 +615809,12 @@
         "androidx.lifecycle.ViewModel",
         "androidx.lifecycle.viewModelScope",
         "com.x8bit.bitwarden.data.auth.repository.AuthRepository",
+        "com.x8bit.bitwarden.data.platform.manager.CertificateManager",
         "com.x8bit.bitwarden.data.platform.manager.network.NetworkConnectionManager",
+        "com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.flow.flowOn",
+        "kotlinx.coroutines.flow.onEach",
         "com.x8bit.bitwarden.data.platform.repository.SettingsRepository",
         "dagger.hilt.android.lifecycle.HiltViewModel",
         "kotlinx.coroutines.flow.SharingStarted",
@@ -638084,6 +638452,7 @@
         "com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsCertificate",
         "com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsKeyHost",
         "com.x8bit.bitwarden.data.platform.manager.CertificateManagerImpl",
+        "com.x8bit.bitwarden.data.platform.manager.model.ClientCertificateState",
         "com.x8bit.bitwarden.data.platform.manager.model.ImportPrivateKeyResult",
         "com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository",
         "io.mockk.every",
@@ -641551,6 +641920,28 @@
         "tearDown()",
         "prepareStateForUnlocking( unlockResult: VaultUnlockResult, mockMasterPassword: String = \"mockPassword-1\", mockPin: String = \"1234\", )",
         "class VaultRepositoryTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/app/src/test/kotlin/com/x8bit/bitwarden/fleet/ConnectionDiagnosisTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ConnectionDiagnosisTest"
+      ],
+      "imports": [
+        "com.x8bit.bitwarden.data.platform.datasource.disk.model.MutualTlsKeyHost",
+        "com.x8bit.bitwarden.data.platform.manager.model.ClientCertificateState",
+        "org.junit.jupiter.api.Assertions.assertEquals",
+        "org.junit.jupiter.api.Assertions.assertNotNull",
+        "org.junit.jupiter.api.Assertions.assertNull",
+        "org.junit.jupiter.api.Assertions.assertTrue",
+        "org.junit.jupiter.api.Test",
+        "java.net.InetAddress"
+      ],
+      "symbols": [
+        "ip(s: String)",
+        "class ConnectionDiagnosisTest"
       ]
     },
     {
@@ -664599,7 +664990,6 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "com.bitwarden.annotation.OmitFromCoverage",
         "java.net.Socket",
         "java.security.Principal",
         "java.security.PrivateKey",
@@ -664610,6 +665000,7 @@
         "chooseClientAlias( keyType: Array<out String>?, issuers: Array<out Principal>?, socket: Socket?, )",
         "getCertificateChain( alias: String?, )",
         "getPrivateKey(alias: String?)",
+        "guarded(block: ()",
         "getServerAliases( alias: String?, issuers: Array<out Principal>?, )",
         "getClientAliases( keyType: String?, issuers: Array<out Principal>?, )",
         "chooseServerAlias( alias: String?, issuers: Array<out Principal>?, socket: Socket?, )",
@@ -665611,6 +666002,38 @@
       ],
       "symbols": [
         "class SyncServiceTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/network/src/test/kotlin/com/bitwarden/network/ssl/BitwardenX509ExtendedKeyManagerTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenX509ExtendedKeyManagerTest"
+      ],
+      "imports": [
+        "io.mockk.mockk",
+        "org.junit.jupiter.api.Assertions.assertEquals",
+        "org.junit.jupiter.api.Assertions.assertNotNull",
+        "org.junit.jupiter.api.Assertions.assertNull",
+        "org.junit.jupiter.api.Assertions.assertThrows",
+        "org.junit.jupiter.api.Test",
+        "java.net.Socket",
+        "java.security.Principal",
+        "java.security.PrivateKey",
+        "java.security.cert.X509Certificate",
+        "javax.net.ssl.X509ExtendedKeyManager"
+      ],
+      "symbols": [
+        "provider( alias: ()",
+        "chooseClientAlias( keyType: Array<out String>?, issuers: Array<out Principal>?, socket: Socket?, )",
+        "getCertificateChain(alias: String?)",
+        "getPrivateKey(alias: String?)",
+        "choose(manager: X509ExtendedKeyManager)",
+        "getServerAliases(k: String?, i: Array<out Principal>?)",
+        "getClientAliases(k: String?, i: Array<out Principal>?)",
+        "chooseServerAlias(k: String?, i: Array<out Principal>?, s: Socket?)",
+        "class BitwardenX509ExtendedKeyManagerTest"
       ]
     },
     {
