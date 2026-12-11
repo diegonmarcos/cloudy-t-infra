@@ -6,19 +6,19 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2867,
+    "files": 2869,
     "by_lang": {
       "sh": 234,
       "js": 136,
       "nix": 230,
       "py": 538,
-      "ts": 1350,
+      "ts": 1352,
       "rust": 379
     },
     "by_role": {
       "shell": 208,
       "hook": 69,
-      "file": 369,
+      "file": 370,
       "nix-module": 20,
       "python": 519,
       "module": 848,
@@ -26,7 +26,7 @@
       "flake": 106,
       "entrypoint": 73,
       "compose": 104,
-      "mcp-tool": 157,
+      "mcp-tool": 158,
       "workflow-dag": 9,
       "rust-module": 375
     }
@@ -4257,6 +4257,40 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/mcp/tools/chat-mirror.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "mirrorConfig",
+        "formatLine",
+        "createChatMirror",
+        "runWithMirror",
+        "chatMirror",
+        "MirrorStatus",
+        "MirrorOutcome",
+        "MirrorConfig",
+        "TEXT_TIMEOUT_MS",
+        "FILE_TIMEOUT_MS",
+        "QUEUE_MAX",
+        "QUEUE_MAX_FILE_BYTES",
+        "ChatMirror"
+      ],
+      "imports": [
+        "node:crypto"
+      ],
+      "symbols": [
+        "mirrorConfig(env: Record<string, string | undefined>)",
+        "formatLine(o: MirrorOutcome)",
+        "createChatMirror(opts: {\n  env?: Record<string, string | undefined>;\n  fetchImpl?: typeof fetch;\n  textTimeoutMs?: number;\n  fileTimeoutMs?: number;\n  queueMax?: number;\n  /** ms between automatic drain passes; 0 disables the timer (tests call drain()",
+        "attempt(job: Job)",
+        "enqueue(job: Job)",
+        "schedule()",
+        "drain()",
+        "run(job: Job)",
+        "chatMirror()"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/mcp/tools/cloudflare.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -4807,7 +4841,8 @@
         "node:path",
         "@modelcontextprotocol/sdk/server/mcp.js",
         "zod",
-        "./telegram-relay.js"
+        "./telegram-relay.js",
+        "./chat-mirror.js"
       ],
       "symbols": [
         "chatId()",
@@ -4825,6 +4860,7 @@
         "pollLoop()",
         "ensurePollerStarted()",
         "textResult(text: string, isError = false)",
+        "withMirrorLine(result: ReturnType<typeof textResult>, line: string)",
         "missingTokenResult()",
         "registerTelegramTools(server: McpServer)"
       ]
@@ -6619,6 +6655,18 @@
         "node:assert/strict",
         "./mcp/tools/cf-policy.ts",
         "./shared/libs/redact-argv.ts"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/test-chat-mirror.mts",
+      "lang": "ts",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "./mcp/tools/chat-mirror.ts"
       ],
       "symbols": []
     },
