@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25870,
+    "files": 25872,
     "by_lang": {
       "sh": 976,
       "js": 602,
       "py": 312,
-      "kotlin": 14714,
+      "kotlin": 14716,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 122,
       "module": 6488,
       "java": 662,
-      "kotlin": 14711,
+      "kotlin": 14713,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -47203,6 +47203,8 @@
       "symbols": [
         "remember(cookie: String, ttlMs: Long = TTL_MS)",
         "forget()",
+        "snapshot()",
+        "adopt(cookie: String, expiresAtMs: Long)",
         "expiresAt()",
         "live()",
         "keepFresh(probe: (String)",
@@ -47327,6 +47329,45 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/account/src/main/java/com/diegonmarcos/superapp/profile/SignInMigration.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SignInMigration"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.os.Bundle",
+        "com.diegonmarcos.cloudlib.auth.ProviderStatus",
+        "com.diegonmarcos.cloudlib.auth.SignIn",
+        "com.diegonmarcos.superapp.settings.AccountVault",
+        "com.diegonmarcos.superapp.settings.ConfigsPrefs",
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "families()",
+        "key(family: String)",
+        "leaseCanon(l: Lease)",
+        "manifest(identities: Map<String, String>, lease: Lease?, salt: String)",
+        "export(identities: Map<String, String>, lease: Lease?, salt: String)",
+        "serveExport(ctx: Context, caller: String, salt: String?)",
+        "refuse(why: String)",
+        "adopt(cookie: String, expiresAtMs: Long)",
+        "take(read: (String)",
+        "red(why: String, missing: List<String> = emptyList()",
+        "idOf(line: String)",
+        "state(ctx: Context)",
+        "run(ctx: Context, link: VaultMigration.Link = VaultMigration.accountLink(ctx)",
+        "say(s: String)",
+        "class SignInMigration",
+        "class Lease",
+        "class Report",
+        "class Adopt",
+        "class State"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/account/src/main/java/com/diegonmarcos/superapp/profile/SignInOwner.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -47334,6 +47375,7 @@
         "SignInOwner"
       ],
       "imports": [
+        "android.content.ComponentName",
         "android.content.Context",
         "android.content.Intent",
         "android.net.Uri",
@@ -47343,8 +47385,17 @@
       ],
       "symbols": [
         "isOwner(ctx: Context)",
+        "isDoor(ctx: Context)",
+        "runsFlows(ctx: Context)",
+        "ownerInstalled(ctx: Context)",
+        "ownerIntent(target: String)",
         "open(ctx: Context, provider: String)",
+        "forward(ctx: Context, section: String?, page: String?)",
         "status(ctx: Context, provider: String)",
+        "answer(ctx: Context, provider: String)",
+        "viaOwner(ctx: Context, provider: String)",
+        "session(ctx: Context, provider: String, allowed: Boolean, probe: (String)",
+        "viaOwnerSession(ctx: Context, provider: String)",
         "local(ctx: Context, provider: String)",
         "providerOf(way: ConnectWays.Way)",
         "class SignInOwner"
@@ -77555,6 +77606,8 @@
         "of(s: String?)",
         "json()",
         "openIntentExtras(provider: String)",
+        "ownerTarget(provider: String)",
+        "ownerTarget(section: String?, page: String?)",
         "parse(provider: String, ok: Boolean, json: String?, error: String?)",
         "missing(provider: String)",
         "usable(nowMs: Long)",
@@ -134800,6 +134853,7 @@
         "pickText(onText: (String)",
         "onCreate(savedInstanceState: Bundle?)",
         "onNewIntent(intent: Intent)",
+        "forwardToOwner(intent: Intent?)",
         "AccountShell()",
         "Strips(section: NavSection, path: List<NavPage>, tailSelected: String?, select: (String)",
         "Page(section: String, page: String, go: (String, String)",
@@ -135968,6 +136022,7 @@
         "org.junit.Test",
         "org.junit.runner.RunWith",
         "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
         "java.io.File"
       ],
       "symbols": [
@@ -135978,6 +136033,7 @@
         "pollIsNullWhilePendingAndThrowsOnAnyOtherRefusal()",
         "theTokensAreFiledWhereCloudBrowserTakesThem()",
         "theGrantNeedsTheClientFiledFirst()",
+        "theDoorDoesNotStartTheGrant()",
         "class MusicDeviceGrantTest"
       ]
     },
@@ -442581,6 +442637,7 @@
         "com.diegonmarcos.cloudaccount.ShellBrokerPanelActions",
         "com.diegonmarcos.cloudaccount.hub.AppProfilesPage",
         "com.diegonmarcos.cloudaccount.hub.ConnectionsPage",
+        "com.diegonmarcos.cloudaccount.hub.DriveSetupPage",
         "com.diegonmarcos.cloudaccount.hub.FleetServicesSetupPage",
         "com.diegonmarcos.cloudaccount.hub.ImportPage",
         "com.diegonmarcos.cloudaccount.hub.SecretsProvidersPage",
@@ -442592,10 +442649,9 @@
         "com.diegonmarcos.superapp.fleetconfigs.ConfigsRow",
         "com.diegonmarcos.superapp.fleetconfigs.ConfigsTable",
         "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRow",
-        "com.diegonmarcos.superapp.profile.AccountPermsPage",
-        "com.diegonmarcos.superapp.profile.ActivityPage",
-        "com.diegonmarcos.superapp.profile.BackupsPage",
-        "com.diegonmarcos.superapp.profile.ConnectionsTab"
+        "com.diegonmarcos.superapp.fleetdata.FleetDataRouting",
+        "com.diegonmarcos.superapp.fleetdata.ui.FleetDataPage",
+        "com.diegonmarcos.superapp.profile.AccountConnectPage"
       ],
       "symbols": [
         "AccountPageScreen(decl: JSONObject, modifier: Modifier = Modifier)",
@@ -442705,8 +442761,13 @@
         "android.content.Context",
         "android.util.Log",
         "com.diegonmarcos.superapp.accountui.AccountUiHost",
+        "com.diegonmarcos.superapp.fleetdata.FleetDataRouting",
+        "com.diegonmarcos.superapp.fleetdata.provider.FleetApiSource",
+        "com.diegonmarcos.superapp.fleetdata.provider.FleetDataHost",
+        "com.diegonmarcos.superapp.fleetendpoints.android.FleetEndpointsClient",
         "com.diegonmarcos.superapp.profile.AccountHost",
         "com.diegonmarcos.superapp.profile.AppCredentialsStore",
+        "com.diegonmarcos.superapp.profile.SignInMigration",
         "com.diegonmarcos.superapp.profile.VaultMigration",
         "com.diegonmarcos.superapp.settings.AccountVault"
       ],
@@ -446561,7 +446622,7 @@
       "symbols": [
         "decl()",
         "theBakedDeclarationIsThisAppsOwn()",
-        "noSignInEngineIsBoundHere()",
+        "theSignInEngineIsBoundHere()",
         "class AccountHosted2091Test"
       ]
     },
@@ -448639,6 +448700,58 @@
         "projBlocks()",
         "f(status: Int?, auth: Boolean)",
         "class RepoViewsTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/SignInMigration2091Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SignInMigration2091Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.Context",
+        "com.diegonmarcos.superapp.fleetendpoints.SignInContract",
+        "com.diegonmarcos.superapp.profile.SessionLease",
+        "com.diegonmarcos.superapp.profile.SignInMigration",
+        "com.diegonmarcos.superapp.profile.SignInOwner",
+        "com.diegonmarcos.superapp.profile.VaultMigration",
+        "com.diegonmarcos.superapp.settings.AccountVault",
+        "com.diegonmarcos.superapp.settings.ConfigsPrefs",
+        "org.json.JSONObject",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "payload(identities: Map<String, String> = ids, lease: SignInMigration.Lease? = SignInMigration.Lease(cookie, now + 40 * 60_000)",
+        "noSessionIsLost()",
+        "theLeaseKeepsItsOwnExpiryAndADeadOneIsNotResurrected()",
+        "aLongerLeaseCloudMeAlreadyHoldsIsKept()",
+        "aDifferentIdentityCloudMeAlreadyHoldsIsKeptNotOverwritten()",
+        "takingTwiceChangesNothing()",
+        "noIdentityOrCookieIsLoggedOrReported()",
+        "plantedDroppedIdentityInTheExportIsRefusedBeforeAnythingIsWritten()",
+        "plantedDroppedIdentityInTheTakeIsCaught()",
+        "plantedLostLeaseIsCaught()",
+        "plantedLeaseWithAFreshTtlIsCaughtByTheExpiryRule()",
+        "plantedLoggedValueIsCaughtByTheAudit()",
+        "onlyCloudMeWithTheGrantAndASaltTakesTheExport()",
+        "cloudMeIsTheOwnerAndCloudAccountTheDoor()",
+        "class SignInMigration2091Test",
+        "class Store"
       ]
     },
     {
