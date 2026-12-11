@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25705,
+    "files": 25736,
     "by_lang": {
-      "sh": 965,
+      "sh": 966,
       "js": 602,
       "py": 311,
-      "kotlin": 14578,
+      "kotlin": 14608,
       "ts": 8382,
       "java": 662,
       "nix": 37,
@@ -20,12 +20,12 @@
     "by_role": {
       "hook": 166,
       "file": 2271,
-      "shell": 785,
+      "shell": 786,
       "script": 385,
       "python": 121,
       "module": 6480,
       "java": 661,
-      "kotlin": 14575,
+      "kotlin": 14605,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -47205,6 +47205,7 @@
       ],
       "symbols": [
         "install()",
+        "installAtProcessStart(ctx: android.content.Context)",
         "wireKeepAlive()",
         "class itself",
         "class AdbReadinessOwner"
@@ -102918,11 +102919,14 @@
       "role": "rust-module",
       "exports": [
         "guard",
+        "store_for",
+        "class_of",
         "do_sync",
         "do_query",
         "do_fetch_raw",
         "do_panic_probe",
-        "do_imap_fetch"
+        "do_imap_fetch",
+        "Conn"
       ],
       "imports": [
         "std::cell::RefCell",
@@ -102942,8 +102946,9 @@
       "symbols": [
         "panic_text(p: Box<dyn std::any::Any + Send>)",
         "one_line(s: &str)",
-        "cache(writer: bool)",
-        "store_for(path: &str, writer: bool)",
+        "cache(class: Conn)",
+        "store_for(path: &str, class: Conn)",
+        "class_of(op: &str)",
         "do_sync(db: &str, config: &str, t: &dyn Transport)",
         "do_query(db: &str, q: &str)",
         "do_fetch_raw(db: &str, args: &str, t: &dyn Transport)",
@@ -103043,6 +103048,9 @@
       "exports": [
         "list",
         "counts",
+        "body_counts",
+        "changes_rows",
+        "changes_sql_for",
         "changes_since",
         "member_ids",
         "folder_rank",
@@ -103053,6 +103061,10 @@
         "search",
         "body",
         "reader",
+        "store_reader",
+        "change_token",
+        "dirty_mailboxes",
+        "raw",
         "accounts",
         "stats",
         "Group",
@@ -103075,7 +103087,10 @@
         "row_json(r: &Row, base: usize)",
         "list(c: &Connection, a: &ListArgs)",
         "counts(c: &Connection, account: &str)",
+        "body_counts(c: &Connection, account: &str)",
         "d_changes_limit()",
+        "changes_rows(c: &Connection, a: &ChangesArgs, sql: &str)",
+        "changes_sql_for(since_seq: i64)",
         "changes_since(c: &Connection, a: &ChangesArgs)",
         "member_ids(c: &Connection, account: &str, mailbox: &str)",
         "folder_rank(role: Option<&str>)",
@@ -103086,6 +103101,11 @@
         "search(c: &Connection, account: &str, text: &str, limit: usize)",
         "body(c: &Connection, account: &str, id: &str)",
         "reader(c: &Connection, account: &str, id: &str)",
+        "store_reader(c: &Connection, account: &str, id: &str)",
+        "change_token(c: &Connection)",
+        "dirty_mailboxes(c: &Connection, account: &str, since_seq: i64)",
+        "raw(c: &Connection, account: &str, id: &str)",
+        "base64(b: &[u8])",
         "accounts(c: &Connection)",
         "stats(c: &Connection)"
       ]
@@ -103165,6 +103185,7 @@
       "exports": [
         "err",
         "open",
+        "open_query_only",
         "migrate",
         "content_rows",
         "evict_content",
@@ -103191,8 +103212,7 @@
         "has_membership",
         "local_count",
         "member_ids",
-        "sync_state",
-        "put_sync_state"
+        "sync_state"
       ],
       "imports": [
         "rusqlite::",
@@ -103202,6 +103222,7 @@
       ],
       "symbols": [
         "open(path: &str)",
+        "open_query_only(path: &str)",
         "migrate(conn: &Connection, from: i64, steps: &[(i64, &[&str])",
         "added_column(sql: &str)",
         "has_column(conn: &Connection, table: &str, column: &str)",
@@ -103239,8 +103260,7 @@
         "put_raw(conn: &Connection, account: &str, id: &str, raw: &[u8], parsed: Option<&crate::reader::Parsed>, now_ms: i64)",
         "put_reader(conn: &Connection, account: &str, id: &str, p: &crate::reader::Parsed, now_ms: i64)",
         "has_raw(conn: &Connection, account: &str, id: &str)",
-        "get_reader(conn: &Connection, account: &str, id: &str)",
-        "get_raw(conn: &Connection, account: &str, id: &str)"
+        "get_reader(conn: &Connection, account: &str, id: &str)"
       ]
     },
     {
@@ -103322,7 +103342,8 @@
         "crate::jmap::Transport",
         "crate::query::",
         "crate::store::",
-        "crate::sync::"
+        "crate::sync::",
+        "crate::jni_api::"
       ],
       "symbols": [
         "cfg()",
@@ -118942,6 +118963,7 @@
         "resolve(stored: Boolean?, json: String?)",
         "defaultOn()",
         "enabled(ctx: Context)",
+        "storeOwn(ctx: Context, on: Boolean)",
         "set(ctx: Context, on: Boolean)",
         "class ChannelAutoArm"
       ]
@@ -143078,6 +143100,21 @@
       ]
     },
     {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/WebserverApp.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebserverApp"
+      ],
+      "imports": [
+        "android.app.Application"
+      ],
+      "symbols": [
+        "onCreate()",
+        "class WebserverApp"
+      ]
+    },
+    {
       "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/WebserverBenchmarks.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -152617,6 +152654,11 @@
         "rateLine(from: String, to: String, rate: Double?, locale: Locale, significant: Int = 4)",
         "parseAmount(text: String, locale: Locale)",
         "parseDecimal(text: String, locale: Locale)",
+        "sanitizeTyped(v: String, locale: Locale, decimals: Int)",
+        "groupPoints(raw: String, locale: Locale)",
+        "grouped(raw: String, locale: Locale)",
+        "groupedOffset(raw: String, locale: Locale, offset: Int)",
+        "rawOffset(raw: String, locale: Locale, offset: Int)",
         "amountText(x: BigDecimal?, locale: Locale, decimals: Int = 2)",
         "canonical(x: BigDecimal)",
         "canonical(x: Double)",
@@ -152634,12 +152676,7 @@
         "engineRows(api: CalcApi)",
         "pickList(api: CalcApi, base: String, picked: List<String>)",
         "currencies(api: CalcApi, base: String, fallback: List<String>)",
-        "class Exchange",
-        "class Spec",
-        "class State",
-        "class Snap",
-        "class RateCache",
-        "class Store"
+        "class Exchange"
       ]
     },
     {
@@ -153875,24 +153912,33 @@
         "targetAmount(code: String)",
         "targetRate(code: String)",
         "remove(code: String)",
+        "clear(code: String)",
         "pickerItem(code: String)",
         "pickerNoRate(code: String)",
         "ExchangeMode(mode: Declarations.Mode)",
         "edit(next: Exchange.State)",
         "activate(i: Int)",
         "type(i: Int, v: String)",
+        "clear(i: Int)",
         "apply(t: Exchange.Table)",
         "boxText(i: Int)",
         "ExchangeCard(modifier: Modifier = Modifier, active: Boolean = false, content: @Composable ()",
         "TargetCard( code: String, amountText: String, onAmount: (String)",
         "AmountField(value: String, onChange: (String)",
+        "filter(text: AnnotatedString)",
+        "originalToTransformed(offset: Int)",
+        "transformedToOriginal(offset: Int)",
+        "equals(other: Any?)",
+        "hashCode()",
+        "ClearButton(modifier: Modifier, onClick: ()",
         "CurrencyChip(code: String, modifier: Modifier, onLongClick: (()",
         "CurrencyPicker(rows: List<com.diegonmarcos.cloudcalc.Logic.Item>, rated: Set<String>, onDismiss: ()",
         "class ExchangeTags",
         "class Pick",
         "class Source",
         "class Target",
-        "class Add"
+        "class Add",
+        "class GroupingTransformation"
       ]
     },
     {
@@ -155445,6 +155491,22 @@
       ]
     },
     {
+      "path": "ac_cloud-calc/app/src/test/java/com/diegonmarcos/cloudcalc/Exchange2079Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Exchange2079Test"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Test",
+        "java.util.Locale"
+      ],
+      "symbols": [
+        "class Exchange2079Test"
+      ]
+    },
+    {
       "path": "ac_cloud-calc/app/src/test/java/com/diegonmarcos/cloudcalc/ExchangeInputTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -155465,6 +155527,70 @@
         "v(s: Exchange.State, typed: String)",
         "two(x: BigDecimal?)",
         "class ExchangeInputTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-calc/app/src/test/java/com/diegonmarcos/cloudcalc/ExchangeScreen2079Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ExchangeScreen2079Test"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "android.content.Context",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.ui.test.assertIsSelected",
+        "androidx.compose.ui.test.assertIsNotSelected",
+        "androidx.compose.ui.test.assertTextContains",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.longClick",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onNodeWithText",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performTextReplacement",
+        "androidx.compose.ui.test.performTouchInput",
+        "com.diegonmarcos.cloudcalc.engine.CalcApi",
+        "com.diegonmarcos.cloudcalc.ui.CalcTheme",
+        "com.diegonmarcos.cloudcalc.ui.ExchangeMode",
+        "com.diegonmarcos.cloudcalc.ui.ExchangeTags",
+        "com.diegonmarcos.cloudcalc.ui.LocalCalcApi",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode",
+        "java.util.Locale",
+        "java.util.concurrent.CountDownLatch",
+        "java.util.concurrent.TimeUnit"
+      ],
+      "symbols": [
+        "evaluate()",
+        "info()",
+        "eval(expr: String, options: String)",
+        "plot(expr: String, xmin: Double, xmax: Double, steps: Int)",
+        "complete(prefix: String, max: Int)",
+        "items(kind: String, category: String, max: Int)",
+        "ratesInfo()",
+        "fetchRates()",
+        "fresh()",
+        "launch()",
+        "waitText(tag: String, text: String)",
+        "class ExchangeScreen2079Test",
+        "class SlowEngine"
       ]
     },
     {
@@ -291881,6 +292007,31 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/mail/MailCheckLoop.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MailCheckLoop"
+      ],
+      "imports": [
+        "android.app.Application",
+        "app.sterna.AppContainer",
+        "app.sterna.core.data.account.AccountCredentials",
+        "app.sterna.core.data.mail.CheckOutcome",
+        "app.sterna.core.data.mail.OneSecondChecker",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.launch",
+        "java.io.File",
+        "java.util.concurrent.atomic.AtomicBoolean"
+      ],
+      "symbols": [
+        "accounts(container: AppContainer)",
+        "start(app: Application, container: AppContainer)",
+        "class MailCheckLoop"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/mail/MailCoreSyncWorker.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -296537,6 +296688,7 @@
         "threadKeyOf(email: Email)",
         "toggleThreadExpanded(rep: Email)",
         "expandThread(rep: Email, key: ThreadKey)",
+        "observeLocalStore()",
         "observeThreadMembers()",
         "drawThreadMembers(live: Map<ThreadKey, List<Email>>)",
         "hidingThreadMembers(keys: Set<EmailKey>, op: suspend ()",
@@ -296550,8 +296702,7 @@
         "currentAccountLabel()",
         "viewFor(key: String, overrides: Map<String, ListView>)",
         "initialListView()",
-        "updateView(change: (ListView)",
-        "setGroupMode(mode: GroupMode)"
+        "updateView(change: (ListView)"
       ]
     },
     {
@@ -296683,6 +296834,18 @@
         "localDraftAddresses(column: String?)",
         "localDraftPreview(textBody: String)",
         "class LocalDraftRows"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/inbox/LocalViewRefresh.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "targets(accountIds: List<String>, scope: ListScope)",
+        "class LocalViewRefresh",
+        "class Target"
       ]
     },
     {
@@ -300652,6 +300815,124 @@
         "class AccountsUnreadable",
         "class Authenticated",
         "class RootViewModel"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/sync/SyncFormat.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "app.sterna.core.data.mail.OpenTraceLine",
+        "app.sterna.core.data.mail.SyncMonitorState"
+      ],
+      "symbols": [
+        "bytes(n: Long)",
+        "ago(thenMs: Long?, nowMs: Long)",
+        "strip(s: SyncMonitorState, nowMs: Long)",
+        "openTraceLabel(t: OpenTraceLine)",
+        "openTraceSteps(t: OpenTraceLine)",
+        "class SyncFormat"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/sync/SyncScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SyncScreen"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.automirrored.filled.ArrowBack",
+        "androidx.compose.material3.Button",
+        "androidx.compose.material3.ExperimentalMaterial3Api",
+        "androidx.compose.material3.HorizontalDivider",
+        "androidx.compose.material3.LinearProgressIndicator",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.OutlinedButton",
+        "androidx.compose.material3.Scaffold",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TopAppBar",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.lifecycle.compose.collectAsStateWithLifecycle",
+        "androidx.lifecycle.viewmodel.compose.viewModel",
+        "app.sterna.core.data.mail.SyncMonitorHub",
+        "app.sterna.ui.components.Icon",
+        "app.sterna.ui.components.IconButton",
+        "app.sterna.ui.theme.MailMetrics"
+      ],
+      "symbols": [
+        "SyncScreen(onBack: ()",
+        "Section(title: String)",
+        "Line(label: String, value: String)"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/sync/SyncStatusStrip.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SyncStatusStrip"
+      ],
+      "imports": [
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.LinearProgressIndicator",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "app.sterna.core.data.mail.SyncMonitorState",
+        "app.sterna.ui.theme.MailMetrics"
+      ],
+      "symbols": [
+        "SyncStatusStrip(state: SyncMonitorState, onOpen: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/sync/SyncViewModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SyncViewModel"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.lifecycle.AndroidViewModel",
+        "androidx.lifecycle.viewModelScope",
+        "app.sterna.container",
+        "app.sterna.core.data.mail.LocalDbStatus",
+        "app.sterna.core.data.mail.QueueItemView",
+        "app.sterna.core.data.mail.SyncMonitorState",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.flow.MutableStateFlow",
+        "kotlinx.coroutines.flow.SharingStarted",
+        "kotlinx.coroutines.flow.StateFlow",
+        "kotlinx.coroutines.flow.asStateFlow",
+        "kotlinx.coroutines.flow.stateIn",
+        "kotlinx.coroutines.launch"
+      ],
+      "symbols": [
+        "checkNow()",
+        "startFetch()",
+        "pause()",
+        "resume()",
+        "class SyncViewModel"
       ]
     },
     {
@@ -307602,6 +307883,65 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/inbox/LocalFirst2077Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LocalFirst2077Test"
+      ],
+      "imports": [
+        "app.sterna.core.data.mail.NoNetwork",
+        "app.sterna.core.data.mail.NetworkOnOpenPathException",
+        "app.sterna.core.jmap.model.Email",
+        "kotlinx.coroutines.ExperimentalCoroutinesApi",
+        "kotlinx.coroutines.flow.Flow",
+        "kotlinx.coroutines.flow.MutableStateFlow",
+        "kotlinx.coroutines.flow.first",
+        "kotlinx.coroutines.flow.flow",
+        "kotlinx.coroutines.flow.flowOf",
+        "kotlinx.coroutines.test.runTest",
+        "kotlinx.coroutines.withContext",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "localRead(accountId: String, folders: List<String>, threadKey: String)",
+        "networkRead(accountId: String, folders: List<String>, threadKey: String)",
+        "opened(read: (String, List<String>, String)",
+        "app(rel: String)",
+        "localBeforeNetwork(vm: String)",
+        "expandThread(\")",
+        "observeLocalStore()",
+        "class LocalFirst2077Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/inbox/LocalFirstParity2077Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LocalFirstParity2077Test"
+      ],
+      "imports": [
+        "app.sterna.ui.ParityBaseline2077",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "text(rel: String)",
+        "funs(t: String)",
+        "strings(t: String)",
+        "missing(baseline: List<String>, current: Set<String>)",
+        "toggleThreadExpanded(\", \"fun toggleThreadExpandedX(\")",
+        "class LocalFirstParity2077Test"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/inbox/LocalRemovalDropsItsBannerTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -309763,6 +310103,31 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/message/Parity2078Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Parity2078Test"
+      ],
+      "imports": [
+        "app.sterna.ui.ParityBaseline2078",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "text(rel: String)",
+        "funs(t: String)",
+        "strings(t: String)",
+        "sections(t: String)",
+        "missing(baseline: List<String>, current: Set<String>)",
+        "props(path: String, cls: String)",
+        "refreshMailboxIds(\", \"fun refreshMailboxIdsX(\")",
+        "class Parity2078Test"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/message/PrintDocumentTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -309960,6 +310325,27 @@
         "dismissTranslationError()",
         "source(path: String)",
         "class ReaderInPlaceTranslationWiringTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/message/ReaderPaintsCoreDoc2078Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ReaderPaintsCoreDoc2078Test"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "load(emailId: String, accountId: String?, settled: Boolean)",
+        "watchQueuedBody(\")",
+        "upgradeWhenBodyLands(\")",
+        "src(relative: String)",
+        "class ReaderPaintsCoreDoc2078Test"
       ]
     },
     {
@@ -310270,6 +310656,30 @@
         "withoutTrailingComment(line: String)",
         "dispatchKeyEvent(event: KeyEvent)",
         "class ReplyBarWiringTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/message/RevealOnCommit2078WiringTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RevealOnCommit2078WiringTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "onPageCommitVisible(\")",
+        "liftImageGate(\")",
+        "reset(view: BodyWebView)",
+        "prewarm(app: Context)",
+        "prewarmReaderWebView(context: Context)",
+        "class RevealOnCommit2078WiringTest",
+        "class BlockingWebViewClient"
       ]
     },
     {
@@ -310641,6 +311051,30 @@
       ],
       "symbols": [
         "class PaneOrdersTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/ParityBaseline2077.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ParityBaseline2077"
+      ],
+      "imports": [],
+      "symbols": [
+        "class ParityBaseline2077"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/ParityBaseline2078.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ParityBaseline2078"
+      ],
+      "imports": [],
+      "symbols": [
+        "class ParityBaseline2078"
       ]
     },
     {
@@ -312150,6 +312584,32 @@
       "symbols": [
         "row(id: String, until: Long)",
         "class PendingSnoozesTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/sync/SyncMonitorPage2077Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SyncMonitorPage2077Test"
+      ],
+      "imports": [
+        "app.sterna.core.data.mail.CurrentDownload",
+        "app.sterna.core.data.mail.SyncMonitorState",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "app(rel: String)",
+        "shows(page: String)",
+        "checkNow()",
+        "startFetch()",
+        "pause()",
+        "resume()",
+        "class SyncMonitorPage2077Test"
       ]
     },
     {
@@ -314519,19 +314979,26 @@
         "EmailKeywordEntity",
         "ThreadEntity",
         "FetchQueueEntity",
+        "FETCH_QUEUE_ORDER",
+        "FETCH_QUEUE_RAISE_SQL",
+        "FETCH_QUEUE_V42_SQL",
         "EmailKeywords",
         "LOCAL_READS_TRIGGERS_SQL",
         "THREADS_REBUILD_SQL",
         "LOCAL_READS_CREATE_SQL",
         "EMAILS_V41_SQL",
-        "LocalReadsDao"
+        "EMAILS_UNREAD_INDEX_SQL",
+        "LocalReadsDao",
+        "enqueueFetch"
       ],
       "imports": [
+        "androidx.room.ColumnInfo",
         "androidx.room.Dao",
         "androidx.room.Entity",
         "androidx.room.Index",
+        "androidx.room.Insert",
+        "androidx.room.OnConflictStrategy",
         "androidx.room.Query",
-        "androidx.room.Upsert",
         "kotlinx.coroutines.flow.Flow"
       ],
       "symbols": [
@@ -314543,13 +315010,16 @@
         "observeKeywords(accountId: String, emailId: String)",
         "thread(accountId: String, threadId: String)",
         "threadMembers(accountId: String, threadId: String)",
-        "enqueueFetch(row: FetchQueueEntity)",
+        "insertFetchIgnoring(row: FetchQueueEntity)",
+        "raiseFetchPriority(accountId: String, emailId: String, partKey: String, priority: Int)",
         "queuedFetches(limit: Int = 50)",
         "observeQueued(accountId: String, emailId: String)",
         "observeQueueDepth()",
+        "observeQueue(limit: Int = 200)",
         "fetched(accountId: String, emailId: String, partKey: String)",
         "fetchFailed(accountId: String, emailId: String, partKey: String, error: String?)",
         "dropAccount(accountId: String)",
+        "enqueueFetch(row: FetchQueueEntity)",
         "class EmailKeywordEntity",
         "class ThreadEntity",
         "class FetchQueueEntity",
@@ -316393,8 +316863,13 @@
         "app.sterna.core.jmap.model.Email",
         "kotlinx.coroutines.CancellationException",
         "kotlinx.coroutines.CoroutineDispatcher",
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.SupervisorJob",
         "kotlinx.coroutines.Dispatchers",
-        "kotlinx.coroutines.withContext"
+        "kotlinx.coroutines.async",
+        "kotlinx.coroutines.coroutineScope",
+        "kotlinx.coroutines.withContext",
+        "kotlinx.coroutines.withTimeoutOrNull"
       ],
       "symbols": [
         "decrypted(accountId: String, emailId: String)",
@@ -316402,13 +316877,65 @@
         "header(accountId: String, emailId: String)",
         "storedCoreDoc(accountId: String, emailId: String)",
         "snoozedUntil(accountId: String, emailId: String)",
+        "memberships(accountId: String, emailId: String)",
         "snapshot(accountId: String, emailId: String)",
+        "timed(emailId: String, step: String, read: ()",
         "guarded(read: suspend ()",
         "class ReaderSnapshot",
         "class Hit",
         "class Miss",
         "class LocalReaderPort",
         "class LocalReaderStore"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/main/kotlin/app/sterna/core/data/mail/LocalStoreStatus.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FolderStatus",
+        "AccountStatus",
+        "DbFileStatus",
+        "LocalDbStatus",
+        "QueueItemView",
+        "LocalStoreStatus"
+      ],
+      "imports": [
+        "app.sterna.core.data.db.FetchQueueEntity",
+        "app.sterna.core.data.db.MailboxEntity"
+      ],
+      "symbols": [
+        "account( accountId: String, label: String, room: List<MailboxEntity>, core: Map<String, CoreMailboxCount>, bodies: Map<String, Int>, roomCount: (String)",
+        "queueItem(row: FetchQueueEntity, current: CurrentDownload?, currentKey: String?)",
+        "queueKey(accountId: String, emailId: String, partKey: String)",
+        "class FolderStatus",
+        "class AccountStatus",
+        "class DbFileStatus",
+        "class LocalDbStatus",
+        "class QueueItemView",
+        "class LocalStoreStatus"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/main/kotlin/app/sterna/core/data/mail/MailboxDirectory.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MailboxDirectory"
+      ],
+      "imports": [
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.flow.Flow",
+        "kotlinx.coroutines.flow.SharingStarted",
+        "kotlinx.coroutines.flow.catch",
+        "kotlinx.coroutines.flow.combine",
+        "kotlinx.coroutines.flow.onStart",
+        "kotlinx.coroutines.flow.shareIn",
+        "java.util.concurrent.ConcurrentHashMap"
+      ],
+      "symbols": [
+        "observe(accountId: String)",
+        "class MailboxDirectory"
       ]
     },
     {
@@ -316670,6 +317197,34 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/core/data/src/main/kotlin/app/sterna/core/data/mail/OpenTrace.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "OpenTraceLine",
+        "OpenTrace"
+      ],
+      "imports": [
+        "android.util.Log"
+      ],
+      "symbols": [
+        "format()",
+        "removeEldestEntry(eldest: MutableMap.MutableEntry<String, Rec>?)",
+        "begin(id: String, locks: String = \"\")",
+        "mark(id: String, step: String)",
+        "span(id: String, step: String, ms: Long)",
+        "source(id: String, src: String)",
+        "handoff(id: String, hit: Boolean)",
+        "lineOf(id: String)",
+        "clear()",
+        "toLine()",
+        "publish(line: OpenTraceLine)",
+        "class OpenTraceLine",
+        "class OpenTrace",
+        "class Rec"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/core/data/src/main/kotlin/app/sterna/core/data/mail/OutboxProbe.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -316788,6 +317343,34 @@
       "symbols": [
         "rule(pending: Set<String>, recent: (String)",
         "class PendingProtection"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/main/kotlin/app/sterna/core/data/mail/ProjectionGate.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ProjectionGatePort",
+        "ProjectionGate"
+      ],
+      "imports": [
+        "java.util.concurrent.ConcurrentHashMap"
+      ],
+      "symbols": [
+        "changeToken()",
+        "dirtyMailboxes(localAccountId: String, sinceSeq: Long)",
+        "key(account: String, mailbox: String)",
+        "decide(account: String, asked: Collection<String>)",
+        "projected(account: String, mailbox: String, decision: Decision, mismatch: Boolean = false)",
+        "retryDue(k: String)",
+        "requestReconcile(account: String)",
+        "requestReconcileAll()",
+        "mismatches(account: String)",
+        "forget(account: String)",
+        "full(ids: Collection<String>)",
+        "class ProjectionGatePort",
+        "class ProjectionGate",
+        "class Decision"
       ]
     },
     {
@@ -316990,6 +317573,7 @@
         "com.diegonmarcos.cloudlib.mailcore.MailCoreTransport",
         "kotlinx.coroutines.CancellationException",
         "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.launch",
         "kotlinx.coroutines.sync.Mutex",
         "kotlinx.coroutines.sync.withLock",
         "kotlinx.coroutines.withContext",
@@ -317016,14 +317600,20 @@
         "post(body: String)",
         "download(blobId: String)",
         "reader(localAccountId: String, emailId: String)",
+        "queueStoreReader(localAccountId: String, emailId: String)",
+        "changeToken()",
+        "dirtyMailboxes(localAccountId: String, sinceSeq: Long)",
+        "raw(localAccountId: String, emailId: String)",
         "fetchRaw( client: JmapClient, session: JmapSession, jmapAccountId: String, auth: JmapAuth, localAccountId: String, emailIds: List<String>, )",
         "storedAccounts()",
+        "accountHeld(localAccountId: String)",
         "searchIds(localAccountId: String, text: String, limit: Int)",
         "contentRows(localAccountId: String)",
         "evictContent(localAccountId: String, kinds: Map<String, Set<String>>)",
         "dropAccount(localAccountId: String)",
         "primaries(localAccountId: String, ids: List<String>)",
         "counts(localAccountId: String)",
+        "bodyCounts(localAccountId: String)",
         "list(localAccountId: String, mailboxId: String, group: String, offset: Int, limit: Int, unreadOnly: Boolean)",
         "projectMailbox( localAccountId: String, mailboxId: String, emailDao: EmailDao, isProtected: (String)",
         "roomCursor(emailDao: EmailDao, account: String, mailbox: String)",
@@ -317043,13 +317633,7 @@
         "class the",
         "class FeedPage",
         "class Projection",
-        "class ProjectionCursors",
-        "class InMemory",
-        "class Prefs",
-        "class CoreMailboxCount",
-        "class CoreSyncReport",
-        "class CoreReaderDoc",
-        "class CoreReaderTheme"
+        "class ProjectionCursors"
       ]
     },
     {
@@ -317202,6 +317786,71 @@
         "class SpareReason",
         "class GhostSweepSchedule",
         "class SweepClaim"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/main/kotlin/app/sterna/core/data/mail/SyncMonitor.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CurrentDownload",
+        "MonitorError",
+        "SyncMonitorState",
+        "ProjectionStats",
+        "SpeedMeter",
+        "SyncMonitorHub",
+        "CheckOutcome",
+        "OneSecondChecker"
+      ],
+      "imports": [
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.Job",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.flow.MutableSharedFlow",
+        "kotlinx.coroutines.flow.MutableStateFlow",
+        "kotlinx.coroutines.flow.SharedFlow",
+        "kotlinx.coroutines.flow.StateFlow",
+        "kotlinx.coroutines.flow.asSharedFlow",
+        "kotlinx.coroutines.flow.asStateFlow",
+        "kotlinx.coroutines.flow.update",
+        "kotlinx.coroutines.isActive",
+        "kotlinx.coroutines.launch",
+        "java.util.concurrent.atomic.AtomicBoolean"
+      ],
+      "symbols": [
+        "add(bytes: Long)",
+        "bytesPerSec()",
+        "trim()",
+        "requestCheckNow()",
+        "requestFetch()",
+        "pause()",
+        "resume()",
+        "checkStarted()",
+        "checkFinished(outcome: CheckOutcome)",
+        "openTrace(line: OpenTraceLine)",
+        "projectionTick(tickMs: Long, mailboxes: Int, skipped: Boolean = false, reconciles: Int = 0, coreWaitMs: Long = 0)",
+        "queueDepth(depth: Int)",
+        "downloadStarted(label: String, totalBytes: Long)",
+        "downloadProgress(doneBytes: Long)",
+        "downloadFinished(bytes: Long)",
+        "refreshSpeed()",
+        "fetchPassFinished()",
+        "error(where: String, message: String)",
+        "note()",
+        "start()",
+        "runOnce()",
+        "class CurrentDownload",
+        "class MonitorError",
+        "class SyncMonitorState",
+        "class ProjectionStats",
+        "class SpeedMeter",
+        "class SyncMonitorHub",
+        "class CheckOutcome",
+        "class Ok",
+        "class Offline",
+        "class Busy",
+        "class Failed",
+        "class OneSecondChecker"
       ]
     },
     {
@@ -319581,6 +320230,34 @@
         "v15to18_chainedFromAPublishedInstall()",
         "v14to16_chainedMigrationsPreserveEverything()",
         "class EmailsMigrationSqlTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/db/FetchQueuePriority2078SqlTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FetchQueuePriority2078SqlTest"
+      ],
+      "imports": [
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Test",
+        "java.io.File",
+        "java.sql.Connection",
+        "java.sql.DriverManager"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "exec(s: String)",
+        "all(sql: String)",
+        "v42()",
+        "enqueue(emailId: String, createdMs: Long, priority: Int)",
+        "order()",
+        "class FetchQueuePriority2078SqlTest"
       ]
     },
     {
@@ -323246,6 +323923,7 @@
         "enqueueListedBodies(\")",
         "prefetchOtherFolderBodies(\")",
         "requestBodyPrefetch(\")",
+        "insertFetchIgnoring(\" in dao && \"suspend fun LocalReadsDao.enqueueFetch(\" in dao)",
         "source(relative: String)",
         "class ListedBodyQueue2075Test",
         "class NetPort"
@@ -323727,6 +324405,40 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/LocalFirst2077Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LocalFirst2077Test"
+      ],
+      "imports": [
+        "app.sterna.core.data.db.FetchQueueEntity",
+        "app.sterna.core.data.db.MailboxEntity",
+        "kotlinx.coroutines.ExperimentalCoroutinesApi",
+        "kotlinx.coroutines.test.TestScope",
+        "kotlinx.coroutines.test.runTest",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.withContext",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "count(name: String?, role: String?)",
+        "offlineDrawer(rows: (String, Map<String, CoreMailboxCount>, List<String>)",
+        "filledHub(clock: ()",
+        "fieldsShown(s: SyncMonitorState)",
+        "row(email: String, attempts: Int = 0, error: String? = null)",
+        "ticks(intervalMs: Long, paused: Boolean = false, body: suspend ()",
+        "fn(src: String, name: String)",
+        "opensWithoutNetwork(src: String)",
+        "projectLocalAll(accountId: String)",
+        "seedMailboxesFromStore(accountId: String)",
+        "class LocalFirst2077Test"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/LocalSearchAccountScopeWiringTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -323797,6 +324509,32 @@
       ],
       "symbols": [
         "class LostRoleClaimTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/MailboxDirectory2078Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MailboxDirectory2078Test"
+      ],
+      "imports": [
+        "kotlinx.coroutines.awaitCancellation",
+        "kotlinx.coroutines.flow.MutableStateFlow",
+        "kotlinx.coroutines.flow.first",
+        "kotlinx.coroutines.flow.flow",
+        "kotlinx.coroutines.flow.flowOf",
+        "kotlinx.coroutines.launch",
+        "kotlinx.coroutines.test.runCurrent",
+        "kotlinx.coroutines.test.runTest",
+        "kotlinx.coroutines.withTimeoutOrNull",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "merge(rows: List<String>, unread: Map<String, Int>)",
+        "class MailboxDirectory2078Test"
       ]
     },
     {
@@ -324371,6 +325109,101 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/OfflineOpen2078Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "OfflineOpen2078Test"
+      ],
+      "imports": [
+        "app.sterna.core.jmap.model.Email",
+        "kotlinx.coroutines.flow.first",
+        "kotlinx.coroutines.flow.flow",
+        "kotlinx.coroutines.flow.flowOf",
+        "kotlinx.coroutines.test.StandardTestDispatcher",
+        "kotlinx.coroutines.test.runTest",
+        "kotlinx.coroutines.withTimeoutOrNull",
+        "kotlinx.coroutines.awaitCancellation",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.IOException"
+      ],
+      "symbols": [
+        "decrypted(accountId: String, emailId: String)",
+        "storedBody(accountId: String, emailId: String)",
+        "header(accountId: String, emailId: String)",
+        "storedCoreDoc(accountId: String, emailId: String)",
+        "snoozedUntil(accountId: String, emailId: String)",
+        "memberships(accountId: String, emailId: String)",
+        "class OfflineOpen2078Test",
+        "class OfflinePort"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/OpenPath2078Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "OpenPath2078Test"
+      ],
+      "imports": [
+        "app.sterna.core.data.filter.SourceText",
+        "app.sterna.core.jmap.model.Email",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.test.StandardTestDispatcher",
+        "kotlinx.coroutines.test.runTest",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "begin()",
+        "end()",
+        "decrypted(accountId: String, emailId: String)",
+        "storedBody(accountId: String, emailId: String)",
+        "header(accountId: String, emailId: String)",
+        "storedCoreDoc(accountId: String, emailId: String)",
+        "snoozedUntil(accountId: String, emailId: String)",
+        "memberships(accountId: String, emailId: String)",
+        "probe(what: String)",
+        "readerSnapshot(\", \"suspend fun coreReaderStored(\", \"suspend fun cachedMessage(\", \"suspend fun snoozedUntil(\", \"suspend fun cachedEmail(\", \"suspend fun localMailboxMembership(\", \"private val localReaderPort = object : LocalReaderPort {\", )",
+        "reader(\")",
+        "class OpenPath2078Test",
+        "class Port"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/OpenTrace2078Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "OpenTrace2078Test"
+      ],
+      "imports": [
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "at(ms: Long)",
+        "finishedStamped(l: OpenTraceLine)",
+        "class OpenTrace2078Test"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/OriginalSenderHeaderTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -324631,6 +325464,30 @@
         "fetchPreview(\")",
         "fetchOlderPage(\")",
         "class PreviewFetchWiringTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/ProjectionGate2078Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ProjectionGate2078Test"
+      ],
+      "imports": [
+        "kotlinx.coroutines.test.runTest",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.util.Random"
+      ],
+      "symbols": [
+        "write(mailbox: String)",
+        "changeToken()",
+        "dirtyMailboxes(localAccountId: String, sinceSeq: Long)",
+        "tick(gate: ProjectionGate, core: FakeCore, room: FakeRoom, asked: List<String>, mismatch: (String)",
+        "class ProjectionGate2078Test",
+        "class FakeCore",
+        "class FakeRoom"
       ]
     },
     {
@@ -326465,6 +327322,33 @@
         "imapOnly(vararg ids: String)",
         "observeUnifiedInboxUnreadByAccount(scopes: List<Pair<String, String>>)",
         "class UnifiedUnreadByAccountTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/UnreadAggregate2078SqlTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "UnreadAggregate2078SqlTest"
+      ],
+      "imports": [
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Test",
+        "java.sql.Connection",
+        "java.sql.DriverManager",
+        "java.util.Random"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "exec(s: String)",
+        "counts(sql: String)",
+        "shipped(fn: String)",
+        "history(seed: Long)",
+        "class UnreadAggregate2078SqlTest"
       ]
     },
     {
@@ -332019,6 +332903,18 @@
     },
     {
       "path": "ac_cloud-mail/test/test-mail-2064-mutations.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/test/test-mail-2078-mutations.sh",
       "lang": "sh",
       "role": "shell",
       "exports": [
