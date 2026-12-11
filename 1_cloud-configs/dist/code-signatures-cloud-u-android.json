@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25776,
+    "files": 25778,
     "by_lang": {
       "sh": 972,
       "js": 602,
       "py": 311,
-      "kotlin": 14638,
+      "kotlin": 14640,
       "ts": 8386,
       "java": 662,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 121,
       "module": 6483,
       "java": 661,
-      "kotlin": 14635,
+      "kotlin": 14637,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -16125,6 +16125,8 @@
         "NtfyGroups(state: AggregatorState, panel: Sections.StackPanel, onOpen: (String)",
         "GroupList(state: AggregatorState, views: List<GroupView>, shade: Boolean = false, onOpen: (String)",
         "appTint(key: String, label: String)",
+        "timelineRow(state: AggregatorState, r: NotifRow, g: NotifGroup, tint: Color, inArchive: Boolean)",
+        "groupRow(state: AggregatorState, r: NotifRow, g: NotifGroup, tint: Color, i: Int, open: Boolean, stacked: Boolean, archived: Boolean, shade: Boolean)",
         "GroupBlock( state: AggregatorState, view: GroupView, archived: Boolean, rowArchive: Boolean = false, shade: Boolean = false, onOpen: (String)",
         "NotifSheet(open: Boolean, dismiss: ()",
         "SheetItem(label: String, tag: String, onClick: ()",
@@ -16307,6 +16309,8 @@
         "groupFilter(feed: String)",
         "groupMode(feed: String)",
         "setGroupMode(feed: String, mode: String)",
+        "groupStage(key: String)",
+        "setGroupStage(key: String, s: CardStage)",
         "selection(id: String, fallback: String)",
         "yesNo(id: String)",
         "selected(filter: Sections.StackFilter)",
@@ -16340,9 +16344,7 @@
         "pollsNtfy(panel: Sections.StackPanel)",
         "allViews(panel: Sections.StackPanel)",
         "displayedRowIds()",
-        "pollPanel(index: Int, panel: Sections.StackPanel)",
-        "housekeeping()",
-        "startRefresh(scope: CoroutineScope)"
+        "pollPanel(index: Int, panel: Sections.StackPanel)"
       ]
     },
     {
@@ -16533,60 +16535,38 @@
         "BackgroundTags"
       ],
       "imports": [
-        "android.content.Intent",
-        "android.provider.Settings",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.collectAsState",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.platform.LocalView",
-        "androidx.compose.foundation.layout.Box",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.semantics",
         "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.unit.dp",
         "com.diegonmarcos.superapp.R",
+        "com.diegonmarcos.superapp.media.MediaHub",
+        "com.diegonmarcos.superapp.notificationcenter.NotifyBackground",
         "com.diegonmarcos.superapp.notificationcenter.BackgroundSection",
-        "com.diegonmarcos.superapp.notificationcenter.BadgeCardData",
         "com.diegonmarcos.superapp.ui.Haptics",
-        "kotlinx.coroutines.delay",
-        "java.text.DateFormat",
-        "java.util.Date"
+        "kotlinx.coroutines.delay"
       ],
       "symbols": [
-        "row(pkg: String)",
-        "state(pkg: String)",
-        "card(pkg: String, i: Int)",
-        "action(pkg: String, label: String)",
-        "open(pkg: String)",
-        "settings(pkg: String)",
-        "header(pkg: String)",
-        "cardHeader(pkg: String, i: Int)",
-        "toggle(pkg: String, i: Int)",
-        "collapsed(pkg: String, i: Int)",
-        "foldKey(pkg: String, i: Int)",
+        "card(id: String)",
+        "header(id: String)",
+        "title(id: String)",
+        "toggle(id: String)",
+        "action(id: String, label: String)",
+        "stageKey(id: String)",
         "BackgroundAppsBody(refreshMs: Long = 2_000L)",
-        "BackgroundAppsList(s: BackgroundSection.Snapshot)",
-        "BackgroundRow(r: BackgroundSection.Row)",
-        "BackgroundCard(r: BackgroundSection.Row, i: Int)",
-        "BgPill(label: String, tag: String, onClick: ()",
+        "BackgroundCardsList( decls: List<NotifyBackground.Decl>, live: List<BackgroundSection.Live>, media: NotifyBackground.Media?, listenerConnected: Boolean, )",
+        "BackgroundCard(c: NotifyBackground.Card)",
         "class BackgroundTags"
       ]
     },
@@ -16685,6 +16665,8 @@
         "summarySecond(id: String)",
         "mediaHub(id: String)",
         "p(ctx: android.content.Context)",
+        "stage(ctx: android.content.Context, id: String, default: CardStage = CardStage.EXPANDED_1)",
+        "setStage(ctx: android.content.Context, id: String, s: CardStage)",
         "isCollapsed(ctx: android.content.Context, id: String)",
         "set(ctx: android.content.Context, id: String, collapsed: Boolean)",
         "badgeSections(ctx: android.content.Context)",
@@ -16694,14 +16676,12 @@
         "AppSectionBlock(sec: NotifySections.AppSection)",
         "accentOf(d: BadgeCardData.Data)",
         "BadgeCard(d: BadgeCardData.Data)",
-        "BadgeCardBody(d: BadgeCardData.Data, onChevron: ()",
+        "BadgeCardBody( d: BadgeCardData.Data, stage: CardStage, view: String, cardTag: String, headerTag: String, chevronTag: String, gesture: Modifier = Modifier, onStage: (CardStage)",
+        "padded(content: @Composable ()",
         "WeatherRowsBlock(id: String, snap: com.diegonmarcos.superapp.daytimelines.DayRepo.Snapshot?)",
         "WeatherDetail(d: BadgeCardData.Data)",
         "SummaryBadgeLine(d: BadgeCardData.Data)",
-        "StageArrow(id: String, stage: BadgeExpansion.Stage, onClick: ()",
-        "ShadeState(d: BadgeCardData.Data, expanded: Boolean, tag: String)",
-        "mediaActionOf(id: String)",
-        "MediaHubLine(id: String)"
+        "mediaActionOf(id: String)"
       ]
     },
     {
@@ -16722,6 +16702,8 @@
         "p(ctx: Context)",
         "stage(ctx: Context, id: String)",
         "set(ctx: Context, id: String, s: Stage)",
+        "card(s: Stage)",
+        "of(c: CardStage)",
         "class BadgeExpansion",
         "class Stage"
       ]
@@ -17871,6 +17853,8 @@
         "androidx.compose.runtime.collectAsState",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
@@ -18719,6 +18703,7 @@
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.alpha",
         "androidx.compose.ui.draw.clip",
         "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.platform.testTag",
@@ -18736,14 +18721,22 @@
       ],
       "symbols": [
         "ShadeCardBox( view: String, modifier: Modifier = Modifier, outer: Modifier = Modifier, surface: Color = NotifCard.surface, backdrop: (@Composable BoxScope.()",
+        "next()",
+        "decode(raw: String?, default: CardStage)",
         "NotifyCard( view: String, glyph: @Composable ()",
-        "NotifyCardText( headline: String, sub: String = \"\", progress: Float? = null, progressTag: String? = null, accent: Color = NotifCard.title, subText: String = \"\", subTextTag: String? = null, lines: List<com.diegonmarcos.superapp.notificationcenter.BadgeCardData.Line> = emptyList()",
+        "textRow(text: String, color: Color = NotifCard.body, tag: String? = null, maxLines: Int = 2, meta: Boolean = false)",
+        "progressRow(p: Float, tag: String?, accent: Color)",
+        "quotesRow(lines: List<com.diegonmarcos.superapp.notificationcenter.BadgeCardData.Line>)",
+        "monoRow(l: com.diegonmarcos.superapp.notificationcenter.BadgeCardData.Line)",
+        "labelRow(l: com.diegonmarcos.superapp.notificationcenter.BadgeCardData.Line)",
+        "textRows( sub: String = \"\", progress: Float? = null, progressTag: String? = null, accent: Color = NotifCard.title, subText: String = \"\", subTextTag: String? = null, lines: List<com.diegonmarcos.superapp.notificationcenter.BadgeCardData.Line> = emptyList()",
         "NotifyCardButtons(buttons: List<NotifyCardButton>, accent: Color, modifier: Modifier = Modifier)",
         "ShadeCardHeader( glyph: @Composable ()",
         "ShadeCardDot(on: Boolean, tint: Color)",
         "ShadeCardChevron(expanded: Boolean, tag: String, onClick: (()",
         "ShadeCardDivider()",
         "class ShadeCard",
+        "class CardStage",
         "class NotifyCardButton"
       ]
     },
@@ -22806,6 +22799,7 @@
         "parse(json: String)",
         "declared(ctx: Context)",
         "fromNotification(sbn: StatusBarNotification, label: (String)",
+        "liveCards(ctx: Context)",
         "snapshot(ctx: Context)",
         "class BackgroundSection",
         "class DeclCard",
@@ -23692,6 +23686,29 @@
         "capture(ctx: Context, key: String, n: Notification)",
         "pick(extras: Bundle?)",
         "class NotifAvatars"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/notificationcenter/NotifyBackground.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NotifyBackground"
+      ],
+      "imports": [
+        "android.util.Base64",
+        "com.diegonmarcos.superapp.BuildConfig",
+        "org.json.JSONArray"
+      ],
+      "symbols": [
+        "parse(json: String)",
+        "declared(packagesOf: (String)",
+        "cards( decls: List<Decl>, live: List<BackgroundSection.Live>, media: Media?, listenerConnected: Boolean, idleText: (String)",
+        "class NotifyBackground",
+        "class Decl",
+        "class Button",
+        "class Media",
+        "class Card"
       ]
     },
     {
@@ -33034,6 +33051,48 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/launcher/NotifyBackground2088Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NotifyBackground2088Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.semantics.SemanticsNode",
+        "androidx.compose.ui.semantics.SemanticsProperties",
+        "androidx.compose.ui.semantics.getOrNull",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.notificationcenter.NotifyBackground",
+        "com.diegonmarcos.superapp.notificationcenter.BackgroundSection.Live",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode",
+        "java.io.File"
+      ],
+      "symbols": [
+        "declaredInBuildJson()",
+        "node(tag: String)",
+        "drawnOrder()",
+        "orderViolations(drawn: List<String>)",
+        "stateViolations(cards: List<Triple<String, Boolean, String>>)",
+        "render(media: NotifyBackground.Media?)",
+        "media(m: NotifyBackground.Media?)",
+        "class NotifyBackground2088Test"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/launcher/NotifyCardGuardTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -33072,9 +33131,8 @@
         "androidx.compose.ui.semantics.getOrNull",
         "androidx.compose.ui.test.SemanticsMatcher",
         "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.notificationcenter.NotifyBackground",
         "com.diegonmarcos.superapp.notificationcenter.BackgroundSection",
-        "com.diegonmarcos.superapp.notificationcenter.BackgroundSection.Decl",
-        "com.diegonmarcos.superapp.notificationcenter.BackgroundSection.DeclCard",
         "com.diegonmarcos.superapp.notificationcenter.BackgroundSection.Live",
         "com.diegonmarcos.superapp.ui.KitPageHarness",
         "org.junit.Assert.assertEquals",
@@ -33092,7 +33150,13 @@
         "chain(n: SemanticsNode)",
         "violations()",
         "hasHeader(n: SemanticsNode)",
+        "live(lines: Int = 1)",
+        "Background(lines: Int = 1)",
         "render(content: @Composable ()",
+        "cardRows()",
+        "rows(n: SemanticsNode)",
+        "limitViolations(cards: List<Pair<CardStage, Int>>)",
+        "rowsUnder(tag: String)",
         "ShadeCardBox(\")",
         "ShadeCardHeader(\")",
         "NotifyCard(\")",
@@ -33412,10 +33476,9 @@
         "androidx.compose.ui.test.performClick",
         "androidx.compose.ui.test.performScrollTo",
         "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.notificationcenter.NotifyBackground",
         "com.diegonmarcos.superapp.notificationcenter.BackgroundSection",
-        "com.diegonmarcos.superapp.notificationcenter.BackgroundSection.Decl",
-        "com.diegonmarcos.superapp.notificationcenter.BackgroundSection.DeclCard",
-        "com.diegonmarcos.superapp.notificationcenter.BackgroundSection.Live",
+        "androidx.compose.runtime.Composable",
         "com.diegonmarcos.superapp.notificationcenter.BadgeCardData",
         "com.diegonmarcos.superapp.ui.KitPageHarness",
         "org.junit.Assert.assertEquals",
@@ -33433,6 +33496,7 @@
         "header(n: SemanticsNode)",
         "cardsOf(v: String)",
         "group(key: String, vararg rows: NotifRow)",
+        "Background()",
         "class NotifyShadeCard2060Test"
       ]
     },
@@ -66561,6 +66625,7 @@
         "myChoices(p: MattermostPoll, username: String)",
         "showResults(p: MattermostPoll, username: String)",
         "withMyVote(p: MattermostPoll, username: String, choices: List<Int>)",
+        "votePresses(p: MattermostPoll, username: String, desired: List<Int>)",
         "class MattermostPoll",
         "class MattermostPolls"
       ]
@@ -187775,6 +187840,7 @@
         "myChoices",
         "showResults",
         "withMyVote",
+        "votePresses",
         "C3_POLL_VERSION",
         "C3Poll"
       ],
@@ -187789,7 +187855,8 @@
         "barFraction(count: number, counts: number[])",
         "myChoices(poll: C3Poll, username: string)",
         "showResults(poll: C3Poll, username: string)",
-        "withMyVote(poll: C3Poll, username: string, choices: number[])"
+        "withMyVote(poll: C3Poll, username: string, choices: number[])",
+        "votePresses(poll: C3Poll, username: string, desired: number[])"
       ]
     },
     {
@@ -586659,6 +586726,7 @@
         "aRefusedVoteIsTakenBack()",
         "thePostEditedFrameUpdatesTheBubbleInPlace()",
         "aVoteOnAPostThatIsNotAPollDoesNothing()",
+        "myOwnOptionAgainRetractsByPressingItAndMovingPressesOnlyTheNewOne()",
         "class TopicsModelTest",
         "class Fake"
       ]
@@ -586713,6 +586781,8 @@
         "afterIVoteThePercentagesBarsAndMyCheckShow()",
         "aClosedPollShowsResultsAndTakesNoVote()",
         "aMultipleChoicePollTicksThenVotesWithTheButton()",
+        "myOwnOptionAgainRetractsAndAMultipleVoteCanBeChanged()",
+        "aMultipleChoiceVoteIsChangedByTickingAndPressingVote()",
         "class TopicsUiTest"
       ]
     },
