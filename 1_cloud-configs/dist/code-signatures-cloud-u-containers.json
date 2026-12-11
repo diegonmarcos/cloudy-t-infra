@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2877,
+    "files": 2880,
     "by_lang": {
       "sh": 234,
       "js": 139,
       "nix": 230,
       "py": 541,
-      "ts": 1354,
+      "ts": 1357,
       "rust": 379
     },
     "by_role": {
@@ -21,7 +21,7 @@
       "file": 371,
       "nix-module": 20,
       "python": 522,
-      "module": 851,
+      "module": 854,
       "script": 10,
       "flake": 106,
       "entrypoint": 73,
@@ -2714,7 +2714,8 @@
         "./routes/analytics.js",
         "./routes/mail.js",
         "./routes/superapp.js",
-        "./routes/profileConnect.js"
+        "./routes/profileConnect.js",
+        "./routes/fleetAlert.js"
       ],
       "symbols": [
         "buildApp()"
@@ -2778,6 +2779,23 @@
       ],
       "symbols": [
         "registerAnalytics(app: FastifyInstance, cfg: AppConfig)"
+      ]
+    },
+    {
+      "path": "infra-api_c3-public-api/src/code/api/routes/fleetAlert.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "registerFleetAlert"
+      ],
+      "imports": [
+        "fastify",
+        "../../shared/config.js",
+        "../../shared/fleet-alert.js",
+        "../../shared/profile-connect.js"
+      ],
+      "symbols": [
+        "registerFleetAlert(app: FastifyInstance, cfg: AppConfig)"
       ]
     },
     {
@@ -2863,6 +2881,7 @@
       ],
       "imports": [
         "./profile-connect.js",
+        "./fleet-alert.js",
         "./mail-target.js"
       ],
       "symbols": [
@@ -2884,6 +2903,23 @@
       "symbols": [
         "ledgerKey(target: string, msgId: string | null | undefined, rcpt: string)",
         "createDeliveryLedger(ttlMs: number, now: ()"
+      ]
+    },
+    {
+      "path": "infra-api_c3-public-api/src/code/shared/fleet-alert.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "missingParts",
+        "AlertCode",
+        "FleetAlertCfg",
+        "Verdict",
+        "AlertGate"
+      ],
+      "imports": [],
+      "symbols": [
+        "missingParts(cfg: FleetAlertCfg)",
+        "class AlertGate"
       ]
     },
     {
@@ -2970,6 +3006,7 @@
         "mailTargets",
         "mailTargetsJson",
         "pc",
+        "fa",
         "services",
         "c3-public-api",
         "image",
@@ -2981,8 +3018,7 @@
         "PORT",
         "NODE_ENV",
         "BASE_PATH",
-        "BACKENDS_JSON",
-        "LIMITS_JSON"
+        "BACKENDS_JSON"
       ]
     },
     {
@@ -3032,6 +3068,22 @@
         "./code/shared/delivery-ledger.ts"
       ],
       "symbols": []
+    },
+    {
+      "path": "infra-api_c3-public-api/src/test-fleet-alert.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:os",
+        "node:path",
+        "node:url"
+      ],
+      "symbols": [
+        "suite(m: any)"
+      ]
     },
     {
       "path": "infra-api_c3-public-api/src/test-mail-targets.ts",

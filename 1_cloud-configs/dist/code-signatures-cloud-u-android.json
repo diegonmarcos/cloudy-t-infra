@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25786,
+    "files": 25793,
     "by_lang": {
       "sh": 973,
       "js": 602,
       "py": 312,
-      "kotlin": 14646,
+      "kotlin": 14653,
       "ts": 8386,
       "java": 662,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 122,
       "module": 6483,
       "java": 661,
-      "kotlin": 14643,
+      "kotlin": 14650,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -115873,9 +115873,15 @@
         "decode(row: String?)",
         "decodeAll(rows: Array<String>?)",
         "validRelPath(rel: String?)",
+        "validDoorPath(rel: String?)",
+        "writeRefusal(rel: String?, content: String?)",
+        "commitRefusal(message: String?)",
+        "ok(text: String = \"\")",
+        "no(reason: String)",
         "class RepoWorkspace",
         "class RepoInfo",
-        "class ChangedFile"
+        "class ChangedFile",
+        "class DoorReply"
       ]
     },
     {
@@ -115916,6 +115922,11 @@
         "requestCommit(activity: Context, path: String)",
         "requestPush(activity: Context, path: String)",
         "handOff(activity: Context, path: String, action: String, validate: (IRepoWorkspace)",
+        "door(call: (IRepoWorkspace)",
+        "readFile(path: String, relpath: String, maxBytes: Int = RepoWorkspace.FILE_MAX_BYTES)",
+        "writeFile(path: String, relpath: String, content: String)",
+        "commit(path: String, message: String)",
+        "push(path: String)",
         "class RepoWorkspaceClient"
       ]
     },
@@ -133297,6 +133308,39 @@
       ]
     },
     {
+      "path": "ac_cloud-account/app/src/main/java/com/diegonmarcos/cloudaccount/alerts/AlertOutbox.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AlertOutbox"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "parse(json: String)",
+        "read()",
+        "write(text: String)",
+        "load()",
+        "save(l: List<Item>)",
+        "pending()",
+        "enqueue(code: String, device: String, nowMs: Long)",
+        "due(nowMs: Long)",
+        "result(item: Item, outcome: Outcome, nowMs: Long)",
+        "drain(nowMs: Long, send: (path: String, body: String)",
+        "class AlertOutbox",
+        "class Decl",
+        "class Store",
+        "class Outcome",
+        "class Sent",
+        "class RateLimited",
+        "class Refused",
+        "class Failed",
+        "class Item"
+      ]
+    },
+    {
       "path": "ac_cloud-account/app/src/main/java/com/diegonmarcos/cloudaccount/App.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -133358,6 +133402,35 @@
         "enforce(ctx: Context, perm: String)",
         "enforceOwner(ctx: Context)",
         "class AutofillSotProvider"
+      ]
+    },
+    {
+      "path": "ac_cloud-account/app/src/main/java/com/diegonmarcos/cloudaccount/ConnectLinkRow.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ConnectLink",
+        "ConnectLinkRow"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "android.content.Intent",
+        "android.util.Base64",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "intent(d: JSONObject)",
+        "ConnectLinkRow()",
+        "class ConnectLink"
       ]
     },
     {
@@ -134018,6 +134091,30 @@
         "everyOldAdbIdLandsOnTheOneOwnerOpeningPage()",
         "permsPageOpenAdbShellButtonOpensTheOwner()",
         "class AdbOwnerSitesTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-account/app/src/test/java/com/diegonmarcos/cloudaccount/AlertOutboxTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AlertOutboxTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudaccount.alerts.AlertOutbox",
+        "com.diegonmarcos.cloudaccount.alerts.AlertOutbox.Outcome",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "read()",
+        "write(text: String)",
+        "box(m: Mem = Mem()",
+        "class AlertOutboxTest",
+        "class Mem"
       ]
     },
     {
@@ -241036,6 +241133,7 @@
         "androidx.compose.animation.togetherWith",
         "androidx.compose.foundation.horizontalScroll",
         "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxSize",
@@ -241068,11 +241166,46 @@
         "com.diegonmarcos.clouddrive.ui.DriveTags",
         "com.diegonmarcos.clouddrive.ui.EmptyState",
         "com.diegonmarcos.clouddrive.ui.IconCatalog",
-        "com.diegonmarcos.clouddrive.ui.Pill",
-        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsPageBody"
+        "com.diegonmarcos.clouddrive.ui.Pill"
       ],
       "symbols": [
         "ConfigsScreen( mirrors: MirrorRunner, prefs: DrivePrefs, actions: DriveActions, hasAccess: Boolean, rcloneVersion: String?, git: GitSyncCoordinator, storage: StorageCoordinator, rclone: RcloneCoordinator, page: String? = null, onPageConsumed: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-drive/app/src/main/java/com/diegonmarcos/clouddrive/configs/ConnectLinkCard.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ConnectLink",
+        "ConnectLinkCard"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "android.content.Context",
+        "android.content.Intent",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "com.diegonmarcos.clouddrive.Declarations",
+        "com.diegonmarcos.clouddrive.ui.DriveCard",
+        "com.diegonmarcos.clouddrive.ui.DriveMetrics",
+        "com.diegonmarcos.clouddrive.ui.Pill",
+        "com.diegonmarcos.clouddrive.ui.PillRow",
+        "com.diegonmarcos.clouddrive.ui.StatusLight"
+      ],
+      "symbols": [
+        "intent(d: Declarations.ConnectLinkDecl, pageId: String)",
+        "installed(ctx: Context, d: Declarations.ConnectLinkDecl)",
+        "ConnectLinkCard(pageId: String, modifier: Modifier = Modifier)",
+        "class ConnectLink"
       ]
     },
     {
@@ -241658,10 +241791,10 @@
         "routable(id: String)",
         "resolveRoute(tab: String, page: String, routes: List<LegacyRoute> = legacyRoutes)",
         "decode(b64: String)",
+        "parseConnectLink(text: String)",
         "parseWebserver(text: String)",
         "element(text: String)",
-        "str(key: String, default: String = \"\")",
-        "bool(key: String, default: Boolean = false)"
+        "str(key: String, default: String = \"\")"
       ]
     },
     {
@@ -248825,6 +248958,27 @@
       ]
     },
     {
+      "path": "ac_cloud-drive/app/src/main/java/com/diegonmarcos/clouddrive/workspace/RepoDoor.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RepoDoor"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.repoworkspace.RepoWorkspace",
+        "com.diegonmarcos.superapp.repoworkspace.RepoWorkspace.DoorReply",
+        "java.io.File"
+      ],
+      "symbols": [
+        "confine(root: File, rel: String?)",
+        "read(rows: List<RepoWorkspace.RepoInfo>, path: String?, rel: String?, maxBytes: Int)",
+        "write(rows: List<RepoWorkspace.RepoInfo>, path: String?, rel: String?, content: String?)",
+        "commitRefusal(rows: List<RepoWorkspace.RepoInfo>, registered: Set<String>, path: String?, message: String?)",
+        "class never",
+        "class RepoDoor"
+      ]
+    },
+    {
       "path": "ac_cloud-drive/app/src/main/java/com/diegonmarcos/clouddrive/workspace/RepoWorkspaceCatalog.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -248865,6 +249019,11 @@
         "android.os.IBinder",
         "com.diegonmarcos.clouddrive.SharedStore",
         "com.diegonmarcos.clouddrive.sync.GitStatusReader",
+        "com.diegonmarcos.clouddrive.sync.GitSyncCoordinator",
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.SupervisorJob",
+        "com.diegonmarcos.superapp.repoworkspace.RepoWorkspace.DoorReply",
         "com.diegonmarcos.clouddrive.sync.GitStorage",
         "com.diegonmarcos.clouddrive.sync.StatusCache",
         "com.diegonmarcos.cloudlib.gitsync.GitEngine",
@@ -248886,6 +249045,11 @@
         "diff(path: String?, relpath: String?, maxBytes: Int)",
         "requestCommit(path: String?)",
         "requestPush(path: String?)",
+        "readFile(path: String?, relpath: String?, maxBytes: Int)",
+        "writeFile(path: String?, relpath: String?, content: String?)",
+        "commit(path: String?, message: String?)",
+        "push(path: String?)",
+        "jobOf(path: String?, op: String, refusal: String, message: String)",
         "registered()",
         "handOff(path: String?)",
         "onBind(intent: Intent?)",
@@ -253320,6 +253484,32 @@
       ],
       "symbols": [
         "class RepoChangesTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-drive/app/src/test/java/com/diegonmarcos/clouddrive/workspace/RepoDoorTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RepoDoorTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.repoworkspace.RepoWorkspace",
+        "com.diegonmarcos.superapp.repoworkspace.RepoWorkspace.DoorReply",
+        "com.diegonmarcos.superapp.repoworkspace.RepoWorkspace.RepoInfo",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.TemporaryFolder",
+        "java.io.File"
+      ],
+      "symbols": [
+        "repo()",
+        "class RepoDoorTest"
       ]
     },
     {
@@ -441334,6 +441524,55 @@
       ]
     },
     {
+      "path": "ac_cloud-me/app/src/main/java/com/diegonmarcos/cloudme/ConnectReposScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ConnectReposScreen"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.heightIn",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.OutlinedTextField",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.accountui.AccountUiPage",
+        "com.diegonmarcos.superapp.fleetconfigs.ConfigsCard",
+        "com.diegonmarcos.superapp.fleetconfigs.ConfigsRow",
+        "com.diegonmarcos.superapp.fleetconfigs.ConfigsRowAction",
+        "com.diegonmarcos.superapp.fleetconfigs.ConfigsSubheading",
+        "com.diegonmarcos.superapp.fleetconfigs.ConfigsTable",
+        "com.diegonmarcos.superapp.repoworkspace.RepoWorkspace",
+        "com.diegonmarcos.superapp.repoworkspace.RepoWorkspaceClient",
+        "com.diegonmarcos.superapp.themebg.ThemeBackground",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.launch",
+        "kotlinx.coroutines.withContext",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "ConnectReposScreen(decl: JSONObject, modifier: Modifier = Modifier)",
+        "door(label: String, call: ()"
+      ]
+    },
+    {
       "path": "ac_cloud-me/app/src/main/java/com/diegonmarcos/cloudme/DataModel.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -443960,6 +444199,7 @@
         "load()",
         "parse(arr: JSONArray)",
         "entryFor(all: List<Entry>, target: String)",
+        "hintExtras(all: List<Entry>, target: String)",
         "packageFor(target: String)",
         "labelFor(target: String)",
         "resolve(all: List<Entry>, target: String, installed: (String)",
