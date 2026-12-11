@@ -138,6 +138,18 @@ while IFS='|' read -r dir name has_docker; do
   if [ -n "$CHANGED_DIRS" ]; then
     _changed=0
     case " $CHANGED_DIRS " in *" $dir "*) _changed=1 ;; esac
+    # #2096: a service declaring deploy.host_sync copies VAULT files to the host
+    # (step_host_sync, run by its ship). Those inputs live in the vault, never
+    # under a_solutions/<dir>/src, so the diff above cannot see them change: the
+    # phones kept a stale profile bundle because c3-public-api was skipped
+    # "unchanged". Such a service is never skipped here; its ship re-copies (rsync
+    # --checksum, so an unchanged file costs nothing).
+    if [ "$_changed" -eq 0 ] && [ -f "a_solutions/${dir}/build.json" ] \
+       && jq -e '(.deploy.host_sync // {}) | to_entries | any(.key | startswith("_") | not)' \
+            "a_solutions/${dir}/build.json" >/dev/null 2>&1; then
+      echo "KEEP $name (deploy.host_sync: vault inputs are outside the diff)"
+      _changed=1
+    fi
     if [ "$_changed" -eq 0 ]; then
       echo "SKIP $name (unchanged)"
       SKIP=$((SKIP + 1))
