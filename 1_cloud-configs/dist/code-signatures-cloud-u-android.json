@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25948,
+    "files": 25955,
     "by_lang": {
       "sh": 978,
       "js": 602,
       "py": 318,
-      "kotlin": 14782,
+      "kotlin": 14789,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 123,
       "module": 6488,
       "java": 662,
-      "kotlin": 14779,
+      "kotlin": 14786,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -115006,7 +115006,14 @@
         "PdfSignatureChecks"
       ],
       "imports": [
+        "com.tom_roush.pdfbox.cos.COSArray",
+        "com.tom_roush.pdfbox.cos.COSDictionary",
+        "com.tom_roush.pdfbox.cos.COSName",
         "com.tom_roush.pdfbox.pdmodel.PDDocument",
+        "com.tom_roush.pdfbox.pdmodel.PDResources",
+        "com.tom_roush.pdfbox.pdmodel.common.PDRectangle",
+        "com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceDictionary",
+        "com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceStream",
         "com.tom_roush.pdfbox.pdmodel.interactive.digitalsignature.PDSignature",
         "com.tom_roush.pdfbox.pdmodel.interactive.digitalsignature.SignatureInterface",
         "com.tom_roush.pdfbox.pdmodel.interactive.digitalsignature.SignatureOptions",
@@ -115043,10 +115050,11 @@
       "symbols": [
         "loadIdentity(p12: ByteArray, password: CharArray)",
         "algorithm(key: PrivateKey)",
-        "cms(content: ByteArray, id: Identity)",
-        "sign(pdf: ByteArray, id: Identity, reason: String? = null, location: String? = null, now: Calendar = Calendar.getInstance()",
-        "verify(pdf: ByteArray)",
-        "inspect(pdf: ByteArray, sig: PDSignature)",
+        "cms(content: ByteArray, id: Identity, tsa: PdfTimestampAuthority? = null)",
+        "sign( pdf: ByteArray, id: Identity, reason: String? = null, location: String? = null, now: Calendar = Calendar.getInstance()",
+        "showSignature(doc: PDDocument, sig: PDSignature, v: PdfSignatureAppearance.Visible, lines: List<String>)",
+        "verify(pdf: ByteArray, roots: Collection<X509Certificate> = emptyList()",
+        "inspect(pdf: ByteArray, sig: PDSignature, roots: Collection<X509Certificate>)",
         "commonName(c: X509CertificateHolder)",
         "lines(c: PdfSignatureInfo)",
         "class PdfSignatureInfo",
@@ -115199,6 +115207,7 @@
       "imports": [],
       "symbols": [
         "toPdf(u: Float, v: Float, page: PdfPageSize)",
+        "toDisplay(p: PdfPoint, page: PdfPageSize)",
         "displaySize(page: PdfPageSize)",
         "moved(count: Int, from: Int, to: Int)",
         "class PdfPageSize",
@@ -115473,6 +115482,23 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/pdf/src/main/java/com/diegonmarcos/cloudlib/pdf/PdfSelection.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PdfSelection"
+      ],
+      "imports": [],
+      "symbols": [
+        "reading(glyphs: List<PdfGlyph>)",
+        "nearest(ordered: List<PdfGlyph>, p: PdfPoint)",
+        "range(ordered: List<PdfGlyph>, a: Int, b: Int)",
+        "handles(selected: List<PdfGlyph>)",
+        "class PdfSelection",
+        "class Line"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/pdf/src/main/java/com/diegonmarcos/cloudlib/pdf/PdfSignature.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -115485,6 +115511,105 @@
         "fit(strokes: List<List<PdfPoint>>, x: Float, y: Float, w: Float, h: Float)",
         "placement(cx: Float, cy: Float, pageW: Float, padW: Float, padH: Float)",
         "class PdfSignature"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/pdf/src/main/java/com/diegonmarcos/cloudlib/pdf/PdfSignatureAppearance.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PdfSignatureAppearance"
+      ],
+      "imports": [
+        "java.text.DateFormat",
+        "java.util.Date",
+        "java.util.Locale"
+      ],
+      "symbols": [
+        "defaultBox(page: Int, size: PdfPageSize, margin: Float = 24f)",
+        "lines(signer: String, reason: String?, location: String?, at: Date, signedBy: String = \"Digitally signed by\", locale: Locale = Locale.getDefault()",
+        "fontSize(box: Visible, lineCount: Int)",
+        "content(lines: List<String>, w: Float, h: Float, size: Float)",
+        "escape(t: String)",
+        "n(v: Float)",
+        "class PdfSignatureAppearance",
+        "class Visible"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/pdf/src/main/java/com/diegonmarcos/cloudlib/pdf/PdfTimestamp.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PdfTimestampAuthority",
+        "PdfHttpTimestampAuthority",
+        "PdfTimestampInfo",
+        "PdfTimestamps"
+      ],
+      "imports": [
+        "java.io.ByteArrayOutputStream",
+        "java.math.BigInteger",
+        "java.net.HttpURLConnection",
+        "java.net.URL",
+        "java.security.SecureRandom",
+        "java.util.Date",
+        "org.bouncycastle.asn1.ASN1Encodable",
+        "org.bouncycastle.asn1.ASN1EncodableVector",
+        "org.bouncycastle.asn1.ASN1Primitive",
+        "org.bouncycastle.asn1.DERSet",
+        "org.bouncycastle.asn1.cms.Attribute",
+        "org.bouncycastle.asn1.cms.AttributeTable",
+        "org.bouncycastle.asn1.cms.ContentInfo",
+        "org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers",
+        "org.bouncycastle.cert.X509CertificateHolder",
+        "org.bouncycastle.cms.CMSSignedData",
+        "org.bouncycastle.cms.SignerInformation",
+        "org.bouncycastle.cms.SignerInformationStore",
+        "org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder",
+        "org.bouncycastle.jce.provider.BouncyCastleProvider",
+        "org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder",
+        "org.bouncycastle.tsp.TSPAlgorithms",
+        "org.bouncycastle.tsp.TimeStampRequest",
+        "org.bouncycastle.tsp.TimeStampRequestGenerator",
+        "org.bouncycastle.tsp.TimeStampResponse",
+        "org.bouncycastle.tsp.TimeStampToken",
+        "org.bouncycastle.util.Selector"
+      ],
+      "symbols": [
+        "stamp(request: ByteArray)",
+        "add(cms: ByteArray, tsa: PdfTimestampAuthority)",
+        "read(signer: SignerInformation)",
+        "class PdfTimestampAuthority",
+        "class PdfHttpTimestampAuthority",
+        "class PdfTimestampInfo",
+        "class PdfTimestamps"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/pdf/src/main/java/com/diegonmarcos/cloudlib/pdf/PdfTrust.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PdfTrust",
+        "PdfTrusts"
+      ],
+      "imports": [
+        "java.security.KeyStore",
+        "java.security.cert.CertPathBuilder",
+        "java.security.cert.CertStore",
+        "java.security.cert.CollectionCertStoreParameters",
+        "java.security.cert.PKIXBuilderParameters",
+        "java.security.cert.TrustAnchor",
+        "java.security.cert.X509CertSelector",
+        "java.security.cert.X509Certificate",
+        "java.util.Date",
+        "org.bouncycastle.jce.provider.BouncyCastleProvider"
+      ],
+      "symbols": [
+        "evaluate(signer: X509Certificate, pool: List<X509Certificate>, roots: Collection<X509Certificate>, at: Date)",
+        "systemRoots()",
+        "class PdfTrust",
+        "class PdfTrusts"
       ]
     },
     {
@@ -115528,6 +115653,8 @@
         "androidx.compose.material.icons.filled.Delete",
         "androidx.compose.material.icons.filled.Draw",
         "androidx.compose.material.icons.filled.RotateRight",
+        "androidx.compose.material.icons.filled.SelectAll",
+        "androidx.compose.material.icons.filled.Close",
         "androidx.compose.material.icons.filled.StickyNote2",
         "androidx.compose.material.icons.filled.TextFields",
         "androidx.compose.material3.AlertDialog",
@@ -115535,26 +115662,28 @@
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.DisposableEffect",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue"
+        "androidx.compose.runtime.DisposableEffect"
       ],
       "symbols": [
         "page(i: Int)",
         "tool(id: String, page: Int)",
         "mark(page: Int)",
+        "select(page: Int)",
         "field(name: String)",
         "rememberPdfLabels()",
         "PdfViewer(file: File, editing: Boolean, modifier: Modifier = Modifier, labels: PdfLabels = rememberPdfLabels()",
         "edit(block: (PdfEditSession)",
         "mark(index: Int, kind: PdfMarkupKind, a: Offset, b: Offset)",
+        "loadGlyphs(index: Int)",
         "say(text: String)",
         "writeParts(produce: ()",
         "place(index: Int, at: Offset)",
-        "signDigitally(id: ByteArray, password: CharArray)",
+        "signDigitally(id: ByteArray, password: CharArray, visible: Boolean, stamp: Boolean)",
         "verifySignatures()",
         "PdfPageItem( pages: PdfPages, index: Int, widthPx: Int, editing: Boolean, labels: PdfLabels, count: Int, onEdit: ((PdfEditSession)",
         "toggleMark(kind: PdfMarkupKind)",
+        "px(p: PdfPoint, w: Float, h: Float)",
+        "glyphAt(o: Offset, w: Float, h: Float)",
         "PageTool(id: String, page: Int, icon: ImageVector, label: String, active: Boolean, onClick: ()",
         "TextDialog(title: String, labels: PdfLabels, onDismiss: ()",
         "SignaturePad(labels: PdfLabels, onDismiss: ()",
@@ -115562,11 +115691,12 @@
         "go(each: Boolean)",
         "FormDialog(file: File, labels: PdfLabels, onDismiss: ()",
         "FormFieldRow(f: PdfFormField, value: String, labels: PdfLabels, onChange: (String)",
-        "DigitalIdDialog(labels: PdfLabels, onDismiss: ()",
+        "DigitalIdDialog(labels: PdfLabels, tsaUrl: String, onDismiss: ()",
         "SignatureChecksDialog(checks: List<PdfSignatureInfo>, labels: PdfLabels, onDismiss: ()",
         "class PdfViewerTags",
         "class PdfLabels",
-        "class Tap"
+        "class Tap",
+        "class Quad"
       ]
     },
     {
@@ -115763,6 +115893,43 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/pdf/src/test/java/com/diegonmarcos/cloudlib/pdf/PdfSelectionTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PdfSelectionTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "g(t: String, x: Float, y: Float)",
+        "class PdfSelectionTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/pdf/src/test/java/com/diegonmarcos/cloudlib/pdf/PdfSignatureAppearanceTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PdfSignatureAppearanceTest"
+      ],
+      "imports": [
+        "java.util.Date",
+        "java.util.Locale",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "class PdfSignatureAppearanceTest"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/pdf/src/test/java/com/diegonmarcos/cloudlib/pdf/PdfSignatureTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -115806,6 +115973,57 @@
         "readerMessagesAreNotLiterals()",
         "labelDefaultsAreTheEnglishResources()",
         "class PdfStringsTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/pdf/src/test/java/com/diegonmarcos/cloudlib/pdf/PdfVisibleTrustTimestampTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PdfVisibleTrustTimestampTest"
+      ],
+      "imports": [
+        "com.tom_roush.pdfbox.cos.COSName",
+        "com.tom_roush.pdfbox.pdmodel.PDDocument",
+        "java.math.BigInteger",
+        "java.security.KeyPair",
+        "java.security.KeyPairGenerator",
+        "java.security.cert.X509Certificate",
+        "java.util.Date",
+        "org.bouncycastle.asn1.ASN1ObjectIdentifier",
+        "org.bouncycastle.asn1.x500.X500Name",
+        "org.bouncycastle.asn1.x509.ExtendedKeyUsage",
+        "org.bouncycastle.asn1.x509.Extension",
+        "org.bouncycastle.asn1.x509.KeyPurposeId",
+        "org.bouncycastle.asn1.x509.BasicConstraints",
+        "org.bouncycastle.asn1.x509.KeyUsage",
+        "org.bouncycastle.asn1.x509.AlgorithmIdentifier",
+        "org.bouncycastle.asn1.oiw.OIWObjectIdentifiers",
+        "org.bouncycastle.cert.jcajce.JcaCertStore",
+        "org.bouncycastle.cert.jcajce.JcaX509CertificateConverter",
+        "org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder",
+        "org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoGeneratorBuilder",
+        "org.bouncycastle.operator.jcajce.JcaContentSignerBuilder",
+        "org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder",
+        "org.bouncycastle.tsp.TSPAlgorithms",
+        "org.bouncycastle.tsp.TimeStampRequest",
+        "org.bouncycastle.tsp.TimeStampResponseGenerator",
+        "org.bouncycastle.tsp.TimeStampTokenGenerator",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Assert.fail",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "keys()",
+        "cert(subject: String, key: KeyPair, issuer: String = subject, issuerKey: KeyPair = key, ca: Boolean = false, tsa: Boolean = false, from: Date = Date(System.currentTimeMillis()",
+        "selfSigned(cn: String)",
+        "authority(at: Date = Date()",
+        "chained()",
+        "class PdfVisibleTrustTimestampTest"
       ]
     },
     {

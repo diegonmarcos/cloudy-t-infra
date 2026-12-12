@@ -82,6 +82,28 @@
         "desc": "IMAPS (host:2993 → stalwart:993)"
       },
       {
+        "port": 3993,
+        "container_port": 1993,
+        "protocol": "tls",
+        "bind": [
+          "10.0.0.6",
+          "10.1.0.4"
+        ],
+        "service": "imap_ssl_proxy",
+        "desc": "IMAPS for the hub's layer4 imap. SNI route ONLY (host:3993 → stalwart:1993, listener imaps-proxy, #2027): every connection must start with a PROXY v2 header, so Stalwart sees the real client. Direct clients use 2993."
+      },
+      {
+        "port": 3465,
+        "container_port": 1465,
+        "protocol": "tls",
+        "bind": [
+          "10.0.0.6",
+          "10.1.0.4"
+        ],
+        "service": "smtp_ssl_proxy",
+        "desc": "SMTPS for the hub's layer4 smtps. SNI route ONLY (host:3465 → stalwart:1465, listener submissions-proxy, #2027): every connection must start with a PROXY v2 header. Direct clients use 2465."
+      },
+      {
         "port": 2080,
         "container_port": 8080,
         "protocol": "http",
@@ -2207,6 +2229,26 @@
           "service": "imap_ssl",
           "role": "app"
         },
+        "3465": {
+          "protocol": "tls",
+          "bind": [
+            "10.0.0.6",
+            "10.1.0.4"
+          ],
+          "desc": "SMTPS for the hub's layer4 smtps. SNI route ONLY (host:3465 → stalwart:1465, listener submissions-proxy, #2027): every connection must start with a PROXY v2 header. Direct clients use 2465.",
+          "service": "smtp_ssl_proxy",
+          "role": "app"
+        },
+        "3993": {
+          "protocol": "tls",
+          "bind": [
+            "10.0.0.6",
+            "10.1.0.4"
+          ],
+          "desc": "IMAPS for the hub's layer4 imap. SNI route ONLY (host:3993 → stalwart:1993, listener imaps-proxy, #2027): every connection must start with a PROXY v2 header, so Stalwart sees the real client. Direct clients use 2993.",
+          "service": "imap_ssl_proxy",
+          "role": "app"
+        },
         "6190": {
           "protocol": "tls",
           "bind": [
@@ -2706,6 +2748,30 @@
     "172.18.0.0/16",
     "172.16.100.0/24"
   ],
+  "proxy_listeners": [
+    {
+      "name": "imaps-proxy",
+      "protocol": "imap",
+      "bind": "[::]:1993",
+      "tls": true,
+      "proxy_trusted": [
+        "172.16.100.0/24",
+        "10.0.0.0/24",
+        "10.1.0.0/24"
+      ]
+    },
+    {
+      "name": "submissions-proxy",
+      "protocol": "smtp",
+      "bind": "[::]:1465",
+      "tls": true,
+      "proxy_trusted": [
+        "172.16.100.0/24",
+        "10.0.0.0/24",
+        "10.1.0.0/24"
+      ]
+    }
+  ],
   "security": {
     "scanBanRate": null,
     "scanBanPeriod": 3600000,
@@ -2762,6 +2828,10 @@
     },
     "security": {
       "cmd": "python3 test-apply-security.py",
+      "cwd": "src"
+    },
+    "proxy-listeners": {
+      "cmd": "python3 test-apply-listeners.py",
       "cwd": "src"
     }
   }
