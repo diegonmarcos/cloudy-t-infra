@@ -6,7 +6,7 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25946,
+    "files": 25948,
     "by_lang": {
       "sh": 978,
       "js": 602,
@@ -15,7 +15,7 @@
       "ts": 8398,
       "java": 663,
       "nix": 37,
-      "rust": 168
+      "rust": 170
     },
     "by_role": {
       "hook": 166,
@@ -27,7 +27,7 @@
       "java": 662,
       "kotlin": 14779,
       "flake": 33,
-      "rust-module": 168,
+      "rust-module": 170,
       "nix-module": 4,
       "entrypoint": 3,
       "mcp-tool": 53
@@ -84295,6 +84295,34 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/health-core-rs/rust/src/cert.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "parse_time",
+        "not_after",
+        "days_left",
+        "now"
+      ],
+      "imports": [
+        "super::"
+      ],
+      "symbols": [
+        "tlv(d: &[u8])",
+        "days_from_civil(y: i64, m: i64, d: i64)",
+        "parse_time(tag: u8, v: &[u8])",
+        "not_after(der: &[u8])",
+        "days_left(not_after: i64, now: i64)",
+        "now()",
+        "dates_convert_to_unix_seconds()",
+        "malformed_times_are_refused()",
+        "a_certificate_shaped_der_yields_its_not_after()",
+        "el(tag: u8, c: &[u8])",
+        "garbage_is_none_never_a_panic()",
+        "days_left_rounds_down_and_goes_negative()"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/health-core-rs/rust/src/diff.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -84480,30 +84508,69 @@
         "parse_url",
         "status_code",
         "probe",
+        "probe_with",
         "Target",
+        "TlsInfo",
+        "Options",
         "Probe"
       ],
       "imports": [
+        "is",
         "crate::model::",
         "std::io::",
         "std::net::",
         "std::time::",
+        "crate::tls::",
         "super::",
         "std::net::TcpListener",
-        "std::thread"
+        "std::thread",
+        "super::tests::serve",
+        "rcgen::",
+        "rustls::pki_types::",
+        "std::sync::Arc",
+        "time::"
       ],
       "symbols": [
         "parse_url(url: &str)",
         "ms(t: Instant)",
         "status_code(line: &str)",
+        "http_verdict(ph: Phases, addr: String, tls: Option<TlsInfo>, reply: Result<(String, usize)",
         "probe(url: &str, timeout: Duration)",
+        "probe_with(url: &str, timeout: Duration, opts: &Options)",
+        "https(_t: &Target, _sock: TcpStream, ph: Phases, addr: String, _opts: &Options)",
+        "https(t: &Target, mut sock: TcpStream, mut ph: Phases, addr: String, opts: &Options)",
         "serve(reply: &'static str)",
         "urls_parse_with_default_ports()",
         "each_phase_is_reported_separately()",
         "a_5xx_is_down_and_names_http()",
         "refused_is_a_tcp_failure_with_dns_measured()",
         "dns_failure_stops_at_dns()",
-        "https_keeps_tcp_green_and_says_tls_is_not_served()"
+        "https_keeps_tcp_green_and_says_tls_is_not_served()",
+        "a_tcp_probe_never_reaches_tls()",
+        "a_stream_that_ends_after_an_answer_is_an_answer()",
+        "read(&mut self, b: &mut [u8])",
+        "write(&mut self, b: &[u8])",
+        "flush(&mut self)",
+        "ca()",
+        "days(n: i64)",
+        "leaf(ca: &Ca, sans: Vec<SanType>, from_hours_ago: i64, hours: i64)",
+        "ip()",
+        "serve_tls(chain: Vec<CertificateDer<'static>>, key: PrivateKeyDer<'static>, reply: &'static str)",
+        "opts(ca: &Ca)",
+        "url(port: u16)",
+        "a_trusted_certificate_gives_a_timed_tls_phase_then_the_http_status()",
+        "a_5xx_over_tls_is_down_and_names_http_with_the_session_kept()",
+        "an_issuer_the_roots_do_not_know_is_a_warning_naming_the_certificate()",
+        "an_expired_certificate_is_a_warning_with_expired_in_the_words()",
+        "a_certificate_not_yet_valid_is_a_warning()",
+        "a_certificate_for_another_name_is_a_warning_naming_the_host()",
+        "a_valid_certificate_near_its_end_warns_with_the_days_left_and_still_reports_the_answer()",
+        "the_expiry_threshold_is_exact()",
+        "a_plain_http_port_on_an_https_url_is_down_at_tls_not_a_warning()",
+        "a_peer_that_hangs_up_before_the_handshake_is_down_at_tls()",
+        "a_silent_peer_times_out_in_the_tls_phase()",
+        "a_dns_name_is_sent_as_sni_and_checked()",
+        "a_bad_extra_root_does_not_panic_and_is_a_handshake_failure()"
       ]
     },
     {
@@ -84543,6 +84610,32 @@
         "type_ok(t: &str, v: &Json)",
         "validate(schema: &Json, v: &Json)",
         "walk(sc: &Json, v: &Json, path: &str, out: &mut Vec<String>)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/health-core-rs/rust/src/tls.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "handshake",
+        "Failure"
+      ],
+      "imports": [
+        "rustls::pki_types::",
+        "rustls::",
+        "crate::prober::TlsInfo",
+        "std::io",
+        "std::net::TcpStream",
+        "std::sync::"
+      ],
+      "symbols": [
+        "provider()",
+        "build(extra_roots: &[Vec<u8>])",
+        "default_config()",
+        "cert_text(e: &CertificateError, host: &str)",
+        "classify(e: &io::Error, host: &str)",
+        "version_text(v: Option<rustls::ProtocolVersion>)",
+        "handshake(sock: &mut TcpStream, host: &str, extra_roots: &[Vec<u8>])"
       ]
     },
     {
@@ -243210,7 +243303,12 @@
         "com.diegonmarcos.superapp.perms.PermState",
         "org.fossify.phone.sim.SimConsolePage",
         "org.fossify.phone.sim.SimGrant",
-        "org.json.JSONObject",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
         "org.junit.Assert.assertEquals",
         "org.junit.Assert.assertNull",
         "org.junit.Assert.assertTrue",
@@ -243218,6 +243316,7 @@
         "java.io.File"
       ],
       "symbols": [
+        "json(path: String)",
         "everyPermissionTheSimsPageAsksForIsDeclaredOnThePermsPage()",
         "theVaultGrantIsDeclaredAndHasARow()",
         "theFleetCatalogueCarriesTheGrant()",
