@@ -479,6 +479,11 @@ function deriveCaddy(c: any): DerivedFile[] {
       if (typeof lp.sni === "string" && lp.sni.length > 0) {
         route.sni = lp.sni;
       }
+      // proxy_protocol: true → the hub prefixes a PROXY v2 header to the
+      // upstream connection (caddyfile.nix mkSniInnerRoute/mkPlainRoute), so
+      // the backend sees the real client address instead of a docker bridge
+      // gateway (#2027 Stalwart imaps-proxy/submissions-proxy listeners).
+      if (lp.proxy_protocol === true) route.proxy_protocol = true;
       l4Routes.push(route);
     }
   }
