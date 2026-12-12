@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25912,
+    "files": 25920,
     "by_lang": {
       "sh": 977,
       "js": 602,
       "py": 315,
-      "kotlin": 14752,
+      "kotlin": 14760,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 123,
       "module": 6488,
       "java": 662,
-      "kotlin": 14749,
+      "kotlin": 14757,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -68168,6 +68168,9 @@
         "channelPosts(channelId: String, perPage: Int = 60)",
         "postsSince(channelId: String, sinceMs: Long)",
         "createPost(channelId: String, message: String, rootId: String = \"\", fileIds: List<String> = emptyList()",
+        "patchPost(postId: String, message: String)",
+        "deletePost(postId: String)",
+        "searchPosts(teamId: String, terms: String, perPage: Int = 60)",
         "addReaction(userId: String, postId: String, emoji: String)",
         "removeReaction(userId: String, postId: String, emoji: String)",
         "uploadFile(channelId: String, filename: String, bytes: ByteArray)",
@@ -588677,6 +588680,9 @@
         "download(file: ChatFile)",
         "live(onEvent: (ChatLive)",
         "liveKey()",
+        "edit(postId: String, text: String)",
+        "delete(postId: String)",
+        "search(terms: String)",
         "session()",
         "send(channelId: String, text: String, replyTo: String)",
         "attach(channelId: String, name: String, bytes: ByteArray, caption: String, replyTo: String)",
@@ -588726,6 +588732,9 @@
         "react(postId: String, emoji: String, on: Boolean)",
         "attach(channelId: String, name: String, bytes: ByteArray, caption: String, replyTo: String)",
         "download(file: ChatFile)",
+        "edit(postId: String, text: String)",
+        "delete(postId: String)",
+        "search(terms: String)",
         "live(onEvent: (ChatLive)",
         "state(k: String, v: Boolean)",
         "class CompositeBackend"
@@ -588966,14 +588975,14 @@
         "react(postId: String, emoji: String, on: Boolean)",
         "attach(channelId: String, name: String, bytes: ByteArray, caption: String, replyTo: String)",
         "download(file: ChatFile)",
+        "pull(waitS: Int)",
+        "titleOf(channelId: String)",
+        "topicKey(channelId: String)",
+        "groupKey()",
         "owns(id: String)",
         "live(onEvent: (ChatLive)",
         "line(bot: String, e: Throwable)",
-        "mimeOf(name: String)",
-        "deliveryLine(c: AppCredentialsContract.Credential)",
-        "create(ctx: Context, decl: TopicsDecl)",
-        "class FeedStore",
-        "class PrefsFeedStore"
+        "mimeOf(name: String)"
       ]
     },
     {
@@ -589349,6 +589358,44 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/TopicsMedia.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsMedia"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.graphics.Bitmap",
+        "android.graphics.BitmapFactory",
+        "java.io.File"
+      ],
+      "symbols": [
+        "kind(mime: String, name: String)",
+        "glyph(kind: String)",
+        "sampleSize(w: Int, h: Int, max: Int)",
+        "decode(bytes: ByteArray, max: Int)",
+        "cacheFile(ctx: Context, f: ChatFile, bytes: ByteArray)",
+        "class TopicsMedia"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/TopicsMessenger.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsMessenger"
+      ],
+      "imports": [],
+      "symbols": [
+        "forwarded(sender: String, body: String)",
+        "targets(d: TopicsData)",
+        "rowKey(d: TopicsData, channelId: String)",
+        "hit(d: TopicsData, p: ChatPost, sender: String, mine: Boolean)",
+        "class TopicsMessenger"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/TopicsModel.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -589376,11 +589423,26 @@
         "start()",
         "stop()",
         "networkChanged()",
-        "afterRefresh()",
+        "afterRefresh(flush: Boolean = true)",
         "opened(channelIds: List<String>)",
         "send(channelId: String, text: String, replyTo: String = \"\")",
+        "deliver(o: TopicsOutbox.Item)",
+        "flushOutbox()",
+        "discard(outboxId: String)",
+        "outboxNow()",
+        "restoreOutbox()",
+        "saveOutbox()",
+        "loadOlder(channelIds: List<String>)",
+        "limitOf(c: String)",
+        "olderNow()",
         "attach(channelId: String, name: String, bytes: ByteArray, caption: String = \"\", replyTo: String = \"\", onDone: (Boolean)",
+        "edit(postId: String, text: String, onDone: (Boolean)",
+        "delete(postId: String, onDone: (Boolean)",
+        "forward(postId: String, toChannelId: String)",
+        "startDm(username: String, onDone: (String?)",
+        "searchServer(query: String, onDone: (List<MessageHit>)",
         "download(file: ChatFile, onDone: (ByteArray?)",
+        "markExpired(fileId: String)",
         "react(postId: String, emoji: String)",
         "toggled(rs: List<ChatReaction>, emoji: String, on: Boolean)",
         "postOf(id: String)",
@@ -589395,11 +589457,25 @@
         "onLink(up: Boolean)",
         "titleOf(channelId: String)",
         "add(p: ChatPost, mine: Boolean)",
-        "replacePoll(postId: String, f: (MattermostPoll)",
-        "edit(p: ChatPost)",
-        "publish()",
-        "class TopicsAssembler",
-        "class TopicsModel"
+        "replacePoll(postId: String, f: (MattermostPoll)"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/TopicsOutbox.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsOutbox"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "encode(items: List<Item>)",
+        "decode(json: String?)",
+        "class TopicsOutbox",
+        "class Item"
       ]
     },
     {
@@ -589409,6 +589485,7 @@
       "exports": [
         "TopicsFileCache",
         "TopicsNotifier",
+        "TopicsLinks",
         "TopicsForeground",
         "TopicsFiles",
         "TopicsNetwork"
@@ -589431,6 +589508,9 @@
         "read()",
         "write(json: String)",
         "post(title: String, sender: String, text: String, channelId: String)",
+        "of(channelId: String, feedDmId: String, feedTopicKey: (String)",
+        "maxFor(channelId: String, decl: TopicsDecl)",
+        "pick(ctx: Context, uri: Uri, max: Int)",
         "read(ctx: Context, uri: Uri)",
         "save(ctx: Context, name: String, mime: String, bytes: ByteArray)",
         "open(ctx: Context, uri: Uri, mime: String)",
@@ -589439,9 +589519,43 @@
         "onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities)",
         "class TopicsFileCache",
         "class TopicsNotifier",
+        "class TopicsLinks",
         "class TopicsForeground",
         "class TopicsFiles",
+        "class Picked",
+        "class Ok",
+        "class TooBig",
+        "class Unreadable",
         "class TopicsNetwork"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/TopicsReceiveWorker.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsReceiveWorker"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.work.Constraints",
+        "androidx.work.ExistingPeriodicWorkPolicy",
+        "androidx.work.NetworkType",
+        "androidx.work.PeriodicWorkRequestBuilder",
+        "androidx.work.Worker",
+        "androidx.work.WorkerParameters",
+        "androidx.work.WorkManager",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "java.util.concurrent.TimeUnit"
+      ],
+      "symbols": [
+        "doWork()",
+        "receive(feed: FeedBackend, notify: (title: String, sender: String, text: String, channelId: String)",
+        "receive(feed: FeedBackend, notifier: TopicsNotifier, waitS: Int)",
+        "linkOf(feed: FeedBackend)",
+        "retryOrStop(ok: Boolean, attempt: Int, max: Int)",
+        "schedule(ctx: Context)",
+        "class TopicsReceiveWorker"
       ]
     },
     {
@@ -590015,7 +590129,8 @@
         "com.diegonmarcos.cloudsuperintel.TopicsNotifier"
       ],
       "symbols": [
-        "TopicsHost(modifier: Modifier = Modifier)"
+        "TopicsHost(modifier: Modifier = Modifier)",
+        "onMain(f: ()"
       ]
     },
     {
@@ -590069,6 +590184,15 @@
         "androidx.compose.material3.AlertDialog"
       ],
       "symbols": [
+        "pending(id: String)",
+        "retry(id: String)",
+        "discard(id: String)",
+        "expired(id: String)",
+        "thumb(id: String)",
+        "menuEdit(id: String)",
+        "menuDelete(id: String)",
+        "menuForward(id: String)",
+        "forwardTo(channelId: String)",
         "sourceNote(source: String)",
         "hit(id: String)",
         "quote(id: String)",
@@ -590086,7 +590210,8 @@
         "pin(t: String)",
         "bubble(id: String)",
         "TopicsScreen( data: TopicsData, onSend: (channelId: String, text: String)",
-        "ChatListScreen(d: TopicsData, onOpen: (String)",
+        "messengerTargets(d: TopicsData)",
+        "ChatListScreen( d: TopicsData, onOpen: (String)",
         "SearchField(query: String, onChange: (String)",
         "FolderTabs(d: TopicsData, rows: List<ChatRow>, selected: String, onPick: (String)",
         "Badge(n: Int, modifier: Modifier = Modifier, muted: Boolean = false)",
@@ -590098,17 +590223,7 @@
         "TopicRail(g: ChatGroup, selected: String?, compact: Boolean, onToggle: ()",
         "RailTopic(gt: GroupTopic, on: Boolean, compact: Boolean, onClick: ()",
         "RailItem( on: Boolean, tag: String, pinTag: String?, accentTag: String, compact: Boolean, label: String, icon: @Composable ()",
-        "Pane(d: TopicsData, g: ChatGroup, topic: String?, onSend: (String, String)",
-        "DirectScreen(d: TopicsData, onSend: (String, String)",
-        "OtherScreen(d: TopicsData, o: com.diegonmarcos.cloudsuperintel.OtherChat, onSend: (String, String)",
-        "ThreadPane(msgs: List<TopicMessage>, tags: Map<String, String>, target: String?, send: (text: String, replyTo: String)",
-        "DayChip(text: String)",
-        "Bubble( m: TopicMessage, topicTag: String?, zone: ZoneId, me: String = \"\", onVote: (String, List<Int>)",
-        "fileSize(n: Long)",
-        "colorUserBubble()",
-        "Composer(enabled: Boolean, onSend: (String)",
-        "class TopicsTags",
-        "class ThreadActions"
+        "Pane(d: TopicsData, g: ChatGroup, topic: String?, onSend: (String, String)"
       ]
     },
     {
@@ -591263,6 +591378,118 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/TopicsMessengerP3P5Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsMessengerP3P5Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.chat.FeedException",
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.runBlocking",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "feed()",
+        "connect()",
+        "publicChannels()",
+        "directChannel(username: String)",
+        "readCounts()",
+        "join(channelId: String)",
+        "posts(channelId: String, limit: Int)",
+        "send(channelId: String, text: String, replyTo: String)",
+        "usernames(ids: Set<String>)",
+        "markRead(channelId: String)",
+        "vote(postId: String, actionId: String)",
+        "live(onEvent: (ChatLive)",
+        "model(cache: TopicsCache? = null, perChannel: Int = 60)",
+        "aMessageThatFailsStaysInItsChatAsNotSentAndIsSavedThenSentWhenTheFeedIsBack()",
+        "aRestartKeepsTheUnsentMessageAndARefreshSendsIt()",
+        "aDiscardedMessageIsGone()",
+        "theOutboxCodecRejectsGarbage()",
+        "loadOlderShowsTheNextPageAndTheRowGoesWhenThereIsNoMore()",
+        "oneSizeLimitPerDestinationTheFeedsIsTheRelays()",
+        "anExpiredFileStaysOnItsMessageMarkedAndA404MarksIt()",
+        "mediaKindsAndTheDecodeSize()",
+        "class TopicsMessengerP3P5Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/TopicsMessengerP3P5UiTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsMessengerP3P5UiTest"
+      ],
+      "imports": [
+        "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.junit4.createComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "com.diegonmarcos.cloudsuperintel.ui.TopicsScreen",
+        "com.diegonmarcos.cloudsuperintel.ui.TopicsTags",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode",
+        "java.time.ZoneOffset"
+      ],
+      "symbols": [
+        "theDirectChatShowsLoadOlderTheOutboxStateAndAnExpiredFile()",
+        "class TopicsMessengerP3P5UiTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/TopicsMessengerP6P8Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsMessengerP6P8Test"
+      ],
+      "imports": [
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.runBlocking",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "connect()",
+        "publicChannels()",
+        "myChannels()",
+        "directChannel(username: String)",
+        "readCounts()",
+        "join(channelId: String)",
+        "posts(channelId: String, limit: Int)",
+        "send(channelId: String, text: String, replyTo: String)",
+        "usernames(ids: Set<String>)",
+        "markRead(channelId: String)",
+        "vote(postId: String, actionId: String)",
+        "live(onEvent: (ChatLive)",
+        "edit(postId: String, text: String)",
+        "delete(postId: String)",
+        "search(terms: String)",
+        "town()",
+        "editShowsAtOnceGoesToTheServerAndARefusalPutsItBack()",
+        "deleteRemovesAtOnceAndARefusalPutsItBack()",
+        "aFeedMessageCannotBeEditedYetAndSaysSo()",
+        "forwardSendsTheTextWithItsAuthorToTheOtherChat()",
+        "aDirectChatIsStartedByUsernameAndAnUnknownOneSaysSo()",
+        "theServerSearchFindsOlderMessagesAndTheirRowOpensTheirChat()",
+        "class TopicsMessengerP6P8Test",
+        "class Chat"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/TopicsMessengerUiTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -591355,6 +591582,31 @@
         "myOwnOptionAgainRetractsByPressingItAndMovingPressesOnlyTheNewOne()",
         "class TopicsModelTest",
         "class Fake"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/TopicsReceiveTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsReceiveTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.devtools.PageLink",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "feed()",
+        "aFirstRunTakesTheBaselineAndNotifiesNothing()",
+        "newItemsAreNotifiedOnceAndNeverMine()",
+        "aPollVoteOnAKnownItemIsNotANewMessage()",
+        "withoutTheBearerNothingIsRead()",
+        "theNotificationOpensThatChat()",
+        "aFailedRunRetriesUpToItsCap()",
+        "theJobIsDeclaredWithItsStore()",
+        "class TopicsReceiveTest"
       ]
     },
     {
