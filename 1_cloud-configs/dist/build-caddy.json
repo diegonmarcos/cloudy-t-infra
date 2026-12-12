@@ -479,15 +479,17 @@
     },
     {
       "port": 443,
-      "upstream": "10.0.0.6:2993",
+      "upstream": "10.0.0.6:3993",
       "comment": "IMAPS via SNI on :443 -> STALWART :2993 (2026-09-02). Maddy :993 (go-imap v1) advertises no CONDSTORE/QRESYNC/UIDPLUS, which forces clients into a full flag rescan of every synced folder each poll -- measured on-device: 9355 UID FLAGS fetches per 15-min pass, all night, phone dead at 04:49. Stalwart :2993 advertises CONDSTORE+QRESYNC+UIDPLUS+IMAP4rev2. The earlier objection to :2993 (IMAP clients see Stalwart's ENTIRE 1*-9* + A*-F* tree because JMAP and IMAP share one store) is mitigated by the subscription policy in mail-rules-profile-diego.json folder_options: only INBOX + the F* sender folders are subscribed, and clients honouring LSUB/subscriptions see the intended menu. Maddy keeps :25 inbound and its store stays intact for rollback: revert this upstream to oci-mail:993.",
-      "sni": "imap.diegonmarcos.com"
+      "sni": "imap.diegonmarcos.com",
+      "proxy_protocol": true
     },
     {
       "port": 443,
-      "upstream": "10.0.0.6:2465",
+      "upstream": "10.0.0.6:3465",
       "comment": "SMTPS via SNI on :443 → Stalwart :2465 (Maddy's :465 is legacy)",
-      "sni": "smtps.diegonmarcos.com"
+      "sni": "smtps.diegonmarcos.com",
+      "proxy_protocol": true
     }
   ],
   "redirects": [
@@ -8746,7 +8748,7 @@
     {
       "host": ":443",
       "path": null,
-      "upstream": "10.0.0.6:2993",
+      "upstream": "10.0.0.6:3993",
       "kind": "l4_forward",
       "tls": "none",
       "zone": "l4",
@@ -8756,7 +8758,7 @@
     {
       "host": ":443",
       "path": null,
-      "upstream": "10.0.0.6:2465",
+      "upstream": "10.0.0.6:3465",
       "kind": "l4_forward",
       "tls": "none",
       "zone": "l4",
