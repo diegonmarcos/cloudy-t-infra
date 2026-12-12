@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25872,
+    "files": 25874,
     "by_lang": {
       "sh": 976,
       "js": 602,
-      "py": 312,
-      "kotlin": 14716,
+      "py": 313,
+      "kotlin": 14717,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -22,10 +22,10 @@
       "file": 2279,
       "shell": 796,
       "script": 385,
-      "python": 122,
+      "python": 123,
       "module": 6488,
       "java": 662,
-      "kotlin": 14713,
+      "kotlin": 14714,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -12173,15 +12173,13 @@
         "MeBoard"
       ],
       "imports": [
-        "android.util.Base64",
-        "com.diegonmarcos.superapp.BuildConfig",
         "org.json.JSONArray",
         "org.json.JSONObject"
       ],
       "symbols": [
         "fmt(v: Double)",
         "parse(json: String)",
-        "declared()",
+        "declared(ctx: android.content.Context)",
         "tables(board: Board, ask: (String, String, String, Map<String, String>)",
         "fallbackOr(d: Decl, t: Table)",
         "navTable(d: Decl, data: JSONObject, live: JSONObject?, ask: (String, String, String, Map<String, String>)",
@@ -23808,13 +23806,13 @@
         "NotifyBackground"
       ],
       "imports": [
-        "android.util.Base64",
         "com.diegonmarcos.superapp.BuildConfig",
         "org.json.JSONArray"
       ],
       "symbols": [
         "parse(json: String)",
-        "declared(packagesOf: (String)",
+        "declared(ctx: android.content.Context, packagesOf: (String)",
+        "declaredRaw(ctx: android.content.Context)",
         "cards( decls: List<Decl>, live: List<BackgroundSection.Live>, media: Media?, listenerConnected: Boolean, idleText: (String)",
         "class NotifyBackground",
         "class Decl",
@@ -30283,8 +30281,10 @@
         "android.graphics.Canvas",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.border",
+        "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
@@ -39732,6 +39732,22 @@
     },
     {
       "path": "aa_cloud-superapp/data/gen-background-apps.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "render(root)",
+        "main(argv)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "render(root)",
+        "main(argv)"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/data/gen-ui-datasets.py",
       "lang": "py",
       "role": "python",
       "exports": [
@@ -77608,6 +77624,7 @@
         "openIntentExtras(provider: String)",
         "ownerTarget(provider: String)",
         "ownerTarget(section: String?, page: String?)",
+        "forwardTarget(section: String?, page: String?)",
         "parse(provider: String, ok: Boolean, json: String?, error: String?)",
         "missing(provider: String)",
         "usable(nowMs: Long)",
@@ -134735,8 +134752,10 @@
         "org.json.JSONObject"
       ],
       "symbols": [
+        "declFor(section: String?)",
+        "open(ctx: android.content.Context, section: String?)",
         "intent(d: JSONObject)",
-        "ConnectLinkRow()",
+        "ConnectLinkRow(section: String? = \"connect\")",
         "class ConnectLink"
       ]
     },
@@ -134850,14 +134869,14 @@
         "com.diegonmarcos.cloudaccount.hub.TokensPage"
       ],
       "symbols": [
-        "pickText(onText: (String)",
         "onCreate(savedInstanceState: Bundle?)",
         "onNewIntent(intent: Intent)",
         "forwardToOwner(intent: Intent?)",
         "AccountShell()",
         "Strips(section: NavSection, path: List<NavPage>, tailSelected: String?, select: (String)",
         "Page(section: String, page: String, go: (String, String)",
-        "FleetSetupPage(model: AccountModel)",
+        "ConnectLinkPage()",
+        "placeOf(section: String)",
         "deepLink(intent: Intent?)",
         "class MainActivity"
       ]
@@ -134935,6 +134954,7 @@
       ],
       "symbols": [
         "adbShellPageOpensTheOwnerAndKeepsTheStatusPanel()",
+        "cloudAccountMountsNoAdbPageItself()",
         "everyOldAdbIdLandsOnTheOneOwnerOpeningPage()",
         "permsPageOpenAdbShellButtonOpensTheOwner()",
         "class AdbOwnerSitesTest"
@@ -135690,6 +135710,22 @@
       ]
     },
     {
+      "path": "ac_cloud-account/app/src/test/java/com/diegonmarcos/cloudaccount/LegacyAccountNav.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LegacyAccountNav"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "org.json.JSONObject",
+        "java.io.File"
+      ],
+      "symbols": [
+        "class LegacyAccountNav"
+      ]
+    },
+    {
       "path": "ac_cloud-account/app/src/test/java/com/diegonmarcos/cloudaccount/MailAccountsPublishTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -136022,10 +136058,11 @@
         "org.junit.Test",
         "org.junit.runner.RunWith",
         "org.robolectric.RobolectricTestRunner",
-        "org.robolectric.annotation.Config",
         "java.io.File"
       ],
       "symbols": [
+        "asPackage(c: Context, pkg: String)",
+        "getPackageName()",
         "setUp()",
         "tearDown()",
         "theCodeAndTheTokensParse()",
@@ -137121,6 +137158,7 @@
         "up()",
         "has()",
         "open_page()",
+        "on_pkg()",
         "tap_text()"
       ],
       "imports": [],
@@ -137134,6 +137172,7 @@
         "up()",
         "has()",
         "open_page()",
+        "on_pkg()",
         "tap_text()"
       ]
     },
