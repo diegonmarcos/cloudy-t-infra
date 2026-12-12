@@ -372,6 +372,8 @@ if [ "$SHIP_VERB" != "ship-build" ]; then
   elif [ -n "${CHANGED_DIRS:-}" ]; then _N_SHIP="$(printf '%s\n' $CHANGED_DIRS | grep -c .)"
   else _N_SHIP="$TOTAL"; fi
   _FLOOR="$(ship_effective_floor "${_N_SHIP:-0}" "$_VM_FLOOR")"
+  # #2096 P3: what fills the VM, read-only, logged next to the headroom line (never fails the ship)
+  ship_disk_report "$VM" || true
   ship_disk_headroom_guard "$VM" "${SHIP_MIN_FREE_GB:-$_FLOOR}" || exit 1
 fi
 

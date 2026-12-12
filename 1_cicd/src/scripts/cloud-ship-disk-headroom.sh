@@ -60,6 +60,30 @@ ship_disk_headroom_guard() {
   return 1
 }
 
+# ── Read-only disk report (#2096 P3), logged next to the headroom line ──────────────────────
+# What fills the VM, measured on every ship instead of guessed: root usage, `docker system df`,
+# the 15 largest volumes, journal and /var/log sizes. READ ONLY: the remote script only lists
+# and sums (the tester fails on any rm/prune/rmi/vacuum/truncate in it), and a failed or slow
+# report never touches the ship (warn and go on, like an unreadable headroom).
+SHIP_DISK_REPORT_REMOTE='
+set -u
+echo "root: $(df -Ph / | awk "NR==2{print \$3\" used, \"\$4\" free (\"\$5\")\"}")"
+docker system df 2>/dev/null | sed "s/^/docker: /"
+docker system df -v 2>/dev/null | awk "/^VOLUME NAME/{f=1;next} /^\$/{if(f)exit} f{print \$NF\" \"\$1}" | sort -h -r | head -15 | sed "s/^/volume: /"
+echo "journal: $(journalctl --disk-usage 2>/dev/null | grep -oE "[0-9]+(\\.[0-9]+)?[KMGT]?B?" | head -1)"
+echo "var-log: $(du -sh /var/log 2>/dev/null | cut -f1)"
+'
+
+ship_disk_report() { # $1 = vm ; read-only, never fails the ship
+  local vm="$1" out
+  # shellcheck disable=SC2086
+  out="$(timeout "${SHIP_DISK_REPORT_TIMEOUT_S:-90}" ssh ${SSH_OPTS:-} -o BatchMode=yes -o ConnectTimeout=20 "$vm" "bash -s" <<< "$SHIP_DISK_REPORT_REMOTE" 2>/dev/null)" || {
+    log "WARN: disk report on $vm unavailable (ssh/timeout); the ship goes on"; return 0; }
+  log "disk report $vm:"
+  while IFS= read -r _l; do log "    $_l"; done <<< "$out"
+  return 0
+}
+
 # ── Clean up after the deploy: drop the images this ship REPLACED ───────────────────────────
 # `docker image prune -f` only removes untagged layers. A redeploy leaves the previous
 # version of every service's image TAGGED (the tag moved, the old image id stayed around
