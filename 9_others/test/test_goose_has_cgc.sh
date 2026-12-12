@@ -14,7 +14,7 @@ set -eo pipefail
 # 9_others/test/ and 1_cicd/dist/test/ (generated), which sit at
 # different depths, so one literal count is wrong for one of the two copies.
 REPO_ROOT="$(_d="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; while [ "$_d" != "/" ] && [ ! -e "$_d/.git" ]; do _d="$(dirname "$_d")"; done; printf '%s' "$_d")"
-CONFIG="$REPO_ROOT/a_solutions/user-ai_my-ai-api/src/code/configs/goose-config.yaml"
+CONFIG="$REPO_ROOT/a_solutions/user-ai_cloudy-ai-agents-api/src/code/configs/goose-config.yaml"
 
 FAIL=0
 pass() { printf "  ✓ %s\n" "$1"; }
@@ -28,11 +28,21 @@ else
 fi
 
 echo ""
-echo "── B: provider base points at 127.0.0.1:3217 ──"
-if grep -q '127.0.0.1:3217' "$CONFIG"; then
-    pass "goose-config.yaml contains local my-ai-api base http://127.0.0.1:3217"
+echo "── B: provider base is NOT pinned in the config; compose exports it from the app port 3217 ──"
+# The container moved its bind from 127.0.0.1 to the WG IP, so a host pinned in
+# goose-config.yaml (http://127.0.0.1:3217) went dead (see the header of that
+# file). The invariant is now: no pinned OPENAI_HOST, and compose.nix builds it
+# from the declared app port, which build.json declares as 3217.
+COMPOSE="$(dirname "$CONFIG")/../../compose.nix"
+BUILD_JSON="$(dirname "$CONFIG")/../../../build.json"
+if grep -Eq '^[[:space:]]*OPENAI_HOST[[:space:]]*:' "$CONFIG"; then
+    fail "goose-config.yaml pins OPENAI_HOST (must come from compose.nix)"
+elif ! grep -Eq 'OPENAI_HOST[[:space:]]*=[[:space:]]*"http://\$\{.*\}:\$\{toString \(ports\.app' "$COMPOSE"; then
+    fail "compose.nix does not export OPENAI_HOST from ports.app"
+elif ! jq -e '.ports.app == 3217' "$BUILD_JSON" >/dev/null 2>&1; then
+    fail "build.json: ports.app is not 3217"
 else
-    fail "goose-config.yaml missing local base http://127.0.0.1:3217"
+    pass "OPENAI_HOST unpinned in goose-config.yaml, exported by compose.nix from ports.app (3217)"
 fi
 
 echo ""

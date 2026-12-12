@@ -262,7 +262,35 @@ function writeProjectMcp(servers: Record<string, Server>): void {
   // server (including any not tiered at all) goes in the opt-in catalog, which
   // deploy-dotfiles merges per repo from .claude/mcp-optin.json.
   let tiers: any = null;
-  try { tiers = JSON.parse(fs.readFileSync(POLICY_FILE, 'utf8')).tiers; } catch { /* no policy: ship everything */ }
+  let renames: Record<string, any> = {};
+  try {
+    const policy = JSON.parse(fs.readFileSync(POLICY_FILE, 'utf8'));
+    tiers = policy.tiers;
+    renames = policy.renames?.map ?? {};
+  } catch { /* no policy: ship everything */ }
+  // MCP rebrand (#1450): mcp-policy.json renames.map is new name -> the old
+  // server it is built from. Same semantics as 0_claude-sot/apply-mcp-renames.mjs
+  // (copy of the old entry, `rewrite` pairs applied to every string, optional
+  // `mesh` url replacing the --mesh arg or the url; the old entry stays as an
+  // alias). Applied BEFORE the tier cut: tiers.default names the NEW servers
+  // (cloudy-c3-mcp), and without this step none of them existed here, so the
+  // default tier came out empty (dotfiles-fleet R3/R4 red).
+  const rewriteValue = (v: any, pairs: string[][]): any => {
+    if (typeof v === 'string') return pairs.reduce((acc, [a, b]) => acc.split(a).join(b), v);
+    if (Array.isArray(v)) return v.map((x) => rewriteValue(x, pairs));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, rewriteValue(x, pairs)]));
+    return v;
+  };
+  for (const [newName, spec] of Object.entries<any>(renames)) {
+    if (newName.startsWith('_') || !project[spec?.from]) continue;
+    const entry = rewriteValue(project[spec.from], spec.rewrite ?? []);
+    if (spec.mesh) {
+      if (Array.isArray(entry.args) && entry.args.includes('--mesh')) entry.args[entry.args.indexOf('--mesh') + 1] = spec.mesh;
+      else if (entry.url) entry.url = spec.mesh;
+    }
+    project[newName] = entry;
+  }
+  for (const n of Object.keys(project).sort()) { const e = project[n]; delete project[n]; project[n] = e; }
   const isDefault = (n: string) => !tiers || (tiers.default ?? []).includes(n);
   const optin: Record<string, any> = {};
   for (const n of Object.keys(project)) if (!isDefault(n)) { optin[n] = project[n]; delete project[n]; }

@@ -1,6 +1,7 @@
 #!/bin/sh
 # #1898: package-manager timers and PackageKit are quiesced (disabled, stopped, masked) on the low-memory
-# VM class (ram_gb <= 1: gcp-proxy hub, oci-mail, oci-analytics) and left alone elsewhere.
+# VM class (ram_gb <= 1: oci-mail, oci-analytics; the gcp-proxy hub left the class when #1989 resized it to
+# an e2-small with 2 GB, see test_gcp_proxy_machine_size.sh) and left alone elsewhere.
 # 2026-11-25 20:30-20:32Z on the 944 MB hub a dnf5 metadata refresh ran while containers were starting
 # and health-agent / data-publisher timed out on start (serial console). Packages come from nix; none of
 # these units has a function on a declaratively managed VM.
@@ -24,8 +25,8 @@ grep -q 'extraBlacklist ? \[\], quiesce ? \[\]' "$S" && ok "default quiesce is e
 python3 -c 'import json,sys
 c=json.load(open(sys.argv[1]))["_home_manager"]["vms"]
 low=sorted(k for k,v in c.items() if (v.get("specs",{}).get("ram_gb") if v.get("specs",{}).get("ram_gb") is not None else 99)<=1)
-print(" ".join(low)); sys.exit(0 if low==["gcp-proxy","oci-analytics","oci-mail"] else 1)' "$ROOT/1_cloud-configs/dist/_cloud-data-consolidated.json" >/dev/null \
-  && ok "class = gcp-proxy, oci-analytics, oci-mail (oci-apps 24 GB untouched)" || bad "low-memory class changed; re-check the list"
+print(" ".join(low)); sys.exit(0 if low==["oci-analytics","oci-mail"] else 1)' "$ROOT/1_cloud-configs/dist/_cloud-data-consolidated.json" >/dev/null \
+  && ok "class = oci-analytics, oci-mail (gcp-proxy 2 GB e2-small and oci-apps 24 GB untouched)" || bad "low-memory class changed; re-check the list"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 grep -v 'systemd-control.nix { quiesce' "$M/default.nix" > "$T/a.nix"; chk "$T/a.nix" && bad "mutation (wiring dropped) NOT caught" || ok "mutation: wiring dropped is caught"
 sed 's/"dnf5-makecache.timer"//' "$M/default.nix" > "$T/b.nix"; chk "$T/b.nix" && bad "mutation (unit dropped) NOT caught" || ok "mutation: unit dropped is caught"

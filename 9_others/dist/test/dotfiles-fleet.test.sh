@@ -4,7 +4,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : 9_others/src/../test/dotfiles-fleet.test.sh
+# ║   Source : dotfiles-fleet.test.sh
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -124,8 +124,7 @@ n=$(jq '.fleet.repos|length' "$M"); u=$(jq '[.fleet.repos[].dir]|unique|length' 
 NONCLOUD_OK='["Projects-___","CG-___","Capital-___","HardTech-___","DuckPeng-___","z-archived_front-data","diegonmarcos.github.io","CG-galaxy-gaia","CG-unity"]'
 missing=$(jq -r --argjson nc "$NONCLOUD_OK" --slurpfile g "$ROOT/1_cloud-configs/src/inputs/github-repos.json" '[.fleet.repos[].github] - [$g[0].repos[].name] - $nc | join(",")' "$M")
 [ -z "$missing" ] && ok "R2 every fleet repo exists on GitHub" || bad "R2 not on GitHub: $missing"
-cmp -s "$ROOT/1_cloud-configs/dist/mcp.project.json" "$ROOT/_dotfiles/apps/dist/dotfiles/root/mcp.json" && ok "R3 shipped .mcp.json IS the deriver's output" || bad "R3 _dotfiles/apps/dist/dotfiles/root/mcp.json differs from 1_cloud-configs/dist/mcp.project.json — run build.sh dotfiles"
-# R4 (owner decision, #1197): the shipped default MCP tier is deliberately cut to the DECLARED default
+# R4 (owner decision, #1197): the shipped default MCP tier is the DECLARED default
 # (mcp-policy.json .tiers.default in the claude config SoT, cloud-u-linux) so the default context stays
 # <= 20k tokens; every other server is an opt-in tier. Assert shipped == declared, so drift in EITHER direction fails.
 POL=""
@@ -133,9 +132,27 @@ for c in "${CLAUDE_SOT_DIR:-/nonexistent}" "$ROOT/../cloud-u-linux/da_my-ai/data
     [ -f "$c/mcp-policy.json" ] && { POL="$c/mcp-policy.json"; break; }
 done
 if [ -z "$POL" ] && git clone -q --depth 1 https://github.com/diegonmarcos/cloudy-u-linux.git "$T/cul" 2>/dev/null; then POL="$T/cul/da_my-ai/data/claude/mcp-policy.json"; fi
+# R3: the shipped .mcp.json IS the deriver's output (dist/mcp.project.json: the default tier) PLUS the opt-in
+# servers the engine merges from the derived catalog (dist/mcp.optin.json) for every name in mcp-policy.json
+# tiers.opt-in while tiers.opt_in_everywhere is true (owner decision 2026-11-04: every repo carries the whole
+# fleet). Compared byte-for-byte as JSON (sorted keys), never loosened to a key-name check.
+SHIPPED="$ROOT/_dotfiles/apps/dist/dotfiles/root/mcp.json"
 if [ -n "$POL" ] && [ -f "$POL" ]; then
-    want=$(jq -r '.tiers.default|sort|join(",")' "$POL"); have=$(jq -r '.mcpServers|keys|sort|join(",")' "$ROOT/_dotfiles/apps/dist/dotfiles/root/mcp.json")
-    [ -n "$want" ] && [ "$want" = "$have" ] && ok "R4 shipped .mcp.json == declared default tier ($want)" || bad "R4 shipped .mcp.json servers [$have] != declared default tier [$want] (mcp-policy.json .tiers.default)"
+    if jq -S -e --slurpfile o "$ROOT/1_cloud-configs/dist/mcp.optin.json" --slurpfile pol "$POL" --slurpfile sh "$SHIPPED" \
+        '(if ($pol[0].tiers.opt_in_everywhere // false) then ($pol[0].tiers["opt-in"] // []) else [] end) as $names
+         | (.mcpServers + ([$names[] | select($o[0].mcpServers[.] != null) | {key: ., value: $o[0].mcpServers[.]}] | from_entries)) as $want
+         | ($sh[0].mcpServers) == $want and (del(.mcpServers) == ($sh[0] | del(.mcpServers)))' \
+        "$ROOT/1_cloud-configs/dist/mcp.project.json" >/dev/null; then
+        ok "R3 shipped .mcp.json IS the deriver's output + the opt-in tier the policy ships everywhere"
+    else
+        bad "R3 $SHIPPED differs from 1_cloud-configs/dist/mcp.project.json (+ opt-in tier per mcp-policy.json) — run build.sh dotfiles"
+    fi
+else
+    bad "R3 cannot read the claude config SoT mcp-policy.json (set CLAUDE_SOT_DIR or provide a cloud-u-linux sibling)"
+fi
+if [ -n "$POL" ] && [ -f "$POL" ]; then
+    want=$(jq -r '(.tiers.default + (if (.tiers.opt_in_everywhere // false) then (.tiers["opt-in"] // []) else [] end))|unique|join(",")' "$POL"); have=$(jq -r '.mcpServers|keys|sort|join(",")' "$ROOT/_dotfiles/apps/dist/dotfiles/root/mcp.json")
+    [ -n "$want" ] && [ "$want" = "$have" ] && ok "R4 shipped .mcp.json == declared default tier (+ opt-in tier when opt_in_everywhere) ($want)" || bad "R4 shipped .mcp.json servers [$have] != declared tiers [$want] (mcp-policy.json .tiers.default + .tiers.opt-in when opt_in_everywhere)"
 else
     bad "R4 cannot read the claude config SoT mcp-policy.json (set CLAUDE_SOT_DIR or provide a cloud-u-linux sibling)"
 fi

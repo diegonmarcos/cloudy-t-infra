@@ -30,7 +30,12 @@ else
   for c in "$HUB_C" "$EDGE_C"; do
     [ "$(count 'forward_auth @ea_broker' "$c")" = 3 ] || bad "${c#$ROOT/}: broker branch missing from a gate snippet"
     [ "$(count 'forward_auth @ea_bearer' "$c")" = 3 ] || bad "${c#$ROOT/}: Bearer branch changed"
-    [ "$(count 'forward_auth @ea_session' "$c")" = 3 ] || bad "${c#$ROOT/}: Authelia branch changed"
+    # Exact name: 'forward_auth @ea_session' alone is a prefix of the #1896 cookie-counting twin
+    # '@ea_session_ck', which would double the count and read as a changed Authelia branch.
+    [ "$(count 'forward_auth @ea_session[[:space:]]' "$c")" = 3 ] || bad "${c#$ROOT/}: Authelia branch changed"
+    # #1896 twin: rendered in every gate snippet or in none (a partial render is a defect).
+    ck="$(count 'forward_auth @ea_session_ck[[:space:]]' "$c")"
+    { [ "$ck" = 0 ] || [ "$ck" = 3 ]; } || bad "${c#$ROOT/}: Authelia cookie branch (#1896) rendered in $ck of 3 gate snippets"
   done
   for h in $(echo "$hub_ms" | jq -r '.hosts[]'); do
     grep -q -E -- "(^|[^-A-Za-z0-9])${h//./\\.}" "$HUB_C" || bad "hub Caddyfile does not serve $h"

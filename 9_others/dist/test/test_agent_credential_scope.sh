@@ -4,7 +4,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : 9_others/src/../test/test_agent_credential_scope.sh
+# ║   Source : test_agent_credential_scope.sh
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -122,7 +122,7 @@ rm -rf "$T/tree" "$T/home/.git-credentials"
 echo "── H: policy.holders == containers whose sops secrets declare the token"
 C=""
 for _try in "$ROOT/a_solutions" "$ROOT/../cloud-u-containers"; do
-    [ -d "$_try/user-ai_my-ai_claude-api" ] && { C="$_try"; break; }
+    [ -d "$_try/$(jq -r ".holders[0]" "$POLICY")" ] && { C="$_try"; break; }
 done
 if [ -z "$C" ]; then
     fail=$((fail+1)); echo "  FAIL H cloud-u-containers checkout not found (a_solutions or ../cloud-u-containers)"

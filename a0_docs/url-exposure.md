@@ -53,15 +53,22 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 
 | Host | Tier | Current auth | Exempt (tier c) paths |
 |---|---|---|---|
+| *.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | `:2020` | a (loopback / mesh-bound listener) | not reachable off-mesh | - |
 | authelia-http-9091.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | authelia.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-authelia.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-authelia.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-c3bot-relay.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-c3bot-relay.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-calendar-radicale.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-calendar-radicale.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-capital-stack-finterminal-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-capital-stack-finterminal-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-capital-stack-finterm-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-capital-stack-finterm-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-capital-stack-finterminal-web.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-capital-stack-finterminal-web.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-capital-stack-news-gdelt-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-capital-stack-news-gdelt-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-cgc-pub-mcp.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-cgc-pub-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-cgc-pvt-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -75,6 +82,8 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-cloud-mattermost-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-me-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-me-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloud-me-cgc-pvt-graph-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloud-me-cgc-pvt-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-notes-sync.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-notes-sync.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-notes-web.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -88,6 +97,28 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-cloud-vault-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-webmail.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-webmail.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-ai-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-ai-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-ai-tokens-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-ai-tokens-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-all-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-all-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-all-mcp.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-all-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-apps-communication-mcp.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-apps-communication-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-apps-drive-mcp.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-apps-drive-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-browser-headless.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-browser-headless.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-browser-scrapper-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-browser-scrapper-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-c3-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-c3-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-cgc-pub-graph-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-cgc-pub-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-drive-git-proxy-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-cloudy-drive-git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-contacts-radicale.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-contacts-radicale.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-continuwuity.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -102,8 +133,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-etherpad-app.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-filebrowser-app.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-filebrowser-app.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-git-proxy-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-gitea.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-gitea.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-google-personal-mcp.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -114,22 +143,16 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-grist-app.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-hedgedoc-app.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-hedgedoc-app.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-infra-api-http-8081.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-infra-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-infra-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-infra-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-kg-store-pub.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-kg-store-pub.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-kg-store.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-kg-store.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-matomo-hybrid.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-matomo-hybrid.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-matrix-element.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-matrix-element.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-mattermost.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-mattermost.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-news-gdelt.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-news-gdelt.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-mcp-oauth.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-mcp-oauth.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-ntfy.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-ntfy.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-openobserve.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -141,23 +164,19 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-public-api-http-8087.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-public-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-public-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-scrappers-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-scrappers-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-send-app.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-send-app.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-services-api-http-8082.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-services-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-services-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-services-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-spec.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-tokens-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-tokens-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-umami.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-umami.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-vaultwarden.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-vaultwarden.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-wireguard-mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-wireguard-mesh.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3bot-relay-http-3119.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3bot-relay.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | caddy-https-443.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | caddy-public-https-443.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | caddy-public.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -166,9 +185,15 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | calendar-radicale-http-5232.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | calendar-radicale.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | calendar.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| capital-stack-finterminal-api-http-8340.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| capital-stack-finterm-api-http-8340.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| capital-stack-finterm-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | capital-stack-finterminal-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| capital-stack-finterminal-web-http-8341.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| capital-stack-finterminal-web.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| capital-stack-news-gdelt-api-http-3019.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| capital-stack-news-gdelt-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | chat-mattermost.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| chat.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-cgc-pub-mcp-http-3105.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-cgc-pub-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-chat.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -186,6 +211,8 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud-mattermost-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-me-api-http-8124.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-me-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud-me-cgc-pvt-graph-api-http-8001.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud-me-cgc-pvt-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-notes-sync-http-8098.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-notes-sync.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-notes-web-http-8097.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -194,7 +221,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud-services-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-spec-http-3080.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-spec.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloud-superapp-mcp-http-3110.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud-superapp-mcp-http-3113.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-superapp-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-tasks.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-webmail-http-3000.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -206,24 +233,41 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud.c3-services-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.c3-services-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.c3-spec.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.c3bot-relay.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.caddy-public.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.caddy.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.calendar-radicale.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.calendar.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.capital-stack-finterm-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.capital-stack-finterminal-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.capital-stack-finterminal-web.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.capital-stack-news-gdelt-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.chat-mattermost.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.chat.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-cgc-pub-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-drive-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-infra-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-mail-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-mattermost-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-me-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloud-me-cgc-pvt-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-notes-sync.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-notes-web.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-services-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-spec.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-superapp-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-webmail.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-ai-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-ai-tokens-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-all-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-all-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-apps-communication-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-apps-drive-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-browser-headless.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-browser-scrapper-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-c3-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-cgc-pub-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.cloudy-drive-git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.code-server.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.contacts-radicale.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.contacts.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -246,8 +290,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud.grist.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.hedgedoc-app.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.hedgedoc.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloud.kg-store-pub.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloud.kg-store.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.mail-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.matomo-hybrid.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.matomo.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -255,7 +297,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud.matrix-element.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.mattermost-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.mattermost.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloud.news-gdelt.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.mcp-oauth.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.ntfy.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.openobserve.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.photoprism-app.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -272,6 +314,28 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud.vaultwarden.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.webmail.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.wireguard-mesh.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-ai-api-http-4185.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-ai-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-ai-tokens-api-http-4184.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-ai-tokens-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-all-api-http-8082.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-all-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-all-mcp-http-3112.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-all-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-apps-communication-mcp-http-3103.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-apps-communication-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-apps-drive-mcp-http-3109.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-apps-drive-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-browser-headless-http-3118.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-browser-headless.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-browser-scrapper-api-http-3020.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-browser-scrapper-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-c3-api-http-8081.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-c3-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-cgc-pub-graph-api-http-8002.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-cgc-pub-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-drive-git-proxy-api-http-8123.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloudy-drive-git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | code-server-https-8443.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | code-server.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | contacts-radicale-http-5233.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -288,13 +352,14 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | dbgate-http-8086.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | dbgate.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | drive-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| etherpad-app-http-3012.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | etherpad.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | etherpad_app-http-3012.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| filebrowser-app-http-3015.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | filebrowser.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | filebrowser_app-http-3015.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | g-personal-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | g-workspace-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| git-proxy-api-http-8123.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | git.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | gitea-http-3002.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -303,16 +368,14 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | google-personal-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | google-workspace-mcp-http-3104.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | google-workspace-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| grist-app-http-3011.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | grist.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | grist_app-http-3011.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| hedgedoc-app-http-3018.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | hedgedoc.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | hedgedoc_app-http-3018.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | `http://` | a (loopback / mesh-bound listener) | not reachable off-mesh | - |
 | ide.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| kg-store-http-8001.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| kg-store-pub-http-8002.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| kg-store-pub.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| kg-store.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | languagetool.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | mail-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | matomo-hybrid-http-8080.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -323,16 +386,17 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | mattermost-http-8065.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | mattermost-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | mattermost.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| mcp-oauth-http-4191.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| mcp-oauth.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | messenger.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| news-gdelt-http-3019.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| news-gdelt.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | notes-sync.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | notes.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | ntfy-http-8090.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | ntfy.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | openobserve-http-5080.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | openobserve.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| photoprism-app-http-3013.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | photoprism.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | photoprism_app-http-3013.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | photos.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -345,8 +409,8 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | s3-backups-media.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | s3-backups-nonbin.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | s3-photos.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| scrappers-api-http-3020.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | scrappers-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| send-app-http-3016.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | send.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | send.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | send_app-http-3016.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -356,7 +420,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | stalwart-sorter-null.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | stalwart.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | superapp-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| tokens-api-http-4184.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | tokens-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | umami-http-3006.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | umami.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -408,7 +471,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud-tools-small-llms.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-vault.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-wallet.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-writer.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | fin-api.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | jmap.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session -- enforced for non-mesh sources; mesh peers keep WG trust; plus mesh guard on the rest | - |
@@ -435,23 +497,22 @@ A tier-b host's gate runs before any of these; the inner column is the *addition
 
 | Host | Route | Tier | Inner restriction |
 |---|---|---|---|
-| api.diegonmarcos.com | `/c3-infra-api/*` | b | mesh only (wg_only) |
-| api.diegonmarcos.com | `/c3-infra-api/docs/json` | b | formerly anonymous (public_paths); now behind the gate |
-| api.diegonmarcos.com | `/c3-infra-api/public/logs` | b | formerly anonymous (public_paths); now behind the gate |
-| api.diegonmarcos.com | `/c3-infra-api/public/events/*` | b | formerly anonymous (public_paths); now behind the gate |
 | api.diegonmarcos.com | `/pub/*` | b | Bearer OR Authelia (mkProtected) |
 | api.diegonmarcos.com | `/pub/health` | b | formerly anonymous (public_paths); now behind the gate |
 | api.diegonmarcos.com | `/pub/ready` | b | formerly anonymous (public_paths); now behind the gate |
 | api.diegonmarcos.com | `/pub/analytics/*` | b | formerly anonymous (public_paths); now behind the gate |
-| api.diegonmarcos.com | `/c3-services-api/*` | b | mesh only (wg_only) |
+| api.diegonmarcos.com | `/cloudy-all-api/*` | b | mesh only (wg_only) |
+| api.diegonmarcos.com | `/cloudy-c3-api/*` | b | mesh only (wg_only) |
+| api.diegonmarcos.com | `/c3-infra-api/docs/json` | b | formerly anonymous (public_paths); now behind the gate |
+| api.diegonmarcos.com | `/c3-infra-api/public/logs` | b | formerly anonymous (public_paths); now behind the gate |
+| api.diegonmarcos.com | `/c3-infra-api/public/events/*` | b | formerly anonymous (public_paths); now behind the gate |
 | api.diegonmarcos.com | `/git/*` | b | mesh only (wg_only) |
 | api.diegonmarcos.com | `/git/health` | b | formerly anonymous (public_paths); now behind the gate |
-| api.diegonmarcos.com | `/scrappers/*` | b | mesh only (wg_only) |
+| api.diegonmarcos.com | `/cloudy-browser-scrapper-api/*` | b | mesh only (wg_only) |
 | api.diegonmarcos.com | `/scrappers/health` | b | formerly anonymous (public_paths); now behind the gate |
 | api.diegonmarcos.com | `/scrappers/openapi.json` | b | formerly anonymous (public_paths); now behind the gate |
-| api.diegonmarcos.com | `/capital-stack-finterminal-api/*` | b | mesh only (wg_only) |
+| api.diegonmarcos.com | `/capital-stack-finterm-api/*` | b | mesh only (wg_only) |
 | cloud.diegonmarcos.com | `/spec/*` | b | mesh only (wg_only) |
-| cloud.diegonmarcos.com | `/probe/*` | b | mesh only (wg_only) |
 | analytics.diegonmarcos.com | `/matomo/*` | b | Bearer OR Authelia (mkProtected) |
 | analytics.diegonmarcos.com | `/matomo/matomo.js` | b | formerly anonymous (public_paths); now behind the gate |
 | analytics.diegonmarcos.com | `/matomo/matomo.php` | b | formerly anonymous (public_paths); now behind the gate |
@@ -465,6 +526,7 @@ A tier-b host's gate runs before any of these; the inner column is the *addition
 | analytics.diegonmarcos.com | `/umami/*` | b | Bearer OR Authelia (mkProtected) |
 | analytics.diegonmarcos.com | `/umami/script.js` | b | formerly anonymous (public_paths); now behind the gate |
 | analytics.diegonmarcos.com | `/umami/api/send` | b | formerly anonymous (public_paths); now behind the gate |
+| mcp.diegonmarcos.com | `/cloudy-browser-headless/*` | b | mesh only (wg_only) |
 | app.diegonmarcos.com | `/etherpad/*` | b | mesh only (wg_only) |
 | app.diegonmarcos.com | `/filebrowser/*` | b | mesh only (wg_only) |
 | app.diegonmarcos.com | `/hedgedoc/*` | b | mesh only (wg_only) |
@@ -475,8 +537,12 @@ A tier-b host's gate runs before any of these; the inner column is the *addition
 | mcp.diegonmarcos.com | `/c3-services-mcp/*` | b | Bearer (introspect); mesh peers pass the WG branch |
 | mcp.diegonmarcos.com | `/cloud-superapp-mcp/*` | b | Bearer (introspect); mesh peers pass the WG branch |
 | mcp.diegonmarcos.com | `/cloud-vault-mcp/*` | b | mesh only; mesh peers pass the WG branch |
+| mcp.diegonmarcos.com | `/cloudy-all-mcp/*` | b | Bearer (introspect); mesh peers pass the WG branch |
+| mcp.diegonmarcos.com | `/cloudy-apps-communication-mcp/*` | b | Bearer (introspect); mesh peers pass the WG branch |
+| mcp.diegonmarcos.com | `/cloudy-apps-drive-mcp/*` | b | Bearer (introspect); mesh peers pass the WG branch |
 | mcp.diegonmarcos.com | `/g-personal/*` | b | Bearer (introspect); mesh peers pass the WG branch |
 | mcp.diegonmarcos.com | `/g-workspace/*` | b | Bearer (introspect); mesh peers pass the WG branch |
+| mcp.diegonmarcos.com | `/c3bot-relay/*` | b | mesh only; mesh peers pass the WG branch |
 | mcp.diegonmarcos.com | `/cloud-cgc-pub-mcp/*` | b | Bearer (introspect); mesh peers pass the WG branch |
 | mcp.diegonmarcos.com | `/cloud-cgc-pvt-mcp/*` | b | Bearer (introspect); mesh peers pass the WG branch |
 | analytics.diegonmarcos.com | `/umami/script.js` | c | declared public-open |

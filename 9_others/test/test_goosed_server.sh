@@ -17,8 +17,8 @@ set -eo pipefail
 # 9_others/test/ and 1_cicd/dist/test/ (generated), which sit at
 # different depths, so one literal count is wrong for one of the two copies.
 REPO_ROOT="$(_d="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; while [ "$_d" != "/" ] && [ ! -e "$_d/.git" ]; do _d="$(dirname "$_d")"; done; printf '%s' "$_d")"
-START_SH="$REPO_ROOT/a_solutions/user-ai_my-ai-api/src/code/start.sh"
-BUILD_JSON="$REPO_ROOT/a_solutions/user-ai_my-ai-api/build.json"
+START_SH="$REPO_ROOT/a_solutions/user-ai_cloudy-ai-agents-api/src/code/start.sh"
+BUILD_JSON="$REPO_ROOT/a_solutions/user-ai_cloudy-ai-agents-api/build.json"
 
 FAIL=0
 pass() { printf "  ✓ %s\n" "$1"; }
