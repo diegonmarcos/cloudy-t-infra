@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2893,
+    "files": 2908,
     "by_lang": {
       "sh": 235,
       "js": 145,
       "nix": 230,
       "py": 542,
-      "ts": 1362,
+      "ts": 1377,
       "rust": 379
     },
     "by_role": {
@@ -21,12 +21,12 @@
       "file": 373,
       "nix-module": 20,
       "python": 523,
-      "module": 862,
+      "module": 874,
       "script": 10,
       "flake": 106,
       "entrypoint": 73,
       "compose": 104,
-      "mcp-tool": 160,
+      "mcp-tool": 163,
       "workflow-dag": 9,
       "rust-module": 375
     }
@@ -5685,6 +5685,9 @@
         "getDb",
         "recordHealthCheck",
         "getHealthHistory",
+        "getIncidents",
+        "getIncident",
+        "applyIncidentPlan",
         "recordServiceEvents",
         "getServiceEvents",
         "getLatestServiceEvents",
@@ -5708,17 +5711,15 @@
         "updateAlertRule",
         "deleteAlertRule",
         "getOpenAlertForRule",
-        "recordAlertFired",
-        "recordAlertResolved",
-        "ackAlert",
-        "getActiveAlerts"
+        "recordAlertFired"
       ],
       "imports": [
         "better-sqlite3",
         "fs",
         "path",
         "os",
-        "./service-events.js"
+        "./service-events.js",
+        "./incidents.js"
       ],
       "symbols": [
         "ensureDir(dir: string)",
@@ -5726,6 +5727,9 @@
         "initSchema(db: Database.Database)",
         "recordHealthCheck(record: HealthRecord)",
         "getHealthHistory(query: HealthHistoryQuery = {})",
+        "getIncidents(q: { status?: \"open\" | \"resolved\"; kind?: string; target?: string; since?: string; limit?: number } = {})",
+        "getIncident(id: number)",
+        "applyIncidentPlan(plan: Plan, nowIso: string)",
         "recordServiceEvents(events: ServiceEvent[])",
         "toServiceEvent(r: Record<string, unknown>)",
         "getServiceEvents(query: ServiceEventQuery = {})",
@@ -5757,9 +5761,7 @@
         "recordAlertResolved(id: number)",
         "ackAlert(id: number)",
         "getActiveAlerts()",
-        "getAlertHistory(limit = 100)",
-        "insertLogLines(lines: LogLine[])",
-        "searchLogLines(query: LogSearchQuery)"
+        "getAlertHistory(limit = 100)"
       ]
     },
     {
@@ -6218,6 +6220,28 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/incidents.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "reconcile",
+        "sortIncidents",
+        "durationS",
+        "Severity",
+        "Incident",
+        "Observation",
+        "Plan",
+        "SEVERITIES",
+        "incidentKey"
+      ],
+      "imports": [],
+      "symbols": [
+        "reconcile(open: Incident[], obs: Observation[], nowIso: string)",
+        "sortIncidents(rows: Incident[])",
+        "durationS(i: Incident, nowMs: number)"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/jev-flake.ts",
       "lang": "ts",
       "role": "module",
@@ -6424,8 +6448,10 @@
       "lang": "ts",
       "role": "module",
       "exports": [
+        "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
+        "vmObservations",
         "startPoller",
         "stopPoller",
         "TICK_INTERVAL_MS",
@@ -6440,9 +6466,12 @@
         "./db.js",
         "./notify.js",
         "./health-history.js",
+        "./tick-phases.js",
+        "./incidents.js",
         "./service-events.js"
       ],
       "symbols": [
+        "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
         "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
@@ -6453,6 +6482,8 @@
         "parseSize(s: string)",
         "compareOp(value: number, op: string, threshold: number)",
         "evaluateAlertRules()",
+        "vmObservations(snap: FleetHealthSnapshot)",
+        "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
         "stopPoller()"
@@ -6742,6 +6773,47 @@
         "runCrossVmSuite()",
         "runDeploySuite()",
         "runTestSuite(suite: SuiteName, target?: string)"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/tick-phases.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "timePhase",
+        "phaseSummary",
+        "TickTiming",
+        "TickRing",
+        "PhaseStats"
+      ],
+      "imports": [],
+      "symbols": [
+        "pct(sorted: number[], p: number)",
+        "stats(valuesNewestFirst: number[])",
+        "phaseSummary(ticks: TickTiming[])",
+        "class TickRing"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/tls-expiry.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "tlsHosts",
+        "classifyExpiry",
+        "collectTlsExpiry",
+        "sortTlsRows",
+        "TlsStatus",
+        "TlsRow",
+        "CertReader"
+      ],
+      "imports": [],
+      "symbols": [
+        "hostOf(raw: unknown)",
+        "tlsHosts(services: Record<string, unknown> | undefined)",
+        "classifyExpiry(notAfter: string, nowMs: number, warnDays = 21, critDays = 7)",
+        "collectTlsExpiry(\n  hosts: Array<{ host: string; services: string[] }>, read: CertReader,\n  opts: { nowMs?: number; warnDays?: number; critDays?: number; concurrency?: number; port?: number } = {},\n)",
+        "sortTlsRows(rows: TlsRow[])"
       ]
     },
     {
@@ -13151,6 +13223,10 @@
         "../../shared/libs/endpoint-list.js",
         "../../shared/libs/ops.js",
         "../../shared/libs/poller.js",
+        "../../shared/libs/tick-phases.js",
+        "../../shared/libs/incidents.js",
+        "../../shared/libs/tls-expiry.js",
+        "../mailLive.js",
         "../../shared/libs/health-history.js",
         "../../shared/libs/service-events.js"
       ],
@@ -13796,6 +13872,9 @@
         "getDb",
         "recordHealthCheck",
         "getHealthHistory",
+        "getIncidents",
+        "getIncident",
+        "applyIncidentPlan",
         "recordServiceEvents",
         "getServiceEvents",
         "getLatestServiceEvents",
@@ -13819,17 +13898,15 @@
         "updateAlertRule",
         "deleteAlertRule",
         "getOpenAlertForRule",
-        "recordAlertFired",
-        "recordAlertResolved",
-        "ackAlert",
-        "getActiveAlerts"
+        "recordAlertFired"
       ],
       "imports": [
         "better-sqlite3",
         "fs",
         "path",
         "os",
-        "./service-events.js"
+        "./service-events.js",
+        "./incidents.js"
       ],
       "symbols": [
         "ensureDir(dir: string)",
@@ -13837,6 +13914,9 @@
         "initSchema(db: Database.Database)",
         "recordHealthCheck(record: HealthRecord)",
         "getHealthHistory(query: HealthHistoryQuery = {})",
+        "getIncidents(q: { status?: \"open\" | \"resolved\"; kind?: string; target?: string; since?: string; limit?: number } = {})",
+        "getIncident(id: number)",
+        "applyIncidentPlan(plan: Plan, nowIso: string)",
         "recordServiceEvents(events: ServiceEvent[])",
         "toServiceEvent(r: Record<string, unknown>)",
         "getServiceEvents(query: ServiceEventQuery = {})",
@@ -13868,9 +13948,7 @@
         "recordAlertResolved(id: number)",
         "ackAlert(id: number)",
         "getActiveAlerts()",
-        "getAlertHistory(limit = 100)",
-        "insertLogLines(lines: LogLine[])",
-        "searchLogLines(query: LogSearchQuery)"
+        "getAlertHistory(limit = 100)"
       ]
     },
     {
@@ -14329,6 +14407,28 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/incidents.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "reconcile",
+        "sortIncidents",
+        "durationS",
+        "Severity",
+        "Incident",
+        "Observation",
+        "Plan",
+        "SEVERITIES",
+        "incidentKey"
+      ],
+      "imports": [],
+      "symbols": [
+        "reconcile(open: Incident[], obs: Observation[], nowIso: string)",
+        "sortIncidents(rows: Incident[])",
+        "durationS(i: Incident, nowMs: number)"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/jev-flake.ts",
       "lang": "ts",
       "role": "module",
@@ -14535,8 +14635,10 @@
       "lang": "ts",
       "role": "module",
       "exports": [
+        "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
+        "vmObservations",
         "startPoller",
         "stopPoller",
         "TICK_INTERVAL_MS",
@@ -14551,9 +14653,12 @@
         "./db.js",
         "./notify.js",
         "./health-history.js",
+        "./tick-phases.js",
+        "./incidents.js",
         "./service-events.js"
       ],
       "symbols": [
+        "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
         "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
@@ -14564,6 +14669,8 @@
         "parseSize(s: string)",
         "compareOp(value: number, op: string, threshold: number)",
         "evaluateAlertRules()",
+        "vmObservations(snap: FleetHealthSnapshot)",
+        "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
         "stopPoller()"
@@ -14856,6 +14963,47 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/tick-phases.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "timePhase",
+        "phaseSummary",
+        "TickTiming",
+        "TickRing",
+        "PhaseStats"
+      ],
+      "imports": [],
+      "symbols": [
+        "pct(sorted: number[], p: number)",
+        "stats(valuesNewestFirst: number[])",
+        "phaseSummary(ticks: TickTiming[])",
+        "class TickRing"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/tls-expiry.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "tlsHosts",
+        "classifyExpiry",
+        "collectTlsExpiry",
+        "sortTlsRows",
+        "TlsStatus",
+        "TlsRow",
+        "CertReader"
+      ],
+      "imports": [],
+      "symbols": [
+        "hostOf(raw: unknown)",
+        "tlsHosts(services: Record<string, unknown> | undefined)",
+        "classifyExpiry(notAfter: string, nowMs: number, warnDays = 21, critDays = 7)",
+        "collectTlsExpiry(\n  hosts: Array<{ host: string; services: string[] }>, read: CertReader,\n  opts: { nowMs?: number; warnDays?: number; critDays?: number; concurrency?: number; port?: number } = {},\n)",
+        "sortTlsRows(rows: TlsRow[])"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/types.ts",
       "lang": "ts",
       "role": "module",
@@ -15140,6 +15288,24 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/test-incidents.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "incidentKey"
+      ],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:path",
+        "node:os",
+        "./code/shared/libs/incidents.ts"
+      ],
+      "symbols": [
+        "suite(m: typeof import(\"./code/shared/libs/incidents.ts\")"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/test-jev-alert-priority.ts",
       "lang": "ts",
       "role": "module",
@@ -15187,6 +15353,36 @@
         "./code/shared/libs/service-events.ts"
       ],
       "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-tick-phases.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:path",
+        "node:os"
+      ],
+      "symbols": [
+        "suite(m: typeof import(\"./code/shared/libs/tick-phases.ts\")"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-tls-expiry.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:path",
+        "node:os"
+      ],
+      "symbols": [
+        "suite(m: typeof import(\"./code/shared/libs/tls-expiry.ts\")"
+      ]
     },
     {
       "path": "infra-api_cloudy-drive-git-proxy-api/build.sh",
@@ -29947,6 +30143,9 @@
         "getDb",
         "recordHealthCheck",
         "getHealthHistory",
+        "getIncidents",
+        "getIncident",
+        "applyIncidentPlan",
         "recordServiceEvents",
         "getServiceEvents",
         "getLatestServiceEvents",
@@ -29970,17 +30169,15 @@
         "updateAlertRule",
         "deleteAlertRule",
         "getOpenAlertForRule",
-        "recordAlertFired",
-        "recordAlertResolved",
-        "ackAlert",
-        "getActiveAlerts"
+        "recordAlertFired"
       ],
       "imports": [
         "better-sqlite3",
         "fs",
         "path",
         "os",
-        "./service-events.js"
+        "./service-events.js",
+        "./incidents.js"
       ],
       "symbols": [
         "ensureDir(dir: string)",
@@ -29988,6 +30185,9 @@
         "initSchema(db: Database.Database)",
         "recordHealthCheck(record: HealthRecord)",
         "getHealthHistory(query: HealthHistoryQuery = {})",
+        "getIncidents(q: { status?: \"open\" | \"resolved\"; kind?: string; target?: string; since?: string; limit?: number } = {})",
+        "getIncident(id: number)",
+        "applyIncidentPlan(plan: Plan, nowIso: string)",
         "recordServiceEvents(events: ServiceEvent[])",
         "toServiceEvent(r: Record<string, unknown>)",
         "getServiceEvents(query: ServiceEventQuery = {})",
@@ -30019,9 +30219,7 @@
         "recordAlertResolved(id: number)",
         "ackAlert(id: number)",
         "getActiveAlerts()",
-        "getAlertHistory(limit = 100)",
-        "insertLogLines(lines: LogLine[])",
-        "searchLogLines(query: LogSearchQuery)"
+        "getAlertHistory(limit = 100)"
       ]
     },
     {
@@ -30480,6 +30678,28 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/incidents.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "reconcile",
+        "sortIncidents",
+        "durationS",
+        "Severity",
+        "Incident",
+        "Observation",
+        "Plan",
+        "SEVERITIES",
+        "incidentKey"
+      ],
+      "imports": [],
+      "symbols": [
+        "reconcile(open: Incident[], obs: Observation[], nowIso: string)",
+        "sortIncidents(rows: Incident[])",
+        "durationS(i: Incident, nowMs: number)"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/jev-flake.ts",
       "lang": "ts",
       "role": "module",
@@ -30686,8 +30906,10 @@
       "lang": "ts",
       "role": "module",
       "exports": [
+        "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
+        "vmObservations",
         "startPoller",
         "stopPoller",
         "TICK_INTERVAL_MS",
@@ -30702,9 +30924,12 @@
         "./db.js",
         "./notify.js",
         "./health-history.js",
+        "./tick-phases.js",
+        "./incidents.js",
         "./service-events.js"
       ],
       "symbols": [
+        "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
         "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
@@ -30715,6 +30940,8 @@
         "parseSize(s: string)",
         "compareOp(value: number, op: string, threshold: number)",
         "evaluateAlertRules()",
+        "vmObservations(snap: FleetHealthSnapshot)",
+        "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
         "stopPoller()"
@@ -31004,6 +31231,47 @@
         "runCrossVmSuite()",
         "runDeploySuite()",
         "runTestSuite(suite: SuiteName, target?: string)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/tick-phases.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "timePhase",
+        "phaseSummary",
+        "TickTiming",
+        "TickRing",
+        "PhaseStats"
+      ],
+      "imports": [],
+      "symbols": [
+        "pct(sorted: number[], p: number)",
+        "stats(valuesNewestFirst: number[])",
+        "phaseSummary(ticks: TickTiming[])",
+        "class TickRing"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/tls-expiry.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "tlsHosts",
+        "classifyExpiry",
+        "collectTlsExpiry",
+        "sortTlsRows",
+        "TlsStatus",
+        "TlsRow",
+        "CertReader"
+      ],
+      "imports": [],
+      "symbols": [
+        "hostOf(raw: unknown)",
+        "tlsHosts(services: Record<string, unknown> | undefined)",
+        "classifyExpiry(notAfter: string, nowMs: number, warnDays = 21, critDays = 7)",
+        "collectTlsExpiry(\n  hosts: Array<{ host: string; services: string[] }>, read: CertReader,\n  opts: { nowMs?: number; warnDays?: number; critDays?: number; concurrency?: number; port?: number } = {},\n)",
+        "sortTlsRows(rows: TlsRow[])"
       ]
     },
     {
@@ -31774,6 +32042,9 @@
         "getDb",
         "recordHealthCheck",
         "getHealthHistory",
+        "getIncidents",
+        "getIncident",
+        "applyIncidentPlan",
         "recordServiceEvents",
         "getServiceEvents",
         "getLatestServiceEvents",
@@ -31797,17 +32068,15 @@
         "updateAlertRule",
         "deleteAlertRule",
         "getOpenAlertForRule",
-        "recordAlertFired",
-        "recordAlertResolved",
-        "ackAlert",
-        "getActiveAlerts"
+        "recordAlertFired"
       ],
       "imports": [
         "better-sqlite3",
         "fs",
         "path",
         "os",
-        "./service-events.js"
+        "./service-events.js",
+        "./incidents.js"
       ],
       "symbols": [
         "ensureDir(dir: string)",
@@ -31815,6 +32084,9 @@
         "initSchema(db: Database.Database)",
         "recordHealthCheck(record: HealthRecord)",
         "getHealthHistory(query: HealthHistoryQuery = {})",
+        "getIncidents(q: { status?: \"open\" | \"resolved\"; kind?: string; target?: string; since?: string; limit?: number } = {})",
+        "getIncident(id: number)",
+        "applyIncidentPlan(plan: Plan, nowIso: string)",
         "recordServiceEvents(events: ServiceEvent[])",
         "toServiceEvent(r: Record<string, unknown>)",
         "getServiceEvents(query: ServiceEventQuery = {})",
@@ -31846,9 +32118,7 @@
         "recordAlertResolved(id: number)",
         "ackAlert(id: number)",
         "getActiveAlerts()",
-        "getAlertHistory(limit = 100)",
-        "insertLogLines(lines: LogLine[])",
-        "searchLogLines(query: LogSearchQuery)"
+        "getAlertHistory(limit = 100)"
       ]
     },
     {
@@ -32307,6 +32577,28 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/incidents.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "reconcile",
+        "sortIncidents",
+        "durationS",
+        "Severity",
+        "Incident",
+        "Observation",
+        "Plan",
+        "SEVERITIES",
+        "incidentKey"
+      ],
+      "imports": [],
+      "symbols": [
+        "reconcile(open: Incident[], obs: Observation[], nowIso: string)",
+        "sortIncidents(rows: Incident[])",
+        "durationS(i: Incident, nowMs: number)"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/jev-flake.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -32513,8 +32805,10 @@
       "lang": "ts",
       "role": "mcp-tool",
       "exports": [
+        "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
+        "vmObservations",
         "startPoller",
         "stopPoller",
         "TICK_INTERVAL_MS",
@@ -32529,9 +32823,12 @@
         "./db.js",
         "./notify.js",
         "./health-history.js",
+        "./tick-phases.js",
+        "./incidents.js",
         "./service-events.js"
       ],
       "symbols": [
+        "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
         "safeRecord(rec: Parameters<typeof recordHealthCheck>[0])",
@@ -32542,6 +32839,8 @@
         "parseSize(s: string)",
         "compareOp(value: number, op: string, threshold: number)",
         "evaluateAlertRules()",
+        "vmObservations(snap: FleetHealthSnapshot)",
+        "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
         "stopPoller()"
@@ -32831,6 +33130,47 @@
         "runCrossVmSuite()",
         "runDeploySuite()",
         "runTestSuite(suite: SuiteName, target?: string)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/tick-phases.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "timePhase",
+        "phaseSummary",
+        "TickTiming",
+        "TickRing",
+        "PhaseStats"
+      ],
+      "imports": [],
+      "symbols": [
+        "pct(sorted: number[], p: number)",
+        "stats(valuesNewestFirst: number[])",
+        "phaseSummary(ticks: TickTiming[])",
+        "class TickRing"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/tls-expiry.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "tlsHosts",
+        "classifyExpiry",
+        "collectTlsExpiry",
+        "sortTlsRows",
+        "TlsStatus",
+        "TlsRow",
+        "CertReader"
+      ],
+      "imports": [],
+      "symbols": [
+        "hostOf(raw: unknown)",
+        "tlsHosts(services: Record<string, unknown> | undefined)",
+        "classifyExpiry(notAfter: string, nowMs: number, warnDays = 21, critDays = 7)",
+        "collectTlsExpiry(\n  hosts: Array<{ host: string; services: string[] }>, read: CertReader,\n  opts: { nowMs?: number; warnDays?: number; critDays?: number; concurrency?: number; port?: number } = {},\n)",
+        "sortTlsRows(rows: TlsRow[])"
       ]
     },
     {
