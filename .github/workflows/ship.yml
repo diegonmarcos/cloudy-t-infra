@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : 1_cicd/src/cicd/ship.yml
+# ║   Source : ship.yml
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -496,6 +496,13 @@ jobs:
               fi
               exit 0
             fi
+          fi
+
+          # #2071: a moved service's VM comes from its pushed build.json deploy.host, not the
+          # build-gha.json this checkout carries (gen-configs has not refreshed it yet).
+          if [ -d a_solutions ] && [ -n "$CHANGED_DIRS" ]; then
+            bash 1_cicd/src/scripts/cloud-ship-detect-host-moves.sh "$GHA_CONFIG" a_solutions "$CHANGED_DIRS" > "$RUNNER_TEMP/gha-moved.json" \
+              && GHA_CONFIG="$RUNNER_TEMP/gha-moved.json"
           fi
 
           # ── Per-VM hosted-runner selection (native, no QEMU) ──
