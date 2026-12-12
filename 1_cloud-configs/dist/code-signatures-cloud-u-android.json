@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25920,
+    "files": 25946,
     "by_lang": {
-      "sh": 977,
+      "sh": 978,
       "js": 602,
-      "py": 315,
-      "kotlin": 14760,
+      "py": 318,
+      "kotlin": 14782,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -21,11 +21,11 @@
       "hook": 166,
       "file": 2279,
       "shell": 796,
-      "script": 388,
+      "script": 392,
       "python": 123,
       "module": 6488,
       "java": 662,
-      "kotlin": 14757,
+      "kotlin": 14779,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -450,12 +450,14 @@
       "role": "shell",
       "exports": [
         "repo_is_private()",
-        "verify_visibility()"
+        "verify_visibility()",
+        "apk_perms_check()"
       ],
       "imports": [],
       "symbols": [
         "repo_is_private()",
-        "verify_visibility()"
+        "verify_visibility()",
+        "apk_perms_check()"
       ]
     },
     {
@@ -2135,6 +2137,30 @@
         "class SectionTimeout",
         "class Node",
         "class Walk"
+      ]
+    },
+    {
+      "path": ".github/workflows/scripts/cloud-android-no-own-notify-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "strip_comments(src)",
+        "sources(root, base)",
+        "main_sources(root)",
+        "check(root)",
+        "self_test(root)",
+        "main(argv)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "strip_comments(src)",
+        "sources(root, base)",
+        "main_sources(root)",
+        "check(root)",
+        "self_test(root)",
+        "main(argv)"
       ]
     },
     {
@@ -5634,6 +5660,33 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/cloud-android-merged-manifest-check.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "opt(name, default=None)",
+        "load(rel)",
+        "apk_permissions(apk)",
+        "file_permissions(path)",
+        "main()"
+      ],
+      "imports": [
+        "glob",
+        "json",
+        "os",
+        "re",
+        "subprocess",
+        "sys"
+      ],
+      "symbols": [
+        "opt(name, default=None)",
+        "load(rel)",
+        "apk_permissions(apk)",
+        "file_permissions(path)",
+        "main()"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/cloud-android-mesh-membership-audit.py",
       "lang": "py",
       "role": "script",
@@ -5849,6 +5902,30 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/cloud-android-no-own-notify-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "strip_comments(src)",
+        "sources(root, base)",
+        "main_sources(root)",
+        "check(root)",
+        "self_test(root)",
+        "main(argv)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "strip_comments(src)",
+        "sources(root, base)",
+        "main_sources(root)",
+        "check(root)",
+        "self_test(root)",
+        "main(argv)"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/cloud-android-one-pdf-engine-guard.py",
       "lang": "py",
       "role": "script",
@@ -5952,6 +6029,9 @@
         "entry_of(perms)",
         "dataset_body(apps_by_pkg)",
         "fleet_body(rows)",
+        "reason_hit(reasons, name)",
+        "covered_by_catalogue(cat, name)",
+        "jumps(policy)",
         "main()"
       ],
       "imports": [
@@ -5983,6 +6063,9 @@
         "entry_of(perms)",
         "dataset_body(apps_by_pkg)",
         "fleet_body(rows)",
+        "reason_hit(reasons, name)",
+        "covered_by_catalogue(cat, name)",
+        "jumps(policy)",
         "main()"
       ]
     },
@@ -8651,6 +8734,20 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/test/merged-manifest-check.test.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "mk()",
+        "expect()"
+      ],
+      "imports": [],
+      "symbols": [
+        "mk()",
+        "expect()"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/test/mesh-source-guard.test.sh",
       "lang": "sh",
       "role": "script",
@@ -8842,7 +8939,8 @@
         "jset()",
         "regen()",
         "bt()",
-        "addfine()"
+        "addfine()",
+        "addperm()"
       ],
       "imports": [],
       "symbols": [
@@ -8851,7 +8949,8 @@
         "jset()",
         "regen()",
         "bt()",
-        "addfine()"
+        "addfine()",
+        "addperm()"
       ]
     },
     {
@@ -23912,6 +24011,7 @@
         "declared(ctx: android.content.Context, packagesOf: (String)",
         "declaredRaw(ctx: android.content.Context)",
         "fromStatus(d: Decl, pkg: String, st: com.diegonmarcos.superapp.devtools.BackgroundStatus.Card, idleText: (String)",
+        "staleHubCards(live: List<BackgroundSection.Live>, status: Map<String, com.diegonmarcos.superapp.devtools.BackgroundStatus.Card>)",
         "cards( decls: List<Decl>, live: List<BackgroundSection.Live>, media: Media?, listenerConnected: Boolean, idleText: (String)",
         "class NotifyBackground",
         "class Decl",
@@ -33611,6 +33711,7 @@
         "pi()",
         "shadeLive(s: BackgroundStatus.Card)",
         "parity(s: BackgroundStatus.Card, d: NotifyBackground.Decl)",
+        "inAppWithShade(d: NotifyBackground.Decl, shade: BackgroundStatus.Card, st: BackgroundStatus.Card?)",
         "class NotifyBackground2101Test"
       ]
     },
@@ -39129,6 +39230,45 @@
         "settle()",
         "pills()",
         "class ChromeRoomRelease2099Test"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/ui/HeldDragReversal2099Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "HeldDragReversal2099Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.os.SystemClock",
+        "android.view.MotionEvent",
+        "android.widget.FrameLayout",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.lazy.LazyListState",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.launcher.Sections",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode",
+        "org.robolectric.shadows.ShadowLooper",
+        "java.io.File",
+        "java.util.concurrent.TimeUnit"
+      ],
+      "symbols": [
+        "touch(action: Int, y: Float, gapMs: Long = 16)",
+        "drag(from: Float, to: Float)",
+        "settle()",
+        "scrollY()",
+        "position()",
+        "dropSink()",
+        "class HeldDragReversal2099Test"
       ]
     },
     {
@@ -45342,6 +45482,7 @@
         "onCreate()",
         "call(method: String, arg: String?, extras: Bundle?)",
         "caller(ctx: Context)",
+        "declares(ctx: Context, who: String, grant: String)",
         "secretFor(ctx: Context, caller: String, path: String?)",
         "error(why: String)",
         "query(uri: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?)",
@@ -51713,11 +51854,9 @@
         "androidx.work.WorkManager",
         "androidx.work.WorkerParameters",
         "com.diegonmarcos.superapp.core.FleetAlerts",
-        "com.diegonmarcos.superapp.core.DataSyncBudget",
         "com.diegonmarcos.superapp.core.StoreNotifyGate",
-        "com.diegonmarcos.superapp.updater.holdDataSync",
+        "com.diegonmarcos.superapp.updater.holdHost",
         "com.diegonmarcos.superapp.updater.stopCooperatively",
-        "androidx.work.ForegroundInfo",
         "com.diegonmarcos.superapp.updater.Advisory",
         "com.diegonmarcos.superapp.updater.BatchForeground",
         "com.diegonmarcos.superapp.updater.AutoUpdatePrefs",
@@ -51731,7 +51870,6 @@
         "java.util.concurrent.TimeUnit"
       ],
       "symbols": [
-        "getForegroundInfo()",
         "doWork()",
         "work()",
         "constraints(context: Context)",
@@ -58386,6 +58524,7 @@
         "bottomNavInsets",
         "BottomNavIsland",
         "BottomNavCollapse",
+        "ChromeTouchWatch",
         "ChromeScrollState",
         "chromeScrollOnDelta",
         "chromeScrollOnRelease",
@@ -58459,6 +58598,9 @@
         "restore()",
         "onPreScroll(available: Offset, source: NestedScrollSource)",
         "onPreFling(available: Velocity)",
+        "onDown(x: Float, y: Float)",
+        "onMove(x: Float, y: Float, slop: Float)",
+        "onUp()",
         "chromeScrollOnDelta(state: ChromeScrollState, delta: Float, dragging: Boolean)",
         "chromeScrollOnRelease(state: ChromeScrollState)",
         "rememberBottomNavCollapse()",
@@ -58466,6 +58608,7 @@
         "class BottomNavEntry",
         "class IslandPlan",
         "class BottomNavCollapse",
+        "class ChromeTouchWatch",
         "class ChromeScrollState"
       ]
     },
@@ -59127,6 +59270,9 @@
       "symbols": [
         "collapseOnScrollIn(content: ViewGroup)",
         "onPreScroll( available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource, )",
+        "onPreFling(available: androidx.compose.ui.unit.Velocity)",
+        "onWindowTouch(ev: android.view.MotionEvent)",
+        "hideStep(step: ()",
         "onContentScrolled()",
         "hookScrollables(root: View)",
         "attachCollapse()",
@@ -59720,6 +59866,40 @@
         "flags(v: View)",
         "class ChromeAppBar2099Test",
         "class BarParams"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/test/kotlin/com/diegonmarcos/superapp/bottomnav/ChromeGestureLatch2099Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ChromeGestureLatch2099Test"
+      ],
+      "imports": [
+        "android.os.SystemClock",
+        "android.view.MotionEvent",
+        "android.widget.FrameLayout",
+        "android.widget.ScrollView",
+        "android.view.View",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.input.nestedscroll.NestedScrollSource",
+        "androidx.compose.ui.unit.Velocity",
+        "kotlinx.coroutines.runBlocking",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "machine()",
+        "ev(action: Int, y: Float, down: Long)",
+        "island()",
+        "slop(v: View)",
+        "class ChromeGestureLatch2099Test"
       ]
     },
     {
@@ -78679,6 +78859,50 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/fleet-notify/src/main/java/com/diegonmarcos/superapp/core/FleetHost.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetHost"
+      ],
+      "imports": [
+        "android.app.Service",
+        "android.content.BroadcastReceiver",
+        "android.content.ComponentName",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.content.ServiceConnection",
+        "android.os.Binder",
+        "android.os.IBinder",
+        "android.util.Log"
+      ],
+      "symbols": [
+        "hubInstalled(ctx: Context)",
+        "isHosted(key: String)",
+        "request(ctx: Context, key: String)",
+        "release(ctx: Context, key: String)",
+        "send(ctx: Context, action: String, key: String)",
+        "bindIntent(pkg: String, key: String)",
+        "onBind(intent: Intent?)",
+        "onUnbind(intent: Intent?)",
+        "id(pkg: String, key: String)",
+        "hosting()",
+        "host(ctx: Context, pkg: String, key: String)",
+        "onServiceConnected(name: ComponentName?, service: IBinder?)",
+        "onServiceDisconnected(name: ComponentName?)",
+        "onBindingDied(name: ComponentName?)",
+        "onNullBinding(name: ComponentName?)",
+        "release(ctx: Context, pkg: String, key: String)",
+        "restore(ctx: Context)",
+        "persist(app: Context, change: (Set<String>)",
+        "onReceive(context: Context, intent: Intent)",
+        "class FleetHost",
+        "class HostService",
+        "class Hub",
+        "class Receiver"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/fleet-notify/src/main/java/com/diegonmarcos/superapp/core/FleetNotify.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -78698,7 +78922,9 @@
       ],
       "symbols": [
         "keepAliveChannel(ctx: Context)",
-        "hiddenChannel(ctx: Context)",
+        "keepAliveCard( ctx: Context, title: String, lines: List<String>, stop: PendingIntent, contentIntent: PendingIntent? = null, extraActions: List<Action> = emptyList()",
+        "publishCard(ctx: Context, id: Int, card: BackgroundApps.Card)",
+        "retireOwnNotifications(ctx: Context, versionCode: Long, channels: List<String>)",
         "dataWidgetChannel(ctx: Context)",
         "keepAliveNotification( ctx: Context, smallIcon: Int, title: String, lines: List<String>, stop: PendingIntent, contentIntent: PendingIntent? = null, extraActions: List<Action> = emptyList()",
         "backgroundSummary(ctx: Context, smallIcon: Int, appName: String, lines: List<String> = emptyList()",
@@ -78798,6 +79024,44 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/fleet-notify/src/test/java/com/diegonmarcos/superapp/core/FleetHostTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetHostTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.ComponentName",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.content.pm.ApplicationInfo",
+        "android.content.pm.PackageInfo",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.Robolectric",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "reset()",
+        "installHub()",
+        "withoutTheSuperAppTheRequestFailsAndSendsNothing_theFallback()",
+        "withTheSuperAppTheRequestIsAnExplicitGuardedBroadcast()",
+        "theBindFlagsKeepTheHostedProcessAtTheHubsLevel()",
+        "theHubBindsPersistsReleasesAndRestores()",
+        "theHubsReceiverHostsAndReleases()",
+        "theHostedAppHearsTheBindingComeAndGo()",
+        "class FleetHostTest"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/fleet-notify/src/test/java/com/diegonmarcos/superapp/core/FleetNotifyTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -78845,7 +79109,11 @@
         "backgroundCardJoinsTheSharedGroupOnlyWhenAsked()",
         "backgroundSummaryIsTheGroupsOngoingSummary()",
         "backgroundSummaryIsPostedAndRemoved()",
-        "hiddenKeepAliveIsOnABlockedChannelAndKeepsItsStopAndLines()",
+        "keepAliveCardIsTheSameCardTheKeepAliveNotificationCarried()",
+        "publishCardPostsNothingOfItsOwn()",
+        "retireOwnNotificationsCancelsAndDeletesOncePerVersion()",
+        "noBlockedChannelIsLeft()",
+        "hiddenChannel(\")",
         "class FleetNotifyTest",
         "class KeepAliveSvc",
         "class WidgetSvc"
@@ -114671,6 +114939,7 @@
         "org.bouncycastle.asn1.x509.AlgorithmIdentifier",
         "org.bouncycastle.cert.X509CertificateHolder",
         "org.bouncycastle.cert.jcajce.JcaCertStore",
+        "org.bouncycastle.cert.jcajce.JcaX509CertificateConverter",
         "org.bouncycastle.cms.CMSProcessableByteArray",
         "org.bouncycastle.cms.CMSSignedData",
         "org.bouncycastle.cms.CMSSignedDataGenerator",
@@ -115528,6 +115797,7 @@
       "role": "kotlin",
       "exports": [
         "HelperNeed",
+        "GrantDecl",
         "AppPermsDecl",
         "HelperRow",
         "AppPerms",
@@ -115545,6 +115815,7 @@
         "parse(json: String)",
         "strings(a: org.json.JSONArray?)",
         "decl(ctx: Context)",
+        "declFor(ctx: Context, pkg: String)",
         "own(ctx: Context, activity: android.app.Activity? = null)",
         "helpers(ctx: Context)",
         "missingOwn(ctx: Context)",
@@ -115554,6 +115825,7 @@
         "uri(pkg: String)",
         "read(ctx: Context, pkg: String)",
         "class HelperNeed",
+        "class GrantDecl",
         "class AppPermsDecl",
         "class HelperRow",
         "class AppPerms",
@@ -115715,6 +115987,30 @@
         "class LocationUse",
         "class Trigger",
         "class Entry"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/perms/src/main/java/com/diegonmarcos/superapp/perms/ManifestPerms.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ManifestPerms"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.content.pm.PackageInfo",
+        "android.content.pm.PackageManager",
+        "android.content.pm.PermissionInfo",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "level(protection: Int)",
+        "item(name: String, title: String, reason: String, protection: Int, granted: Boolean, asked: Boolean = false)",
+        "reasons(ctx: Context)",
+        "titleOf(name: String)",
+        "items(ctx: Context)",
+        "missingRuntime(ctx: Context)",
+        "class ManifestPerms"
       ]
     },
     {
@@ -116191,6 +116487,7 @@
         "after(result: Map<String, Boolean>, rationale: (String)",
         "markLaunch()",
         "handleResult(ctx: Context, result: Map<String, Boolean>, activity: Activity? = findActivity(ctx)",
+        "rationale(ctx: Context, perm: String)",
         "findActivity(ctx: Context)",
         "class PermsRequest",
         "class Route",
@@ -116495,6 +116792,31 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/perms/src/main/java/com/diegonmarcos/superapp/perms/VaultGrants.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VaultGrants"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.net.Uri",
+        "android.os.Bundle"
+      ],
+      "symbols": [
+        "rowId(grant: String)",
+        "call(ctx: Context, method: String, grant: String)",
+        "state(ctx: Context, grant: String)",
+        "request(ctx: Context, grant: String)",
+        "item(g: GrantDecl, state: State, highlight: Boolean = false)",
+        "items(ctx: Context, highlight: Set<String> = emptySet()",
+        "missing(ctx: Context)",
+        "requestMissing(ctx: Context)",
+        "class VaultGrants",
+        "class State"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/perms/src/main/java/com/diegonmarcos/superapp/shellclient/AdbWatch.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -116593,6 +116915,31 @@
       ],
       "symbols": [
         "class FleetPermsDatasetTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/perms/src/test/java/com/diegonmarcos/superapp/perms/ManifestPermsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ManifestPermsTest"
+      ],
+      "imports": [
+        "android.content.pm.PermissionInfo",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "normalIsGrantedAtInstallWithNoAction()",
+        "dangerousMissingHasAGrantAction()",
+        "dangerousGrantedHasNoAction()",
+        "signatureShowsItsLevelAndWhyItIsNotHeld()",
+        "undefinedHereIsNotApplicableWithItsReason()",
+        "levelWords()",
+        "class ManifestPermsTest"
       ]
     },
     {
@@ -116821,6 +117168,27 @@
       ],
       "symbols": [
         "class PermsWifiScanTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/perms/src/test/java/com/diegonmarcos/superapp/perms/VaultGrantsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VaultGrantsTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "heldIsGrantedWithNoAction()",
+        "notHeldIsMissingWithAGrantAction()",
+        "unavailableSaysWhy()",
+        "datasetEntryCarriesTheGrants()",
+        "class VaultGrantsTest"
       ]
     },
     {
@@ -128376,15 +128744,12 @@
         "android.content.Context",
         "android.util.Log",
         "androidx.work.CoroutineWorker",
-        "androidx.work.ForegroundInfo",
         "androidx.work.WorkerParameters",
-        "com.diegonmarcos.superapp.core.DataSyncBudget",
         "kotlinx.coroutines.Dispatchers",
         "kotlinx.coroutines.withContext",
         "java.io.File"
       ],
       "symbols": [
-        "getForegroundInfo()",
         "doWork()",
         "work()",
         "fetchSidecar(url: String)",
@@ -128457,22 +128822,15 @@
         "BatchForegroundService"
       ],
       "imports": [
-        "android.app.Notification",
-        "android.app.NotificationManager",
         "android.app.PendingIntent",
         "android.app.Service",
         "android.content.Context",
         "android.content.Intent",
-        "android.content.pm.ServiceInfo",
-        "android.os.Build",
         "android.os.IBinder",
         "android.util.Log",
-        "androidx.core.app.ServiceCompat",
-        "androidx.core.content.ContextCompat",
-        "androidx.work.ForegroundInfo",
-        "com.diegonmarcos.superapp.core.DataSyncBudget",
         "com.diegonmarcos.superapp.core.BackgroundApps",
         "com.diegonmarcos.superapp.core.BackgroundCards",
+        "com.diegonmarcos.superapp.core.FleetHost",
         "com.diegonmarcos.superapp.core.FleetNotify",
         "com.diegonmarcos.superapp.core.StoreNotifyGate",
         "java.util.concurrent.atomic.AtomicInteger"
@@ -128483,15 +128841,10 @@
         "begin(ctx: Context)",
         "end(ctx: Context)",
         "hold(ctx: Context, on: Boolean = true, body: ()",
-        "nm(ctx: Context)",
-        "notification(ctx: Context)",
+        "card(ctx: Context)",
         "publishIdle(ctx: Context)",
-        "postSummary(ctx: Context)",
-        "foregroundInfo(ctx: Context)",
         "onBind(intent: Intent?)",
         "onStartCommand(intent: Intent?, flags: Int, startId: Int)",
-        "onTimeout(startId: Int, fgsType: Int)",
-        "onDestroy()",
         "class BatchForeground",
         "class BatchForegroundService"
       ]
@@ -128645,6 +128998,7 @@
         "parse(fleetB64: String)",
         "remoteLayer(app: App, client: GhcrClient, token: String)",
         "status(ctx: Context, app: App)",
+        "releaseThenRegistry(release: ReleaseAsset?, registryCode: Int)",
         "registryFailure(code: Int)",
         "releaseSize(app: App)",
         "releaseAsset(app: App)",
@@ -128680,8 +129034,7 @@
         "signingCertSha256(pi: android.content.pm.PackageInfo)",
         "installerPackage(ctx: Context, pkg: String)",
         "installedId(ctx: Context, app: App)",
-        "pkgInstalled(ctx: Context, pkg: String)",
-        "installedInfo(ctx: Context, app: App)"
+        "pkgInstalled(ctx: Context, pkg: String)"
       ]
     },
     {
@@ -129506,17 +129859,14 @@
         "com.diegonmarcos.superapp.updater.source.UpdateChecker",
         "com.diegonmarcos.superapp.updater.source.DownloadMeter",
         "android.content.Context",
-        "com.diegonmarcos.superapp.core.DataSyncBudget",
         "com.diegonmarcos.superapp.core.StoreNotifyGate",
         "android.util.Log",
         "androidx.work.CoroutineWorker",
-        "androidx.work.ForegroundInfo",
         "androidx.work.WorkerParameters",
         "kotlinx.coroutines.Dispatchers",
         "kotlinx.coroutines.withContext"
       ],
       "symbols": [
-        "getForegroundInfo()",
         "doWork()",
         "work()",
         "updateFleet()",
@@ -129547,13 +129897,10 @@
       "role": "kotlin",
       "exports": [
         "stopCooperatively",
-        "holdDataSync"
+        "holdHost"
       ],
       "imports": [
-        "android.content.Context",
         "androidx.work.CoroutineWorker",
-        "androidx.work.ForegroundInfo",
-        "com.diegonmarcos.superapp.core.DataSyncBudget",
         "kotlinx.coroutines.CoroutineScope",
         "kotlinx.coroutines.awaitCancellation",
         "kotlinx.coroutines.coroutineScope",
@@ -129561,7 +129908,7 @@
       ],
       "symbols": [
         "stopCooperatively(body: suspend CoroutineScope.()",
-        "holdDataSync(userInitiated: Boolean, info: (Context)"
+        "holdHost(userInitiated: Boolean)"
       ]
     },
     {
@@ -129622,6 +129969,25 @@
         "entries()",
         "plan(bound: Long = Long.MAX_VALUE, landed: Set<String> = emptySet()",
         "class ApkCachePurgeTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/updater/src/test/java/com/diegonmarcos/superapp/updater/FleetReleaseFirstTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetReleaseFirstTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "asset(status: Int, bytes: Long = 10L)",
+        "releaseStatus(\")",
+        "class FleetReleaseFirstTest"
       ]
     },
     {
@@ -144633,7 +144999,9 @@
         "stopSelfNow()",
         "startServers()",
         "onBind(intent: Intent?)",
-        "class KeepAliveService"
+        "statusCard(pkg: String, now: Long)",
+        "class KeepAliveService",
+        "class exists"
       ]
     },
     {
@@ -238752,12 +239120,27 @@
       ],
       "symbols": [
         "onCreate(savedInstanceState: Bundle?)",
-        "intent(context: Context, page: String? = null)",
+        "intent(context: Context, page: String? = null, highlight: Collection<String> = emptyList()",
         "parse(baked: String)",
-        "DialerConfigsScreen(dark: Boolean, start: String?, onBack: ()",
-        "PermsPage(c: com.diegonmarcos.superapp.themebg.ThemeColors)",
+        "DialerConfigsScreen(dark: Boolean, start: String?, highlight: Set<String>, onBack: ()",
+        "PermsPage(c: com.diegonmarcos.superapp.themebg.ThemeColors, highlight: Set<String>)",
         "class DialerConfigsActivity",
         "class DialerConfigsPages"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/configs/DialerPermsLink.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DialerPermsLink"
+      ],
+      "imports": [
+        "android.content.Context"
+      ],
+      "symbols": [
+        "open(ctx: Context, ids: Collection<String> = emptyList()",
+        "class DialerPermsLink"
       ]
     },
     {
@@ -240400,12 +240783,9 @@
         "androidx.compose.foundation.shape.CircleShape",
         "androidx.compose.material.icons.Icons",
         "androidx.compose.material.icons.automirrored.filled.Backspace",
-        "androidx.compose.material.icons.filled.Call",
-        "androidx.compose.material.icons.filled.Chat",
-        "androidx.compose.material.icons.filled.Sms",
+        "androidx.compose.material.icons.filled.Dialpad",
         "androidx.compose.material3.Icon",
         "androidx.compose.material3.Text",
-        "androidx.compose.material3.TextButton",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
@@ -240420,7 +240800,10 @@
         "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.semantics.Role",
-        "androidx.compose.ui.semantics.contentDescription"
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.style.TextAlign",
+        "androidx.compose.ui.text.style.TextOverflow"
       ],
       "symbols": [
         "KeypadPage(c: ThemeColors, onCall: (String)",
@@ -240541,6 +240924,7 @@
       "exports": [
         "WhatsAppBlockSpec",
         "rememberWhatsAppIso",
+        "WaCountryChip",
         "WhatsAppBlock"
       ],
       "imports": [
@@ -240552,10 +240936,30 @@
         "android.graphics.drawable.Icon",
         "android.net.Uri",
         "android.widget.Toast",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+        "androidx.compose.foundation.layout.FlowRow",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.filled.BookmarkAdd",
+        "androidx.compose.material.icons.filled.Call",
+        "androidx.compose.material.icons.filled.Chat",
+        "androidx.compose.material.icons.filled.Clear",
+        "androidx.compose.material.icons.filled.ContentCopy",
+        "androidx.compose.material.icons.filled.ContentPaste",
+        "androidx.compose.material.icons.filled.Link",
+        "androidx.compose.material.icons.filled.Share",
+        "androidx.compose.material.icons.filled.Shortcut",
+        "androidx.compose.material.icons.filled.Sms",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.unit.dp",
+        "org.fossify.phone.ui.DialerRoundButton",
         "androidx.compose.foundation.text.KeyboardOptions",
         "androidx.compose.material3.DropdownMenu",
         "androidx.compose.material3.DropdownMenuItem",
@@ -240563,27 +240967,7 @@
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.MutableState",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.saveable.rememberSaveable",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.TextStyle",
-        "androidx.compose.ui.text.input.KeyboardType",
-        "com.diegonmarcos.superapp.crash.SafeEncryptedPrefs",
-        "com.diegonmarcos.superapp.themebg.ThemeColors",
-        "com.diegonmarcos.superapp.uikit.KitStoreCaption",
-        "com.diegonmarcos.superapp.uikit.KitStoreQuick",
-        "com.diegonmarcos.superapp.uikit.KitStoreRow",
-        "kotlinx.coroutines.Dispatchers",
-        "kotlinx.coroutines.withContext",
-        "org.fossify.phone.sim.ActionRow",
-        "org.fossify.phone.sim.ConsoleCard"
+        "androidx.compose.runtime.MutableState"
       ],
       "symbols": [
         "installed(ctx: Context)",
@@ -240594,7 +240978,8 @@
         "clip(ctx: Context)",
         "sms(ctx: Context, number: String)",
         "rememberWhatsAppIso()",
-        "WhatsAppBlock(c: ThemeColors, number: String, onNumber: (String)",
+        "WaCountryChip(iso: MutableState<String>, c: ThemeColors, modifier: Modifier = Modifier)",
+        "WhatsAppBlock( c: ThemeColors, number: String, onNumber: (String)",
         "persist(l: List<String>)",
         "need(block: (String)",
         "class WhatsAppBlockSpec",
@@ -240614,6 +240999,8 @@
         "java.net.URLEncoder"
       ],
       "symbols": [
+        "flag(iso: String?)",
+        "pickIso(simIsos: List<String?>, networkIso: String?, locale: String?)",
         "digits(s: String?)",
         "prefixFor(iso: String?)",
         "international(prefix: String?, number: String?)",
@@ -240630,6 +241017,132 @@
         "class Browser",
         "class Direct",
         "class Chooser"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/perms/DialerAsk.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DialerAsk"
+      ],
+      "imports": [
+        "android.app.AppOpsManager",
+        "android.app.role.RoleManager",
+        "android.app.Activity",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.content.pm.PackageManager",
+        "android.os.Build",
+        "android.provider.Settings",
+        "org.fossify.phone.sim.SimGrant"
+      ],
+      "symbols": [
+        "prefs(ctx: Context)",
+        "asked(ctx: Context)",
+        "markAsked(ctx: Context, ids: Collection<String>)",
+        "granted(ctx: Context, p: String)",
+        "held(ctx: Context, s: AskStep, vault: ()",
+        "shouldShow(ctx: Context)",
+        "maybeShow(activity: Activity)",
+        "vaultHeld(ctx: Context)",
+        "class DialerAsk"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/perms/DialerAskActivity.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DialerAskActivity"
+      ],
+      "imports": [
+        "android.app.Activity",
+        "android.app.role.RoleManager",
+        "android.content.res.Configuration",
+        "android.os.Build",
+        "android.os.Bundle",
+        "androidx.activity.ComponentActivity",
+        "androidx.activity.compose.rememberLauncherForActivityResult",
+        "androidx.activity.compose.setContent",
+        "androidx.activity.result.contract.ActivityResultContracts",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.navigationBarsPadding",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.statusBarsPadding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.DisposableEffect",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Brush",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "androidx.lifecycle.Lifecycle",
+        "androidx.lifecycle.LifecycleEventObserver",
+        "com.diegonmarcos.superapp.perms.Perms",
+        "com.diegonmarcos.superapp.perms.PermsPages"
+      ],
+      "symbols": [
+        "onCreate(savedInstanceState: Bundle?)",
+        "DialerAskScreen(dark: Boolean, onDone: ()",
+        "next()",
+        "class DialerAskActivity"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/perms/DialerAskPlan.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AskKind",
+        "AskStep",
+        "DialerAskPlan"
+      ],
+      "imports": [],
+      "symbols": [
+        "applicable(step: AskStep, sdk: Int)",
+        "covered()",
+        "pending(held: (AskStep)",
+        "missing(held: (AskStep)",
+        "permanentlyDenied(asked: Boolean, missing: List<String>, rationale: (String)",
+        "class AskKind",
+        "class AskStep",
+        "class DialerAskPlan"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/perms/DialerPermsRows.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DialerPermsRows"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.perms.PermAction",
+        "com.diegonmarcos.superapp.perms.PermItem",
+        "com.diegonmarcos.superapp.perms.PermItemKind",
+        "com.diegonmarcos.superapp.perms.PermState",
+        "org.fossify.phone.sim.SimGrant"
+      ],
+      "symbols": [
+        "simSecrets(held: Boolean?)",
+        "class DialerPermsRows"
       ]
     },
     {
@@ -240790,7 +241303,6 @@
         "SimConsolePage"
       ],
       "imports": [
-        "android.content.Intent",
         "android.widget.Toast",
         "androidx.compose.foundation.horizontalScroll",
         "androidx.compose.foundation.layout.Arrangement",
@@ -240819,22 +241331,23 @@
         "androidx.compose.ui.unit.Dp",
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.viewinterop.AndroidView",
-        "com.diegonmarcos.superapp.bottomnav.AccountLaunch",
         "com.diegonmarcos.superapp.bottomnav.PageTabsView",
-        "com.diegonmarcos.superapp.perms.PermsActivity",
+        "com.diegonmarcos.superapp.perms.PermsPages",
+        "com.diegonmarcos.superapp.perms.rememberRawPermAsk",
         "com.diegonmarcos.superapp.themebg.ThemeColors",
         "com.diegonmarcos.superapp.uikit.KitStoreCaption",
         "com.diegonmarcos.superapp.uikit.KitStoreQuick",
         "com.diegonmarcos.superapp.uikit.KitStoreRow",
         "kotlinx.coroutines.Dispatchers",
         "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.launch",
         "kotlinx.coroutines.withContext",
         "org.fossify.phone.helpers.rememberFleetDataset"
       ],
       "symbols": [
-        "grantIntent(pkg: String, grant: String)",
         "rememberSimLive(subId: Int?)",
         "PermissionCard(perms: SimPerms, c: ThemeColors)",
+        "page(vararg ids: String)",
         "SimTabStrip(cards: List<SimCard>, selectedKey: String?, c: ThemeColors)",
         "SimsConsole(data: List<SimUsageBlock>, store: SimManualStore?, schema: SimSchema?, c: ThemeColors)",
         "SimCardColumn(b: SimUsageBlock, store: SimManualStore?, schema: SimSchema?, c: ThemeColors, modifier: Modifier = Modifier)",
@@ -240874,7 +241387,6 @@
         "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.text.TextStyle",
-        "androidx.compose.ui.text.font.FontFamily",
         "androidx.compose.ui.text.font.FontStyle",
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.text.input.KeyboardType",
@@ -241064,6 +241576,22 @@
       ]
     },
     {
+      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sim/SimNumbers.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SimNumbers",
+        "SimPermsLink"
+      ],
+      "imports": [],
+      "symbols": [
+        "resolve( sdk: Int, hasNumbers: Boolean, hasState: Boolean, viaManager: ()",
+        "target(value: String)",
+        "class SimNumbers",
+        "class SimPermsLink"
+      ]
+    },
+    {
       "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sim/SimPages.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -241104,7 +241632,6 @@
         "com.diegonmarcos.superapp.fleetconfigs.ConfigsRow",
         "com.diegonmarcos.superapp.fleetconfigs.ConfigsSubheading",
         "com.diegonmarcos.superapp.fleetconfigs.ConfigsTable",
-        "com.diegonmarcos.superapp.perms.PermsActivity",
         "com.diegonmarcos.superapp.themebg.ThemeColors",
         "kotlinx.coroutines.Dispatchers",
         "kotlinx.coroutines.delay",
@@ -241164,24 +241691,38 @@
         "SimQrCards"
       ],
       "imports": [
+        "android.Manifest",
         "android.content.Intent",
         "android.net.Uri",
         "androidx.compose.foundation.Image",
         "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
         "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+        "androidx.compose.foundation.layout.FlowRow",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.aspectRatio",
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.foundation.text.KeyboardOptions",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.filled.Chat",
+        "androidx.compose.material.icons.filled.ContentCopy",
+        "androidx.compose.material.icons.filled.Link",
+        "androidx.compose.material.icons.filled.QrCode",
+        "androidx.compose.material.icons.filled.Save",
+        "androidx.compose.material.icons.filled.Share",
+        "androidx.compose.material3.Icon",
         "androidx.compose.material3.OutlinedTextField",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.saveable.rememberSaveable",
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
@@ -241189,19 +241730,12 @@
         "androidx.compose.ui.graphics.asImageBitmap",
         "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.TextStyle",
-        "androidx.compose.ui.text.input.KeyboardType",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.superapp.themebg.ThemeColors",
-        "com.diegonmarcos.superapp.uikit.KitStoreCaption",
-        "com.diegonmarcos.superapp.uikit.KitStoreQuick",
-        "com.diegonmarcos.superapp.uikit.KitStoreRow",
-        "org.fossify.phone.nav.WhatsAppLink",
-        "kotlinx.coroutines.Dispatchers",
-        "kotlinx.coroutines.withContext"
+        "androidx.compose.ui.text.TextStyle"
       ],
       "symbols": [
         "whatsAppLink(c: SimCard, m: SimManual)",
+        "displayName(c: SimCard, m: SimManual)",
+        "QrSlot(bmp: android.graphics.Bitmap?, desc: String, tag: String, c: ThemeColors, modifier: Modifier)",
         "SimQrCard(card: SimCard, manual: SimManual, c: ThemeColors, onNumber: (String)",
         "SimQrCards(c: ThemeColors, modifier: Modifier = Modifier)",
         "class SimQrSpec"
@@ -241288,7 +241822,8 @@
       "role": "kotlin",
       "exports": [
         "SimSecretVault",
-        "AccountSimSecretVault"
+        "AccountSimSecretVault",
+        "SimGrant"
       ],
       "imports": [
         "android.content.Context",
@@ -241299,8 +241834,12 @@
         "get(key: String, field: String)",
         "put(key: String, field: String, value: String)",
         "call(method: String, arg: String, extras: Bundle?)",
+        "call(ctx: Context, method: String)",
+        "held(ctx: Context)",
+        "request(ctx: Context)",
         "class SimSecretVault",
-        "class AccountSimSecretVault"
+        "class AccountSimSecretVault",
+        "class SimGrant"
       ]
     },
     {
@@ -242149,6 +242688,45 @@
       ]
     },
     {
+      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/ui/DialerRoundButton.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DialerRoundButtonSpec",
+        "DialerRoundButton"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.alpha",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.vector.ImageVector",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.style.TextAlign",
+        "androidx.compose.ui.unit.Dp",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.themebg.ThemeColors",
+        "com.diegonmarcos.superapp.uikit.KitStoreCaption"
+      ],
+      "symbols": [
+        "DialerRoundButton( icon: ImageVector, label: String, c: ThemeColors, onClick: ()",
+        "class DialerRoundButtonSpec"
+      ]
+    },
+    {
       "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/updater/AbiUpdateTag.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -242552,6 +243130,26 @@
       ]
     },
     {
+      "path": "ac_cloud-dialer/app/src/test/kotlin/org/fossify/phone/nav/WhatsAppCountryTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WhatsAppCountryTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotEquals",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "aSriLankaSimWinsOverTheLocale()",
+        "orderIsSimThenNetworkThenLocale()",
+        "unknownEverywhereIsTheDeclaredFallbackNotGb()",
+        "flagIsTheRegionalIndicatorPair()",
+        "class WhatsAppCountryTest"
+      ]
+    },
+    {
       "path": "ac_cloud-dialer/app/src/test/kotlin/org/fossify/phone/nav/WhatsAppLinkTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -242574,6 +243172,57 @@
         "openPlanIsAChooserOnlyWhenBothAppsAreInstalled()",
         "savedNumbersDedupeNewestFirstAndRemove()",
         "class WhatsAppLinkTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/test/kotlin/org/fossify/phone/perms/DialerAskPlanTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DialerAskPlanTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "everyRuntimeOrSpecialManifestPermissionHasARequestPath()",
+        "theDefaultDialerRoleAndTheVaultGrantAreSteps()",
+        "theSequenceStartsWithThePhoneGrantsAndEndsWithTheVault()",
+        "anUpdateThatAddsAStepAsksOnlyForIt()",
+        "notificationsAreOnlyAskedFromApi33()",
+        "permanentDenialOffersAppSettings()",
+        "class DialerAskPlanTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/test/kotlin/org/fossify/phone/perms/SimPermsParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SimPermsParityTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.perms.PermAction",
+        "com.diegonmarcos.superapp.perms.PermState",
+        "org.fossify.phone.sim.SimConsolePage",
+        "org.fossify.phone.sim.SimGrant",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "everyPermissionTheSimsPageAsksForIsDeclaredOnThePermsPage()",
+        "theVaultGrantIsDeclaredAndHasARow()",
+        "theFleetCatalogueCarriesTheGrant()",
+        "theSimsPageNeverStartsCloudAccountForAPermission()",
+        "class SimPermsParityTest"
       ]
     },
     {
@@ -242698,6 +243347,30 @@
         "class FakePrefs",
         "class FakeVault",
         "class FakeSubSource"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/test/kotlin/org/fossify/phone/sim/SimNumbersTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SimNumbersTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "r(sdk: Int, numbers: Boolean, state: Boolean, m: String?, l: String?, i: String?, calls: MutableList<String> = mutableListOf()",
+        "permissionGrantedOnApi33ReadsGetPhoneNumberFirst()",
+        "fallsBackToLine1ThenTheSubscriptionNumber()",
+        "withoutTheNumbersGrantGetPhoneNumberIsNeverCalled()",
+        "beforeApi33TheManagerCallIsSkipped()",
+        "aSourceThatThrowsFallsThrough()",
+        "naLinesLinkToTheirPermsRow()",
+        "class SimNumbersTest"
       ]
     },
     {
@@ -242979,6 +243652,91 @@
         "matchExposesCategory()",
         "parseDropsMalformedRules()",
         "class SpamMatcherTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/test/kotlin/org/fossify/phone/ui/DialerScreensGuardTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DialerScreensGuardTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "text(rel: String)",
+        "noHardCodedColours()",
+        "noMonospace()",
+        "actionsAreTheSharedRoundButton()",
+        "theKeypadHasADigitsDisplayWithTheCountryChipAndTheSpeedDialAction()",
+        "theCountryDefaultNeverNamesGb()",
+        "homeAndKeypadShareOneWhatsAppComponent()",
+        "class DialerScreensGuardTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/test/kotlin/org/fossify/phone/ui/DialerScreenShotTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DialerScreenShotTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.ComponentName",
+        "android.graphics.Bitmap",
+        "android.graphics.Canvas",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.test.assertCountEquals",
+        "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.themebg.ThemeBackground",
+        "org.fossify.phone.nav.KeypadKey",
+        "org.fossify.phone.nav.KeypadPageBody",
+        "org.fossify.phone.nav.KeypadPageSpec",
+        "org.fossify.phone.nav.KeypadSpec",
+        "org.fossify.phone.nav.WhatsAppBlock",
+        "org.fossify.phone.nav.WhatsAppBlockSpec",
+        "org.fossify.phone.sim.SimCard",
+        "org.fossify.phone.sim.SimCardColumn",
+        "org.fossify.phone.sim.SimManual",
+        "org.fossify.phone.sim.SimQrCard",
+        "org.fossify.phone.sim.SimQrSpec",
+        "org.fossify.phone.sim.SimUsageBlock",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "evaluate()",
+        "sim(slot: Int, name: String, number: String?, country: String)",
+        "shoot(name: String, waitTag: String? = null, count: Int = 1, content: @Composable ()",
+        "homeShowsBothSimQrCodes()",
+        "aSimWithoutANumberStillDrawsTheQrSlotsAndAnAddChip()",
+        "keypadHasADisplayCountryChipAndRoundActions()",
+        "homeWhatsAppBlock()",
+        "simsOverviewShowsTheSimsSideBySide()",
+        "oneSimPage()",
+        "class DialerScreenShotTest"
       ]
     },
     {
@@ -296363,7 +297121,8 @@
         "statusCard(app: Application, badge: Content, running: Boolean, now: Long)",
         "readLastSync(app: Application)",
         "lastSyncText(at: Long, now: Long)",
-        "readFolders(app: Application)",
+        "readFolderRows(app: Application)",
+        "inboxFallback(rows: List<app.sterna.core.data.db.UnreadFolderRow>)",
         "texts(app: Application)",
         "class KeepAliveBadge",
         "class Content",
@@ -296598,8 +297357,7 @@
         "ensureChannels(context: Context)",
         "notifySendFailed(context: Context, subject: String, content: NotificationContent, body: String = \"\")",
         "draftUri(subject: String, body: String)",
-        "serviceNotification(context: Context, badge: KeepAliveBadge.Content? = null)",
-        "backgroundSummary(context: Context)",
+        "serviceCard(context: Context, badge: KeepAliveBadge.Content? = null)",
         "notifyNewMail( context: Context, email: Email, accountId: String, silent: Boolean, folderName: String?, mailboxId: String?, content: NotificationContent, summarised: Boolean, )",
         "teardownRepairable(expectedChildIds: Set<Int>, shownChildIds: Set<Int>)",
         "updateGroupSummary( context: Context, accountId: String, accountLabel: String, silent: Boolean, expectedChildIds: Set<Int>, cancelledChildIds: Set<Int>, )",
@@ -296707,7 +297465,6 @@
         "android.content.Intent",
         "android.os.IBinder",
         "android.util.Log",
-        "androidx.core.content.ContextCompat",
         "app.sterna.container",
         "app.sterna.core.data.account.AccountCredentials",
         "app.sterna.core.data.account.MailProtocol",
@@ -296718,6 +297475,7 @@
         "kotlinx.coroutines.cancel",
         "kotlinx.coroutines.delay",
         "kotlinx.coroutines.launch",
+        "com.diegonmarcos.superapp.core.FleetHost",
         "com.diegonmarcos.superapp.core.FleetNotify",
         "java.io.Closeable",
         "java.util.concurrent.ConcurrentHashMap",
@@ -296725,10 +297483,9 @@
       ],
       "symbols": [
         "onCreate()",
-        "goForeground()",
-        "onTimeout(startId: Int, fgsType: Int)",
         "onStartCommand(intent: Intent?, flags: Int, startId: Int)",
         "refreshBadge()",
+        "publish(badge: KeepAliveBadge.Content?)",
         "reconnectAll(gen: Int, userInitiated: Boolean)",
         "watch(loginId: String, group: List<AccountCredentials>, gen: Int, userInitiated: Boolean)",
         "scheduleReconnect(loginId: String, group: List<AccountCredentials>, gen: Int)",
@@ -306800,8 +307557,9 @@
         "row(from: String? = \"Alice\", subject: String? = \"Lunch on Friday\")",
         "onDestroy()",
         "richBadge()",
+        "r(acc: String, name: String, role: String, cached: Int, server: Int)",
         "read(\")",
-        "texts(\")",
+        "inboxFallback(\")",
         "class KeepAliveBadgeTest"
       ]
     },
@@ -307034,6 +307792,7 @@
         "PushStartAndCrashProcessTest"
       ],
       "imports": [
+        "org.junit.Assert.assertFalse",
         "org.junit.Assert.assertTrue",
         "org.junit.Test",
         "java.io.File"
@@ -307041,9 +307800,9 @@
       "symbols": [
         "src(rel: String)",
         "body(text: String, signature: String)",
-        "onStartCommand(\")",
+        "start(context: Context, userInitiated: Boolean)",
         "onCreate()",
-        "goForeground()",
+        "onStartCommand(\")",
         "class PushStartAndCrashProcessTest"
       ]
     },
@@ -446574,6 +447333,7 @@
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.produceState",
+        "androidx.compose.runtime.remember",
         "androidx.compose.runtime.staticCompositionLocalOf",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.LocalContext",
@@ -586605,24 +587365,19 @@
       ],
       "imports": [
         "android.annotation.SuppressLint",
-        "android.app.Notification",
-        "android.app.NotificationManager",
         "android.app.PendingIntent",
         "android.app.Service",
         "android.content.Context",
         "android.content.Intent",
-        "android.content.pm.ServiceInfo",
         "android.net.wifi.WifiManager",
-        "android.os.Build",
         "android.os.Handler",
         "android.os.IBinder",
         "android.os.Looper",
         "android.os.PowerManager",
-        "androidx.core.app.NotificationCompat",
-        "com.diegonmarcos.superapp.core.NotifyCardModel",
-        "androidx.core.app.ServiceCompat",
-        "androidx.core.content.ContextCompat",
-        "com.diegonmarcos.superapp.core.SilentChannels",
+        "com.diegonmarcos.superapp.core.BackgroundApps",
+        "com.diegonmarcos.superapp.core.BackgroundCards",
+        "com.diegonmarcos.superapp.core.FleetHost",
+        "com.diegonmarcos.superapp.core.FleetNotify",
         "com.diegonmarcos.superapp.torrent.TorrentActivity",
         "com.diegonmarcos.superapp.torrent.TorrentEngine",
         "com.diegonmarcos.superapp.torrent.TorrentEngines",
@@ -586634,19 +587389,17 @@
         "onBind(intent: Intent?)",
         "onCreate()",
         "onStartCommand(intent: Intent?, flags: Int, startId: Int)",
-        "onTimeout(startId: Int, fgsType: Int)",
         "onDestroy()",
         "poll()",
         "apply(a: TorrentActivity?)",
         "finish()",
         "locks(on: Boolean)",
-        "build(a: TorrentActivity)",
+        "card(a: TorrentActivity)",
         "text(a: TorrentActivity)",
         "rows(a: TorrentActivity)",
         "action(a: String)",
         "sync(ctx: Context, tor: TorrentEngine = engineOf(ctx)",
         "start(ctx: Context)",
-        "channel(ctx: Context)",
         "openApp(ctx: Context)",
         "class owns",
         "class TorrentService"
@@ -586972,6 +587725,7 @@
         "fresh()",
         "clean()",
         "board()",
+        "lastCard()",
         "wired()",
         "end(\")",
         "class StoreBackgroundCardTest",
@@ -587036,12 +587790,18 @@
       ],
       "imports": [
         "android.app.Application",
-        "android.app.Notification",
+        "android.app.NotificationManager",
+        "android.content.Context",
+        "android.content.pm.ApplicationInfo",
+        "android.content.pm.PackageInfo",
+        "com.diegonmarcos.superapp.core.BackgroundApps",
+        "com.diegonmarcos.superapp.core.FleetHost",
         "com.diegonmarcos.superapp.updater.BatchForeground",
         "com.diegonmarcos.superapp.updater.BatchForegroundService",
         "org.junit.After",
         "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
         "org.junit.Assert.assertTrue",
         "org.junit.Test",
         "org.junit.runner.RunWith",
@@ -587054,6 +587814,9 @@
       "symbols": [
         "restore()",
         "state()",
+        "installHub()",
+        "sent(action: String)",
+        "lastCard()",
         "class StoreKeepAliveBadgeTest"
       ]
     },
@@ -587332,6 +588095,8 @@
         "await(what: String, cond: ()",
         "startService()",
         "note()",
+        "cardText(c: com.diegonmarcos.superapp.core.BackgroundApps.Card?)",
+        "noOwnNotification()",
         "startsOnActiveAddAndShowsAggregateNotification()",
         "keepsTheEngineSessionAliveWhileDownloading()",
         "locksAreHeldOnlyWhileBytesMoveAndReleasedAtOnce()",
@@ -587340,7 +588105,7 @@
         "noteText()",
         "onAMeteredNetworkTheNotificationSaysWaitingAndNoSessionExistsUntilUnmeteredWifi()",
         "stopHaltsTheEngineEverythingPausedAndTheSessionClosed()",
-        "theForegroundTimeBudgetHaltsTheEngineToo()",
+        "theTransferIsHostedNotForegroundAndTheHostIsReleasedAtTheEnd()",
         "anOptedInSeedingTorrentKeepsItsNotificationAndTheDefaultDoesNot()",
         "idleSyncDoesNotStartTheService()",
         "syncStartsTheServiceForAnActiveRememberedDownload()",
