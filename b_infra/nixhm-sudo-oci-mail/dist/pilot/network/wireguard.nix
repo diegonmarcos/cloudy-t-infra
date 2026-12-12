@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-oci-mail/src/pilot/network/wireguard.nix
+# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-mail/src/pilot/network/wireguard.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -161,13 +161,44 @@ let
     in mkHubInterface hub
        + lib.concatStrings (lib.mapAttrsToList mkPeer peers);
 
-  # Spoke config: interface + hub peer only
+  # Direct spoke-to-spoke peers (#1989). On wg0 every VM spoke also peers directly with every OTHER VM
+  # spoke that is reachable (role == "spoke", an endpoint and a key declared in mesh.peers), so VM-to-VM
+  # traffic (caddy-public on oci-analytics -> Stalwart JMAP on oci-mail, oci-analytics -> oci-apps, ...)
+  # no longer hairpins through the hub. Each direct peer is a /32 (mkPeer, role spoke); the hub peer keeps
+  # the whole subnet, and WireGuard cryptokey routing picks the longest prefix, so a direct /32 wins and the
+  # hub still carries the rest of the subnet (clients, the hub itself, a spoke whose key is unknown).
+  # Clients (phones, termux, surface, runners) have role "client" and stay hub-only: they are never spokes
+  # here. The set is derived from mesh.peers, never hand-listed: a new spoke appears on every other spoke
+  # with no edit here. wg-public keeps hub-and-spoke (open enrollment): the rule is wg0-only.
+  #
+  # SWITCH, default OFF: mesh.direct_spoke_peers (declared in config.json native.wireguard.direct_spoke_peers,
+  # carried by the consolidated artifact). false or absent = hub-and-spoke exactly as before #1989: a spoke
+  # config is the hub peer and nothing else. Rollout precondition before declaring it true: a direct pair works
+  # only when BOTH ends carry the peer AND UDP 51820 is allowed between the two spokes' public addresses (OCI
+  # security lists and the host firewall). Enabling it one VM at a time blackholes the pair in BOTH directions:
+  # the side that has the /32 sends to it instead of the hub, and drops the other side's packets arriving
+  # through the hub. So it must be activated on all spokes in one watched window (oci-mail is an opt-in
+  # home-manager VM and does not ship with the others), or be made safe first. Incident 2026-12-01: only
+  # oci-apps received the peers and lost oci-mail and oci-analytics over the mesh for about 22 hours.
+  directSpokePeersEnabled = (cloudData.mesh.direct_spoke_peers or false) == true;
+
+  directSpokePeers = name:
+    lib.optionalAttrs (meshKey == "wireguard" && directSpokePeersEnabled)
+      (lib.filterAttrs
+        (n: v: n != name && n != hubName
+               && (v.role or null) == "spoke"
+               && v.publicKey != null
+               && v.endpoint != null)
+        allPeerEntries);
+
+  # Spoke config: interface + hub peer + direct spoke peers (wg0, only when the switch above is on)
   mkSpokeConfig = name:
     let
       spoke = topology.${name};
       hub = topology.${hubName};
     in mkSpokeInterface spoke
-       + mkPeer hubName hub;
+       + mkPeer hubName hub
+       + lib.concatStrings (lib.mapAttrsToList mkPeer (directSpokePeers name));
 
   # Select the right config for this VM
   # Assert this VM's own public key is present (null means stale cloud-data)

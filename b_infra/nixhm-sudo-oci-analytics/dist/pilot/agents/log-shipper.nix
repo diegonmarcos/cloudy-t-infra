@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-oci-analytics/src/pilot/agents/log-shipper.nix
+# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-analytics/src/pilot/agents/log-shipper.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -22,7 +22,18 @@
 # Resource caps mirror journal-ntfy.service: MemoryMax=64M CPUQuota=10%. Fits the
 # 1 GB E2 Micro VMs (gcp-proxy, oci-mail, oci-analytics).
 #
+# Buffer profile (#2063, hub to e2-micro): `lean` (the hub gcp-proxy, set in default.nix)
+# caps each input at 5MB and buffers on disk under storage.path (filesystem storage: a backlog
+# while OpenObserve is away goes to /var/lib/fluent-bit, not RAM), with at most 4 chunks and a 2M
+# backlog in memory. `default` keeps the previous 8MB in-memory buffers. Guard:
+# 9_others/test/test_log_shipper_buffer_profile.sh.
+{ lean ? false }:
 { config, pkgs, lib, ... }:
+let
+  buf = if lean
+    then { mem = "5MB"; storage = "filesystem"; chunks = "4";   backlog = "2M"; }
+    else { mem = "8MB"; storage = "memory";     chunks = "128"; backlog = "4M"; };
+in
 {
   home.packages = with pkgs; [ fluent-bit ];
 
@@ -134,7 +145,8 @@
     # Same substitution pattern used by secrets-subst.nix.
     CONF_TPL="$SRC/log-shipper.conf.tpl"
     CONF_OUT_TMP="$($SUDO $MKTEMP /tmp/log-shipper.conf.XXXXXX)"
-    "$AWK" -v zu="$ZO_USER" -v zp="$ZO_PASS" -v hst="$HOSTNAME_SHORT" -v pf="$PARSERS_FILE" '
+    "$AWK" -v zu="$ZO_USER" -v zp="$ZO_PASS" -v hst="$HOSTNAME_SHORT" -v pf="$PARSERS_FILE" \
+      -v mbl="${buf.mem}" -v sty="${buf.storage}" -v mcu="${buf.chunks}" -v bml="${buf.backlog}" '
       {
         line = $0
         while ((i = index(line, "{ZO_USER}")) > 0)
@@ -145,6 +157,14 @@
           line = substr(line,1,i-1) hst substr(line,i+length("{HOSTNAME}"))
         while ((i = index(line, "{PARSERS_FILE}")) > 0)
           line = substr(line,1,i-1) pf substr(line,i+length("{PARSERS_FILE}"))
+        while ((i = index(line, "{MEM_BUF_LIMIT}")) > 0)
+          line = substr(line,1,i-1) mbl substr(line,i+length("{MEM_BUF_LIMIT}"))
+        while ((i = index(line, "{STORAGE_TYPE}")) > 0)
+          line = substr(line,1,i-1) sty substr(line,i+length("{STORAGE_TYPE}"))
+        while ((i = index(line, "{MAX_CHUNKS_UP}")) > 0)
+          line = substr(line,1,i-1) mcu substr(line,i+length("{MAX_CHUNKS_UP}"))
+        while ((i = index(line, "{BACKLOG_MEM_LIMIT}")) > 0)
+          line = substr(line,1,i-1) bml substr(line,i+length("{BACKLOG_MEM_LIMIT}"))
         print line
       }
     ' "$CONF_TPL" | $SUDO $TEE "$CONF_OUT_TMP" >/dev/null
@@ -159,7 +179,7 @@
     $SUDO systemctl daemon-reload
     $SUDO systemctl enable log-shipper.service 2>/dev/null || true
     $SUDO systemctl restart log-shipper.service 2>/dev/null || true
-    echo "[log-shipper] deployed (host=$HOSTNAME_SHORT, target=10.0.0.6:5080)"
+    echo "[log-shipper] deployed (host=$HOSTNAME_SHORT, target=10.0.0.6:5080, buffers=${if lean then "lean" else "default"})"
     ) || echo "[log-shipper] FAILED — activation continues"
   '';
 }

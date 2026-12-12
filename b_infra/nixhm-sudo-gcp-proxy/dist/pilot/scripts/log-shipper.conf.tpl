@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-gcp-proxy/src/pilot/scripts/log-shipper.conf.tpl
+# ║   Source : work-goA-ti/b_infra/nixhm-sudo-gcp-proxy/src/pilot/scripts/log-shipper.conf.tpl
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -14,6 +14,10 @@
 #
 # Placeholders are substituted by vm-pilot/agents/log-shipper.nix at activation:
 #   {HOSTNAME}        → output of `hostname -s`
+#   {MEM_BUF_LIMIT} {STORAGE_TYPE} {MAX_CHUNKS_UP} {BACKLOG_MEM_LIMIT} → the buffer profile chosen by
+#                       log-shipper.nix: `lean` on the hub gcp-proxy (#2063: 5MB per input, filesystem
+#                       buffering under storage.path, at most 4 chunks in RAM), `default` elsewhere (8MB,
+#                       memory buffering, fluent-bit's default 128 chunks), so other VMs keep their behaviour.
 #   {ZO_INGEST_TOKEN} → value from $HOME/.config/home-manager/.secrets
 #                       (decrypted from _shared/secrets.yaml by build.sh secrets)
 #
@@ -35,13 +39,15 @@
     scheduler.cap  60
     storage.path  /var/lib/fluent-bit/storage
     storage.sync  normal
-    storage.backlog.mem_limit 4M
+    storage.backlog.mem_limit {BACKLOG_MEM_LIMIT}
+    storage.max_chunks_up {MAX_CHUNKS_UP}
 
 [INPUT]
     Name             systemd
     # journald input had NO cap while tail did. Unbounded here is the leak path
     # measured 2026-09-02 (450 MB swapped). Pause instead of eating the host.
-    Mem_Buf_Limit    8MB
+    Mem_Buf_Limit    {MEM_BUF_LIMIT}
+    storage.type     {STORAGE_TYPE}
     Tag              host.{HOSTNAME}
     DB               /var/lib/fluent-bit/journald.db
     Read_From_Tail   On
@@ -54,7 +60,8 @@
     DB               /var/lib/fluent-bit/docker.db
     Path_Key         _docker_log_path
     Buffer_Max_Size  64KB
-    Mem_Buf_Limit    8MB
+    Mem_Buf_Limit    {MEM_BUF_LIMIT}
+    storage.type     {STORAGE_TYPE}
     Skip_Long_Lines  On
     Refresh_Interval 5
     Rotate_Wait      30

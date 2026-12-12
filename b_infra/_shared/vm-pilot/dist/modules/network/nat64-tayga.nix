@@ -102,8 +102,13 @@ let
     # tun device. $(ip …) probes which outbound iface is default-routed.
     ExecStartPost=${pkgs.iproute2}/bin/ip link set ${tunDevice} mtu ${nat64Mtu}
     ExecStartPost=${pkgs.iproute2}/bin/ip link set ${tunDevice} up
-    ExecStartPost=${pkgs.iproute2}/bin/ip route add ${nat64Prefix} dev ${tunDevice} 2>/dev/null || true
-    ExecStartPost=${pkgs.iproute2}/bin/ip route add ${xlatePool} dev ${tunDevice} 2>/dev/null || true
+    # #2052 systemd runs Exec lines WITHOUT a shell: "2>/dev/null || true" reached ip as three
+    # extra arguments, ip exited 255 ("either to is duplicate, or 2>/dev/null is a garbage"),
+    # every start failed and Restart=on-failure looped (90111 restarts by 2026-12-05): NAT64 was
+    # never up. "route replace" is idempotent, and the "-" prefix is systemd's own
+    # ignore-the-exit-code, so a route that already exists can never fail the unit again.
+    ExecStartPost=-${pkgs.iproute2}/bin/ip route replace ${nat64Prefix} dev ${tunDevice}
+    ExecStartPost=-${pkgs.iproute2}/bin/ip route replace ${xlatePool} dev ${tunDevice}
     ExecStartPost=/bin/sh -c ' \
       OIFACE=$(${pkgs.iproute2}/bin/ip route show default | awk "/default/ {print \$$5; exit}"); \
       OIFACE=''${OIFACE:-eth0}; \
@@ -182,8 +187,14 @@ in lib.mkIf enabled {
     fi
     NEW=$($SUDO cat /etc/tayga.conf)
 
-    if [ "$NEW" = "$CURRENT" ]; then
-      echo "[nat64-tayga] config unchanged — skipping restart"
+    if [ "$NEW" = "$CURRENT" ] && $SUDO systemctl is-active --quiet nat64-tayga.service; then
+      echo "[nat64-tayga] config unchanged and the translator is active — skipping restart"
+    elif [ "$NEW" = "$CURRENT" ]; then
+      # #2052 an unchanged config is not a running translator: a unit that kept failing (the
+      # ExecStartPost shell-syntax bug) was skipped here on every deploy. Start it, never block.
+      $SUDO systemctl reset-failed nat64-tayga.service 2>/dev/null || true
+      $SUDO systemctl restart --no-block nat64-tayga.service 2>/dev/null || true
+      echo "[nat64-tayga] config unchanged but the translator was not active — restarted on ${vmName}"
     else
       $SUDO systemctl reset-failed nat64-tayga.service 2>/dev/null || true
       # start --no-block: activation must never hang the deploy

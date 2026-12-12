@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-oci-apps/src/pilot/default.nix
+# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-apps/src/pilot/default.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -111,7 +111,7 @@ in {
     (import ./agents/vm-pilotd.nix { inherit vmName; })
     ./agents/data-publisher.nix
     ./agents/evidence-collector.nix
-    ./agents/log-shipper.nix
+    (import ./agents/log-shipper.nix { lean = vmName == "gcp-proxy"; })
 
     # ── Shared user config
     (import ./shared/bash-config.nix { inherit vmName; })
