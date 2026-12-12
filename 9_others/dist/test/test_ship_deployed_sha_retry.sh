@@ -50,5 +50,16 @@ for d in 1_cicd/src/scripts 1_cicd/dist/scripts; do
   ck "$d: marker is written only inside the OK branch" \
      "$(awk '/echo "OK \$name"/{o=1} o&&/\.ship-deployed/{print "yes"; exit} /FAIL \$name/{print "no"; exit}' "$f")" yes
 done
+# #1989: the Build job must read the markers too. A service the build diff calls "unchanged" but whose last
+# deploy failed was skipped by Build and retried by Deploy, which then pulled an image nobody built
+# (cloudy-ai-claude-api, provenance STALE). The marker read must not be gated on the ship-build verb.
+reads_markers_for_build() { awk '/^_MARKERS=""/{m=1;next} m&&/^if /{print ($0 ~ /ship-build/) ? "no" : "yes"; exit}' "$1"; }
+for d in 1_cicd/src/scripts 1_cicd/dist/scripts; do
+  ck "$d: Build verb reads the deployed-sha markers" "$(reads_markers_for_build "$ROOT/$d/cloud-ship-ci-builder-dispatch.sh")" yes
+done
+# Mutation: re-gating the read on ship-build must turn the check red.
+sed 's|^if \[ -n "\$_DEPLOY_HEAD" \]; then|if [ "$SHIP_VERB" != "ship-build" ] \&\& [ -n "$_DEPLOY_HEAD" ]; then|' \
+  "$ROOT/1_cicd/src/scripts/cloud-ship-ci-builder-dispatch.sh" > "$T/mut.sh"
+ck "mutation: gating the marker read on ship-build is caught" "$(reads_markers_for_build "$T/mut.sh")" no
 echo "  passed $pass, failed $fail"
 [ "$pass" -gt 0 ] && [ "$fail" -eq 0 ]

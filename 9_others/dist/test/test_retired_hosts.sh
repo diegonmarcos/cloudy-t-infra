@@ -26,6 +26,12 @@
 #   4. the engine's deploying verbs (ship, redeploy, rollout, compose, up, deploy) are routed to the
 #      retire step before the main dispatch, and the build-only verbs are skipped
 #   5. ship-reconcile skips a service on a VM in its retired_hosts (expected absent, not drift)
+#   6. a MOVED service (deploy.host = new home, retired_hosts = old host): the old copy is retired, the new
+#      home is never listed, DEPLOY_HOST is unchanged afterwards, a stuck old copy fails the ship
+#   7. ship, redeploy and rollout call step_retire_moved_hosts only after step_cutover_gate
+#   8. the old host gets an ssh route when the deploy job has no alias for it (wg_ip + user from
+#      build-gha.json, the deploy alias's key); no route = the ship fails with nothing touched
+#   9. ssh retry warnings on stdout are not read as containers; an unreachable host fails, nothing touched
 # Each check is proven red by its own mutation of a copy of the scripts.
 # Usage: bash 9_others/test/test_retired_hosts.sh
 set -u
@@ -48,6 +54,15 @@ esac
 exit 0
 EOF
 chmod +x "$T/bin/docker"
+# fake ssh: only `ssh -G <host>` is used by the engine functions under test. $FAKE_ALIASES lines are
+# "<alias> <hostname> <identityfile>"; an unknown host resolves to itself (no alias), like real ssh -G.
+cat > "$T/bin/ssh" <<'SSHEOF'
+#!/usr/bin/env bash
+[ "$1" = "-G" ] || exit 255
+l="$(grep -m1 "^$2 " "$FAKE_ALIASES" 2>/dev/null)"
+if [ -n "$l" ]; then set -- $l; echo "hostname $2"; echo "identityfile ~/.ssh/id_absent_2063_test"; echo "identityfile $3"; else echo "hostname $2"; echo "identityfile ~/.ssh/id_absent_2063_test"; fi
+SSHEOF
+chmod +x "$T/bin/ssh"
 
 extract() { # extract <file> <first-line-regex> <stop-line-regex>: the lines from first up to (not incl.) stop
   awk -v a="$2" -v b="$3" '$0 ~ a {p=1} p && $0 ~ b && !($0 ~ a) {exit} p' "$1"
@@ -71,7 +86,15 @@ EOF
   out="$(
     export PATH="$T/bin:$PATH" FAKE_STATE="$W/state" FAKE_LOG="$W/log" FAKE_PROJECT="$W/project" FAKE_STUCK="$W/stuck"
     log() { :; }; log_error() { echo "E: $*" >&2; }
-    ssh_with_retry() { shift; eval "$1"; }
+    ssh_with_retry() {
+      echo "$SSH_OPTS" >> "$W/sshopts"
+      [ -f "$W/unreach" ] && return 255
+      [ -f "$W/noisy" ] && printf '\033[0;33m[11:57:26] WARNING: ssh exit 255 attempt 1/3 — retry in 5s\033[0m\n'
+      shift; eval "$1"; }
+    export FAKE_ALIASES="$W/aliases"; SSH_OPTS="-o BatchMode=yes"
+    : > "$W/key"; printf 'oci-apps 10.0.0.6 %s\n' "$W/key" > "$W/aliases"
+    echo '{"vms":{"gcp-proxy":{"wg_ip":"10.0.0.1","user":"diego"},"oci-mail":{"user":"x"}}}' > "$W/gha.json"
+    export RETIRE_GHA_CONFIG="$W/gha.json"
     CONFIG="$W/build.json"; DEPLOY_PATH="$W/remote"; REMOTE_COMPOSE_REL="docker-compose.yml"; SERVICE_NAME=postlite
     mkdir -p "$DEPLOY_PATH"; : > "$DEPLOY_PATH/docker-compose.yml"
     . "$W/fns.sh" 2>/dev/null
@@ -87,6 +110,36 @@ EOF
     step_retire_from_host 2>/dev/null; echo "r3=$?"; echo "left3=$(tr '\n' ' ' < "$W/state")"
     jq 'del(.deploy.retired_hosts)' "$W/build.json" > "$W/b2.json"; CONFIG="$W/b2.json"
     service_retired_on_host && echo m3=yes || echo m3=no
+    # 6. a MOVED service: new home oci-apps, old copy on gcp-proxy retired after the new one is up
+    jq '.deploy.host = "oci-apps"' "$W/build.json" > "$W/b3.json"; CONFIG="$W/b3.json"; DEPLOY_HOST=oci-apps
+    service_retired_on_host && echo m4=yes || echo m4=no
+    echo "others=$(retired_other_hosts | tr '\n' ' ')"
+    printf 'postlite-npm\npostlite-ntfy\ncaddy\n' > "$W/state"; printf 'postlite-npm\npostlite-ntfy\n' > "$W/project"; : > "$W/stuck"
+    rm -f "$DEPLOY_PATH/.retired"
+    step_retire_moved_hosts 2>/dev/null; echo "mv1=$?"; echo "home=$DEPLOY_HOST"
+    echo "left4=$(tr '\n' ' ' < "$W/state")"; [ -f "$DEPLOY_PATH/.retired" ] && echo marker2=yes || echo marker2=no
+    printf 'postlite-npm\ncaddy\n' > "$W/state"; : > "$W/project"; echo postlite-npm > "$W/stuck"
+    step_retire_moved_hosts 2>/dev/null; echo "mv2=$?"
+    jq '.deploy.retired_hosts = ["oci-apps"]' "$W/b3.json" > "$W/b4.json"; CONFIG="$W/b4.json"
+    echo "others2=$(retired_other_hosts | tr '\n' ' ')"
+    # 8. ssh route to the old host: no alias there -> wg_ip/user from the GHA config + the deploy key
+    echo "opts1=$(retired_host_ssh_opts gcp-proxy)"
+    echo "opts2=$(retired_host_ssh_opts oci-apps)"; retired_host_ssh_opts oci-apps >/dev/null 2>&1; echo "opts2rc=$?"
+    retired_host_ssh_opts oci-mail >/dev/null 2>&1; echo "opts3=$?"
+    CONFIG="$W/b3.json"; : > "$W/sshopts"
+    printf 'postlite-npm\npostlite-ntfy\ncaddy\n' > "$W/state"; printf 'postlite-npm\npostlite-ntfy\n' > "$W/project"; : > "$W/stuck"
+    step_retire_moved_hosts 2>/dev/null; echo "mv3=$?"
+    grep -q -- "-o HostName=10.0.0.1 -o User=diego -o StrictHostKeyChecking=no -o IdentityFile=$W/key" "$W/sshopts" && echo route=yes || echo route=no
+    jq '.deploy.retired_hosts = ["oci-mail"]' "$W/b3.json" > "$W/b5.json"; CONFIG="$W/b5.json"
+    printf 'postlite-npm\ncaddy\n' > "$W/state"
+    step_retire_moved_hosts 2>/dev/null; echo "mv4=$?"; echo "left5=$(tr '\n' ' ' < "$W/state")"
+    # 9. retry warnings on stdout are not containers; an unreachable host fails with nothing touched
+    CONFIG="$W/build.json"; DEPLOY_HOST=gcp-proxy; touch "$W/noisy"
+    printf 'postlite-npm\npostlite-ntfy\ncaddy\n' > "$W/state"; printf 'postlite-npm\npostlite-ntfy\n' > "$W/project"
+    step_retire_from_host 2>/dev/null; echo "n1=$?"; echo "left6=$(tr '\n' ' ' < "$W/state")"
+    rm -f "$W/noisy"; touch "$W/unreach"
+    printf 'postlite-npm\ncaddy\n' > "$W/state"
+    step_retire_from_host 2>/dev/null; echo "u1=$?"; rm -f "$W/unreach"; echo "left7=$(tr '\n' ' ' < "$W/state")"
   )"
   want() { printf '%s\n' "$out" | grep -Fxq "$1" || { echo "  FAIL $2"; bad=$((bad+1)); }; }
   want m1=yes "1 listed host is retired"
@@ -99,6 +152,32 @@ EOF
   want r2=1   "3 a container that stays present fails the step"
   want r3=1   "3b a project with an undeclared container is refused"
   want "left3=postlite-npm postlite-ntfy postlite-authelia " "3b nothing is touched when refused"
+  want m4=no "6 the new home of a moved service is not retired"
+  want "others=gcp-proxy " "6 the old host of a moved service is listed for retirement"
+  want "others2=" "6 the deploy host itself is never listed for retirement"
+  want mv1=0 "6 the old copy is retired after a move"
+  want home=oci-apps "6 DEPLOY_HOST stays the new home after retiring the old copy"
+  want "left4=caddy " "6 every declared container is gone from the old host, others untouched"
+  want marker2=yes "6 .retired marker written on the old host"
+  want mv2=1 "6 an old copy that stays present fails the ship"
+  want "opts1=-o HostName=10.0.0.1 -o User=diego -o StrictHostKeyChecking=no -o IdentityFile=$W/key -o IdentitiesOnly=yes" "8 old host without an alias gets wg_ip, user and the deploy key"
+  want "opts2=" "8 a host with an ssh alias gets no extra options"
+  want opts2rc=0 "8 a host with an ssh alias needs no GHA config entry"
+  want opts3=1 "8 a host without wg_ip in the GHA config is an error"
+  want mv3=0 "8 retire of the old copy succeeds through that route"
+  want route=yes "8 the retire step's ssh calls carry the route options"
+  want mv4=1 "8 no ssh route to the old host fails the ship"
+  want "left5=postlite-npm caddy " "8 nothing is touched without a route"
+  want n1=0 "9 ssh retry warnings on stdout are not read as undeclared containers"
+  want "left6=caddy " "9 the retire completes despite the warnings"
+  want u1=1 "9 an unreachable host fails the retire"
+  want "left7=postlite-npm caddy " "9 nothing is touched when the host is unreachable"
+  # 7. ship, redeploy and rollout retire the old copy only after the health + cutover gates
+  for verb in ship redeploy rollout; do
+    local A; A="$(awk -v v="    $verb)" 'index($0, v) == 1 {p=1} p {print} p && /;;[[:space:]]*(#.*)?$/ {exit}' "$EN")"
+    printf '%s\n' "$A" | tr '\n' ' ' | grep -Eq 'step_cutover_gate.*step_retire_moved_hosts' \
+      || { echo "  FAIL 7 $verb does not retire a moved service's old copy after its gates"; bad=$((bad+1)); }
+  done
   # 4. dispatch guard before the main case, deploying verbs routed, build-only verbs skipped
   local G; G="$(extract "$EN" '^if service_retired_on_host; then' '^case "\$\{1:-all\}" in')"
   printf '%s\n' "$G" | grep -Eq 'ship\|redeploy\|rollout\|compose\|up\|deploy\)' && printf '%s\n' "$G" | grep -q 'step_retire_from_host; exit' \
@@ -131,5 +210,19 @@ mut "leftover check dropped"        e 's/\[ -z "\$_rfh_left" \] ||/true ||/'
 mut "membership ignores the host"   e 's/index(\$h) != null/length >= 0/'
 mut "ship not routed"               e 's/ship|redeploy|rollout|compose|up|deploy)/redeploy|rollout|compose|up|deploy)/'
 mut "reconcile skip removed"        r 's/index(\$vm) != null/index("never") != null/'
+mut "moved: old copy never retired" e 's/^    _rmh_hosts="\$(retired_other_hosts)"$/    _rmh_hosts=""/'
+mut "moved: deploy host not excluded" e 's/| select(. != \$h)//'
+mut "moved: failure swallowed"      e 's/|| { log_error "\$SERVICE_NAME is up on \$DEPLOY_HOST but could not be retired from \$_rmh_h"; return 1; }/|| true/'
+mut "moved: ship arm skips it"      e '/^        CUTOVER_ARMED=""$/{n;/^        step_retire_moved_hosts$/d}'
+mut "moved: rollout skips it"       e 's/CUTOVER_ARMED=""; step_retire_moved_hosts ;;/CUTOVER_ARMED="" ;;/'
+mut "moved: no ssh route options"   e 's/SSH_OPTS="\$SSH_OPTS \$_rmh_opts"; //'
+mut "moved: route lookup ignored"   e 's/_rmh_opts="\$(retired_host_ssh_opts "\$_rmh_h")"/_rmh_opts=""/'
+mut "route: alias check dropped"    e 's/then return 0; fi$/then :; fi/'
+mut "route: no key"                 e 's/if \[ -f "\$_rho_k" \]; then/if false; then/'
+mut "route: host key prompt"       e 's/ -o StrictHostKeyChecking=no'"'"' "\$_rho_ip"/'"'"' "$_rho_ip"/'
+mut "route: first identity only"    e 's/awk .\$1=="identityfile"{print \$2}./awk '"'"'$1=="identityfile"{print $2; exit}'"'"'/'
+mut "project list: noise counted"   e '/^    _rfh_inproj="\$(printf/d'
+mut "project list: ssh failure ignored" e 's/if ! _rfh_inproj=/if false \&\& _rfh_inproj=/'
+
 [ "$weak" -eq 0 ] || { echo "FAIL: $weak mutation(s) not caught"; exit 1; }
 echo "PASS: retired_hosts behaves and every mutation turns the tester red"
