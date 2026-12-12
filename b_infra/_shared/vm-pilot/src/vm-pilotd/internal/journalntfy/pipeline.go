@@ -79,13 +79,19 @@ func (e Entry) Line() string {
 	return fmt.Sprintf("%s %s%s: %s", e.TS.Format("Jan 02 15:04:05.000000"), id, pid, e.Message)
 }
 
-// UnitName is the unit the shell would have derived: the entry's own unit when journald
-// supplied one (authoritative), else the awk scan of the rendered line.
+// UnitName is the unit the shell derives: the awk scan of the rendered line (the first
+// field ending in ".service"), "unknown" when none. journald's own _SYSTEMD_UNIT is NOT used
+// for routing: the shell never saw it, so sshd "Broken pipe" lines (ssh.service) and PID-1
+// warnings (init.scope) are "unknown" there, and attributing them to "ssh" or "init.scope"
+// made the daemon post alerts the shell never posts (#1876 soak on oci-apps: 125 of 132
+// would-post decisions had no shell counterpart). Use JournalUnit for diagnostics.
 func (e Entry) UnitName() string {
-	if u := strings.TrimSuffix(e.Unit, ".service"); u != "" {
-		return u
-	}
 	return ExtractUnit(e.Line())
+}
+
+// JournalUnit is journald's own unit name for the entry (informational only; see UnitName).
+func (e Entry) JournalUnit() string {
+	return strings.TrimSuffix(e.Unit, ".service")
 }
 
 // Decision is one message that would be (or was) published.

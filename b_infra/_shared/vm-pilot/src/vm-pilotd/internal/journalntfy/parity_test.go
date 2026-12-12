@@ -195,11 +195,11 @@ printf '%s|%s|%s\n' "${url##*/}" "$prio" "$title" >> "`+rec+`"
 	p.Limiter.Now = func() time.Time { return now }
 	for _, e := range events {
 		unit := e.unit
-		entry := Entry{Unit: unit + ".service", Priority: e.prio, Message: "x", PID: "1", TS: now}
+		// The message carries the same text the shell sees on its rendered line.
+		body := strings.SplitN(lineFor(e), "systemd[1]: ", 2)[1]
+		entry := Entry{Unit: unit + ".service", Ident: "systemd", Priority: e.prio, Message: body, PID: "1", TS: now}
 		if unit == "unknown" {
 			entry.Unit = ""
-			entry.Ident = "systemd"
-			entry.Message = "some unit " + SevName(e.prio) + " happened"
 		}
 		if d, ok := p.Handle(entry); ok {
 			want = append(want, fmt.Sprintf("%s|%d|%s", d.Topic, d.Prio, d.Title))
@@ -236,8 +236,12 @@ func TestLimiterWindow(t *testing.T) {
 
 func TestParseEntry(t *testing.T) {
 	e, err := ParseEntry([]byte(`{"_SYSTEMD_UNIT":"caddy.service","PRIORITY":"3","MESSAGE":"boom","__REALTIME_TIMESTAMP":"1700000000000000","_PID":"42","SYSLOG_IDENTIFIER":"caddy"}`))
-	if err != nil || e.UnitName() != "caddy" || e.Priority != 3 || e.Message != "boom" || e.PID != "42" {
+	if err != nil || e.UnitName() != "unknown" || e.JournalUnit() != "caddy" || e.Priority != 3 || e.Message != "boom" || e.PID != "42" {
 		t.Fatalf("%+v %v", e, err)
+	}
+	m, _ := ParseEntry([]byte(`{"_SYSTEMD_UNIT":"caddy.service","PRIORITY":"3","MESSAGE":"Unit caddy.service failed","SYSLOG_IDENTIFIER":"systemd","_PID":"1"}`))
+	if m.UnitName() != "caddy" {
+		t.Fatalf("a .service word in the message names the unit like the shell awk: %+v", m)
 	}
 	b, _ := ParseEntry([]byte(`{"PRIORITY":"4","MESSAGE":[104,105]}`))
 	if b.Message != "hi" || b.UnitName() != "unknown" {
@@ -245,5 +249,42 @@ func TestParseEntry(t *testing.T) {
 	}
 	if _, err := ParseEntry([]byte(`{nope`)); err == nil {
 		t.Fatal("garbage must error")
+	}
+}
+
+// The noise found by the oci-apps soak: sshd "Broken pipe" lines (journald unit ssh.service) and
+// PID-1 warnings (init.scope) must route exactly as the shell routes the same rendered line:
+// unit "unknown", the severity fallback topic, never health_mesh "ssh" nor "init.scope".
+func TestSshAndInitScopeNoiseRoutesLikeShell(t *testing.T) {
+	s := script(t)
+	awk := between(t, s, "  unit=$(printf", "}')")
+	now := time.Unix(1_800_000_000, 0)
+	for name, raw := range map[string]string{
+		"ssh":        `{"_SYSTEMD_UNIT":"ssh.service","SYSLOG_IDENTIFIER":"sshd","PRIORITY":"3","MESSAGE":"error: send_error: write: Broken pipe","__REALTIME_TIMESTAMP":"1800000000000000","_PID":"812"}`,
+		"sshd-unit":  `{"_SYSTEMD_UNIT":"sshd.service","SYSLOG_IDENTIFIER":"sshd","PRIORITY":"4","MESSAGE":"Connection reset by peer","__REALTIME_TIMESTAMP":"1800000000000000","_PID":"813"}`,
+		"init.scope": `{"_SYSTEMD_UNIT":"init.scope","SYSLOG_IDENTIFIER":"systemd","PRIORITY":"4","MESSAGE":"Failed to open /run/user/0/systemd: No such file","__REALTIME_TIMESTAMP":"1800000000000000","_PID":"1"}`,
+	} {
+		e, err := ParseEntry([]byte(raw))
+		if err != nil {
+			t.Fatal(name, err)
+		}
+		e.TS = now
+		line := e.Line()
+		shellUnit := sh(t, `line="$1"; `+awk+`; [ -z "$unit" ] && unit=unknown; printf '%s' "$unit"`, line)
+		if got := e.UnitName(); got != shellUnit || got != "unknown" {
+			t.Errorf("%s: go unit %q shell unit %q, want unknown", name, got, shellUnit)
+		}
+		p := &Pipeline{VM: "vm", Limiter: NewLimiter(300 * time.Second)}
+		p.Limiter.Now = func() time.Time { return now }
+		d, ok := p.Handle(e)
+		if !ok {
+			t.Fatalf("%s: first event must pass the limiter", name)
+		}
+		if d.Topic == "health_mesh" || d.Unit == "ssh" || d.Unit == "init.scope" || d.Unit == "sshd" {
+			t.Errorf("%s: noise attributed like journald would: %+v", name, d)
+		}
+		if _, ok := p.Handle(e); ok {
+			t.Errorf("%s: a repeat inside the window must be suppressed", name)
+		}
 	}
 }
