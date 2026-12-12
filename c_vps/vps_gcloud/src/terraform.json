@@ -103,6 +103,28 @@
         "_doc": "owner-approved 2026-12-09: 2.72 GB of agy image versions vs 0.5 GB free. KEEP the 3 newest versions (incl. the one agy:latest points to; KEEP overrides DELETE), DELETE versions older than 14 days." } }
   ],
 
+  "_iam_grants_doc": "#2063 least privilege (owner-approved 2026-12-12): diego-cli is the single GCP credential (CI GCP_SA_KEY: ship-terraform, gcp-free-tier-live, gcp-billing-sku, gcp-vm-control, cloud-run-verify, finterm-db-copy; the cloud-infra-mcp gcloud proxy; Workspace domain-wide delegation, which needs no project role). These roles cover every resource type in main.tf and every gcloud/bq call in those workflows; roles/owner is removed through absent.iam_members (adopt, then deleted). Billing budgets are billing-account bindings, not project roles, and are unaffected.",
+  "iam_grants": [
+    { "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com",
+      "roles": [
+        "roles/viewer",
+        "roles/compute.instanceAdmin.v1",
+        "roles/compute.networkAdmin",
+        "roles/compute.securityAdmin",
+        "roles/iam.serviceAccountUser",
+        "roles/run.admin",
+        "roles/secretmanager.admin",
+        "roles/artifactregistry.admin",
+        "roles/storage.admin",
+        "roles/serviceusage.serviceUsageAdmin",
+        "roles/resourcemanager.projectIamAdmin",
+        "roles/bigquery.jobUser",
+        "roles/bigquery.dataViewer"
+      ],
+      "why": "instance (VM, reset, serial), network + static IP, firewalls, act-as the VM and Cloud Run runtime SA, Cloud Run services + invoker IAM, Secret Manager secrets/versions/IAM + cloud-run-verify access, Artifact Registry repos + cleanup policies, GCS buckets + finterm copy, project services (absent.apis), project IAM members + audit config, billing export queries (gcp-billing-sku); viewer for every describe/list read"
+    }
+  ],
+
   "_absent_doc": "#2063 owner-approved removals (2026-12-09). Each entry is a live object that must not exist. phase=adopt: import.sh imports it into state (google_billing_budget.absent / google_project_iam_member.absent) and the apply leaves it unchanged. phase=deleted: it leaves the for_each, so the next ship-terraform apply destroys it. Entries stay as the record (add-only); an entry is never set back to adopt.",
   "absent": {
     "budgets": [
@@ -112,7 +134,8 @@
       { "id": "db5bd7d7-6204-4c92-951d-329f18dd33d0", "display_name": "GCP Spot GPU 30 EUR", "amount": 30, "currency": "EUR", "thresholds": [0.5, 0.9, 1.0], "phase": "deleted", "why": "duplicate of google_billing_budget.main (80f84b2d-cb00-4cb6-9165-67fe8459dd84), created outside state" }
     ],
     "iam_members": [
-      { "role": "roles/aiplatform.user", "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com", "phase": "deleted", "why": "Vertex AI (Veo 3, Gemini Image) cost 10.59 EUR on Dec 7-8 2026; no fleet code calls Vertex as this principal" }
+      { "role": "roles/aiplatform.user", "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com", "phase": "deleted", "why": "Vertex AI (Veo 3, Gemini Image) cost 10.59 EUR on Dec 7-8 2026; no fleet code calls Vertex as this principal" },
+      { "role": "roles/owner", "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com", "phase": "adopt", "why": "#2063 owner-approved 2026-12-12: least privilege, replaced by iam_grants (every declared use covered)"}
     ],
     "apis": [
       { "service": "aiplatform.googleapis.com", "phase": "deleted", "why": "Vertex AI API turned off by owner approval 2026-12-09 (Veo 3 + Gemini Image cost 10.59 EUR Dec 7-8); no declared fleet service, workflow or MCP calls it" }

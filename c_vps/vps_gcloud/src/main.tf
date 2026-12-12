@@ -553,11 +553,28 @@ resource "google_compute_firewall" "absent" {
   }
 }
 
-resource "google_project_iam_member" "absent" {
-  for_each = local.absent_iam
+# Least-privilege grants (#2063, terraform.json .iam_grants). Created before any absent IAM member is
+# destroyed, so removing roles/owner never leaves the CI identity without the roles it uses.
+locals {
+  iam_grants = {
+    for g in flatten([for x in try(local.config.iam_grants, []) : [for r in x.roles : { role = r, member = x.member }]]) :
+    "${g.role} ${g.member}" => g
+  }
+}
+
+resource "google_project_iam_member" "grants" {
+  for_each = local.iam_grants
   project  = local.config.provider.project_id
   role     = each.value.role
   member   = each.value.member
+}
+
+resource "google_project_iam_member" "absent" {
+  for_each   = local.absent_iam
+  project    = local.config.provider.project_id
+  role       = each.value.role
+  member     = each.value.member
+  depends_on = [google_project_iam_member.grants]
 }
 
 # =============================================================================

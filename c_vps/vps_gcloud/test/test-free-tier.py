@@ -102,6 +102,17 @@ def check(cfg, tf):
         bad.append("absent.firewalls: the RDP 3389 rule (default-allow-rdp) no longer declared removed")
     if any("3389" in [str(p) for p in r.get("ports", [])] for r in cfg.get("firewall_rules", [])):
         bad.append("firewall_rules opens RDP 3389")
+    cli = "serviceAccount:diego-cli@"
+    if not any(m.get("role") == "roles/owner" and str(m.get("member", "")).startswith(cli) for m in ab.get("iam_members", [])):
+        bad.append("absent.iam_members: roles/owner on diego-cli no longer declared removed")
+    for g in cfg.get("iam_grants", []):
+        for r in g.get("roles", []):
+            if r in ("roles/owner", "roles/editor"):
+                bad.append("iam_grants: %s grants %s (least privilege)" % (g.get("member"), r))
+    if not any(str(g.get("member", "")).startswith(cli) and g.get("roles") for g in cfg.get("iam_grants", [])):
+        bad.append("iam_grants: diego-cli has no declared roles (removing owner would lock CI out)")
+    if not re.search(r'resource "google_project_iam_member" "absent" \{[^}]*depends_on\s*=\s*\[google_project_iam_member\.grants\]', tf):
+        bad.append("main.tf: google_project_iam_member.absent must depend on .grants")
     if "aiplatform.googleapis.com" not in {a.get("service") for a in ab.get("apis", [])}:
         bad.append("absent.apis: Vertex AI API (aiplatform.googleapis.com) no longer declared off")
     if not any(m.get("role") == "roles/aiplatform.user" and str(m.get("member", "")).startswith("serviceAccount:diego-cli@")
@@ -177,6 +188,11 @@ def mutations(cfg, tf):
         "vertex API phase enabled": m(lambda c: c["absent"]["apis"][0].__setitem__("phase", "enabled")),
         "aiplatform.user entry removed": m(lambda c: c["absent"].__setitem__("iam_members", [])),
         "budget phase typo": m(lambda c: c["absent"]["budgets"][0].__setitem__("phase", "keep")),
+        "owner removal dropped": m(lambda c: c["absent"].__setitem__("iam_members", [e for e in c["absent"]["iam_members"] if e["role"] != "roles/owner"])),
+        "grant owner back": m(lambda c: c["iam_grants"][0]["roles"].append("roles/owner")),
+        "grant editor": m(lambda c: c["iam_grants"][0]["roles"].append("roles/editor")),
+        "no grants": m(lambda c: c.__setitem__("iam_grants", [])),
+        "tf absent iam no depends_on": m(lambda t: t.replace("depends_on = [google_project_iam_member.grants]", ""), True),
         "rdp entry removed": m(lambda c: c["absent"].__setitem__("firewalls", [])),
         "rdp phase typo": m(lambda c: c["absent"]["firewalls"][0].__setitem__("phase", "open")),
         "rdp re-declared open": m(lambda c: c["firewall_rules"].append({"name": "rdp", "protocol": "tcp", "ports": ["3389"], "source": "0.0.0.0/0", "tags": [], "description": "x"})),
