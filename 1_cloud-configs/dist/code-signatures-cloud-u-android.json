@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25908,
+    "files": 25912,
     "by_lang": {
       "sh": 977,
       "js": 602,
       "py": 315,
-      "kotlin": 14748,
+      "kotlin": 14752,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 123,
       "module": 6488,
       "java": 662,
-      "kotlin": 14745,
+      "kotlin": 14749,
       "flake": 33,
       "rust-module": 168,
       "nix-module": 4,
@@ -46296,7 +46296,7 @@
         "ways()",
         "fail(line: String)",
         "record(ctx: Context, o: Outcome)",
-        "stamp(ctx: Context, head: VaultSource.Head)",
+        "stamp(ctx: Context, head: VaultSource.SourceHead)",
         "forgeHead(c: ForgeClient, branch: String)",
         "lastFetch(ctx: Context)",
         "land(ctx: Context, body: JSONObject, via: String)",
@@ -47889,7 +47889,7 @@
         "active(last: JSONObject?, decls: List<Decl>)",
         "class VaultSource",
         "class Decl",
-        "class Head",
+        "class SourceHead",
         "class Read",
         "class Ok",
         "class Fail",
@@ -68066,6 +68066,9 @@
         "C3BotFeedJson",
         "C3BotFeedApi",
         "FeedException",
+        "FeedReply",
+        "FeedTransport",
+        "PlainFeedTransport",
         "C3BotFeedClient"
       ],
       "imports": [
@@ -68077,6 +68080,7 @@
       ],
       "symbols": [
         "item(o: JSONObject)",
+        "toJson(i: FeedItem)",
         "page(json: String)",
         "read(after: Long, waitS: Int = 0, limit: Int = 200)",
         "answer(pollId: String, optionIds: List<Int>)",
@@ -68084,6 +68088,7 @@
         "file(id: String)",
         "sendFile(name: String, mime: String, bytes: ByteArray, caption: String, topic: String?, replyTo: String?, id: String)",
         "react(id: String, emoji: String, on: Boolean)",
+        "exchange(method: String, url: String, headers: Map<String, String>, body: ByteArray?, contentType: String?, readTimeoutMs: Int)",
         "over(path: String, f: (String)",
         "read(after: Long, waitS: Int, limit: Int)",
         "e(v: String)",
@@ -68097,6 +68102,9 @@
         "class C3BotFeedJson",
         "class C3BotFeedApi",
         "class FeedException",
+        "class FeedReply",
+        "class FeedTransport",
+        "class PlainFeedTransport",
         "class C3BotFeedClient"
       ]
     },
@@ -68409,7 +68417,11 @@
         "thePageParsesEveryItemShapeAndSkipsAMalformedOne()",
         "readAsksTheFirstBaseWithTheBearerAndTheCursor()",
         "aMeshThatDoesNotAnswerFallsThroughToThePublicRoute()",
-        "aFiveHundredFromTheMeshFallsThroughButAFourHundredStops()",
+        "aFiveHundredFromTheFirstBaseFallsThrough()",
+        "aFourHundredFromTheFirstBaseFallsThroughButTheLastBasesRefusalIsFinal()",
+        "whenTheLastBaseDoesNotAnswerTheEarlierRefusalIsTheError()",
+        "aRedirectToSignInIsNeverFollowedAndSaysSo()",
+        "theGivenTransportCarriesEveryCallWithTheBearer()",
         "noBearerMeansNoRequestAtAll()",
         "answerSendReactAndFileGoToTheirRoutes()",
         "mattermostPostsCarryRepliesReactionsAndFiles()",
@@ -78064,8 +78076,12 @@
         "request(method: String, url: String, headers: Map<String, String>, body: String?)",
         "call( client: OkHttpClient, method: String, url: String, headers: Map<String, String>, body: String?, )",
         "exchange( method: String, url: String, headers: Map<String, String>, body: String?, connectMs: Int, readMs: Int, router: EndpointRouter = FleetTransport.router, client: OkHttpClient = noRedirects, )",
+        "legClient(router: EndpointRouter = FleetTransport.router, bearers: FleetBearers = FleetTransport.bearers)",
+        "routed( method: String, url: String, headers: Map<String, String>, body: ByteArray?, contentType: String?, connectMs: Int, readMs: Int, idempotent: Boolean = method == \"GET\" || method == \"HEAD\", router: EndpointRouter = FleetTransport.router, client: OkHttpClient = legShared, )",
+        "once(u: String)",
         "class FleetHttp",
-        "class Reply"
+        "class Reply",
+        "class RoutedReply"
       ]
     },
     {
@@ -78450,6 +78466,33 @@
         "down()",
         "url(path: String)",
         "class FleetHttpTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/fleet-endpoints/src/test/kotlin/com/diegonmarcos/superapp/fleetendpoints/FleetRoutedTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetRoutedTest"
+      ],
+      "imports": [
+        "okhttp3.mockwebserver.MockResponse",
+        "okhttp3.mockwebserver.MockWebServer",
+        "org.junit.After",
+        "org.junit.Assert.assertArrayEquals",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Assert.fail",
+        "org.junit.Before",
+        "org.junit.Test",
+        "java.io.IOException"
+      ],
+      "symbols": [
+        "up()",
+        "down()",
+        "get(u: String = url)",
+        "class FleetRoutedTest"
       ]
     },
     {
@@ -588633,6 +588676,7 @@
         "attach(channelId: String, name: String, bytes: ByteArray, caption: String, replyTo: String = \"\")",
         "download(file: ChatFile)",
         "live(onEvent: (ChatLive)",
+        "liveKey()",
         "session()",
         "send(channelId: String, text: String, replyTo: String)",
         "attach(channelId: String, name: String, bytes: ByteArray, caption: String, replyTo: String)",
@@ -588665,6 +588709,7 @@
       "symbols": [
         "connect()",
         "notes()",
+        "liveKey()",
         "isFeed(channelId: String)",
         "of(channelId: String)",
         "mirrored(c: ChatChannel)",
@@ -588871,12 +588916,14 @@
       "exports": [
         "FeedStore",
         "PrefsFeedStore",
+        "FeedItemsCodec",
         "FeedBackend"
       ],
       "imports": [
         "android.content.Context",
         "com.diegonmarcos.superapp.chat.C3BotFeedApi",
         "com.diegonmarcos.superapp.chat.C3BotFeedClient",
+        "com.diegonmarcos.superapp.chat.C3BotFeedJson",
         "com.diegonmarcos.superapp.chat.FeedException",
         "com.diegonmarcos.superapp.chat.FeedFile",
         "com.diegonmarcos.superapp.chat.FeedItem",
@@ -588889,14 +588936,20 @@
       "symbols": [
         "reads()",
         "setRead(channelId: String, n: Long)",
+        "items()",
+        "saveItems(items: List<FeedItem>)",
         "load()",
         "save(o: JSONObject)",
+        "encode(items: List<FeedItem>)",
+        "decode(json: String?)",
+        "persist()",
         "topicChannelName(topic: String)",
         "channelOf(i: FeedItem)",
         "topicOf(channelId: String)",
         "seenTopics()",
         "notes()",
         "connect()",
+        "note()",
         "ingest(items: List<FeedItem>)",
         "marker(topic: String, label: String, order: Int, icon: String, pin: Boolean)",
         "channelsNow()",
@@ -588915,12 +588968,37 @@
         "download(file: ChatFile)",
         "owns(id: String)",
         "live(onEvent: (ChatLive)",
+        "line(bot: String, e: Throwable)",
         "mimeOf(name: String)",
         "deliveryLine(c: AppCredentialsContract.Credential)",
         "create(ctx: Context, decl: TopicsDecl)",
         "class FeedStore",
-        "class PrefsFeedStore",
-        "class FeedBackend"
+        "class PrefsFeedStore"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/FleetFeed.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetFeedTransport",
+        "FleetFeedPair"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.chat.FeedReply",
+        "com.diegonmarcos.superapp.chat.FeedTransport",
+        "com.diegonmarcos.superapp.fleetendpoints.EndpointPolicy",
+        "com.diegonmarcos.superapp.fleetendpoints.EndpointRouter",
+        "com.diegonmarcos.superapp.fleetendpoints.FleetHttp",
+        "com.diegonmarcos.superapp.fleetendpoints.FleetTransport"
+      ],
+      "symbols": [
+        "exchange(method: String, url: String, headers: Map<String, String>, body: ByteArray?, contentType: String?, readTimeoutMs: Int)",
+        "routePath(feedPath: String)",
+        "ensure(router: EndpointRouter, publicUrl: String, meshUrl: String, feedPath: String)",
+        "bases(publicUrl: String, legacyPublicBase: String, feedPath: String)",
+        "class FleetFeedTransport",
+        "class FleetFeedPair"
       ]
     },
     {
@@ -589166,6 +589244,23 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/SiApp.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SiApp"
+      ],
+      "imports": [
+        "android.app.Application",
+        "com.diegonmarcos.superapp.fleetendpoints.FleetTransport",
+        "com.diegonmarcos.superapp.fleetendpoints.android.FleetBoot"
+      ],
+      "symbols": [
+        "onCreate()",
+        "class SiApp"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/SiOpen.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -589270,6 +589365,8 @@
         "kotlinx.coroutines.CoroutineDispatcher",
         "kotlinx.coroutines.CoroutineScope",
         "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.Job",
+        "kotlinx.coroutines.delay",
         "kotlinx.coroutines.launch",
         "kotlinx.coroutines.withContext"
       ],
@@ -589278,6 +589375,8 @@
         "build( decl: TopicsDecl, channels: List<ChatChannel>, dm: ChatChannel?, posts: Map<String, List<ChatPost>>, names: Map<String, String>, me: String, reads: Map<String, Long>, totals: Map<String, Long> = emptyMap()",
         "start()",
         "stop()",
+        "networkChanged()",
+        "afterRefresh()",
         "opened(channelIds: List<String>)",
         "send(channelId: String, text: String, replyTo: String = \"\")",
         "attach(channelId: String, name: String, bytes: ByteArray, caption: String = \"\", replyTo: String = \"\", onDone: (Boolean)",
@@ -589291,6 +589390,7 @@
         "load(meId: String, meUsername: String)",
         "restore()",
         "save()",
+        "ensureLive()",
         "startLive()",
         "onLink(up: Boolean)",
         "titleOf(channelId: String)",
@@ -589310,7 +589410,8 @@
         "TopicsFileCache",
         "TopicsNotifier",
         "TopicsForeground",
-        "TopicsFiles"
+        "TopicsFiles",
+        "TopicsNetwork"
       ],
       "imports": [
         "android.app.NotificationChannel",
@@ -589333,10 +589434,14 @@
         "read(ctx: Context, uri: Uri)",
         "save(ctx: Context, name: String, mime: String, bytes: ByteArray)",
         "open(ctx: Context, uri: Uri, mime: String)",
+        "watch(ctx: Context, onChange: ()",
+        "onLost(network: android.net.Network)",
+        "onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities)",
         "class TopicsFileCache",
         "class TopicsNotifier",
         "class TopicsForeground",
-        "class TopicsFiles"
+        "class TopicsFiles",
+        "class TopicsNetwork"
       ]
     },
     {
@@ -590414,6 +590519,13 @@
         "reactingPutsMyReactionOnTheItemAndTakesItBack()",
         "theLiveLoopDeliversNewItemsAsPostedAndChangedOnesAsEditedThenStops()",
         "theMissingBearerLineIsTheDeliveryStateNeverAnInstructionToType()",
+        "theEdgeTheServiceTheRelayAndTheNetworkAreDifferentSentences()",
+        "l(code: Int, body: String = \"\", location: String = \"\")",
+        "aRedirectToSignInSaysTheBearerIsMissingOrNotAccepted()",
+        "theCursorAndTheItemsSurviveARestartSoTheNextReadAsksOnlyForWhatIsNew()",
+        "aCursorWithoutItsItemsStartsOverAtZero()",
+        "theDurableCopyKeepsEveryFieldAndRejectsGarbage()",
+        "theLiveLoopNotesAFaultAndClearsItWhenTheFeedIsBack()",
         "class FeedBackendTest"
       ]
     },
@@ -590447,12 +590559,49 @@
         "react(id: String, emoji: String, on: Boolean)",
         "reads()",
         "setRead(channelId: String, n: Long)",
+        "items()",
+        "saveItems(items: List<FeedItem>)",
         "read()",
         "write(json: String)",
         "fileItem(id: String, topic: String?, name: String = \"details.md\")",
         "class FakeFeed",
         "class MemStore",
         "class MemCache"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/FleetFeedTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetFeedTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.chat.C3BotFeedClient",
+        "com.diegonmarcos.superapp.chat.FeedException",
+        "com.diegonmarcos.superapp.fleetendpoints.EndpointPolicy",
+        "com.diegonmarcos.superapp.fleetendpoints.EndpointRouter",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Assert.fail",
+        "org.junit.Test",
+        "java.net.ServerSocket",
+        "java.util.concurrent.CopyOnWriteArrayList"
+      ],
+      "symbols": [
+        "stop()",
+        "server(status: Int, body: String, extra: String = \"\")",
+        "client(pubPort: Int, meshPort: Int)",
+        "meshUpMeansNoPublicCallAndTheBearerRidesTheMeshLeg()",
+        "aMeshFourHundredFallsThroughToThePublicLegWithTheBearer()",
+        "aDeadMeshMeansThePublicCallWithTheBearer()",
+        "theEdgesSignInRedirectIsNeverFollowed()",
+        "theFeedPairIsTheCatalogueOneAndTheBasesAreNotBuiltByHand()",
+        "theBuildBakesBothAddressesFromTheCatalogue()",
+        "class FleetFeedTest",
+        "class Seen"
       ]
     },
     {
@@ -591256,6 +591405,11 @@
         "theOfflineCopyOpensTheChatsWithNoNetworkAndTheRefreshReplacesIt()",
         "aNewMessageOffScreenIsNotifiedOnceAndNeverMyOwnOrTheOpenChat()",
         "theSnapshotSurvivesPollsFilesRepliesAndRejectsGarbage()",
+        "waitFor(what: String, ms: Long = 5_000, ok: ()",
+        "aFeedDownAtStartThenUpDeliversWithoutReopeningAndItsLivePollStarts()",
+        "withOnlyTheFeedAsASourceItRecoversToo()",
+        "aNetworkChangeRetriesAtOnceInsteadOfWaitingForTheBackoff()",
+        "afterStopNothingRetries()",
         "class TopicsSourcesTest",
         "class Chat"
       ]
