@@ -102,6 +102,12 @@ jobs:
           files=$(git ls-tree -r --name-only origin/main | grep -E 'terraform\.tfstate\.enc$' || true)
           for f in $files; do git checkout origin/main -- "$f"; done
           echo "tfstate from origin/main $(git rev-parse --short origin/main): $(echo $files | wc -w) file(s)"
+          # #2063 incident 2026-12-12 (run 49003780004): the trigger commit's OLDER declaration applied against this
+          # NEWER state destroyed everything added since (13 IAM grants and roles/owner of diego-cli, the CI
+          # identity) and re-created a deleted firewall. The declaration must be as new as the state: take the
+          # terraform sources from origin/main too.
+          git checkout origin/main -- c_vps
+          echo "terraform declarations from origin/main $(git rev-parse --short origin/main)"
 
       - name: Path relevance gate
         id: paths
