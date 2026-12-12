@@ -12,7 +12,7 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "src", "ter
 REQ = ("name", "label", "managed", "state", "region", "source", "image", "port", "cpu", "memory", "max_instances",
        "invoker", "env", "secret_env", "volumes", "persistence", "route")
 STATES = {"live-unmanaged", "live-managed", "declared"}
-SECRETISH = re.compile(r"(SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|PRIVATE)", re.I)
+SECRETISH = re.compile(r"(SECRET|TOKEN|PASSWORD|PASSWD|KEY|COOKIE|CREDENTIAL|PRIVATE)", re.I)  # #2066
 SM_NAME = re.compile(r"^[a-z][a-z0-9-]{2,62}$")
 VALUE_LIKE = re.compile(r"(GOCSPX-|AIza|ghp_|github_pat_|-----BEGIN|\.apps\.googleusercontent\.com)")
 
