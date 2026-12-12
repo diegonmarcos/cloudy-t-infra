@@ -51,6 +51,9 @@ jobs:
           for id in $(jq -r '.absent.budgets[]? | select(.phase=="deleted") | .id' "$TFJ"); do
             if printf '%s\n' "$BUDGETS" | grep -q "/budgets/$id\$"; then fail "budget $id exists (declared deleted)"; else echo "OK  budget $id absent"; fi
           done
+          for fw in $(jq -r '.absent.firewalls[]? | select(.phase=="deleted") | .name' "$TFJ"); do
+            if gcloud compute firewall-rules describe "$fw" --project="$P" --format='value(name)' >/dev/null 2>&1; then fail "firewall $fw exists (declared deleted)"; else echo "OK  firewall $fw absent"; fi
+          done
           for n in $(jq -r '.instances[].name' "$TFJ"); do
             want="$(jq -r --arg n "$n" '.instances[] | select(.name==$n) | .machine_type' "$TFJ")"
             z="$(jq -r --arg n "$n" --arg z "$ZONE" '.instances[] | select(.name==$n) | .zone // $z' "$TFJ")"

@@ -500,6 +500,7 @@ locals {
   absent_budgets = { for b in try(local.config.absent.budgets, []) : b.id => b if b.phase == "adopt" }
   absent_iam     = { for m in try(local.config.absent.iam_members, []) : "${m.role} ${m.member}" => m if m.phase == "adopt" }
   absent_apis    = { for a in try(local.config.absent.apis, []) : a.service => a if a.phase == "adopt" }
+  absent_fw      = { for f in try(local.config.absent.firewalls, []) : f.name => f if f.phase == "adopt" }
 }
 
 resource "google_billing_budget" "absent" {
@@ -535,6 +536,21 @@ resource "google_project_service" "absent" {
   service                    = each.key
   disable_on_destroy         = true
   disable_dependent_services = false
+}
+
+# Mirrors the live rule while phase=adopt; phase=deleted destroys it (closes the port).
+resource "google_compute_firewall" "absent" {
+  for_each      = local.absent_fw
+  name          = each.key
+  network       = each.value.network
+  priority      = each.value.priority
+  source_ranges = [each.value.source]
+  description   = each.value.description
+
+  allow {
+    protocol = each.value.protocol
+    ports    = each.value.ports
+  }
 }
 
 resource "google_project_iam_member" "absent" {

@@ -91,10 +91,17 @@ def check(cfg, tf):
         bad.append("Vertex AI Data Access audit logs (aiplatform DATA_READ+DATA_WRITE) undeclared")
 
     ab = cfg.get("absent") if isinstance(cfg.get("absent"), dict) else {}
-    for kind in ("budgets", "iam_members", "apis"):
+    for kind in ("budgets", "iam_members", "apis", "firewalls"):
         for e in ab.get(kind, []):
             if e.get("phase") not in ("adopt", "deleted"):
-                bad.append("absent.%s entry %r: phase must be adopt or deleted" % (kind, e.get("id") or e.get("role") or e.get("service")))
+                bad.append("absent.%s entry %r: phase must be adopt or deleted" % (kind, e.get("id") or e.get("role") or e.get("service") or e.get("name")))
+    for f in ab.get("firewalls", []):
+        if f.get("name") in {r.get("name") for r in cfg.get("firewall_rules", [])}:
+            bad.append("absent.firewalls %r is also declared in firewall_rules" % f.get("name"))
+    if not any("3389" in [str(p) for p in f.get("ports", [])] for f in ab.get("firewalls", [])):
+        bad.append("absent.firewalls: the RDP 3389 rule (default-allow-rdp) no longer declared removed")
+    if any("3389" in [str(p) for p in r.get("ports", [])] for r in cfg.get("firewall_rules", [])):
+        bad.append("firewall_rules opens RDP 3389")
     if "aiplatform.googleapis.com" not in {a.get("service") for a in ab.get("apis", [])}:
         bad.append("absent.apis: Vertex AI API (aiplatform.googleapis.com) no longer declared off")
     if not any(m.get("role") == "roles/aiplatform.user" and str(m.get("member", "")).startswith("serviceAccount:diego-cli@")
@@ -170,6 +177,9 @@ def mutations(cfg, tf):
         "vertex API phase enabled": m(lambda c: c["absent"]["apis"][0].__setitem__("phase", "enabled")),
         "aiplatform.user entry removed": m(lambda c: c["absent"].__setitem__("iam_members", [])),
         "budget phase typo": m(lambda c: c["absent"]["budgets"][0].__setitem__("phase", "keep")),
+        "rdp entry removed": m(lambda c: c["absent"].__setitem__("firewalls", [])),
+        "rdp phase typo": m(lambda c: c["absent"]["firewalls"][0].__setitem__("phase", "open")),
+        "rdp re-declared open": m(lambda c: c["firewall_rules"].append({"name": "rdp", "protocol": "tcp", "ports": ["3389"], "source": "0.0.0.0/0", "tags": [], "description": "x"})),
         "tf api keeps on destroy": m(lambda t: t.replace("disable_on_destroy         = true", "disable_on_destroy         = false"), True),
         "tf enables aiplatform": m(lambda t: t + '\nresource "google_project_service" "v" { service = "aiplatform.googleapis.com" }\n', True),
         "tf min default 1": m(lambda t: t.replace("try(each.value.min_instances, 0)", "try(each.value.min_instances, 1)"), True),

@@ -119,5 +119,10 @@ for api in $(jq -r '.absent.apis[]? | select(.phase=="adopt") | .service' terraf
   tf_adopt "google_project_service.absent[\"$api\"]" "${PROJECT}/${api}"
 done
 
+for fw in $(jq -r '.absent.firewalls[]? | select(.phase=="adopt") | .name' terraform.json 2>/dev/null); do
+  [ -n "$fw" ] || continue
+  tf_adopt "google_compute_firewall.absent[\"$fw\"]" "projects/${PROJECT}/global/firewalls/${fw}"
+done
+
 echo ""
 echo "=== Done. Pipeline will now run terraform plan + apply ==="
