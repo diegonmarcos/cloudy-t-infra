@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2909,
+    "files": 2911,
     "by_lang": {
-      "sh": 235,
+      "sh": 236,
       "js": 146,
       "nix": 230,
       "py": 542,
-      "ts": 1377,
+      "ts": 1378,
       "rust": 379
     },
     "by_role": {
@@ -21,8 +21,8 @@
       "file": 373,
       "nix-module": 20,
       "python": 523,
-      "module": 875,
-      "script": 10,
+      "module": 876,
+      "script": 11,
       "flake": 106,
       "entrypoint": 73,
       "compose": 104,
@@ -8528,6 +8528,20 @@
       ]
     },
     {
+      "path": "infra-api_cloud-services-mcp/src/code/mcp/http-fetch.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "httpFetch"
+      ],
+      "imports": [
+        "../shared/http.js"
+      ],
+      "symbols": [
+        "httpFetch(\n  method: string,\n  url: string,\n  body?: string,\n  timeout = 30_000,\n  headers: Record<string, string> = {},\n  contentType = \"application/json\",\n)"
+      ]
+    },
+    {
       "path": "infra-api_cloud-services-mcp/src/code/mcp/http.ts",
       "lang": "ts",
       "role": "module",
@@ -8761,12 +8775,14 @@
       "lang": "ts",
       "role": "mcp-tool",
       "exports": [
+        "matomoApiData",
+        "matomoApiCall",
         "registerMatomoTools"
       ],
       "imports": [
         "@modelcontextprotocol/sdk/server/mcp.js",
         "zod",
-        "../../shared/http.js",
+        "../http-fetch.js",
         "../../registry/index.js",
         "./analytics-reports.js"
       ],
@@ -8787,6 +8803,8 @@
         "@modelcontextprotocol/sdk/server/mcp.js",
         "zod",
         "../../shared/http.js",
+        "./matomo.js",
+        "./umami.js",
         "fs",
         "path",
         "os",
@@ -8800,7 +8818,6 @@
         "autheliaApi(path: string, extraHeaders?: Record<string, string>)",
         "resolveDagu()",
         "daguHeaders()",
-        "matomoApiCall(method: string, params: Record<string, string> = {})",
         "nocoApi(method: string, path: string, body?: string)",
         "ntfyHeaders()",
         "ntfyGet(path: string)",
@@ -8813,7 +8830,6 @@
         "ppApi(method: string, path: string, body?: string)",
         "radicaleRequest(method: string, path: string, body?: string)",
         "vwApi(path: string)",
-        "umamiApi(method: string, path: string, body?: string)",
         "rigApi(method: string, base: string, path: string, body?: string)",
         "scrappersApi(method: string, path: string, body?: string)",
         "loadTopology()",
@@ -9042,16 +9058,20 @@
       "lang": "ts",
       "role": "mcp-tool",
       "exports": [
+        "umamiResult",
+        "umamiApi",
         "registerUmamiTools"
       ],
       "imports": [
         "@modelcontextprotocol/sdk/server/mcp.js",
         "zod",
         "../../shared/http.js",
+        "../http-fetch.js",
         "../../registry/index.js",
         "./analytics-reports.js"
       ],
       "symbols": [
+        "umamiLogin()",
         "umamiResult(method: string, path: string, body?: string)",
         "umamiApi(method: string, path: string, body?: string)",
         "registerUmamiTools(server: McpServer)"
@@ -9351,7 +9371,9 @@
       "path": "infra-api_cloud-services-mcp/src/test-analytics-reports.mjs",
       "lang": "js",
       "role": "file",
-      "exports": [],
+      "exports": [
+        "httpFetch"
+      ],
       "imports": [
         "node:fs",
         "node:path",
@@ -21353,6 +21375,18 @@
       "imports": [],
       "symbols": [
         "send_batch()"
+      ]
+    },
+    {
+      "path": "infra-obs_matomo/src/code/scripts/matomo-archiver.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "ensure_api_token()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ensure_api_token()"
       ]
     },
     {
