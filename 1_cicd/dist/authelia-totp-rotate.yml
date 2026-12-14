@@ -1,0 +1,214 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/cicd/authelia-totp-rotate.yml
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+name: Authelia TOTP rotate (phone first)
+
+# #1884. Rotates the owner's Authelia TOTP seed without a lock-out; logic in 1_cicd/src/ops/authelia-totp-rotate.sh.
+#   phase=mint     new seed minted in CI, sealed (sops) into the vault as the NEXT seed; nothing live changes.
+#   phase=promote  needs reenrolled=yes (the owner enrolled NEXT on the phone): the NEXT seed becomes
+#                  AUTHELIA_USER_ME_TOTP_SECRET of infra-sec_authelia in the vault.
+#   phase=ship     needs reenrolled=yes: job gate (calm gate), job dispatch (Ship infra-sec_authelia to gcp-proxy,
+#                  waited for WITHOUT holding the WireGuard runner key, so it cannot deadlock the Ship), job probe
+#                  (2-minute probe + log check).
+# Without VAULT_WRITE_DEPLOY_KEY, mint/promote hand the ciphertext back as artifact vault-out for an operator commit.
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "mint | promote | ship"
+        required: true
+        default: mint
+        type: choice
+        options: [mint, promote, ship]
+      reenrolled:
+        description: "re-enrolment flag: 'yes' only after the NEXT seed is enrolled in the authenticator app (promote and ship refuse otherwise)"
+        required: false
+        default: "no"
+        type: string
+      force:
+        description: "mint only: true replaces an existing NEXT seed"
+        required: false
+        default: "false"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  mint:
+    name: TOTP mint (NEXT seed, not live)
+    if: ${{ inputs.phase == 'mint' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/init-submodules
+        with:
+          include: I_cloud
+      - name: Install runtime deps (wireguard-tools, jq, sops)
+        run: |
+          set -eu
+          sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+          curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+          sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+      - name: Mint and seal the NEXT seed
+        env:
+          PHASE: mint
+          FORCE: ${{ inputs.force }}
+          VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
+          VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+        run: bash 1_cicd/src/ops/authelia-totp-rotate.sh
+      - name: Hand back encrypted vault files (only when no write key exists)
+        if: ${{ success() && hashFiles('vault-out/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-out
+          path: vault-out
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: ignore
+
+  promote:
+    name: TOTP promote (needs reenrolled=yes)
+    if: ${{ inputs.phase == 'promote' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: ship-wg-runner
+      cancel-in-progress: false
+      queue: max
+    env:
+      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/init-submodules
+        with:
+          include: I_cloud
+      - name: Install runtime deps (wireguard-tools, jq, sops)
+        run: |
+          set -eu
+          sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+          curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+          sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+      - name: WireGuard up
+        env:
+          CLOUD_CONFIG_JSON: ${{ github.workspace }}/1_cloud-configs/dist/_cloud-data-consolidated.json
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-setup-wireguard.sh
+      - name: Setup SSH config
+        env:
+          GCP_PROXY_SSH_KEY: ${{ secrets.GCP_PROXY_SSH_KEY }}
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-ssh-config.sh
+      - name: Calm gate, then the NEXT seed becomes the live vault value
+        env:
+          PHASE: promote
+          REENROLLED: ${{ inputs.reenrolled }}
+          VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
+          VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: bash 1_cicd/src/ops/authelia-totp-rotate.sh
+      - name: Hand back encrypted vault files (only when no write key exists)
+        if: ${{ success() && hashFiles('vault-out/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-out
+          path: vault-out
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: ignore
+
+  gate:
+    name: TOTP ship 1/3 calm gate (needs reenrolled=yes)
+    if: ${{ inputs.phase == 'ship' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ship-wg-runner
+      cancel-in-progress: false
+      queue: max
+    env:
+      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/init-submodules
+        with:
+          include: I_cloud
+      - name: Install runtime deps (wireguard-tools, jq, sops)
+        run: |
+          set -eu
+          sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+          curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+          sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+      - name: WireGuard up
+        env:
+          CLOUD_CONFIG_JSON: ${{ github.workspace }}/1_cloud-configs/dist/_cloud-data-consolidated.json
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-setup-wireguard.sh
+      - name: Setup SSH config
+        env:
+          GCP_PROXY_SSH_KEY: ${{ secrets.GCP_PROXY_SSH_KEY }}
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-ssh-config.sh
+      - name: Calm gate
+        env:
+          PHASE: gate
+          REENROLLED: ${{ inputs.reenrolled }}
+        run: bash 1_cicd/src/ops/authelia-totp-rotate.sh
+
+  dispatch:
+    name: TOTP ship 2/3 Ship infra-sec_authelia
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dispatch ship.yml and wait
+        env:
+          PHASE: dispatch
+          REENROLLED: ${{ inputs.reenrolled }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: bash 1_cicd/src/ops/authelia-totp-rotate.sh
+
+  probe:
+    name: TOTP ship 3/3 two-minute probe
+    needs: dispatch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ship-wg-runner
+      cancel-in-progress: false
+      queue: max
+    env:
+      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/init-submodules
+        with:
+          include: I_cloud
+      - name: Install runtime deps (wireguard-tools, jq, sops)
+        run: |
+          set -eu
+          sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+          curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+          sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+      - name: WireGuard up
+        env:
+          CLOUD_CONFIG_JSON: ${{ github.workspace }}/1_cloud-configs/dist/_cloud-data-consolidated.json
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-setup-wireguard.sh
+      - name: Setup SSH config
+        env:
+          GCP_PROXY_SSH_KEY: ${{ secrets.GCP_PROXY_SSH_KEY }}
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-ssh-config.sh
+      - name: Probe auth health + gated route for 2 minutes, check the log
+        env:
+          PHASE: probe
+        run: bash 1_cicd/src/ops/authelia-totp-rotate.sh
