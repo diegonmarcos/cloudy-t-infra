@@ -28,7 +28,7 @@ let
   ntfyBase     = consolidated.native.monitoring.ntfy_base or "https://rss.diegonmarcos.com";
 
   # Source-tree id of vm-pilotd the release was built from (git rev-parse HEAD:<dir>).
-  releaseTag = "vm-pilotd-2d70aa3333ce";
+  releaseTag = "vm-pilotd-139afffd406f";
 
   tier1 = cfg "tier1_services" [];
 
