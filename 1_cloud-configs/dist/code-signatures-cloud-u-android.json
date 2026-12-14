@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25982,
+    "files": 25984,
     "by_lang": {
-      "sh": 980,
+      "sh": 981,
       "js": 602,
       "py": 319,
-      "kotlin": 14813,
+      "kotlin": 14814,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -21,11 +21,11 @@
       "hook": 166,
       "file": 2279,
       "shell": 798,
-      "script": 393,
+      "script": 394,
       "python": 123,
       "module": 6488,
       "java": 662,
-      "kotlin": 14810,
+      "kotlin": 14811,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -2491,12 +2491,14 @@
       "exports": [
         "_id()",
         "_digest()",
+        "_list()",
         "_rename()"
       ],
       "imports": [],
       "symbols": [
         "_id()",
         "_digest()",
+        "_list()",
         "_rename()"
       ]
     },
@@ -6267,12 +6269,14 @@
       "exports": [
         "_id()",
         "_digest()",
+        "_list()",
         "_rename()"
       ],
       "imports": [],
       "symbols": [
         "_id()",
         "_digest()",
+        "_list()",
         "_rename()"
       ]
     },
@@ -9219,6 +9223,30 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/test/release-orphan-sweep.test.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "ok()",
+        "fail()",
+        "seed()",
+        "names()",
+        "has()",
+        "run()",
+        "mut()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "fail()",
+        "seed()",
+        "names()",
+        "has()",
+        "run()",
+        "mut()"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/test/release-swap.test.sh",
       "lang": "sh",
       "role": "script",
@@ -9226,14 +9254,22 @@
         "ok()",
         "fail()",
         "fresh()",
-        "body()"
+        "body()",
+        "names()",
+        "seed()",
+        "sweep_run()",
+        "mut()"
       ],
       "imports": [],
       "symbols": [
         "ok()",
         "fail()",
         "fresh()",
-        "body()"
+        "body()",
+        "names()",
+        "seed()",
+        "sweep_run()",
+        "mut()"
       ]
     },
     {
@@ -46378,6 +46414,7 @@
         "migrate()",
         "pullRuntimeToLocal(paths: Collection<String>)",
         "discardLocal()",
+        "uploadBlocker()",
         "uploadPlan(device: String)",
         "upload(token: String, device: String)",
         "report()",
@@ -46391,8 +46428,7 @@
         "get(ctx: Context)",
         "enc(f: File)",
         "read(file: File)",
-        "write(file: File, bytes: ByteArray)",
-        "class AccountModel"
+        "write(file: File, bytes: ByteArray)"
       ]
     },
     {
@@ -47016,6 +47052,7 @@
         "com.diegonmarcos.superapp.settings.AccountVault",
         "com.diegonmarcos.superapp.settings.ConfigsPrefs",
         "org.json.JSONObject",
+        "java.security.SecureRandom",
         "java.util.Base64",
         "javax.crypto.Cipher",
         "javax.crypto.SecretKeyFactory",
@@ -47028,9 +47065,12 @@
         "isSealed(body: JSONObject)",
         "passphrases(ctx: Context?)",
         "open(body: JSONObject, via: String, candidates: List<String>, acceptPlainFromVault: Boolean = ACCEPT_PLAINTEXT_FROM_VAULT)",
-        "decrypt(env: JSONObject, pass: String)",
-        "seal(plain: String, pass: String, salt: ByteArray, iv: ByteArray, iter: Int = 200_000)",
-        "aad()",
+        "sealingPassphrase(ctx: Context?)",
+        "sealLocal(doc: JSONObject, pass: String, salt: ByteArray = random(16)",
+        "decrypt(env: JSONObject, pass: String, kind: String = KIND)",
+        "seal(plain: String, pass: String, salt: ByteArray, iv: ByteArray, iter: Int = 200_000, kind: String = KIND)",
+        "aad(kind: String = KIND)",
+        "random(n: Int)",
         "b64(b: ByteArray)",
         "unb64(s: String)",
         "class BundleSeal",
@@ -137622,6 +137662,8 @@
         "setUp()",
         "tearDown()",
         "opened(r: BundleSeal.Result)",
+        "localDoc()",
+        "localVector()",
         "class BundleSealTest"
       ]
     },
@@ -448471,7 +448513,7 @@
         "OfflineFallback",
         "LnktreeResolver",
         "SwPolicy",
-        "LruHolder"
+        "MetaIndex"
       ],
       "imports": [
         "org.json.JSONArray",
@@ -448584,6 +448626,7 @@
         "work()",
         "withBackgroundNet(net: NetworkType, jobId: String)",
         "cancel(ctx: Context)",
+        "scheduleOnStart(ctx: Context)",
         "schedule(ctx: Context, trigger: String = \"start\")",
         "onReceive(ctx: Context, intent: android.content.Intent)",
         "unmetered(ctx: Context)",
@@ -448600,8 +448643,7 @@
         "peek(key: String)",
         "forget(key: String)",
         "list(key: String)",
-        "destroy()",
-        "class LnktreeCache"
+        "destroy()"
       ]
     },
     {
@@ -451982,6 +452024,27 @@
         "showTabs(select: String)",
         "nameCount(id: String)",
         "class MeTabsTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/MetaIndex1951Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MetaIndex1951Test"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.TemporaryFolder"
+      ],
+      "symbols": [
+        "html(css: String)",
+        "class MetaIndex1951Test"
       ]
     },
     {
