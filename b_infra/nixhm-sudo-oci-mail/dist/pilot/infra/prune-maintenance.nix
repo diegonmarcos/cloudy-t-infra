@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-mail/src/pilot/infra/prune-maintenance.nix
+# ║   Source : b_infra/nixhm-sudo-oci-mail/src/pilot/infra/prune-maintenance.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -198,6 +198,10 @@ in
   # ~170M/day, 2026-10-14). Daily + maxsize 100M + gzip bounds a file at roughly
   # 100M live + 7 x gz. The hourly timer below makes maxsize bite within the
   # hour instead of waiting for logrotate.timer's once-a-day run.
+  # su root adm (#2112): logrotate-hourly runs this file on its own, without
+  # /etc/logrotate.conf and its global `su` line, so logrotate refused the
+  # group-writable /var/log (Ubuntu: root:syslog 0775) and failed every hour.
+  # adm exists on Ubuntu and Fedora alike.
   home.file.".local/share/system-protection/logrotate-rsyslog".text = ''
     /var/log/syslog
     /var/log/mail.log
@@ -206,6 +210,7 @@ in
     /var/log/user.log
     /var/log/cron.log
     {
+    	su root adm
     	rotate 7
     	daily
     	maxsize 100M

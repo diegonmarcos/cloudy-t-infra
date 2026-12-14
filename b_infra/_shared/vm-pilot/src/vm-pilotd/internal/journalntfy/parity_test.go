@@ -163,7 +163,9 @@ func TestEndToEndAgainstShellScript(t *testing.T) {
 	os.WriteFile(fix, []byte(sb.String()), 0o644)
 	bin := filepath.Join(dir, "bin")
 	os.Mkdir(bin, 0o755)
-	os.WriteFile(filepath.Join(bin, "journalctl"), []byte("#!/bin/sh\ncat \""+fix+"\"\n"), 0o755)
+	// The shell follows two streams (#2111): -p 0..3 (errors) and -p 4..4 (warnings). The fake
+	// honours -p; the warning stream starts after the error stream, so the order is fixed.
+	os.WriteFile(filepath.Join(bin, "journalctl"), []byte("#!/bin/sh\ncase \"$*\" in *4..4*) sleep 1; grep ' warning ' \""+fix+"\" ;; *) grep -v ' warning ' \""+fix+"\" ;; esac\n"), 0o755)
 	rec := filepath.Join(dir, "curl.log")
 	os.WriteFile(filepath.Join(bin, "curl"), []byte(`#!/bin/sh
 url=""; title=""; prio=""
@@ -193,7 +195,18 @@ printf '%s|%s|%s\n' "${url##*/}" "$prio" "$title" >> "`+rec+`"
 	p := &Pipeline{VM: vm, Limiter: NewLimiter(300 * time.Second)}
 	now := time.Unix(1_800_000_000, 0)
 	p.Limiter.Now = func() time.Time { return now }
+	ordered := []ev{}
 	for _, e := range events {
+		if e.prio <= 3 {
+			ordered = append(ordered, e)
+		}
+	}
+	for _, e := range events {
+		if e.prio == 4 {
+			ordered = append(ordered, e)
+		}
+	}
+	for _, e := range ordered {
 		unit := e.unit
 		// The message carries the same text the shell sees on its rendered line.
 		body := strings.SplitN(lineFor(e), "systemd[1]: ", 2)[1]
@@ -286,5 +299,82 @@ func TestSshAndInitScopeNoiseRoutesLikeShell(t *testing.T) {
 		if _, ok := p.Handle(e); ok {
 			t.Errorf("%s: a repeat inside the window must be suppressed", name)
 		}
+	}
+}
+
+// #2111 noise policy: policy() and normalise() are cut out of the shell and compared.
+func TestPolicyAndNormaliseParity(t *testing.T) {
+	s := script(t)
+	pol := between(t, s, "policy() {\n", "\n}\n")
+	norm := between(t, s, "normalise() {\n", "\n}\n")
+	lines := []string{
+		"Dec 14 04:00:00.000000 systemd[1]: Configuration file /etc/systemd/system/idle-shutdown.service is marked world-inaccessible. Proceeding anyway.",
+		"Dec 14 04:00:00.000000 systemd[1]: /etc/systemd/system/workload.slice:2: Unknown key name 'Description' in section 'Slice', ignoring.",
+		"Dec 14 04:00:00.000000 systemd[1]: /etc/systemd/system/kernel.slice:2: Unknown key 'Description' in section [Slice], ignoring.",
+		"Dec 14 04:00:00.000000 systemd[1]: disk-watchdog.service: Failed with result 'timeout'.",
+		"Dec  4 14:05:09.123456 sshd[812]: error: send_error: write: Broken pipe",
+	}
+	cases := []struct {
+		prio  int
+		topic string
+	}{{4, "health_resources"}, {3, "health_resources"}, {2, "health_resources"}, {5, "health_resources"}, {4, "health_mesh"}, {3, "deploy_ship"}}
+	for _, l := range lines {
+		for _, c := range cases {
+			got := sh(t, "LOW_PRIO=2; LOW_TOPIC=logs_journal; "+pol+`policy "$1" "$2" "$3"`, fmt.Sprint(c.prio), c.topic, l)
+			p, tp := Policy(c.prio, c.topic, l)
+			if want := fmt.Sprintf("%d %s", p, tp); got != want {
+				t.Errorf("policy(%d,%s,%q): shell %q go %q", c.prio, c.topic, l, got, want)
+			}
+		}
+		if got, want := sh(t, norm+`normalise "$1"`, l), Normalise(l); got != want {
+			t.Errorf("normalise(%q): shell %q go %q", l, got, want)
+		}
+	}
+}
+
+// A planted storm: 1000 identical lines give one decision; the next one after the window
+// carries the repeat count; lint goes to the logs topic; the hourly cap holds all but
+// priority 5 and reports the held count in the next hour.
+func TestStormDedupCapAndLowTopic(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	p := &Pipeline{VM: "vm", Limiter: NewLimiter(0)}
+	p.Limiter.Now = func() time.Time { return now }
+	e := Entry{Ident: "systemd", PID: "1", Priority: 3, Message: "Failed to start foo.service - Foo.", TS: now}
+	n := 0
+	for i := 0; i < 1000; i++ {
+		if _, ok := p.Handle(e); ok {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("1000 identical lines: %d decisions, want 1", n)
+	}
+	now = now.Add(6*time.Hour + time.Second)
+	d, ok := p.Handle(e)
+	if !ok || !strings.Contains(d.Body, "repeated 999 more times") {
+		t.Fatalf("after the window: %v %q", ok, d.Body)
+	}
+	lint := Entry{Ident: "systemd", PID: "1", Priority: 4, TS: now,
+		Message: "Configuration file /etc/systemd/system/x.service is marked executable. Please remove executable permission bits."}
+	if d, ok := p.Handle(lint); !ok || d.Topic != LowTopic || d.Prio != LowPrio {
+		t.Fatalf("lint: %+v %v", d, ok)
+	}
+	c := &Pipeline{VM: "vm", Limiter: NewLimiter(0), CapPerHour: 3}
+	c.Limiter.Now = func() time.Time { return now }
+	got := 0
+	for i := 0; i < 10; i++ {
+		if _, ok := c.Handle(Entry{Ident: "systemd", PID: "1", Priority: 3, TS: now, Message: fmt.Sprintf("Failed to start u%c.service - U.", 'a'+i)}); ok {
+			got++
+		}
+	}
+	if d, ok := c.Handle(Entry{Ident: "load-shedder", PID: "9", Priority: 0, TS: now, Message: "Unit load-shedder.service emerg shedding"}); !ok || d.Prio != 5 {
+		t.Fatalf("priority 5 must pass the cap: %+v %v", d, ok)
+	}
+	if got != 3 {
+		t.Fatalf("cap 3: %d decisions", got)
+	}
+	now = now.Add(time.Hour)
+	if _, ok := c.Handle(Entry{Ident: "systemd", PID: "1", Priority: 3, TS: now, Message: "Failed to start z.service - Z."}); !ok || len(c.Held) != 1 || !strings.Contains(c.Held[0].Body, "7 journal events") {
+		t.Fatalf("held notice: %v %+v", ok, c.Held)
 	}
 }

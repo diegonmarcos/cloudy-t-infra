@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-analytics/src/pilot/infra/system-cleanup.nix
+# ║   Source : b_infra/nixhm-sudo-oci-analytics/src/pilot/infra/system-cleanup.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -36,6 +36,14 @@ let
     "runc"
     "snapd"
     "cloudflared"
+    # #2112: the Oracle Cloud Agent's fluentd monitoring plugin. The agent itself is
+    # removed below as bloatware, which orphaned this deb on oci-apps: its whole
+    # /opt/unified-monitoring-agent tree is gone, the unit crash-looped with 203/EXEC
+    # (51k restarts by 2026-12-14) and its /usr/lib units logged "marked executable"
+    # on every daemon-reload. The fleet does not use OCI Monitoring/Logging: telemetry
+    # is the fleet's own (log-shipper fluent-bit, health-agent, dagu health DAGs).
+    # Plain remove (not purge): its postrm purge path rm's files without -f.
+    "unified-monitoring-agent"
   ];
 
   rpmPackages = [

@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os/exec"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -101,22 +102,124 @@ type Decision struct {
 	Title, Body      string
 }
 
-// Pipeline turns entries into rate-limited decisions.
+// Noise policy (#2111), the shell's policy(): systemd unit-file lint and every
+// sub-threshold health_resources event go to the low-priority logs topic.
+const (
+	LowTopic = "logs_journal"
+	LowPrio  = 2
+)
+
+// Policy mirrors policy() in journal-ntfy.sh. line is the rendered short-precise line.
+func Policy(prio int, topic, line string) (int, string) {
+	if inOrder(line, "Configuration file ", " is marked ") ||
+		inOrder(line, "Unknown key ", " in section ") ||
+		inOrder(line, "Unknown key name ", " in section ") {
+		return LowPrio, LowTopic
+	}
+	if topic == "health_resources" && prio < 4 {
+		return LowPrio, LowTopic
+	}
+	return prio, topic
+}
+
+// inOrder is the shell pattern *a*b*: a occurs, and b occurs after it.
+func inOrder(s, a, b string) bool {
+	i := strings.Index(s, a)
+	return i >= 0 && strings.Contains(s[i+len(a):], b)
+}
+
+var (
+	normTS  = regexp.MustCompile(`^[A-Z][a-z]{2} [ 0-9]{2} [0-9:.]+ `)
+	normPID = regexp.MustCompile(`\[[0-9]+\]`)
+	normNum = regexp.MustCompile(`[0-9]+`)
+)
+
+// Normalise is the shell's normalise(): no timestamp, PIDs and numbers masked.
+func Normalise(line string) string {
+	line = normTS.ReplaceAllString(line, "")
+	line = normPID.ReplaceAllString(line, "")
+	return normNum.ReplaceAllString(line, "N")
+}
+
+type fpState struct {
+	first time.Time
+	count int
+}
+
+// Pipeline turns entries into de-duplicated, rate-limited, capped decisions.
 type Pipeline struct {
 	VM      string
 	Limiter *Limiter
+	// Dedup is the fingerprint window (default 6 h); CapPerHour the per-VM ceiling (default 20).
+	Dedup      time.Duration
+	CapPerHour int
+	// Held collects the "hourly cap" notices due before the next decision (shell posts them first).
+	Held []Decision
+
+	fp                     map[string]*fpState
+	capHour, capN, capHeld int64
 }
 
-// Handle returns the decision for the entry, ok=false when rate limited.
+func (p *Pipeline) dedup() time.Duration {
+	if p.Dedup > 0 {
+		return p.Dedup
+	}
+	return 6 * time.Hour
+}
+
+func (p *Pipeline) capPerHour() int64 {
+	if p.CapPerHour > 0 {
+		return int64(p.CapPerHour)
+	}
+	return 20
+}
+
+// Handle returns the decision for the entry, ok=false when de-duplicated, rate limited or capped.
+// Order as the shell: fingerprint window, then the (unit, topic) limiter, then the hourly cap.
 func (p *Pipeline) Handle(e Entry) (Decision, bool) {
 	unit := e.UnitName()
 	sev := SevName(e.Priority)
+	line := e.Line()
 	prio, topic := Route(unit, sev)
+	prio, topic = Policy(prio, topic, line)
+	now := p.Limiter.Now()
+	if p.fp == nil {
+		p.fp = map[string]*fpState{}
+	}
+	key := unit + "|" + topic + "|" + Normalise(line)
+	repeats := 0
+	if st, ok := p.fp[key]; ok {
+		if now.Unix()-st.first.Unix() < int64(p.dedup()/time.Second) {
+			st.count++
+			return Decision{}, false
+		}
+		repeats = st.count
+	}
 	if !p.Limiter.Allow(unit, topic) {
 		return Decision{}, false
 	}
+	hour := now.Unix() / 3600
+	held := int64(0)
+	if hour != p.capHour {
+		held, p.capHour, p.capN, p.capHeld = p.capHeld, hour, 0, 0
+	}
+	if p.capN >= p.capPerHour() && prio < 5 {
+		p.capHeld++
+		return Decision{}, false
+	}
+	p.capN++
+	if held > 0 {
+		p.Held = append(p.Held, Decision{Unit: "journal-ntfy", Sev: "info", Topic: LowTopic, Prio: LowPrio,
+			Title: fmt.Sprintf("[%s] journal-ntfy hourly cap", p.VM),
+			Body:  fmt.Sprintf("%d journal events were held by the hourly cap (%d per hour) in the previous hour; see journalctl -p warning on %s.", held, p.capPerHour(), p.VM)})
+	}
+	p.fp[key] = &fpState{first: now}
+	body := line
+	if repeats > 0 {
+		body += fmt.Sprintf("\n(repeated %d more times in the previous %d h)", repeats, int(p.dedup()/time.Hour))
+	}
 	return Decision{Unit: unit, Sev: sev, Topic: topic, Prio: prio,
-		Title: fmt.Sprintf("[%s] %s (%s)", p.VM, unit, sev), Body: e.Line()}, true
+		Title: fmt.Sprintf("[%s] %s (%s)", p.VM, unit, sev), Body: body}, true
 }
 
 // Poster publishes to ntfy: WG-direct base first, public edge second, 5 s each (as the shell).

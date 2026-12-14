@@ -224,8 +224,26 @@ in {
       # the watchdog was doing that walk essentially continuously — the disk
       # watchdog had become a top consumer of the disk. Only price it once we
       # actually know the disk is in trouble, and never let it hang unbounded.
+      # Alert hysteresis (#2117 P3, #2113): one post when the disk ENTERS a band
+      # (WARN 85 / CRIT 90 / EMERG 95) or climbs to a higher one, one reminder a
+      # day while it stays there, and one "resolved" post when it drops below
+      # WARN again. Until 2026-12 it re-posted every hour for as long as the disk
+      # stayed >= 85%, which on the free-tier volumes was permanently.
+      STAMP_DIR=''${STAMP_DIR:-/var/tmp}
+      BAND_FILE="$STAMP_DIR/disk-watchdog-band"
+      NTFY_URL="''${NTFY_URL:-${ntfyBase}/${ntfyTopic}}"
       if [ "$USAGE" -lt "$WARN" ]; then
         echo "[disk-watchdog] Root: ''${USAGE}% | swap=''${SWAP_SIZE_MB}MB"
+        if [ -f "$BAND_FILE" ]; then
+          _was=$(cut -d' ' -f1 "$BAND_FILE" 2>/dev/null || echo "?")
+          if curl -fsS -m 10 -H "Title: $(hostname -s): root disk resolved, ''${USAGE}% used" \
+               -H "Priority: low" -H "Tags: floppy_disk,white_check_mark" \
+               -d "root disk back to ''${USAGE}% (below WARN $WARN; was in band $_was)." \
+               "$NTFY_URL" >/dev/null 2>&1; then
+            rm -f "$BAND_FILE"
+            record "ntfy" "resolved usage=''${USAGE}% was=$_was"
+          fi
+        fi
         exit 0
       fi
 
@@ -240,7 +258,6 @@ in {
       # 60 min alert) keep a stuck-high disk from re-running a docker-wide walk
       # every 5 minutes and from spamming ntfy. VMs without the container skip
       # the janitor and still alert.
-      STAMP_DIR=''${STAMP_DIR:-/var/tmp}
       _now=$(date +%s)
       _age() { _m=$(stat -c %Y "$1" 2>/dev/null || echo 0); echo $(( _now - _m )); }
       _used_before=$USAGE
@@ -256,19 +273,35 @@ in {
         record "janitor" "aggressive pass at ''${USAGE}%" "$(( (_free_now - _free_before) * 1024 ))B"
         USAGE=$(df -P / | awk 'NR==2 {gsub("%","",$5); print $5}')
       fi
-      if [ "$(_age "$STAMP_DIR/disk-watchdog-ntfy.stamp")" -gt 3600 ]; then
-        touch "$STAMP_DIR/disk-watchdog-ntfy.stamp"
+      _band=WARN; [ "$_used_before" -ge "$CRIT" ] && _band=CRIT; [ "$_used_before" -ge "$EMERG" ] && _band=EMERG
+      _rank() { case "$1" in EMERG) echo 3;; CRIT) echo 2;; WARN) echo 1;; *) echo 0;; esac; }
+      _prev=$(cut -d' ' -f1 "$BAND_FILE" 2>/dev/null || echo NONE)
+      if [ "$(_rank "$_band")" -gt "$(_rank "$_prev")" ] || [ "$(_age "$BAND_FILE")" -gt 86400 ]; then
         _freeGB=$(( $(df -P / | awk 'NR==2{print $4}') / 1048576 ))
-        curl -fsS -m 10 -H "Title: $(hostname -s): root disk ''${_used_before}% used" \
+        _why="entered $_band"; [ "$(_rank "$_band")" -gt "$(_rank "$_prev")" ] || _why="daily reminder, still $_band"
+        if curl -fsS -m 10 -H "Title: $(hostname -s): root disk ''${_used_before}% used ($_band)" \
           -H "Priority: high" -H "Tags: floppy_disk,warning" \
-          -d "root ''${_used_before}% -> ''${USAGE}% after cleanup (''${_freeGB} GB free). janitor aggressive: $_ran_janitor. Tiers: WARN 85, CRIT 90, EMERG 95." \
-          "${ntfyBase}/${ntfyTopic}" >/dev/null 2>&1 || record "ntfy" "alert publish failed"
-        record "ntfy" "alert sent usage=''${_used_before}%->''${USAGE}%"
+          -d "root ''${_used_before}% -> ''${USAGE}% after cleanup (''${_freeGB} GB free). $_why. janitor aggressive: $_ran_janitor. Tiers: WARN 85, CRIT 90, EMERG 95. Next post: on a higher band, a daily reminder, or resolved below WARN." \
+          "$NTFY_URL" >/dev/null 2>&1; then
+          echo "$_band $_now" > "$BAND_FILE"
+          record "ntfy" "alert sent usage=''${_used_before}%->''${USAGE}% band=$_band ($_why)"
+        else
+          record "ntfy" "alert publish failed"
+        fi
+      elif [ "$(_rank "$_band")" -lt "$(_rank "$_prev")" ]; then
+        # Down a band but still >= WARN: keep the reminder clock, record the lower band.
+        echo "$_band $(stat -c %Y "$BAND_FILE" 2>/dev/null || echo "$_now")" > "$BAND_FILE.tmp" && mv "$BAND_FILE.tmp" "$BAND_FILE"
+        touch -d "@$(cut -d' ' -f2 "$BAND_FILE")" "$BAND_FILE" 2>/dev/null || true
       fi
 
       DOCKER_SIZE="N/A"
       if command -v docker >/dev/null 2>&1 && timeout 15 docker version --format '{{.Server.Version}}' >/dev/null 2>&1; then
-        DOCKER_SIZE=$(timeout 60 docker system df --format '{{.Size}}' 2>/dev/null | paste -sd+ | bc 2>/dev/null || timeout 60 docker system df 2>/dev/null | awk 'NR>1{print $4}' | head -1 || echo "?")
+        # ONE bounded call (#2113). It used to be two 60 s calls in a row (the second a
+        # fallback for `bc`, which is not on root's PATH), so on oci-mail (~480 volumes,
+        # slow IO) the pair alone outlived the unit's 90 s start timeout on every run and
+        # the cleanup below never executed. Informational only, so 20 s and move on.
+        DOCKER_SIZE=$(timeout 20 docker system df --format '{{.Type}}={{.Size}}' 2>/dev/null | paste -sd' ' - || true)
+        [ -n "$DOCKER_SIZE" ] || DOCKER_SIZE="unmeasured (docker system df over 20s)"
       fi
       echo "[disk-watchdog] Root: ''${USAGE}% | swap=''${SWAP_SIZE_MB}MB | docker=$DOCKER_SIZE"
 
@@ -421,6 +454,14 @@ in {
     [Service]
     Type=oneshot
     ExecStart=/opt/scripts/disk-watchdog.sh
+    # #2113: the worst path is the janitor exec (timeout 1200 s) plus the scoped
+    # prunes, so the start timeout has to cover 20 min of work; the timer does not
+    # start a second run while one is active. Lowest CPU and IO share so the
+    # cleanup never competes with the workload it protects.
+    TimeoutStartSec=25min
+    Nice=19
+    IOSchedulingClass=best-effort
+    IOSchedulingPriority=7
   '';
 
   home.file.".local/share/system-protection/disk-watchdog.timer".text = ''
@@ -490,6 +531,10 @@ in {
     $SUDO cp -f "$SRC/disk-swap-maintenance.timer" /etc/systemd/system/disk-swap-maintenance.timer
     $SUDO cp -f "$SRC/disk-watchdog.service" /etc/systemd/system/disk-watchdog.service
     $SUDO cp -f "$SRC/disk-watchdog.timer" /etc/systemd/system/disk-watchdog.timer
+    # #2113: a hand-made drop-in (oci-mail, 2026-08-24) set TimeoutStartSec=90s and
+    # overrode the declared unit; drop-ins win over the unit file, so remove it.
+    $SUDO rm -f /etc/systemd/system/disk-watchdog.service.d/override.conf
+    $SUDO rmdir /etc/systemd/system/disk-watchdog.service.d 2>/dev/null || true
     # watchdog-petter disabled — too aggressive, causes reboot loops
     $SUDO systemctl stop watchdog-petter.service 2>/dev/null || true
     $SUDO systemctl disable watchdog-petter.service 2>/dev/null || true

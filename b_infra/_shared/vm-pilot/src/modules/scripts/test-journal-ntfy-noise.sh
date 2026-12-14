@@ -1,0 +1,129 @@
+#!/bin/sh
+# test-journal-ntfy-noise.sh (#2111): the journal -> ntfy forwarder under a planted storm.
+# Runs the REAL scripts/journal-ntfy.sh with a fake journalctl (honours -p: err stream vs
+# warning stream), a fake curl (records topic|priority|title) and a fake systemctl.
+#   N1  1000 identical error lines from one unit           -> exactly 1 post
+#   N2  systemd unit-file lint warnings ("is marked ...", "Unknown key ... in section")
+#       -> logs_journal at priority 2, never health_resources
+#   N3  a real unit failure still posts to its routed topic at priority >= 4
+#   N4  the same failure after the dedup window posts again with its repeat count
+#   N5  the hourly cap holds posts beyond CAP_PER_HOUR, priority 5 is never held
+#   N6  resolve: a failed unit that is healthy again gets one "<unit> resolved" post
+#   N7  mutation: with the fingerprint dedup removed, the storm posts more than once
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+SCRIPT="$HERE/journal-ntfy.sh"
+fails=0
+ok() { echo "ok   $1"; }
+bad() { echo "FAIL $1"; fails=$((fails + 1)); }
+
+run() {  # run <script> <fixture> [env...]  -> posts in $LAST_D/posts, bodies in $LAST_D/bodies
+  _s="$1"; _fix="$2"; shift 2
+  d=$(mktemp -d)
+  mkdir -p "$d/bin"
+  cat > "$d/bin/journalctl" <<EOF
+#!/bin/sh
+case "\$*" in
+  *"4..4"*) sleep 1; grep '^W ' "$_fix" | cut -c3- ;;
+  *) grep '^E ' "$_fix" | cut -c3- | while IFS= read -r l; do [ "\$l" = SLEEP ] && sleep 3 || printf '%s\\n' "\$l"; done ;;
+esac
+EOF
+  cat > "$d/bin/curl" <<EOF
+#!/bin/sh
+url=""; title=""; prio=""
+while [ \$# -gt 0 ]; do
+  case "\$1" in
+    -H) case "\$2" in Title:*) title="\${2#Title: }";; Priority:*) prio="\${2#Priority: }";; esac; shift ;;
+    -d) printf '%s\n' "\$2" >> "$d/bodies" ; shift ;;
+    http*) url="\$1" ;;
+  esac
+  shift
+done
+printf '%s|%s|%s\n' "\${url##*/}" "\$prio" "\$title" >> "$d/posts"
+EOF
+  cat > "$d/bin/systemctl" <<EOF
+#!/bin/sh
+case "\$*" in
+  *LoadState*) echo loaded ;;
+  *ActiveState*) echo inactive ;;
+  *Result*) echo success ;;
+esac
+EOF
+  chmod +x "$d/bin/"*
+  sed "s#RATE_DIR=\"/tmp/journal-ntfy-rate\"#RATE_DIR=\"$d/rate\"#" "$_s" > "$d/j.sh"
+  env PATH="$d/bin:$PATH" NTFY_WG_BASE=http://wg.test NTFY_BASE=http://pub.test "$@" sh "$d/j.sh" >/dev/null 2>&1 || true
+  touch "$d/posts" "$d/bodies"
+  LAST_D="$d"
+}
+posts() { cat "$LAST_D/posts"; }
+
+T="Dec 14 04:00:00.000000"
+fix=$(mktemp)
+
+# N1 storm
+: > "$fix"; i=0
+while [ $i -lt 1000 ]; do echo "E $T systemd[1]: Failed to start foo-$i.service - Foo." | sed "s/foo-$i/foo/" >> "$fix"; i=$((i + 1)); done
+run "$SCRIPT" "$fix"; n=$(posts | grep -c . || true)
+[ "$n" = 1 ] && ok "N1 1000 identical error lines -> 1 post" || bad "N1 storm produced $n posts (want 1)"
+
+# N7 mutation: remove the dedup `continue` and the storm must leak
+sed '/echo "$first $((cnt + 1))" > "$fpf"/{n;s/continue/:/}' "$SCRIPT" > "$fix.mut"
+grep -q 'echo "$first $((cnt + 1))" > "$fpf"' "$fix.mut" || bad "N7 mutation anchor missing"
+run "$fix.mut" "$fix" RATE_SECONDS=0; n=$(posts | grep -c . || true)
+[ "$n" -gt 1 ] && ok "N7 mutant without fingerprint dedup posts $n times (test bites)" || bad "N7 mutant still posts $n (test does not bite)"
+
+# N2 + N3
+cat > "$fix" <<EOF
+W $T systemd[1]: Configuration file /etc/systemd/system/idle-shutdown.service is marked world-inaccessible. This has no effect as configuration data is accessible via APIs without restrictions. Proceeding anyway.
+W $T systemd[1]: Configuration file /usr/lib/systemd/system/unified-monitoring-agent_restarter.service is marked executable. Please remove executable permission bits. Proceeding anyway.
+W $T systemd[1]: /etc/systemd/system/workload.slice:2: Unknown key name 'Description' in section 'Slice', ignoring.
+E $T systemd[1]: disk-watchdog.service: Main process exited, code=killed, status=15/TERM
+E $T systemd[1]: Failed to start disk-watchdog.service - Disk usage watchdog.
+EOF
+run "$SCRIPT" "$fix"; out=$(posts)
+lint=$(printf '%s\n' "$out" | grep -c '^logs_journal|2|' || true)
+[ "$lint" -ge 2 ] && ! printf '%s\n' "$out" | grep -q 'health_resources|.*idle-shutdown' \
+  && ok "N2 unit-file lint -> logs_journal priority 2 ($lint posts), not health_resources" || bad "N2 lint routing: $out"
+printf '%s\n' "$out" | grep -q '^health_resources|4|\[.*\] disk-watchdog (err)$' \
+  && ok "N3 real unit failure still posts health_resources priority 4" || bad "N3 failure not posted: $out"
+
+# N4 repeat after the window
+# (two lines inside a 2 s window are counted, the third after the window posts with the count)
+cat > "$fix" <<EOF
+E $T systemd[1]: Failed to start bar.service - Bar.
+E $T systemd[1]: Failed to start bar.service - Bar.
+E SLEEP
+E $T systemd[1]: Failed to start bar.service - Bar.
+EOF
+run "$SCRIPT" "$fix" DEDUP_SECONDS=2 RATE_SECONDS=0; out=$(posts)
+n=$(printf '%s\n' "$out" | grep -c . || true)
+[ "$n" = 2 ] && grep -q 'repeated' "$LAST_D/bodies" 2>/dev/null && ok "N4 after the window the repeat posts again with a count" || bad "N4 window: $n posts"
+
+# N5 hourly cap
+: > "$fix"; i=0
+while [ $i -lt 30 ]; do echo "E $T systemd[1]: Failed to start u$i.service - U." >> "$fix"; i=$((i + 1)); done
+echo "E $T load-shedder[9]: emerg memory pressure, shedding" >> "$fix"
+run "$SCRIPT" "$fix" CAP_PER_HOUR=5; out=$(posts)
+n=$(printf '%s\n' "$out" | grep -c . || true)
+printf '%s\n' "$out" | grep -q '|5|' && p5=1 || p5=0
+[ "$n" = 6 ] && [ "$p5" = 1 ] && ok "N5 cap 5/h holds the rest, priority 5 still posts ($n posts)" || bad "N5 cap: $n posts, p5=$p5: $out"
+
+# N6 resolve: the pipeline stays alive past one resolve interval; systemctl says healthy
+printf 'E %s systemd[1]: Failed to start baz.service - Baz.\n' "$T" > "$fix"
+run "$SCRIPT" "$fix"
+cat > "$LAST_D/bin/journalctl" <<EOF
+#!/bin/sh
+case "\$*" in
+  *"4..4"*) sleep 4 ;;
+  *) grep '^E ' "$fix" | cut -c3-; sleep 4 ;;
+esac
+EOF
+chmod +x "$LAST_D/bin/journalctl"
+rm -rf "$LAST_D/rate"; : > "$LAST_D/posts"
+env PATH="$LAST_D/bin:$PATH" NTFY_WG_BASE=http://wg.test NTFY_BASE=http://pub.test RESOLVE_INTERVAL=1 sh "$LAST_D/j.sh" >/dev/null 2>&1 || true
+out=$(posts)
+printf '%s\n' "$out" | grep -q '|2|\[.*\] baz resolved$' && [ ! -f "$LAST_D/rate/open/baz" ] \
+  && ok "N6 failed unit healthy again -> one resolved post, condition closed" || bad "N6 resolve: $out"
+
+rm -f "$fix" "$fix.mut"
+[ "$fails" = 0 ] && echo "PASS test-journal-ntfy-noise" || { echo "FAILED $fails"; exit 1; }

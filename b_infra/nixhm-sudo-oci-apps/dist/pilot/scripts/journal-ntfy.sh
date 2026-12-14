@@ -4,7 +4,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-apps/src/pilot/scripts/journal-ntfy.sh
+# ║   Source : b_infra/nixhm-sudo-oci-apps/src/pilot/scripts/journal-ntfy.sh
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -12,10 +12,28 @@
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
-# journal-ntfy — Phase 3: severity-routed ntfy publisher.
+# journal-ntfy — Phase 4 (#2111): severity-routed, de-duplicated ntfy publisher.
 # Routes journal events to the correct ntfy topic by unit pattern + severity.
-# Dedup: 1 msg per (unit, topic) per RATE_SECONDS window to prevent flooding.
 # Topics match infra-obs_ntfy/build.json taxonomy (data-driven SoT).
+#
+# Noise policy (#2111, mirrored by vm-pilotd internal/journalntfy, parity-tested):
+#   1. Real severity: two journal streams (err..emerg and warning only), so a
+#      warning is never posted as an error just because its text has no keyword
+#      (that was the 12k-post health_resources storm of 2026-12).
+#   2. policy(): systemd unit-file lint ("Configuration file ... is marked ...",
+#      "Unknown key ... in section") and every sub-threshold health_resources
+#      event (priority < 4) go to the low-priority logs topic $LOW_TOPIC at
+#      priority 2. Nothing is dropped; health_resources keeps threshold events.
+#   3. Fingerprint de-duplication: the same unit+topic+normalised message
+#      (timestamps, PIDs and numbers masked) posts once per DEDUP_SECONDS (6 h);
+#      the next post after the window carries the repeat count.
+#   4. Per (unit, topic) rate limit: 1 msg per RATE_SECONDS (unchanged).
+#   5. Hourly cap: at most CAP_PER_HOUR posts per VM per hour; priority 5 is
+#      never capped. The next post after a capped hour reports how many were held.
+#   6. Resolve: a unit failure ("Failed with result", "Failed to start", "timed
+#      out") opens a condition; a background check posts "<unit> resolved" to
+#      the same topic once the unit is no longer failed and its last result is
+#      success (or the unit no longer exists), and clears its fingerprints.
 set -eu
 
 NTFY_BASE="${NTFY_BASE:-https://rss.diegonmarcos.com}"
@@ -23,8 +41,13 @@ NTFY_WG_BASE="${NTFY_WG_BASE:-http://10.0.0.6:8090}"
 VM=$(hostname -s 2>/dev/null || echo "unknown")
 RATE_DIR="/tmp/journal-ntfy-rate"
 RATE_SECONDS="${RATE_SECONDS:-300}"
+DEDUP_SECONDS="${DEDUP_SECONDS:-21600}"
+CAP_PER_HOUR="${CAP_PER_HOUR:-20}"
+LOW_TOPIC="${LOW_TOPIC:-logs_journal}"
+LOW_PRIO=2
+RESOLVE_INTERVAL="${RESOLVE_INTERVAL:-120}"
 
-mkdir -p "$RATE_DIR"
+mkdir -p "$RATE_DIR" "$RATE_DIR/fp" "$RATE_DIR/open"
 
 # ntfy_post <priority 1-5> <topic> <title> <body>
 ntfy_post() {
@@ -66,15 +89,70 @@ route() {
   esac
 }
 
-# Tail warnings AND errors (previously errors-only missed WG reconnect attempts
-# and disk pressure signals that show as warnings before becoming critical).
-journalctl -p warning -f --no-hostname -o short-precise 2>/dev/null | \
-while IFS= read -r line; do
+# Noise policy on top of route(). Prints "<priority> <topic>".
+# policy <priority> <topic> <line>
+policy() {
+  _pp="$1"; _pt="$2"; _pl="$3"
+  case "$_pl" in
+    *"Configuration file "*" is marked "*|*"Unknown key "*" in section "*|*"Unknown key name "*" in section "*)
+      echo "$LOW_PRIO $LOW_TOPIC"; return ;;
+  esac
+  if [ "$_pt" = "health_resources" ] && [ "$_pp" -lt 4 ]; then
+    echo "$LOW_PRIO $LOW_TOPIC"; return
+  fi
+  echo "$_pp $_pt"
+}
+
+# Fingerprint text: drop the short-precise timestamp, mask PIDs and numbers.
+normalise() {
+  printf '%s' "$1" | sed -E 's/^[A-Z][a-z]{2} [ 0-9]{2} [0-9:.]+ //; s/\[[0-9]+\]//g; s/[0-9]+/N/g'
+}
+
+# safe <text>: a file-name-safe key
+safe() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_'; }
+
+# Resolve loop: closes open unit-failure conditions once the unit is healthy.
+resolver() {
+  while sleep "$RESOLVE_INTERVAL"; do
+    for _f in "$RATE_DIR"/open/*; do
+      [ -f "$_f" ] || continue
+      read -r _u _t _since < "$_f" || continue
+      _load=$(systemctl show -p LoadState --value "$_u.service" 2>/dev/null || echo unknown)
+      _st=$(systemctl show -p ActiveState --value "$_u.service" 2>/dev/null || echo unknown)
+      _res=$(systemctl show -p Result --value "$_u.service" 2>/dev/null || echo unknown)
+      if [ "$_load" != "not-found" ]; then
+        case "$_st" in failed|activating|deactivating|unknown) continue ;; esac
+        [ "$_res" = "success" ] || continue
+      fi
+      ntfy_post 2 "$_t" "$_u resolved" "$_u.service is $_st (load $_load, result $_res); failure first seen $(date -u -d "@$_since" '+%Y-%m-%d %H:%M UTC' 2>/dev/null || echo "$_since")." || continue
+      rm -f "$_f" "$RATE_DIR/fp/$(safe "$_u")__"*
+    done
+  done
+}
+
+# Tail errors and warnings as two streams so the severity is the journal's own
+# PRIORITY (W = warning, E = err..emerg); -n 0 = only new entries, so a restart
+# never re-posts the last lines. Warnings stay in: they carry WG reconnect
+# attempts and disk pressure before they turn critical.
+# tag <E|W>: prefix each line as it arrives. A shell read loop, not awk: mawk (the
+# Ubuntu awk) block-buffers a piped stdin, which held alerts until 4 KB had queued.
+tag() { while IFS= read -r _l; do printf '%s %s\n' "$1" "$_l"; done; }
+
+resolver >/dev/null 2>&1 &
+RESOLVER_PID=$!
+{
+  journalctl -p 0..3 -f -n 0 --no-hostname -o short-precise 2>/dev/null | tag E &
+  journalctl -p 4..4 -f -n 0 --no-hostname -o short-precise 2>/dev/null | tag W
+  wait
+} | \
+while IFS= read -r tagged; do
+  jsev=${tagged%% *}; line=${tagged#* }
   # Extract unit name from journalctl short-precise format (field ending .service)
   unit=$(printf '%s' "$line" | \
     awk '{for(i=1;i<=NF;i++) if($i ~ /[a-z].*\.service$/) {
       gsub(/\.service$/,"",$i); print $i; exit
     }}')
+
   [ -z "$unit" ] && unit="unknown"
 
   # Extract severity keyword from line prefix
@@ -86,21 +164,67 @@ while IFS= read -r line; do
     *" err"*|*"<3>"*) sev="err"  ;;
     *warning*|*"<4>"*) sev="warning" ;;
   esac
+  # The stream is authoritative for warning vs error; keywords only refine err+.
+  if [ "$jsev" = "W" ]; then sev="warning"; elif [ "$sev" = "warning" ]; then sev="err"; fi
 
   routing=$(route "$unit" "$sev")
+  routing=$(policy "${routing%% *}" "${routing#* }" "$line")
   prio=$(printf '%s' "$routing" | cut -d' ' -f1)
   topic=$(printf '%s' "$routing" | cut -d' ' -f2)
+  now=$(date +%s)
+
+  # Unit failure -> open a resolvable condition (named unit only).
+  case "$line" in
+    *"Failed with result"*|*"Failed to start "*|*"start operation timed out"*)
+      funit=$(printf '%s' "$line" | grep -oE '[A-Za-z0-9@._-]+[.]service' | head -1 || true)
+      funit=${funit%.service}
+      if [ -n "$funit" ] && [ ! -f "$RATE_DIR/open/$(safe "$funit")" ]; then
+        printf '%s %s %s\n' "$funit" "$topic" "$now" > "$RATE_DIR/open/$(safe "$funit")"
+      fi
+      ;;
+  esac
+
+  # Fingerprint de-duplication: count repeats inside the window, post once.
+  fp=$(printf '%s|%s|%s' "$unit" "$topic" "$(normalise "$line")" | cksum | cut -d' ' -f1)
+  fpf="$RATE_DIR/fp/$(safe "$unit")__$fp"
+  repeats=0
+  if [ -f "$fpf" ]; then
+    read -r first cnt < "$fpf" || { first=0; cnt=0; }
+    if [ $((now - first)) -lt "$DEDUP_SECONDS" ]; then
+      echo "$first $((cnt + 1))" > "$fpf"
+      continue
+    fi
+    repeats=$cnt
+  fi
 
   # Rate limit: per (unit, topic) pair — prevents flooding on repeat errors
   rate_key=$(printf '%s_%s' "$unit" "$topic" | tr '/' '_')
   rate_file="$RATE_DIR/$rate_key"
   if [ -f "$rate_file" ]; then
     last=$(cat "$rate_file" 2>/dev/null || echo 0)
-    now=$(date +%s)
     elapsed=$((now - last))
     [ "$elapsed" -lt "$RATE_SECONDS" ] && continue
   fi
-
   date +%s > "$rate_file"
-  ntfy_post "$prio" "$topic" "$unit ($sev)" "$line" || true
+
+  # Hourly cap per VM (priority 5 always passes and still counts).
+  hour=$((now / 3600)); ch=0; cc=0; cs=0
+  [ -f "$RATE_DIR/cap" ] && read -r ch cc cs < "$RATE_DIR/cap" || true
+  held=0
+  if [ "$ch" != "$hour" ]; then held=$cs; ch=$hour; cc=0; cs=0; fi
+  if [ "$cc" -ge "$CAP_PER_HOUR" ] && [ "$prio" -lt 5 ]; then
+    echo "$ch $cc $((cs + 1))" > "$RATE_DIR/cap"
+    continue
+  fi
+  echo "$ch $((cc + 1)) $cs" > "$RATE_DIR/cap"
+  if [ "$held" -gt 0 ]; then
+    ntfy_post "$LOW_PRIO" "$LOW_TOPIC" "journal-ntfy hourly cap" "$held journal events were held by the hourly cap ($CAP_PER_HOUR per hour) in the previous hour; see journalctl -p warning on $VM." || true
+  fi
+
+  echo "$now 0" > "$fpf"
+  body="$line"
+  [ "$repeats" -gt 0 ] && body="$line
+(repeated $repeats more times in the previous $((DEDUP_SECONDS / 3600)) h)"
+  ntfy_post "$prio" "$topic" "$unit ($sev)" "$body" || true
 done
+kill "$RESOLVER_PID" 2>/dev/null || true

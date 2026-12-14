@@ -82,8 +82,10 @@ let
   userMemMaxMB  = clamp 384  36864 (ramMB * 85 / 100);
 
   userSliceConf = ''
-    [Slice]
+    [Unit]
     Description=User ${userName} (UID ${toString userId}) resource limits
+
+    [Slice]
     CPUQuota=${toString userCpuQuota}%
     MemoryHigh=${toString userMemHighMB}M
     MemoryMax=${toString userMemMaxMB}M
@@ -99,8 +101,10 @@ let
   rootMemMaxMB  = clamp 448  36864 (ramMB * 95 / 100);
 
   rootSliceConf = ''
-    [Slice]
+    [Unit]
     Description=Root (UID 0) resource limits — emergency SSH maintenance
+
+    [Slice]
     CPUQuota=${toString rootCpuQuota}%
     MemoryHigh=${toString rootMemHighMB}M
     MemoryMax=${toString rootMemMaxMB}M
@@ -109,19 +113,25 @@ let
 
   # ── Slice definitions ─────────────────────────────────────────────────
   kernelSliceConf = ''
-    [Slice]
+    [Unit]
     Description=Kernel-essential services — no cap, Linux cannot function without these
+
+    [Slice]
   '';
 
   osEssentialsSliceConf = ''
-    [Slice]
+    [Unit]
     Description=OS-essential services — protection, connectivity, monitoring
+
+    [Slice]
     CPUQuota=${toString osEssentialsCpuQuota}%
   '';
 
   workloadSliceConf = ''
-    [Slice]
+    [Unit]
     Description=Workload services — docker, containers, application services
+
+    [Slice]
     CPUQuota=${toString workloadCpuQuota}%
   '';
 

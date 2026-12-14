@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-analytics/src/pilot/infra/idle-shutdown.nix
+# ║   Source : b_infra/nixhm-sudo-oci-analytics/src/pilot/infra/idle-shutdown.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -263,7 +263,10 @@ in {
     $DRY_RUN_CMD $SUDO mkdir -p /var/log
     $DRY_RUN_CMD $SUDO cp -f $HOME/.local/share/idle-shutdown/*.sh /opt/scripts/
     $DRY_RUN_CMD $SUDO chmod +x /opt/scripts/*.sh
-    $DRY_RUN_CMD $SUDO cp -f $HOME/.local/share/idle-shutdown/*.service $HOME/.local/share/idle-shutdown/*.timer /etc/systemd/system/
+    # install -m 0644, not cp -f: cp over an existing file keeps ITS mode, and the 2026-02
+    # hand install left these units 0600 ubuntu, so systemd logged "marked world-inaccessible"
+    # on every daemon-reload (#2111).
+    $DRY_RUN_CMD $SUDO install -m 0644 -o root -g root -t /etc/systemd/system/ $HOME/.local/share/idle-shutdown/*.service $HOME/.local/share/idle-shutdown/*.timer
     $DRY_RUN_CMD $SUDO systemctl daemon-reload
     $DRY_RUN_CMD $SUDO systemctl enable idle-shutdown.timer daily-shutdown.timer
     $DRY_RUN_CMD $SUDO systemctl restart idle-shutdown.timer daily-shutdown.timer
