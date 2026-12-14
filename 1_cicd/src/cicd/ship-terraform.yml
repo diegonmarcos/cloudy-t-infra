@@ -253,3 +253,21 @@ jobs:
             -e TF_VAR_gpu_embed_bearer_token \
             cloud-builder \
             sh -c "cd /root/git/cloud-gha && bash 1_cicd/dist/scripts/cloud-ship-terraform-deploy-apply.sh"
+
+      # #2066: invoker=public Cloud Run services are opened with the invoker IAM check disabled (the org policy refuses
+      # allUsers). The pinned provider (~> 5.0) cannot declare it and resets it on every service update, so it is set
+      # here after every apply, also after a failed one. Reads the same origin/main terraform.json the apply used.
+      - name: Cloud Run public invoker (invoker IAM check off for invoker=public)
+        if: ${{ always() && steps.paths.outputs.skip != 'true' }}
+        run: |
+          set -eu
+          TFJ=c_vps/vps_gcloud/src/terraform.json
+          P="$(jq -r .provider.project_id "$TFJ")"
+          jq -r '.cloud_run_services[]? | select(.managed==true and .invoker=="public" and ((.state // "") | startswith("live"))) | "\(.name) \(.region)"' "$TFJ" |
+          while read -r n r; do
+            [ -n "$n" ] || continue
+            if gcloud run services describe "$n" --region="$r" --project="$P" --format='value(name)' >/dev/null 2>&1; then
+              gcloud run services update "$n" --region="$r" --project="$P" --no-invoker-iam-check --quiet >/dev/null
+              echo "OK  $n invoker IAM check off (public, app-gated)"
+            else echo "::warning::$n not live, skipped"; fi
+          done

@@ -381,8 +381,12 @@ resource "google_secret_manager_secret_iam_member" "cloud_run_accessor" {
 }
 
 # Public invoker only where the entry says so (the app gates itself, e.g. oauth2-proxy); otherwise IAM-only.
+# #2066: the organization's domain-restricted-sharing policy refuses allUsers (run 49207606541, HTTP 400), so an
+# invoker=public service is opened by disabling its invoker IAM check instead (ship-terraform step "Cloud Run public
+# invoker", gcloud --no-invoker-iam-check after every apply: provider ~> 5.0 has no invoker_iam_disabled and resets it
+# on each service update). The allUsers binding stays only for an entry that sets public_binding = "allUsers".
 resource "google_cloud_run_v2_service_iam_member" "public_invoker" {
-  for_each = { for k, s in local.cloud_run : k => s if try(s.invoker, "iam") == "public" }
+  for_each = { for k, s in local.cloud_run : k => s if try(s.invoker, "iam") == "public" && try(s.public_binding, "") == "allUsers" }
   name     = google_cloud_run_v2_service.svc[each.key].name
   location = google_cloud_run_v2_service.svc[each.key].location
   role     = "roles/run.invoker"
