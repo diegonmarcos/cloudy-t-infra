@@ -6088,7 +6088,9 @@
         "topicFor",
         "redact",
         "headerSafe",
+        "gateKey",
         "nextProbe",
+        "parseCurlLine",
         "buildReport",
         "GateDecision",
         "PostGate",
@@ -6106,7 +6108,9 @@
         "topicFor(c: Pick<Channel, \"kind\" | \"name\" | \"topic\" | \"topic_key\">, key: Buffer | null, prefixes: Record<string, string>)",
         "redact(text: string | undefined | null, max = 2000)",
         "headerSafe(text: string | undefined | null, max = 120)",
+        "gateKey(channel: string, fingerprint: string)",
         "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {})",
+        "parseCurlLine(line: string)",
         "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
         "class PostGate"
       ]
@@ -6132,7 +6136,8 @@
         "ntfyBase",
         "channelTopic",
         "channelById",
-        "PostIn"
+        "PostIn",
+        "isMeshUrl"
       ],
       "imports": [
         "node:fs",
@@ -6143,7 +6148,8 @@
         "./alert-channels.js",
         "../../api/mailLive.js",
         "../../api/routes/publicLogs.js",
-        "./config.js"
+        "./config.js",
+        "./async-ssh.js"
       ],
       "symbols": [
         "catalogue()",
@@ -6160,6 +6166,7 @@
         "httpProbe(url: string, timeoutMs: number)",
         "releaseAssets(owner: string, repo: string, tag: string, nowMs: number)",
         "crashCount(app: string, windowH: number, nowMs: number)",
+        "meshProbes(urls: string[], timeoutMs: number)",
         "runProbe(p: Probe, nowMs: number, http1: Map<string, Promise<any>>)",
         "judge(c: Channel, nowMs: number, http1: Map<string, Promise<any>>)",
         "runAlertProbes(opts: { only?: string; nowMs?: number; report?: boolean } = {})",
@@ -14922,7 +14929,9 @@
         "topicFor",
         "redact",
         "headerSafe",
+        "gateKey",
         "nextProbe",
+        "parseCurlLine",
         "buildReport",
         "GateDecision",
         "PostGate",
@@ -14940,7 +14949,9 @@
         "topicFor(c: Pick<Channel, \"kind\" | \"name\" | \"topic\" | \"topic_key\">, key: Buffer | null, prefixes: Record<string, string>)",
         "redact(text: string | undefined | null, max = 2000)",
         "headerSafe(text: string | undefined | null, max = 120)",
+        "gateKey(channel: string, fingerprint: string)",
         "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {})",
+        "parseCurlLine(line: string)",
         "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
         "class PostGate"
       ]
@@ -14966,7 +14977,8 @@
         "ntfyBase",
         "channelTopic",
         "channelById",
-        "PostIn"
+        "PostIn",
+        "isMeshUrl"
       ],
       "imports": [
         "node:fs",
@@ -14977,7 +14989,8 @@
         "./alert-channels.js",
         "../../api/mailLive.js",
         "../../api/routes/publicLogs.js",
-        "./config.js"
+        "./config.js",
+        "./async-ssh.js"
       ],
       "symbols": [
         "catalogue()",
@@ -14994,6 +15007,7 @@
         "httpProbe(url: string, timeoutMs: number)",
         "releaseAssets(owner: string, repo: string, tag: string, nowMs: number)",
         "crashCount(app: string, windowH: number, nowMs: number)",
+        "meshProbes(urls: string[], timeoutMs: number)",
         "runProbe(p: Probe, nowMs: number, http1: Map<string, Promise<any>>)",
         "judge(c: Channel, nowMs: number, http1: Map<string, Promise<any>>)",
         "runAlertProbes(opts: { only?: string; nowMs?: number; report?: boolean } = {})",
@@ -31760,7 +31774,9 @@
         "topicFor",
         "redact",
         "headerSafe",
+        "gateKey",
         "nextProbe",
+        "parseCurlLine",
         "buildReport",
         "GateDecision",
         "PostGate",
@@ -31778,7 +31794,9 @@
         "topicFor(c: Pick<Channel, \"kind\" | \"name\" | \"topic\" | \"topic_key\">, key: Buffer | null, prefixes: Record<string, string>)",
         "redact(text: string | undefined | null, max = 2000)",
         "headerSafe(text: string | undefined | null, max = 120)",
+        "gateKey(channel: string, fingerprint: string)",
         "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {})",
+        "parseCurlLine(line: string)",
         "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
         "class PostGate"
       ]
@@ -31804,7 +31822,8 @@
         "ntfyBase",
         "channelTopic",
         "channelById",
-        "PostIn"
+        "PostIn",
+        "isMeshUrl"
       ],
       "imports": [
         "node:fs",
@@ -31815,7 +31834,8 @@
         "./alert-channels.js",
         "../../api/mailLive.js",
         "../../api/routes/publicLogs.js",
-        "./config.js"
+        "./config.js",
+        "./async-ssh.js"
       ],
       "symbols": [
         "catalogue()",
@@ -31832,6 +31852,7 @@
         "httpProbe(url: string, timeoutMs: number)",
         "releaseAssets(owner: string, repo: string, tag: string, nowMs: number)",
         "crashCount(app: string, windowH: number, nowMs: number)",
+        "meshProbes(urls: string[], timeoutMs: number)",
         "runProbe(p: Probe, nowMs: number, http1: Map<string, Promise<any>>)",
         "judge(c: Channel, nowMs: number, http1: Map<string, Promise<any>>)",
         "runAlertProbes(opts: { only?: string; nowMs?: number; report?: boolean } = {})",
@@ -33789,7 +33810,9 @@
         "topicFor",
         "redact",
         "headerSafe",
+        "gateKey",
         "nextProbe",
+        "parseCurlLine",
         "buildReport",
         "GateDecision",
         "PostGate",
@@ -33807,7 +33830,9 @@
         "topicFor(c: Pick<Channel, \"kind\" | \"name\" | \"topic\" | \"topic_key\">, key: Buffer | null, prefixes: Record<string, string>)",
         "redact(text: string | undefined | null, max = 2000)",
         "headerSafe(text: string | undefined | null, max = 120)",
+        "gateKey(channel: string, fingerprint: string)",
         "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {})",
+        "parseCurlLine(line: string)",
         "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
         "class PostGate"
       ]
@@ -33833,7 +33858,8 @@
         "ntfyBase",
         "channelTopic",
         "channelById",
-        "PostIn"
+        "PostIn",
+        "isMeshUrl"
       ],
       "imports": [
         "node:fs",
@@ -33844,7 +33870,8 @@
         "./alert-channels.js",
         "../../api/mailLive.js",
         "../../api/routes/publicLogs.js",
-        "./config.js"
+        "./config.js",
+        "./async-ssh.js"
       ],
       "symbols": [
         "catalogue()",
@@ -33861,6 +33888,7 @@
         "httpProbe(url: string, timeoutMs: number)",
         "releaseAssets(owner: string, repo: string, tag: string, nowMs: number)",
         "crashCount(app: string, windowH: number, nowMs: number)",
+        "meshProbes(urls: string[], timeoutMs: number)",
         "runProbe(p: Probe, nowMs: number, http1: Map<string, Promise<any>>)",
         "judge(c: Channel, nowMs: number, http1: Map<string, Promise<any>>)",
         "runAlertProbes(opts: { only?: string; nowMs?: number; report?: boolean } = {})",
