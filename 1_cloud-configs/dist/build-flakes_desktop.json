@@ -3574,6 +3574,12 @@
       "dns_aliases": [
         "c3-services-api.mesh.diegonmarcos.com"
       ],
+      "tests": {
+        "matomo-routes": {
+          "cmd": "node test-matomo-routes.mjs",
+          "cwd": "src"
+        }
+      },
       "api": {
         "has_api": true,
         "has_web_ui": true,
@@ -6530,6 +6536,7 @@
       "monitoring": {
         "tls_check": true,
         "dns_check": true,
+        "dns_scope": "mesh",
         "endpoint_check": true
       },
       "taxonomy": {
@@ -7034,6 +7041,9 @@
         },
         "ops_memory-lifecycle": {
           "cmd": "python3 src/dags/test_ops_memory-lifecycle.py"
+        },
+        "alert-senders": {
+          "cmd": "python3 src/dags/test_alert-senders.py"
         }
       },
       "api": {
@@ -7554,6 +7564,13 @@
           "desc": "Docker container health"
         },
         {
+          "name": "logs_journal",
+          "category": "health",
+          "title": "Journal (low priority)",
+          "path": "Cloud-Infra/Health/Logs",
+          "desc": "Sub-threshold journal warnings and systemd unit-file lint from journal-ntfy (priority 2, de-duplicated); health_resources keeps threshold events (#2111)"
+        },
+        {
           "name": "ops_backups",
           "category": "ops",
           "title": "Backups",
@@ -7680,6 +7697,11 @@
         "_doc": "API rebrand #1450: the old names stay served for one release (DNS alias, Caddy path rewrite from _rebrand-1450/caddy-legacy-redirects.caddy, old image tag). Remove after the alias release."
       },
       "dns_aliases": [],
+      "tests": {
+        "github-rss-classify": {
+          "cmd": "python3 src/code/test_github_rss_classify.py"
+        }
+      },
       "api": {
         "has_api": true,
         "has_web_ui": true,
