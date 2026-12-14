@@ -33,15 +33,15 @@
   "_generated": "",
   "_source": "_cloud-data-consolidated.json via cloud-data-config-derive.ts/kg-delta",
   "counts": {
-    "nodes": 434,
-    "edges": 595,
+    "nodes": 441,
+    "edges": 604,
     "by_table": {
       "vm": 4,
-      "service": 109,
-      "container": 137,
+      "service": 111,
+      "container": 140,
       "domain": 44,
       "repo": 3,
-      "module": 109,
+      "module": 111,
       "package": 28
     }
   },
@@ -141,6 +141,32 @@
         "image": "",
         "role": "app",
         "port": 5050,
+        "public": false
+      }
+    },
+    {
+      "table": "service",
+      "id": "am_api",
+      "key": "service:am_api",
+      "properties": {
+        "name": "am-api",
+        "category": "agi",
+        "description": "Agents Memory API (#2098): the SINGLE WRITER of the fleet's curated agent memory (cloud-me-pvt-my-ai 4___ASSETS___/4.3.Memory) for every remote client, and its read API. Container agents propose (status proposed), cloud sessions write and promote, the dagu lifecycle job sweeps, the phone (Cloud Me > Configs > Memory) reads. Every write = entry + ledger line + regenerated index in one commit, pushed with this container's own token; no deploy key and no credential in any agent shell. Optional semantic recall over the fleet's own embeddings service. Rules: _git-repos-master 0_claude-sot/agents-memory/memory.schema.json (byte copy in src/code). Stdlib Node 22, no dependencies.",
+        "domain": null,
+        "port": 3114,
+        "vm": "oci-apps",
+        "folder": "infra-ai_am-api"
+      }
+    },
+    {
+      "table": "container",
+      "id": "am_api",
+      "key": "container:am_api",
+      "properties": {
+        "name": "am-api",
+        "image": "ghcr.io/diegonmarcos/am-api:latest",
+        "role": "app",
+        "port": 3114,
         "public": false
       }
     },
@@ -584,6 +610,32 @@
         "role": "app",
         "port": 8082,
         "public": true
+      }
+    },
+    {
+      "table": "service",
+      "id": "cloudy_all_go_api",
+      "key": "service:cloudy_all_go_api",
+      "properties": {
+        "name": "cloudy-all-go-api",
+        "category": "obs",
+        "description": "Go port of cloudy-all-api (the C3 Services gateway: service catalogue and reach/spec/proxy routes over the derived peer map, Matomo, Syncthing, Mailu, ntfy, Ollama and Radicale wrappers, Swagger UI with the generated OpenAPI document), shadow stage: runs next to the Node container on its own port and container, outside every request path (ticket #1882)",
+        "domain": null,
+        "port": 8096,
+        "vm": "oci-apps",
+        "folder": "infra-api_cloudy-all-go-api"
+      }
+    },
+    {
+      "table": "container",
+      "id": "cloudy_all_go_api",
+      "key": "container:cloudy_all_go_api",
+      "properties": {
+        "name": "cloudy-all-go-api",
+        "image": "ghcr.io/diegonmarcos/cloudy-all-go-api:latest",
+        "role": "app",
+        "port": 8096,
+        "public": false
       }
     },
     {
@@ -1665,6 +1717,18 @@
         "image": "ghcr.io/diegonmarcos/c3bot-relay-go:latest",
         "role": "app",
         "port": 3129,
+        "public": false
+      }
+    },
+    {
+      "table": "container",
+      "id": "c3bot_relay_parity_sampler",
+      "key": "container:c3bot_relay_parity_sampler",
+      "properties": {
+        "name": "c3bot-relay-parity-sampler",
+        "image": "ghcr.io/diegonmarcos/c3bot-relay-go:latest",
+        "role": "sampler",
+        "port": 3149,
         "public": false
       }
     },
@@ -3662,6 +3726,17 @@
     },
     {
       "table": "module",
+      "id": "infra_ai_am_api",
+      "key": "module:infra_ai_am_api",
+      "properties": {
+        "name": "infra-ai_am-api",
+        "repo": "cloud",
+        "category": "agi",
+        "service": "am-api"
+      }
+    },
+    {
+      "table": "module",
       "id": "infra_ai_cloudy_ai_api",
       "key": "module:infra_ai_cloudy_ai_api",
       "properties": {
@@ -3845,6 +3920,17 @@
         "repo": "cloud",
         "category": "obs",
         "service": "cloudy-all-api"
+      }
+    },
+    {
+      "table": "module",
+      "id": "infra_api_cloudy_all_go_api",
+      "key": "module:infra_api_cloudy_all_go_api",
+      "properties": {
+        "name": "infra-api_cloudy-all-go-api",
+        "repo": "cloud",
+        "category": "obs",
+        "service": "cloudy-all-go-api"
       }
     },
     {
@@ -5220,6 +5306,22 @@
     },
     {
       "table": "hosted_on",
+      "from": "service:am_api",
+      "to": "vm:oci_apps",
+      "key": "service:am_api->hosted_on->vm:oci_apps",
+      "properties": {}
+    },
+    {
+      "table": "runs_container",
+      "from": "service:am_api",
+      "to": "container:am_api",
+      "key": "service:am_api->runs_container->container:am_api",
+      "properties": {
+        "role": "app"
+      }
+    },
+    {
+      "table": "hosted_on",
       "from": "service:cloudy_ai_api",
       "to": "vm:oci_apps",
       "key": "service:cloudy_ai_api->hosted_on->vm:oci_apps",
@@ -5486,6 +5588,22 @@
       "from": "service:cloudy_all_api",
       "to": "container:cloudy_all_api",
       "key": "service:cloudy_all_api->runs_container->container:cloudy_all_api",
+      "properties": {
+        "role": "app"
+      }
+    },
+    {
+      "table": "hosted_on",
+      "from": "service:cloudy_all_go_api",
+      "to": "vm:oci_apps",
+      "key": "service:cloudy_all_go_api->hosted_on->vm:oci_apps",
+      "properties": {}
+    },
+    {
+      "table": "runs_container",
+      "from": "service:cloudy_all_go_api",
+      "to": "container:cloudy_all_go_api",
+      "key": "service:cloudy_all_go_api->runs_container->container:cloudy_all_go_api",
       "properties": {
         "role": "app"
       }
@@ -6128,6 +6246,15 @@
       "key": "service:c3bot_relay_go->runs_container->container:c3bot_relay_go",
       "properties": {
         "role": "app"
+      }
+    },
+    {
+      "table": "runs_container",
+      "from": "service:c3bot_relay_go",
+      "to": "container:c3bot_relay_parity_sampler",
+      "key": "service:c3bot_relay_go->runs_container->container:c3bot_relay_parity_sampler",
+      "properties": {
+        "role": "sampler"
       }
     },
     {
@@ -8017,6 +8144,20 @@
     },
     {
       "table": "belongs_to_repo",
+      "from": "module:infra_ai_am_api",
+      "to": "repo:cloud",
+      "key": "module:infra_ai_am_api->belongs_to_repo->repo:cloud",
+      "properties": {}
+    },
+    {
+      "table": "implements",
+      "from": "module:infra_ai_am_api",
+      "to": "service:am_api",
+      "key": "module:infra_ai_am_api->implements->service:am_api",
+      "properties": {}
+    },
+    {
+      "table": "belongs_to_repo",
       "from": "module:infra_ai_cloudy_ai_api",
       "to": "repo:cloud",
       "key": "module:infra_ai_cloudy_ai_api->belongs_to_repo->repo:cloud",
@@ -8251,6 +8392,20 @@
       "from": "module:infra_api_cloudy_all_api",
       "to": "service:cloudy_all_api",
       "key": "module:infra_api_cloudy_all_api->implements->service:cloudy_all_api",
+      "properties": {}
+    },
+    {
+      "table": "belongs_to_repo",
+      "from": "module:infra_api_cloudy_all_go_api",
+      "to": "repo:cloud",
+      "key": "module:infra_api_cloudy_all_go_api->belongs_to_repo->repo:cloud",
+      "properties": {}
+    },
+    {
+      "table": "implements",
+      "from": "module:infra_api_cloudy_all_go_api",
+      "to": "service:cloudy_all_go_api",
+      "key": "module:infra_api_cloudy_all_go_api->implements->service:cloudy_all_go_api",
       "properties": {}
     },
     {

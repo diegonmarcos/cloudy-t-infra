@@ -87,6 +87,30 @@
         "healthcheck_paths": []
       }
     },
+    "am-api": {
+      "ip": "10.0.0.6",
+      "ports": {
+        "app": 3114
+      },
+      "vm": "oci-apps",
+      "healthcheck": "/health",
+      "description": "Agents Memory API (#2098): the SINGLE WRITER of the fleet's curated agent memory (cloud-me-pvt-my-ai 4___ASSETS___/4.3.Memory) for every remote client, and its read API. Container agents propose (status proposed), cloud sessions write and promote, the dagu lifecycle job sweeps, the phone (Cloud Me > Configs > Memory) reads. Every write = entry + ledger line + regenerated index in one commit, pushed with this container's own token; no deploy key and no credential in any agent shell. Optional semantic recall over the fleet's own embeddings service. Rules: _git-repos-master 0_claude-sot/agents-memory/memory.schema.json (byte copy in src/code). Stdlib Node 22, no dependencies.",
+      "api": {
+        "has_api": true,
+        "has_web_ui": false,
+        "api_path": "/",
+        "api_url": null,
+        "healthcheck_paths": [
+          "/health"
+        ],
+        "type": "custom-rest",
+        "base_path": "/",
+        "endpoint_count": 15,
+        "display_name": "am-api (Agents Memory single writer and read API)",
+        "description": "GET /health /schema /index /entries /entry /recall /ledger /review /health-report; POST /entry /promote /reject /supersede /rollback /sweep. Contract: memory.schema.json api.endpoints.",
+        "auth": "bearer"
+      }
+    },
     "cloudy-ai-api": {
       "ip": "10.0.0.6",
       "ports": {
@@ -529,6 +553,31 @@
         "display_name": "C3 Services API Gateway",
         "description": "Unified service API gateway that proxies and wraps OpenAPI services and custom REST/protocol endpoints.",
         "auth": "bearer"
+      }
+    },
+    "cloudy-all-go-api": {
+      "ip": "10.0.0.6",
+      "ports": {
+        "app": 8096
+      },
+      "vm": "oci-apps",
+      "healthcheck": "/health",
+      "description": "Go port of cloudy-all-api (the C3 Services gateway: service catalogue and reach/spec/proxy routes over the derived peer map, Matomo, Syncthing, Mailu, ntfy, Ollama and Radicale wrappers, Swagger UI with the generated OpenAPI document), shadow stage: runs next to the Node container on its own port and container, outside every request path (ticket #1882)",
+      "api": {
+        "has_api": true,
+        "has_web_ui": false,
+        "api_path": "/docs/json",
+        "api_url": null,
+        "healthcheck_paths": [
+          "/health"
+        ],
+        "type": "openapi",
+        "spec_path": "/docs/json",
+        "base_path": "/",
+        "endpoint_count": 25,
+        "display_name": "C3 Services API Gateway (Go, shadow)",
+        "description": "Same contract as cloudy-all-api: the service catalogue, reach/spec/proxy routes and the Matomo, Syncthing, Mailu, ntfy, Ollama and Radicale wrappers, with Swagger UI at /docs.",
+        "auth": "none"
       }
     },
     "cloudy-all-go-mcp": {
@@ -1298,7 +1347,8 @@
     "c3bot-relay-go": {
       "ip": "10.0.0.6",
       "ports": {
-        "app": 3129
+        "app": 3129,
+        "sampler": 3149
       },
       "vm": "oci-apps",
       "healthcheck": "/health",
@@ -1309,6 +1359,7 @@
         "api_path": "/",
         "api_url": null,
         "healthcheck_paths": [
+          "/health",
           "/health"
         ],
         "type": "custom-rest",
