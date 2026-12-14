@@ -6,26 +6,26 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2912,
+    "files": 2920,
     "by_lang": {
-      "sh": 236,
-      "js": 146,
-      "nix": 230,
+      "sh": 238,
+      "js": 150,
+      "nix": 232,
       "py": 543,
       "ts": 1378,
       "rust": 379
     },
     "by_role": {
-      "shell": 209,
+      "shell": 211,
       "hook": 69,
-      "file": 373,
+      "file": 374,
       "nix-module": 20,
       "python": 523,
-      "module": 876,
+      "module": 879,
       "script": 11,
-      "flake": 106,
+      "flake": 107,
       "entrypoint": 73,
-      "compose": 104,
+      "compose": 105,
       "mcp-tool": 163,
       "workflow-dag": 10,
       "rust-module": 375
@@ -666,6 +666,7 @@
         "read_verdicts(answers, questions, u)"
       ],
       "imports": [
+        "calendar",
         "hashlib",
         "http.server",
         "json",
@@ -1162,6 +1163,7 @@
         "choice_reply(pick, p, extra=None)",
         "decide_suite(mod, check)",
         "sidecar_suite(mod)",
+        "mirror_suite(mod)",
         "decide_mutation_tests()",
         "package_and_parity()",
         "mutation_tests()",
@@ -1201,6 +1203,7 @@
         "choice_reply(pick, p, extra=None)",
         "decide_suite(mod, check)",
         "sidecar_suite(mod)",
+        "mirror_suite(mod)",
         "decide_mutation_tests()",
         "package_and_parity()",
         "mutation_tests()",
@@ -2526,6 +2529,7 @@
         "JEV_GATE_BIND",
         "JEV_GATE_PORT",
         "JEV_GATE_CONFIG",
+        "JEV_MIRROR_URL",
         "volumes",
         "healthcheck",
         "test",
@@ -18766,6 +18770,154 @@
       "symbols": []
     },
     {
+      "path": "infra-api_motis-api/build.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "get_config()",
+        "get_config_array()",
+        "get_lifecycle()",
+        "detect_layout()",
+        "rewrite_compose_image_refs()",
+        "log()",
+        "log_warn()",
+        "log_error()",
+        "declared_container_names()",
+        "ssh_with_retry()",
+        "ssh_run_detached()",
+        "rsync_with_retry()",
+        "_engine_on_exit()",
+        "_ship_build_phase()",
+        "service_retired_on_host()",
+        "step_retire_from_host()",
+        "retired_other_hosts()",
+        "retired_host_ssh_opts()",
+        "step_retire_moved_hosts()"
+      ],
+      "imports": [],
+      "symbols": [
+        "get_config()",
+        "get_config_array()",
+        "get_lifecycle()",
+        "detect_layout()",
+        "rewrite_compose_image_refs()",
+        "log()",
+        "log_warn()",
+        "log_error()",
+        "declared_container_names()",
+        "ssh_with_retry()",
+        "ssh_run_detached()",
+        "rsync_with_retry()",
+        "_engine_on_exit()",
+        "_ship_build_phase()",
+        "service_retired_on_host()",
+        "step_retire_from_host()",
+        "retired_other_hosts()",
+        "retired_host_ssh_opts()",
+        "step_retire_moved_hosts()"
+      ]
+    },
+    {
+      "path": "infra-api_motis-api/src/compose.nix",
+      "lang": "nix",
+      "role": "compose",
+      "exports": [
+        "buildJson",
+        "container"
+      ],
+      "imports": [],
+      "symbols": [
+        "app",
+        "rt",
+        "port",
+        "bind",
+        "feeds",
+        "datasets",
+        "name",
+        "value",
+        "motisConfig",
+        "server",
+        "host",
+        "n_threads",
+        "data_attribution_link",
+        "timetable",
+        "first_day",
+        "num_days",
+        "railviz",
+        "with_shapes",
+        "update_interval",
+        "fetch",
+        "importScript",
+        "resources",
+        "logging",
+        "services",
+        "motis-import",
+        "image",
+        "container_name",
+        "restart",
+        "network_mode",
+        "entrypoint",
+        "command",
+        "volumes",
+        "motis-api",
+        "depends_on",
+        "healthcheck",
+        "test",
+        "interval",
+        "timeout",
+        "retries",
+        "start_period"
+      ]
+    },
+    {
+      "path": "infra-api_motis-api/src/flake.nix",
+      "lang": "nix",
+      "role": "flake",
+      "exports": [
+        "description",
+        "open",
+        "wrap",
+        "nixpkgs"
+      ],
+      "imports": [
+        "../../_shared/engine.nix",
+        "./compose.nix",
+        "../_shared/engine.nix",
+        "compose.nix"
+      ],
+      "symbols": [
+        "description",
+        "outputs",
+        "forAllSystems",
+        "buildJson",
+        "container",
+        "engine",
+        "packages",
+        "pkgs",
+        "default",
+        "srcDir",
+        "templates",
+        "composeSpec",
+        "title"
+      ]
+    },
+    {
+      "path": "infra-api_motis-api/test/test-motis-api-2107.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [
+        "problems"
+      ],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "node:url"
+      ],
+      "symbols": [
+        "problems(b, hk, compose)"
+      ]
+    },
+    {
       "path": "infra-bld_cloud-builder-x/build.sh",
       "lang": "sh",
       "role": "shell",
@@ -26071,6 +26223,11 @@
         "topicOf",
         "TOPICS",
         "MAX_FILE",
+        "MAX_VERSIONS",
+        "MAX_EMOJIS",
+        "MAX_REACTORS",
+        "EMOJI_RE",
+        "REACTOR_RE",
         "Feed"
       ],
       "imports": [
@@ -26130,6 +26287,7 @@
         "chatMirror",
         "feed",
         "fcm",
+        "wake",
         "scopeOf",
         "readLimiter",
         "server"
@@ -26144,6 +26302,7 @@
         "./chatmirror.js",
         "./feed.js",
         "./fcm.js",
+        "./wake.js",
         "node:path"
       ],
       "symbols": [
@@ -26152,6 +26311,8 @@
         "ownerEvent(item, text, target)",
         "feedSend(b)",
         "feedSendFile(q, bytes)",
+        "feedEdit(b, scope)",
+        "feedDelete(b, scope)",
         "cloudAnswer(req, res)",
         "doSend(msg)",
         "webhook(req, res)",
@@ -26202,6 +26363,18 @@
       "symbols": [
         "class tests"
       ]
+    },
+    {
+      "path": "infra-ops_c3bot-relay/src/code/test/feededit.test.js",
+      "lang": "js",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "node:http"
+      ],
+      "symbols": []
     },
     {
       "path": "infra-ops_c3bot-relay/src/code/test/feedhistory.test.js",
@@ -26313,6 +26486,36 @@
       "symbols": []
     },
     {
+      "path": "infra-ops_c3bot-relay/src/code/test/wake.test.js",
+      "lang": "js",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "../wake.js"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-ops_c3bot-relay/src/code/wake.js",
+      "lang": "js",
+      "role": "module",
+      "exports": [
+        "wakeConfig",
+        "createWake",
+        "TOPIC_RE"
+      ],
+      "imports": [],
+      "symbols": [
+        "wakeConfig(env = process.env)",
+        "createWake({ env = process.env, fetchImpl = fetch, timeoutMs = 8000, log = (o)",
+        "post(cfg, t, head)",
+        "one(cfg, t, head)",
+        "fire(item)"
+      ]
+    },
+    {
       "path": "infra-ops_c3bot-relay/src/code/ws.js",
       "lang": "js",
       "role": "module",
@@ -26369,6 +26572,7 @@
         "READ_RATE_PER_MIN",
         "READ_MAX_WAITERS",
         "C3_CHAT_PUBLISH_URL",
+        "C3BOT_NTFY_URL",
         "limits",
         "memory",
         "pids",
@@ -26490,6 +26694,7 @@
         "trim_caches()",
         "prune_images_all_until()",
         "retain_volumes()",
+        "stale_indexes()",
         "notify()",
         "run_pass()"
       ],
@@ -26514,6 +26719,7 @@
         "trim_caches()",
         "prune_images_all_until()",
         "retain_volumes()",
+        "stale_indexes()",
         "notify()",
         "run_pass()"
       ]
@@ -26613,12 +26819,14 @@
       "role": "shell",
       "exports": [
         "run()",
-        "fail()"
+        "fail()",
+        "runx()"
       ],
       "imports": [],
       "symbols": [
         "run()",
-        "fail()"
+        "fail()",
+        "runx()"
       ]
     },
     {
@@ -69220,12 +69428,14 @@
       "role": "shell",
       "exports": [
         "run_new()",
-        "record()"
+        "record()",
+        "nap()"
       ],
       "imports": [],
       "symbols": [
         "run_new()",
-        "record()"
+        "record()",
+        "nap()"
       ]
     },
     {
@@ -69335,6 +69545,22 @@
       "imports": [],
       "symbols": [
         "run()",
+        "suite()",
+        "mut()"
+      ]
+    },
+    {
+      "path": "user-comm_tools-maddy/src/test-deliver-shadow-gate.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "t()",
+        "suite()",
+        "mut()"
+      ],
+      "imports": [],
+      "symbols": [
+        "t()",
         "suite()",
         "mut()"
       ]

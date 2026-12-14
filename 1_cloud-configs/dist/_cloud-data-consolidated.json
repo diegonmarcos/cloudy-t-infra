@@ -184,6 +184,7 @@
         "cloudy-c3-api",
         "google-personal-mcp",
         "google-workspace-mcp",
+        "motis-api",
         "gha-runner",
         "backup-borg",
         "backup-bup",
@@ -249,7 +250,7 @@
         "send",
         "vaultwarden"
       ],
-      "container_count": 109
+      "container_count": 110
     },
     "gcp-E2-f_0": {
       "ip": "35.226.147.64",
@@ -1224,6 +1225,7 @@
           "cwd": "../_shared"
         }
       },
+      "_doc_mirror": "#1879: JEV_MIRROR_URL (compose.nix) points at the Go shadow jev-sidecar-go; every answered /decide and /outcome is replayed there after the answer, GET /mirror serves the parity tally (see infra-ai_jev-sidecar-go/build.json _doc_mirror). The Python sidecar stays the hermes plugin shim after a cutover.",
       "api": {
         "has_api": false,
         "has_web_ui": false,
@@ -1310,6 +1312,8 @@
         }
       },
       "_doc_shadow": "Shadow stage (#1879). The live Python jev-sidecar (port 3110, OPENROUTER_API_KEY, volume jev-sidecar-data) and every in-image jev-gate (claude, goose, hermes) are untouched; hermes keeps the Python module as its plugin shim (select_tools and route_context stay in jev_gate.py). The config is embedded in the binary (a unit test keeps it identical to _shared/jev-gate/jev-gate.json). Known dialect notes: \\\\s and \\\\S follow Python's Unicode whitespace; \\\\b and \\\\w stay ASCII (a non-ASCII letter before a secret prefix counts as a boundary, so Go redacts slightly more, never less).",
+      "_doc_mirror": "Mirrored parity (#1879, started 2026-12-14): the live Python sidecar (jev-sidecar, :3110) replays every answered POST /decide/<use> and /outcome/<use> to this shadow's POST /mirror/<kind>/<use> AFTER the caller has its answer, together with the Decisions answers it got from Jev. This container runs the same decision code (RunUse / Outcome) on those answers with a stub in place of the Decisions call, so it needs no OPENROUTER_API_KEY and spends nothing; both decisions are compared (verdict, reason, call, scores, picks, threshold, class; the final result too) and the Python sidecar journals one 'mirror' line per request (MATCH, DIFF, GATE-STATE = same decision but the two journals' evidence gate differs, UNCOMPARABLE = Python answered from its cache, GO-DOWN) and keeps the tally on GET http://10.0.0.6:3110/mirror (started_at, clean_since, clean_days, counts, cutover_ready). A DIFF restarts the clean clock; 7 clean days (cutover_ready=true) is the gate. The Go answer is never returned to a caller and a dead or slow shadow changes nothing: the gate keeps failing closed exactly as today (sidecar unreachable = deny; no fail-open path exists in either implementation).",
+      "_doc_cutover": "Cutover (not yet taken; decision 2026-12-14): a PORT SWAP on 10.0.0.6:3110 in a quiet window (no Dagu run in flight), after GET :3110/mirror reports cutover_ready=true. One change: this container takes ports.app 3110 plus the env_file secret (OPENROUTER_API_KEY, same mounts as jev-sidecar) and the Python container moves to 3111 as the 14-day rollback; ship only this service so the engine parks the displaced Python container and restores it when the fail-closed cutover gate (deploy.cutover_probe) or the health check fails. The Python jev_gate.py stays as the hermes plugin shim and the CLI hook; rollback is the swap back.",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -5317,6 +5321,120 @@
         "sdk": "fastmcp@3.1.1"
       }
     },
+    "motis-api": {
+      "category": "data",
+      "vm": "oci-A1-f_0",
+      "folder": "infra-api_motis-api",
+      "description": "#2107 the fleet's own MOTIS 2 timetable service (official image, MIT) on open-licence GTFS / GTFS-RT feeds only: the SuperApp Mobility board's departures (/api/v6/stoptimes). Mesh motis-api.mesh.diegonmarcos.com:8093, public c3-pvt.diegonmarcos.com/motis-api behind the shared gate (fleet bearer). Held until oci-apps has the disk (#1994).",
+      "enabled": true,
+      "flake": "infra-api_motis-api",
+      "port": 8093,
+      "dns": "motis-api.mesh.diegonmarcos.com",
+      "upstream": "10.0.0.6:8093",
+      "containers": {
+        "app": {
+          "container_name": "motis-api",
+          "image": "ghcr.io/motis-project/motis:2.11.4@sha256:594eff881d4319549387563a28dffb2ac48650df5422325a44a6c2f69f79e9b9",
+          "port": 8093,
+          "port_env": null,
+          "dns": "motis-api.mesh.diegonmarcos.com",
+          "public": false,
+          "healthcheck": "/api/v1/health",
+          "monitoring": null,
+          "volumes": [
+            "motis_data:/data"
+          ],
+          "env_file": false,
+          "depends_on": [],
+          "resources": {
+            "mem_reservation": "64m",
+            "mem_limit": "512m"
+          },
+          "read_only": false,
+          "protocol": "http"
+        }
+      },
+      "container_names": [
+        "motis-api"
+      ],
+      "all_ports": [
+        "8093"
+      ],
+      "all_dns": [
+        "motis-api.mesh.diegonmarcos.com"
+      ],
+      "compose": {
+        "containers": [],
+        "ports": [],
+        "networks": []
+      },
+      "declared_ports": {
+        "app": 8093
+      },
+      "health": {
+        "path": "/api/v1/health"
+      },
+      "monitoring": {
+        "tls_check": false,
+        "dns_check": true,
+        "endpoint_check": true
+      },
+      "taxonomy": {
+        "group": "Cloud Apps",
+        "category": "Data Apps"
+      },
+      "upstream_image": "ghcr.io/motis-project/motis:2.11.4@sha256:594eff881d4319549387563a28dffb2ac48650df5422325a44a6c2f69f79e9b9",
+      "runtime": {
+        "wg_bind": "10.0.0.6",
+        "threads": 2,
+        "num_days": 365,
+        "rt_update_s": 60,
+        "attribution": "https://mobilitydatabase.org/feeds/gtfs/mdb-3490",
+        "_doc_feeds": "#2107 only feeds whose own licence allows reuse (open GTFS); each entry names its licence and source. Region list decided 2026-12-14: Sri Lanka, plus the owner's frequent regions declared in the repos (none is declared anywhere in cloudy-u-containers, cloudy-u-android or cloud-me-pvt-configs as of 2026-12-14, so the list is Sri Lanka only). Sri Lanka: the ONLY open GTFS is Lanka Metro Transit (Colombo District buses, Mobility Database mdb-3490, CC BY 4.0, plus its GTFS-RT trip updates); NO open GTFS exists for Sri Lanka Railways, the SLTB / private intercity buses, or the south coast (Weligama, Galle, Matara), so those cards keep their stop and No timetable data for this area. Flights: no GTFS for SriLankan Airlines or the airports. To add a region, append a feed here with its licence (an open one only; never a keyed or paid feed).",
+        "gtfs_feeds": [
+          {
+            "tag": "lk-lmt",
+            "region": "Sri Lanka (Colombo District)",
+            "name": "Lanka Metro Transit (LMT Metrobus)",
+            "url": "https://files.mobilitydatabase.org/mdb-3490/latest.zip",
+            "producer_url": "https://api.transit.seyone.dev/api/v1/gtfs/download?agency=LMT",
+            "license": "CC-BY-4.0",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/",
+            "mdb_id": "mdb-3490",
+            "size_bytes_2026_12_14": 989816,
+            "rt": [
+              "https://api.transit.seyone.dev/api/v1/realtime/trip-updates"
+            ]
+          }
+        ],
+        "disk_gate": {
+          "host": "oci-apps",
+          "min_free_gb": 15,
+          "ticket": "#1994",
+          "dataset_estimate": "about 1 MB of GTFS and a few tens of MB of MOTIS data for the current feed list; the image is about 60 MB",
+          "_doc": "build.ship_hold stays while oci-apps has less than min_free_gb free."
+        }
+      },
+      "tests": {
+        "declaration": {
+          "cmd": "node test/test-motis-api-2107.mjs"
+        }
+      },
+      "api": {
+        "has_api": true,
+        "has_web_ui": false,
+        "api_path": "/api",
+        "api_url": null,
+        "healthcheck_paths": [
+          "/api/v1/health"
+        ],
+        "type": "custom-rest",
+        "base_path": "/api",
+        "display_name": "MOTIS timetable API",
+        "description": "MOTIS 2 REST API (OpenAPI: https://github.com/motis-project/motis/blob/v2.11.4/openapi.yaml); the SuperApp uses GET /api/v6/stoptimes. Health GET /api/v1/health.",
+        "auth": "bearer"
+      }
+    },
     "cloud-builder-x": {
       "category": "tools",
       "vm": "local",
@@ -8173,6 +8291,8 @@
             "pids_limit": 128
           },
           "chat_publish_url": "http://mattermost-bots.mesh.diegonmarcos.com:8887",
+          "ntfy_url": "https://ntfy.mesh.diegonmarcos.com",
+          "_ntfy_url_doc": "#2092/#2103 push wake (no Firebase): the fleet's own ntfy on its mesh name (hub vhost ntfy.mesh.diegonmarcos.com, mesh-only, no auth on the mesh). The relay POSTs one content-free wake (the feed head) to each device topic C3BOT_WAKE_TOPIC_<DEVICE> (.secrets, vault secrets.wake.yaml, 64-hex minted by CI sops-create) for every new item the owner did not write; the same topic reaches the device only through its sealed delivery bundle (appcred ntfy.wake_topic). Passed as C3BOT_NTFY_URL. Without a topic the wake is off (/feed/status wake.state unconfigured).",
           "limits": {
             "buffer_size": 500,
             "max_clients": 32,
@@ -8245,7 +8365,7 @@
         "type": "rest",
         "base_path": "/c3bot-relay",
         "display_name": "c3bot Telegram relay",
-        "description": "Telegram <-> c3 relay: WS /ws, SSE /events, long-poll /poll, POST /send. #2092 the C3 Bot FEED (third independent delivery path): POST /feed/publish and /feed/publish/file (relay token) store each c3-bot message with its DM/group/topic/thread ids and polls; GET /feed?after=&wait= (long-poll cursor), GET /feed/file/<id>, POST /feed/answer, POST /feed/send for the feed token (C3BOT_FEED_TOKEN, header only); GET /feed/status (relay token) reports the feed and the FCM wake. #2065: a read-and-claim-only token (C3BOT_RELAY_READ_TOKEN, header only) may use /poll, /events, /claim, /release; rate-limited and logged. POST /publish {nonce} (relay token only) publishes one relay.test event for the live end-to-end check e2e-longpoll.mjs (run in the container: node /app/e2e-longpoll.mjs; a waiting long-poll must return it in under 2 s); never a Telegram message.",
+        "description": "Telegram <-> c3 relay: WS /ws, SSE /events, long-poll /poll, POST /send. #2092 the C3 Bot FEED (third independent delivery path): POST /feed/publish and /feed/publish/file (relay token) store each c3-bot message with its DM/group/topic/thread ids and polls; GET /feed?after=&wait= (long-poll cursor), GET /feed/file/<id>, POST /feed/answer, POST /feed/send for the feed token (C3BOT_FEED_TOKEN, header only); GET /feed/status (relay token) reports the feed, the dormant FCM wake and the ntfy push wake (devices count, never a topic). #2103 P6: POST /feed/edit (earlier texts kept in versions) and POST /feed/delete (a tombstone, nothing hard-deleted) for the author only (feed token = the owner's own items, relay token = the c3-bot's); POST /feed/react is multi-reactor (reactors [{emoji, by}], the relay token names its reactor in by). #2065: a read-and-claim-only token (C3BOT_RELAY_READ_TOKEN, header only) may use /poll, /events, /claim, /release; rate-limited and logged. POST /publish {nonce} (relay token only) publishes one relay.test event for the live end-to-end check e2e-longpoll.mjs (run in the container: node /app/e2e-longpoll.mjs; a waiting long-poll must return it in under 2 s); never a Telegram message.",
         "auth": "bearer"
       }
     },
@@ -13449,13 +13569,18 @@
         },
         "deliver-shadow-file": {
           "cmd": "bash src/test-deliver-shadow-file.sh",
-          "_doc": "#1883: the DELIVER_ENGINE=shadow wrapper writes its [deliver-shadow] comparison result to /data/deliver-shadow/compare.log and the counters (ok, mismatch, rust_missing) to /data/deliver-shadow/summary, because maddy does not surface imap_filter stderr in docker logs. Runs the real wrapper with stub engines; the file writes can never change the answer or the exit status; six mutants of the wrapper must each turn the suite red."
+          "_doc": "#1883: the DELIVER_ENGINE=shadow wrapper writes its [deliver-shadow] comparison result to /data/deliver-shadow/compare.log and the counters (ok, mismatch, rust_missing) to /data/deliver-shadow/summary,  The suite runs with a flock that behaves like busybox's (no -w): the first live deploy wrote only the empty .lock because the maddy image's flock rejects -w; a seventh mutant puts -w back."
+        },
+        "deliver-shadow-gate": {
+          "cmd": "bash src/test-deliver-shadow-gate.sh",
+          "_doc": "#1883: the 7-day shadow time-box decision (src/deliver-shadow-gate.sh): SWITCH to DELIVER_ENGINE=rust at mismatch=0, rust_missing=0 and at least 500 compared messages; WAIT inside the 7 days; TURN-OFF (DELIVER_ENGINE=shell) on day 7 without the evidence. Every branch plus five mutants of the script that must each turn the suite red."
         },
         "integrity-parity": {
           "cmd": "cargo build --release --manifest-path src/crate/Cargo.toml && bash src/test-integrity-parity.sh src/crate/target/release/maddy-sorter",
           "_doc": "#1883: `maddy-sorter integrity-check` (read-only, rusqlite) must print the same report as the shell `mail-sieve-subset-post-hoc integrity-check` (sqlite3 CLI + sort/comm/awk) on clean, broken and empty databases, and must not modify the database."
         }
       },
+      "_doc_shadow_timebox": "#1883 (decision 2026-12-14): DELIVER_ENGINE=shadow is time-boxed to 7 days from the day the recorder is confirmed live (/data/deliver-shadow/summary counting). Read: docker exec maddy cat /data/deliver-shadow/summary | sh src/deliver-shadow-gate.sh - <start date>. SWITCH = set DELIVER_ENGINE=rust (mismatch=0, rust_missing=0, ok >= 500 compared messages); TURN-OFF on day 7 without that evidence = DELIVER_ENGINE=shell until the mismatches are fixed. Rollback after a switch is the same switch; the shell scripts stay in the image. The shadow runs every message twice on the 1 GB mail VM (a suspect in #2067), which is why it is time-boxed.",
       "api": {
         "has_api": false,
         "has_web_ui": true,
@@ -18756,6 +18881,12 @@
         "service": "google-workspace-mcp"
       },
       {
+        "name": "motis-api.mesh.diegonmarcos.com",
+        "type": "A",
+        "value": "10.0.0.6",
+        "service": "motis-api"
+      },
+      {
         "name": "gitea.mesh.diegonmarcos.com",
         "type": "A",
         "value": "10.0.0.6",
@@ -19666,6 +19797,7 @@
           "cloudy-c3-api",
           "google-personal-mcp",
           "google-workspace-mcp",
+          "motis-api",
           "gha-runner",
           "backup-borg",
           "backup-bup",
@@ -20336,6 +20468,11 @@
       },
       "google-workspace-mcp": {
         "dir": "infra-api_google-workspace-mcp",
+        "vm": "oci-apps",
+        "has_docker": true
+      },
+      "motis-api": {
+        "dir": "infra-api_motis-api",
         "vm": "oci-apps",
         "has_docker": true
       },

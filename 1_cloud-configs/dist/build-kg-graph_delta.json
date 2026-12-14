@@ -33,15 +33,15 @@
   "_generated": "",
   "_source": "_cloud-data-consolidated.json via cloud-data-config-derive.ts/kg-delta",
   "counts": {
-    "nodes": 431,
-    "edges": 591,
+    "nodes": 434,
+    "edges": 595,
     "by_table": {
       "vm": 4,
-      "service": 108,
-      "container": 136,
+      "service": 109,
+      "container": 137,
       "domain": 44,
       "repo": 3,
-      "module": 108,
+      "module": 109,
       "package": 28
     }
   },
@@ -830,6 +830,32 @@
         "role": "app",
         "port": 3104,
         "public": true
+      }
+    },
+    {
+      "table": "service",
+      "id": "motis_api",
+      "key": "service:motis_api",
+      "properties": {
+        "name": "motis-api",
+        "category": "data",
+        "description": "#2107 the fleet's own MOTIS 2 timetable service (official image, MIT) on open-licence GTFS / GTFS-RT feeds only: the SuperApp Mobility board's departures (/api/v6/stoptimes). Mesh motis-api.mesh.diegonmarcos.com:8093, public c3-pvt.diegonmarcos.com/motis-api behind the shared gate (fleet bearer). Held until oci-apps has the disk (#1994).",
+        "domain": null,
+        "port": 8093,
+        "vm": "oci-apps",
+        "folder": "infra-api_motis-api"
+      }
+    },
+    {
+      "table": "container",
+      "id": "motis_api",
+      "key": "container:motis_api",
+      "properties": {
+        "name": "motis-api",
+        "image": "ghcr.io/motis-project/motis:2.11.4@sha256:594eff881d4319549387563a28dffb2ac48650df5422325a44a6c2f69f79e9b9",
+        "role": "app",
+        "port": 8093,
+        "public": false
       }
     },
     {
@@ -3922,6 +3948,17 @@
     },
     {
       "table": "module",
+      "id": "infra_api_motis_api",
+      "key": "module:infra_api_motis_api",
+      "properties": {
+        "name": "infra-api_motis-api",
+        "repo": "cloud",
+        "category": "data",
+        "service": "motis-api"
+      }
+    },
+    {
+      "table": "module",
       "id": "infra_bld_cloud_builder_x",
       "key": "module:infra_bld_cloud_builder_x",
       "properties": {
@@ -5602,6 +5639,22 @@
       "from": "service:google_workspace_mcp",
       "to": "container:google_workspace_mcp",
       "key": "service:google_workspace_mcp->runs_container->container:google_workspace_mcp",
+      "properties": {
+        "role": "app"
+      }
+    },
+    {
+      "table": "hosted_on",
+      "from": "service:motis_api",
+      "to": "vm:oci_apps",
+      "key": "service:motis_api->hosted_on->vm:oci_apps",
+      "properties": {}
+    },
+    {
+      "table": "runs_container",
+      "from": "service:motis_api",
+      "to": "container:motis_api",
+      "key": "service:motis_api->runs_container->container:motis_api",
       "properties": {
         "role": "app"
       }
@@ -8324,6 +8377,20 @@
       "from": "module:infra_api_google_workspace_mcp",
       "to": "service:google_workspace_mcp",
       "key": "module:infra_api_google_workspace_mcp->implements->service:google_workspace_mcp",
+      "properties": {}
+    },
+    {
+      "table": "belongs_to_repo",
+      "from": "module:infra_api_motis_api",
+      "to": "repo:cloud",
+      "key": "module:infra_api_motis_api->belongs_to_repo->repo:cloud",
+      "properties": {}
+    },
+    {
+      "table": "implements",
+      "from": "module:infra_api_motis_api",
+      "to": "service:motis_api",
+      "key": "module:infra_api_motis_api->implements->service:motis_api",
       "properties": {}
     },
     {

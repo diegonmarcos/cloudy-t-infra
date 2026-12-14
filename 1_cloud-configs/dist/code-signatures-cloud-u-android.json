@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25991,
+    "files": 25996,
     "by_lang": {
       "sh": 982,
       "js": 602,
       "py": 319,
-      "kotlin": 14820,
+      "kotlin": 14825,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 123,
       "module": 6488,
       "java": 662,
-      "kotlin": 14817,
+      "kotlin": 14822,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -50817,6 +50817,7 @@
         "orderedLayout(enabled: Collection<String>)",
         "parse(text: String)",
         "load(ctx: Context)",
+        "invalidate()",
         "parseTasks(text: String)",
         "loadTasks(ctx: Context)",
         "objs()",
@@ -51221,7 +51222,6 @@
         "can(e: AiModelEntry, capability: String)",
         "parse(tabs: String, snapshot: String)",
         "load(ctx: Context)",
-        "text(p: String)",
         "entry(o: JSONObject)",
         "num(k: String)",
         "objs()",
@@ -51418,6 +51418,44 @@
         "class AiProtocol",
         "class of",
         "class Sse"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ai/src/main/kotlin/com/diegonmarcos/superapp/ai/AiServed.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AiServed"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.database.ContentObserver",
+        "android.net.Uri",
+        "android.os.Handler",
+        "android.os.Looper",
+        "com.diegonmarcos.superapp.fleetdata.FleetDataRouting",
+        "com.diegonmarcos.superapp.fleetdata.FleetData",
+        "com.diegonmarcos.superapp.fleetdata.Seeded",
+        "com.diegonmarcos.superapp.fleetdata.ServedDecl",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.State",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.runtime.remember",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.flow.Flow",
+        "kotlinx.coroutines.withContext",
+        "kotlinx.coroutines.flow.merge",
+        "kotlinx.coroutines.flow.map"
+      ],
+      "symbols": [
+        "state(ctx: Context, dataset: String, parse: (String)",
+        "value(ctx: Context, dataset: String, parse: (String)",
+        "observe(ctx: Context, dataset: String, parse: (String)",
+        "changes(ctx: Context)",
+        "watch(ctx: Context)",
+        "onChange(selfChange: Boolean)",
+        "rememberLive(ctx: Context, initial: ()",
+        "class AiServed"
       ]
     },
     {
@@ -51767,6 +51805,31 @@
         "class RecordingHttp",
         "class Scripted",
         "class Echo"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ai/src/test/kotlin/com/diegonmarcos/superapp/ai/AiServedSeedTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AiServedSeedTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.fleetdata.SchemaCheck",
+        "com.diegonmarcos.superapp.fleetdata.Seeded",
+        "com.diegonmarcos.superapp.fleetdata.ServedDecl",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "everySeedIsAByteCopyOfItsServedDatasetWithASchemaVersion()",
+        "theManifestServesEachToEveryConsumer()",
+        "theSeedAloneIsACompleteWorkingDeclaration()",
+        "aServedCopyThatDoesNotParseNeverReplacesTheSeedAndAGoodOneAlwaysDoes()",
+        "class AiServedSeedTest"
       ]
     },
     {
@@ -68976,6 +69039,8 @@
       "role": "kotlin",
       "exports": [
         "FeedFile",
+        "FeedReactor",
+        "FeedVersion",
         "FeedPoll",
         "FeedItem",
         "FeedPage",
@@ -68995,6 +69060,8 @@
         "java.net.URL"
       ],
       "symbols": [
+        "reactorsOf(emoji: String)",
+        "allReactors()",
         "item(o: JSONObject)",
         "toJson(i: FeedItem)",
         "page(json: String)",
@@ -69007,6 +69074,8 @@
         "older(before: Long, limit: Int = 100)",
         "search(q: String, limit: Int = 50)",
         "markRead(chatId: String?, threadId: Int?, seq: Long)",
+        "edit(id: String, text: String)",
+        "delete(id: String)",
         "exchange(method: String, url: String, headers: Map<String, String>, body: ByteArray?, contentType: String?, readTimeoutMs: Int)",
         "over(path: String, f: (String)",
         "read(after: Long, waitS: Int, limit: Int)",
@@ -69017,6 +69086,8 @@
         "post(url: String, body: String)",
         "exec(url: String, method: String, body: String?, readTimeoutMs: Int, raw: ByteArray? = null)",
         "class FeedFile",
+        "class FeedReactor",
+        "class FeedVersion",
         "class FeedPoll",
         "class FeedItem",
         "class FeedPage",
@@ -69339,6 +69410,14 @@
         "stop()",
         "server(status: Int, body: String, seen: Seen = Seen()",
         "thePageParsesEveryItemShapeAndSkipsAMalformedOne()",
+        "editedDeletedAndMultiReactorItemsParseAndRoundTrip()",
+        "editAndDeletePostToTheirRoutesWithTheBearer()",
+        "read(after: Long, waitS: Int, limit: Int)",
+        "answer(pollId: String, optionIds: List<Int>)",
+        "send(text: String, topic: String?, replyTo: String?, id: String)",
+        "file(id: String)",
+        "sendFile(name: String, mime: String, bytes: ByteArray, caption: String, topic: String?, replyTo: String?, id: String)",
+        "react(id: String, emoji: String, on: Boolean)",
         "readAsksTheFirstBaseWithTheBearerAndTheCursor()",
         "aMeshThatDoesNotAnswerFallsThroughToThePublicRoute()",
         "aFiveHundredFromTheFirstBaseFallsThrough()",
@@ -69352,12 +69431,6 @@
         "theServerHalvesKeepTheBearerOnBothLegsAndFallThrough()",
         "theServerHalvesSendNothingWithoutTheBearerAndNeverFollowASignIn()",
         "theNewRoutesHaveSafeDefaultsOnTheInterface()",
-        "read(after: Long, waitS: Int, limit: Int)",
-        "answer(pollId: String, optionIds: List<Int>)",
-        "send(text: String, topic: String?, replyTo: String?, id: String)",
-        "file(id: String)",
-        "sendFile(name: String, mime: String, bytes: ByteArray, caption: String, topic: String?, replyTo: String?, id: String)",
-        "react(id: String, emoji: String, on: Boolean)",
         "mattermostPostsCarryRepliesReactionsAndFiles()",
         "class C3BotFeedTest",
         "class Seen"
@@ -77874,6 +77947,35 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/fleet-data-client/src/main/java/com/diegonmarcos/superapp/fleetdata/ServedDecl.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Seeded",
+        "ServedDecl"
+      ],
+      "imports": [
+        "android.content.Context",
+        "kotlinx.coroutines.flow.Flow",
+        "kotlinx.coroutines.flow.flow",
+        "kotlinx.coroutines.flow.flowOn",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.flow.map"
+      ],
+      "symbols": [
+        "resolve(served: T?, seed: T?)",
+        "seedText(ctx: Context, assetPath: String)",
+        "get(ctx: Context, dataset: String, seedAsset: String, own: Boolean = false, parse: (String)",
+        "observe(ctx: Context, dataset: String, seedAsset: String, own: Boolean = false, parse: (String)",
+        "class carries",
+        "class Seeded",
+        "class Served",
+        "class Seed",
+        "class Empty",
+        "class ServedDecl"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/fleet-data-client/src/test/java/com/diegonmarcos/superapp/fleetdata/DeviceAccessTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -77938,6 +78040,8 @@
         "rejectsAnUnknownOrMissingSchemaVersion()",
         "streamsAFileOverOneMegabyte()",
         "signatureVerifierReportsNoKeyWithoutOne()",
+        "seedAnswersUntilAServedCopyExistsThenTheServedOneAlwaysWins()",
+        "aRefusedServedCopyFallsBackToTheSeedNotToNothing()",
         "class FleetDataClientTest",
         "class MemLkg"
       ]
@@ -131703,12 +131807,19 @@
       ],
       "imports": [
         "android.content.Context",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.State",
+        "androidx.compose.runtime.produceState",
+        "com.diegonmarcos.superapp.fleetdata.FleetData",
         "org.json.JSONObject"
       ],
       "symbols": [
         "fullCardTagline()",
-        "contact(ctx: Context)",
+        "manifestText(ctx: Context)",
+        "parse(text: String)",
         "linkValue(id: String)",
+        "contact(ctx: Context)",
+        "live(ctx: Context)",
         "class QrcodesContact",
         "class QrcodesData"
       ]
@@ -132389,6 +132500,32 @@
         "Bar(width: androidx.compose.ui.unit.Dp)",
         "class Social",
         "class Socials"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/wallet/src/test/java/com/diegonmarcos/superapp/wallet/QrcodesData1562Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "QrcodesData1562Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.annotation.Config",
+        "java.io.File"
+      ],
+      "symbols": [
+        "theServedManifestParsesToTheContact()",
+        "malformedOrAbsentIsNullNotACrash()",
+        "notServedIsALoadingStateNotACrashAndNothingIsBundled()",
+        "class QrcodesData1562Test"
       ]
     },
     {
@@ -591537,15 +591674,15 @@
         "markRead(channelId: String)",
         "vote(postId: String, actionId: String)",
         "react(postId: String, emoji: String, on: Boolean)",
+        "edit(postId: String, text: String)",
+        "delete(postId: String)",
         "attach(channelId: String, name: String, bytes: ByteArray, caption: String, replyTo: String)",
         "download(file: ChatFile)",
         "pull(waitS: Int)",
         "titleOf(channelId: String)",
         "topicKey(channelId: String)",
         "groupKey()",
-        "owns(id: String)",
-        "live(onEvent: (ChatLive)",
-        "line(bot: String, e: Throwable)"
+        "owns(id: String)"
       ]
     },
     {
@@ -592751,6 +592888,7 @@
         "retry(id: String)",
         "discard(id: String)",
         "expired(id: String)",
+        "edited(id: String)",
         "thumb(id: String)",
         "menuEdit(id: String)",
         "menuDelete(id: String)",
@@ -592785,8 +592923,7 @@
         "HeaderPill(title: String, count: String, onBack: ()",
         "TopicRail(g: ChatGroup, selected: String?, compact: Boolean, onToggle: ()",
         "RailTopic(gt: GroupTopic, on: Boolean, compact: Boolean, onClick: ()",
-        "RailItem( on: Boolean, tag: String, pinTag: String?, accentTag: String, compact: Boolean, label: String, icon: @Composable ()",
-        "Pane(d: TopicsData, g: ChatGroup, topic: String?, onSend: (String, String)"
+        "RailItem( on: Boolean, tag: String, pinTag: String?, accentTag: String, compact: Boolean, label: String, icon: @Composable ()"
       ]
     },
     {
@@ -593208,6 +593345,33 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/FeedEditDeleteTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FeedEditDeleteTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.chat.FeedItem",
+        "com.diegonmarcos.superapp.chat.FeedReactor",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Assert.fail",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "backend()",
+        "own(id: String, text: String)",
+        "iEditMyOwnFeedMessageAndTheThreadShowsItEdited()",
+        "aC3BotMessageIsNeverEditedOrDeletedFromTheApp()",
+        "aDeletedMessageIsATombstoneThatNoThreadShows()",
+        "aRefusedEditOrDeleteChangesNothingOnThePhone()",
+        "reactionsCountEveryReactorAndMineChangesOnlyMine()",
+        "class FeedEditDeleteTest"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/FeedFixture.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -593238,6 +593402,8 @@
         "older(before: Long, limit: Int)",
         "search(q: String, limit: Int)",
         "markRead(chatId: String?, threadId: Int?, seq: Long)",
+        "edit(id: String, text: String)",
+        "delete(id: String)",
         "reads()",
         "setRead(channelId: String, n: Long)",
         "items()",
@@ -681405,6 +681571,7 @@
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.produceState",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
@@ -681422,8 +681589,7 @@
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.unit.sp",
         "com.diegonmarcos.cloudwallet.R",
-        "com.google.zxing.BarcodeFormat",
-        "com.google.zxing.EncodeHintType"
+        "com.google.zxing.BarcodeFormat"
       ],
       "symbols": [
         "QrGallery(onClose: ()",
@@ -681434,6 +681600,7 @@
         "categoryPalette(category: String)",
         "qrBitmap(text: String, size: Int, palette: Palette)",
         "lerpColor(a: Int, b: Int, t: Float)",
+        "class Loaded",
         "class Palette"
       ]
     },
