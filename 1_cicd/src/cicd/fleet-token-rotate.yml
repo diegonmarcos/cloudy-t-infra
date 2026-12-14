@@ -1,0 +1,157 @@
+name: Fleet token rotate
+
+# #2057 / #1885. Declared rotation of a fleet token (ft_) minted by the token engine
+# (cloudy-u-containers infra-sec_cloudy-ai-tokens-api, admin_cli.py) into the vault, never by hand.
+# Logic: 1_cicd/src/ops/fleet-token-rotate.sh (catalog of declared tokens, mint, seal, verify, revoke).
+#   phase=mint    mint + seal + publish (push with VAULT_WRITE_DEPLOY_KEY, else ciphertext handed back
+#                 as artifact vault-out for an operator commit). The old token stays active.
+#   phase=verify  after the Ship of the consuming service: the deployed value is an active engine token,
+#                 forward_auth on c3-pvt passes (#1885), one router public route answers 200, an unknown
+#                 ft_ is refused; then every other active token of the same name is revoked.
+#   phase=all     mint, Ship the consumer (workflow_dispatch of ship.yml, waited for), verify, revoke.
+#                 Needs the vault write key; without it the run stops red after the handback.
+# Schedule: monthly phase=all, so a 90-day token is replaced well before it expires.
+on:
+  schedule:
+    - cron: "23 4 1 * *"
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "mint | verify | all"
+        required: true
+        default: mint
+        type: choice
+        options: [mint, verify, all]
+      token:
+        description: "declared token (catalog in fleet-token-rotate.sh)"
+        required: true
+        default: router-bearer
+        type: choice
+        options: [router-bearer]
+
+permissions:
+  contents: read
+
+env:
+  PHASE_IN: ${{ inputs.phase || 'all' }}
+  TOKEN: ${{ inputs.token || 'router-bearer' }}
+
+jobs:
+  mint:
+    name: Mint + seal (${{ inputs.token || 'router-bearer' }})
+    if: ${{ (inputs.phase || 'all') != 'verify' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Same WireGuard runner key as Ship: never two holders of the tunnel at once.
+    concurrency:
+      group: ship-wg-runner
+      cancel-in-progress: false
+      queue: max
+    outputs:
+      pushed: ${{ steps.mint.outputs.pushed }}
+      token_id: ${{ steps.mint.outputs.token_id }}
+    env:
+      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/init-submodules
+        with:
+          include: I_cloud
+      - name: Install runtime deps (wireguard-tools, sops)
+        run: |
+          set -eu
+          sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+          curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+          sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+      - name: WireGuard up
+        env:
+          CLOUD_CONFIG_JSON: ${{ github.workspace }}/1_cloud-configs/dist/_cloud-data-consolidated.json
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-setup-wireguard.sh
+      - name: Setup SSH config
+        env:
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-ssh-config.sh
+      - name: Mint, seal, publish
+        id: mint
+        env:
+          PHASE: mint
+          VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
+          VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+        run: bash 1_cicd/src/ops/fleet-token-rotate.sh
+      - name: Hand back encrypted vault file (only when no write key exists)
+        if: ${{ success() && hashFiles('vault-out/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-out
+          path: vault-out
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: ignore
+
+  ship:
+    name: Ship the consumer
+    needs: mint
+    if: ${{ (inputs.phase || 'all') == 'all' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch ship.yml and wait
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUSHED: ${{ needs.mint.outputs.pushed }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          [ "$PUSHED" = true ] || { echo "::error::no vault write key: commit the vault-out artifact, Ship infra-api_cloudy-all-mcp, then run phase=verify"; exit 1; }
+          case "$TOKEN" in router-bearer) SVC=infra-api_cloudy-all-mcp; VM=oci-apps ;; *) exit 2 ;; esac
+          since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          gh api -X POST "repos/$REPO/actions/workflows/ship.yml/dispatches" -f ref=main -f "inputs[services]=$SVC" -f "inputs[vm]=$VM"
+          id=""
+          for _ in $(seq 1 30); do
+            sleep 10
+            id="$(gh api "repos/$REPO/actions/workflows/ship.yml/runs?event=workflow_dispatch&created=>=$since&per_page=5" --jq '.workflow_runs | sort_by(.created_at) | .[0].id // empty')"
+            [ -n "$id" ] && break
+          done
+          [ -n "$id" ] || { echo "::error::Ship run not found"; exit 1; }
+          echo "Ship run $id"
+          while :; do
+            c="$(gh api "repos/$REPO/actions/runs/$id" --jq '.status + " " + (.conclusion // "")')"
+            case "$c" in completed*) break ;; esac
+            sleep 30
+          done
+          echo "Ship $id: $c"
+          [ "$c" = "completed success" ] || { echo "::error::Ship $id did not succeed; old token kept"; exit 1; }
+
+  verify:
+    name: Verify + revoke old (${{ inputs.token || 'router-bearer' }})
+    needs: [mint, ship]
+    if: ${{ always() && ((inputs.phase || 'all') == 'verify' || needs.ship.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ship-wg-runner
+      cancel-in-progress: false
+      queue: max
+    env:
+      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/init-submodules
+        with:
+          include: I_cloud
+      - name: Install runtime deps (wireguard-tools)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+      - name: WireGuard up
+        env:
+          CLOUD_CONFIG_JSON: ${{ github.workspace }}/1_cloud-configs/dist/_cloud-data-consolidated.json
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-setup-wireguard.sh
+      - name: Setup SSH config
+        env:
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-ssh-config.sh
+      - name: Verify (forward_auth, router public route, control) and revoke the old token
+        env:
+          PHASE: verify
+        run: bash 1_cicd/src/ops/fleet-token-rotate.sh
