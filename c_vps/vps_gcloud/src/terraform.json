@@ -176,8 +176,8 @@
     {
       "name": "agy",
       "label": "Antigravity (agy)",
-      "managed": false,
-      "state": "live-unmanaged",
+      "managed": true,
+      "state": "live-managed",
       "region": "us-central1",
       "source": {
         "repo": "cloudy-u-containers",
@@ -221,7 +221,7 @@
         "public_url": "Cloud Run URL (run.app)",
         "auth": "oauth2-proxy (Google provider, one allowed email)"
       },
-      "notes": "Live today with the four env values set as plain env vars; adopting it = terraform import, then managed=true moves them to Secret Manager refs. Declared min 0 + CPU throttling on (scale to zero, free tier); the live revision stays min 1 / throttling off until the adopt apply. Secret values come from the vault via cloud_run_secret_sources; the owner loads agy-oauth-client-id, agy-oauth-client-secret (rotated) and agy-allowed-email, then import + managed=true."
+      "notes": "Adopted 2026-12-14 (#2066): import.sh imports the live service (managed=true, state live-*), the apply moves the four env values to Secret Manager refs from the vault (Linux-Containers/user-ai_antigravity: COOKIE_SECRET rotated by sops-create length 32; ALLOWED_EMAIL, OAUTH_CLIENT_ID and the pre-rotation OAUTH_CLIENT_SECRET captured by cloud-run-env-capture). Min 0 + CPU throttling (scale to zero, free tier). The OAuth client secret reset is console-only; after it, replace the vault fragment secrets.oauth-client-secret.yaml and re-apply."
     },
     {
       "name": "capital-stack-finterminal-api",

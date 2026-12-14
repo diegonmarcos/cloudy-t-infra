@@ -125,4 +125,12 @@ for fw in $(jq -r '.absent.firewalls[]? | select(.phase=="adopt") | .name' terra
 done
 
 echo ""
+echo "=== Cloud Run services adopted from live (managed=true, state live-*, #2066) ==="
+for svc in $(jq -r '.cloud_run_services[]? | select(.managed==true and ((.state // "") | startswith("live"))) | .name' terraform.json 2>/dev/null); do
+  [ -n "$svc" ] || continue
+  reg="$(jq -r --arg s "$svc" '.cloud_run_services[] | select(.name==$s) | .region' terraform.json 2>/dev/null)"
+  tf_adopt "google_cloud_run_v2_service.svc[\"$svc\"]" "projects/${PROJECT}/locations/${reg}/services/${svc}"
+done
+
+echo ""
 echo "=== Done. Pipeline will now run terraform plan + apply ==="
