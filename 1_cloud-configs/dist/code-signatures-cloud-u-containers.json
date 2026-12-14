@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2969,
+    "files": 2985,
     "by_lang": {
       "sh": 254,
       "js": 168,
       "nix": 236,
-      "py": 548,
-      "ts": 1384,
+      "py": 549,
+      "ts": 1399,
       "rust": 379
     },
     "by_role": {
@@ -20,13 +20,13 @@
       "file": 389,
       "hook": 75,
       "nix-module": 20,
-      "python": 525,
-      "module": 888,
+      "python": 526,
+      "module": 900,
       "script": 12,
       "flake": 109,
       "compose": 107,
       "entrypoint": 73,
-      "mcp-tool": 163,
+      "mcp-tool": 166,
       "workflow-dag": 14,
       "rust-module": 375
     }
@@ -6049,6 +6049,121 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/alert-catalogue.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "meshHealth",
+        "slug",
+        "buildCatalogue",
+        "missingChannels",
+        "Section",
+        "ChannelKind",
+        "Probe",
+        "Channel",
+        "Skipped",
+        "Catalogue",
+        "ApkDecl",
+        "ServiceDecl",
+        "NON_HTTP_PORTS",
+        "meshHealthUrl"
+      ],
+      "imports": [],
+      "symbols": [
+        "meshHealth(b: Record<string, any>)",
+        "slug(s: string)",
+        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any> })",
+        "missingChannels(cat: Catalogue, inp: { services: ServiceDecl[]; apks: ApkDecl[] })"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/alert-channels.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "slug",
+        "alertKey",
+        "topicFor",
+        "redact",
+        "headerSafe",
+        "nextProbe",
+        "buildReport",
+        "GateDecision",
+        "PostGate",
+        "ProbeState",
+        "TargetState",
+        "ProbeOutcome"
+      ],
+      "imports": [
+        "node:crypto",
+        "./alert-catalogue.js"
+      ],
+      "symbols": [
+        "slug(s: string)",
+        "alertKey(env: Record<string, string | undefined>)",
+        "topicFor(c: Pick<Channel, \"kind\" | \"name\" | \"topic\" | \"topic_key\">, key: Buffer | null, prefixes: Record<string, string>)",
+        "redact(text: string | undefined | null, max = 2000)",
+        "headerSafe(text: string | undefined | null, max = 120)",
+        "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {})",
+        "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
+        "class PostGate"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/alert-engine.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "catalogue",
+        "channelForApp",
+        "channelForContainer",
+        "postToChannel",
+        "forwardEvent",
+        "forceDown",
+        "runAlertProbes",
+        "infraStatus",
+        "channelRows",
+        "channelMessages",
+        "keyHeld",
+        "ntfyBase",
+        "channelTopic",
+        "channelById",
+        "PostIn"
+      ],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "node:http",
+        "node:https",
+        "./alert-catalogue.js",
+        "./alert-channels.js",
+        "../../api/mailLive.js",
+        "../../api/routes/publicLogs.js"
+      ],
+      "symbols": [
+        "catalogue()",
+        "channelForApp(label: string)",
+        "channelForContainer(name: string)",
+        "publish(topic: string, title: string, body: string, priority: number, tags: string)",
+        "postToChannel(c: Channel | undefined, p: PostIn, nowMs = Date.now()",
+        "forwardEvent(route: \"apk\" | \"containers\", name: string, ev: { kind?: string; title?: string; message?: string; meta?: Record<string, unknown> })",
+        "state()",
+        "saveState()",
+        "forceDown(id: string, on: boolean, nowMs = Date.now()",
+        "httpProbe(url: string, timeoutMs: number)",
+        "releaseAssets(owner: string, repo: string, tag: string, nowMs: number)",
+        "crashCount(app: string, windowH: number, nowMs: number)",
+        "runProbe(p: Probe, nowMs: number, http1: Map<string, Promise<any>>)",
+        "judge(c: Channel, nowMs: number, http1: Map<string, Promise<any>>)",
+        "runAlertProbes(opts: { only?: string; nowMs?: number; report?: boolean } = {})",
+        "poll(topics: string[], since: string)",
+        "stats(nowMs: number)",
+        "infraStatus(msgs: Array<{ time: number; priority?: number; tags?: string[] }>)",
+        "channelRows(nowMs = Date.now()",
+        "channelMessages(id: string, since = \"168h\", limit = 200)"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/app-logs-core.ts",
       "lang": "ts",
       "role": "module",
@@ -7218,6 +7333,7 @@
         "./health-history.js",
         "./tick-phases.js",
         "./incidents.js",
+        "./alert-engine.js",
         "./service-events.js"
       ],
       "symbols": [
@@ -14043,6 +14159,7 @@
         "./routes/fleetData.js",
         "./routes/tree.js",
         "./routes/mail.js",
+        "./routes/alertChannels.js",
         "./hierarchy.js",
         "../shared/libs/poller.js"
       ],
@@ -14226,6 +14343,21 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/api/routes/alertChannels.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "registerAlertChannelsRoutes"
+      ],
+      "imports": [
+        "fastify",
+        "../../shared/libs/alert-engine.js"
+      ],
+      "symbols": [
+        "registerAlertChannelsRoutes(app: FastifyInstance)"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/api/routes/alerts.ts",
       "lang": "ts",
       "role": "module",
@@ -14256,6 +14388,7 @@
         "node:path",
         "../../shared/libs/config.js",
         "./publicLogs.js",
+        "../../shared/libs/alert-engine.js",
         "../../shared/libs/app-logs-core.js"
       ],
       "symbols": [
@@ -14615,12 +14748,30 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/gen-alert-channels.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "readInputs",
+        "render"
+      ],
+      "imports": [
+        "node:fs",
+        "./shared/libs/alert-catalogue.ts"
+      ],
+      "symbols": [
+        "readInputs()",
+        "render()"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/gen-declared-apks.mjs",
       "lang": "js",
       "role": "file",
       "exports": [],
       "imports": [
-        "node:fs"
+        "node:fs",
+        "node:path"
       ],
       "symbols": []
     },
@@ -14722,6 +14873,121 @@
         "parseOpenRouter(credits: unknown, activity: unknown, nowMs: number)",
         "resetOpenRouterCache()",
         "getOpenRouter(env: Record<string, string | undefined>, fetchFn: typeof fetch, nowMs: number)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/alert-catalogue.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "meshHealth",
+        "slug",
+        "buildCatalogue",
+        "missingChannels",
+        "Section",
+        "ChannelKind",
+        "Probe",
+        "Channel",
+        "Skipped",
+        "Catalogue",
+        "ApkDecl",
+        "ServiceDecl",
+        "NON_HTTP_PORTS",
+        "meshHealthUrl"
+      ],
+      "imports": [],
+      "symbols": [
+        "meshHealth(b: Record<string, any>)",
+        "slug(s: string)",
+        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any> })",
+        "missingChannels(cat: Catalogue, inp: { services: ServiceDecl[]; apks: ApkDecl[] })"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/alert-channels.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "slug",
+        "alertKey",
+        "topicFor",
+        "redact",
+        "headerSafe",
+        "nextProbe",
+        "buildReport",
+        "GateDecision",
+        "PostGate",
+        "ProbeState",
+        "TargetState",
+        "ProbeOutcome"
+      ],
+      "imports": [
+        "node:crypto",
+        "./alert-catalogue.js"
+      ],
+      "symbols": [
+        "slug(s: string)",
+        "alertKey(env: Record<string, string | undefined>)",
+        "topicFor(c: Pick<Channel, \"kind\" | \"name\" | \"topic\" | \"topic_key\">, key: Buffer | null, prefixes: Record<string, string>)",
+        "redact(text: string | undefined | null, max = 2000)",
+        "headerSafe(text: string | undefined | null, max = 120)",
+        "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {})",
+        "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
+        "class PostGate"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/alert-engine.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "catalogue",
+        "channelForApp",
+        "channelForContainer",
+        "postToChannel",
+        "forwardEvent",
+        "forceDown",
+        "runAlertProbes",
+        "infraStatus",
+        "channelRows",
+        "channelMessages",
+        "keyHeld",
+        "ntfyBase",
+        "channelTopic",
+        "channelById",
+        "PostIn"
+      ],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "node:http",
+        "node:https",
+        "./alert-catalogue.js",
+        "./alert-channels.js",
+        "../../api/mailLive.js",
+        "../../api/routes/publicLogs.js"
+      ],
+      "symbols": [
+        "catalogue()",
+        "channelForApp(label: string)",
+        "channelForContainer(name: string)",
+        "publish(topic: string, title: string, body: string, priority: number, tags: string)",
+        "postToChannel(c: Channel | undefined, p: PostIn, nowMs = Date.now()",
+        "forwardEvent(route: \"apk\" | \"containers\", name: string, ev: { kind?: string; title?: string; message?: string; meta?: Record<string, unknown> })",
+        "state()",
+        "saveState()",
+        "forceDown(id: string, on: boolean, nowMs = Date.now()",
+        "httpProbe(url: string, timeoutMs: number)",
+        "releaseAssets(owner: string, repo: string, tag: string, nowMs: number)",
+        "crashCount(app: string, windowH: number, nowMs: number)",
+        "runProbe(p: Probe, nowMs: number, http1: Map<string, Promise<any>>)",
+        "judge(c: Channel, nowMs: number, http1: Map<string, Promise<any>>)",
+        "runAlertProbes(opts: { only?: string; nowMs?: number; report?: boolean } = {})",
+        "poll(topics: string[], since: string)",
+        "stats(nowMs: number)",
+        "infraStatus(msgs: Array<{ time: number; priority?: number; tags?: string[] }>)",
+        "channelRows(nowMs = Date.now()",
+        "channelMessages(id: string, since = \"168h\", limit = 200)"
       ]
     },
     {
@@ -15894,6 +16160,7 @@
         "./health-history.js",
         "./tick-phases.js",
         "./incidents.js",
+        "./alert-engine.js",
         "./service-events.js"
       ],
       "symbols": [
@@ -16423,6 +16690,26 @@
         "./code/shared/libs/auth-decision.ts"
       ],
       "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-alert-channels.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:path",
+        "node:os",
+        "node:url",
+        "./code/gen-alert-channels.ts"
+      ],
+      "symbols": [
+        "runner(quiet: boolean)",
+        "catalogueSuite(m: CatM, quiet = false)",
+        "coreSuite(m: ChM, cat: CatM, quiet = false)",
+        "mutant(lib: string, from: string | RegExp, to: string, tag: string)"
+      ]
     },
     {
       "path": "infra-api_cloudy-c3-api/src/test-app-logs.ts",
@@ -23279,6 +23566,7 @@
         "load_config()",
         "load_channels()",
         "ntfy_poll(topics: list[str])",
+        "is_alert_topic(name: str, cfg: dict)",
         "iso8601(ts: int)",
         "atom_feed(title: str, feed_id: str, base_url: str, messages: list[dict])",
         "class Handler"
@@ -23290,6 +23578,7 @@
         "xml.sax.saxutils",
         "sys",
         "json",
+        "re",
         "time",
         "urllib.request",
         "urllib.error"
@@ -23298,6 +23587,7 @@
         "load_config()",
         "load_channels()",
         "ntfy_poll(topics: list[str])",
+        "is_alert_topic(name: str, cfg: dict)",
         "iso8601(ts: int)",
         "atom_feed(title: str, feed_id: str, base_url: str, messages: list[dict])",
         "class Handler"
@@ -23433,6 +23723,21 @@
       ]
     },
     {
+      "path": "infra-obs_ntfy/src/code/test_rss_gateway_alert_topics.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "ok(cond, name)"
+      ],
+      "imports": [
+        "pathlib",
+        "importlib.util"
+      ],
+      "symbols": [
+        "ok(cond, name)"
+      ]
+    },
+    {
       "path": "infra-obs_ntfy/src/code/topic-scanner.py",
       "lang": "py",
       "role": "python",
@@ -23536,6 +23841,7 @@
         "version",
         "base",
         "profiles",
+        "alert_topic_pattern",
         "category",
         "profilesConfigAsset",
         "channelsJson",
@@ -23550,8 +23856,7 @@
         "pkgs",
         "default",
         "container",
-        "srcDir",
-        "templates"
+        "srcDir"
       ]
     },
     {
@@ -31402,6 +31707,121 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/alert-catalogue.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "meshHealth",
+        "slug",
+        "buildCatalogue",
+        "missingChannels",
+        "Section",
+        "ChannelKind",
+        "Probe",
+        "Channel",
+        "Skipped",
+        "Catalogue",
+        "ApkDecl",
+        "ServiceDecl",
+        "NON_HTTP_PORTS",
+        "meshHealthUrl"
+      ],
+      "imports": [],
+      "symbols": [
+        "meshHealth(b: Record<string, any>)",
+        "slug(s: string)",
+        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any> })",
+        "missingChannels(cat: Catalogue, inp: { services: ServiceDecl[]; apks: ApkDecl[] })"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/alert-channels.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "slug",
+        "alertKey",
+        "topicFor",
+        "redact",
+        "headerSafe",
+        "nextProbe",
+        "buildReport",
+        "GateDecision",
+        "PostGate",
+        "ProbeState",
+        "TargetState",
+        "ProbeOutcome"
+      ],
+      "imports": [
+        "node:crypto",
+        "./alert-catalogue.js"
+      ],
+      "symbols": [
+        "slug(s: string)",
+        "alertKey(env: Record<string, string | undefined>)",
+        "topicFor(c: Pick<Channel, \"kind\" | \"name\" | \"topic\" | \"topic_key\">, key: Buffer | null, prefixes: Record<string, string>)",
+        "redact(text: string | undefined | null, max = 2000)",
+        "headerSafe(text: string | undefined | null, max = 120)",
+        "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {})",
+        "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
+        "class PostGate"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/alert-engine.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "catalogue",
+        "channelForApp",
+        "channelForContainer",
+        "postToChannel",
+        "forwardEvent",
+        "forceDown",
+        "runAlertProbes",
+        "infraStatus",
+        "channelRows",
+        "channelMessages",
+        "keyHeld",
+        "ntfyBase",
+        "channelTopic",
+        "channelById",
+        "PostIn"
+      ],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "node:http",
+        "node:https",
+        "./alert-catalogue.js",
+        "./alert-channels.js",
+        "../../api/mailLive.js",
+        "../../api/routes/publicLogs.js"
+      ],
+      "symbols": [
+        "catalogue()",
+        "channelForApp(label: string)",
+        "channelForContainer(name: string)",
+        "publish(topic: string, title: string, body: string, priority: number, tags: string)",
+        "postToChannel(c: Channel | undefined, p: PostIn, nowMs = Date.now()",
+        "forwardEvent(route: \"apk\" | \"containers\", name: string, ev: { kind?: string; title?: string; message?: string; meta?: Record<string, unknown> })",
+        "state()",
+        "saveState()",
+        "forceDown(id: string, on: boolean, nowMs = Date.now()",
+        "httpProbe(url: string, timeoutMs: number)",
+        "releaseAssets(owner: string, repo: string, tag: string, nowMs: number)",
+        "crashCount(app: string, windowH: number, nowMs: number)",
+        "runProbe(p: Probe, nowMs: number, http1: Map<string, Promise<any>>)",
+        "judge(c: Channel, nowMs: number, http1: Map<string, Promise<any>>)",
+        "runAlertProbes(opts: { only?: string; nowMs?: number; report?: boolean } = {})",
+        "poll(topics: string[], since: string)",
+        "stats(nowMs: number)",
+        "infraStatus(msgs: Array<{ time: number; priority?: number; tags?: string[] }>)",
+        "channelRows(nowMs = Date.now()",
+        "channelMessages(id: string, since = \"168h\", limit = 200)"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/app-logs-core.ts",
       "lang": "ts",
       "role": "module",
@@ -32571,6 +32991,7 @@
         "./health-history.js",
         "./tick-phases.js",
         "./incidents.js",
+        "./alert-engine.js",
         "./service-events.js"
       ],
       "symbols": [
@@ -33305,6 +33726,121 @@
         "parseOpenRouter(credits: unknown, activity: unknown, nowMs: number)",
         "resetOpenRouterCache()",
         "getOpenRouter(env: Record<string, string | undefined>, fetchFn: typeof fetch, nowMs: number)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/alert-catalogue.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "meshHealth",
+        "slug",
+        "buildCatalogue",
+        "missingChannels",
+        "Section",
+        "ChannelKind",
+        "Probe",
+        "Channel",
+        "Skipped",
+        "Catalogue",
+        "ApkDecl",
+        "ServiceDecl",
+        "NON_HTTP_PORTS",
+        "meshHealthUrl"
+      ],
+      "imports": [],
+      "symbols": [
+        "meshHealth(b: Record<string, any>)",
+        "slug(s: string)",
+        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any> })",
+        "missingChannels(cat: Catalogue, inp: { services: ServiceDecl[]; apks: ApkDecl[] })"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/alert-channels.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "slug",
+        "alertKey",
+        "topicFor",
+        "redact",
+        "headerSafe",
+        "nextProbe",
+        "buildReport",
+        "GateDecision",
+        "PostGate",
+        "ProbeState",
+        "TargetState",
+        "ProbeOutcome"
+      ],
+      "imports": [
+        "node:crypto",
+        "./alert-catalogue.js"
+      ],
+      "symbols": [
+        "slug(s: string)",
+        "alertKey(env: Record<string, string | undefined>)",
+        "topicFor(c: Pick<Channel, \"kind\" | \"name\" | \"topic\" | \"topic_key\">, key: Buffer | null, prefixes: Record<string, string>)",
+        "redact(text: string | undefined | null, max = 2000)",
+        "headerSafe(text: string | undefined | null, max = 120)",
+        "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {})",
+        "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
+        "class PostGate"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/alert-engine.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "catalogue",
+        "channelForApp",
+        "channelForContainer",
+        "postToChannel",
+        "forwardEvent",
+        "forceDown",
+        "runAlertProbes",
+        "infraStatus",
+        "channelRows",
+        "channelMessages",
+        "keyHeld",
+        "ntfyBase",
+        "channelTopic",
+        "channelById",
+        "PostIn"
+      ],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "node:http",
+        "node:https",
+        "./alert-catalogue.js",
+        "./alert-channels.js",
+        "../../api/mailLive.js",
+        "../../api/routes/publicLogs.js"
+      ],
+      "symbols": [
+        "catalogue()",
+        "channelForApp(label: string)",
+        "channelForContainer(name: string)",
+        "publish(topic: string, title: string, body: string, priority: number, tags: string)",
+        "postToChannel(c: Channel | undefined, p: PostIn, nowMs = Date.now()",
+        "forwardEvent(route: \"apk\" | \"containers\", name: string, ev: { kind?: string; title?: string; message?: string; meta?: Record<string, unknown> })",
+        "state()",
+        "saveState()",
+        "forceDown(id: string, on: boolean, nowMs = Date.now()",
+        "httpProbe(url: string, timeoutMs: number)",
+        "releaseAssets(owner: string, repo: string, tag: string, nowMs: number)",
+        "crashCount(app: string, windowH: number, nowMs: number)",
+        "runProbe(p: Probe, nowMs: number, http1: Map<string, Promise<any>>)",
+        "judge(c: Channel, nowMs: number, http1: Map<string, Promise<any>>)",
+        "runAlertProbes(opts: { only?: string; nowMs?: number; report?: boolean } = {})",
+        "poll(topics: string[], since: string)",
+        "stats(nowMs: number)",
+        "infraStatus(msgs: Array<{ time: number; priority?: number; tags?: string[] }>)",
+        "channelRows(nowMs = Date.now()",
+        "channelMessages(id: string, since = \"168h\", limit = 200)"
       ]
     },
     {
@@ -34477,6 +35013,7 @@
         "./health-history.js",
         "./tick-phases.js",
         "./incidents.js",
+        "./alert-engine.js",
         "./service-events.js"
       ],
       "symbols": [

@@ -2762,6 +2762,13 @@
       "desc": "Docker container health"
     },
     {
+      "name": "health_targets",
+      "category": "health",
+      "title": "Health (targets)",
+      "path": "Cloud-Infra/Health/Checks",
+      "desc": "#2119 one consolidated report of the catalogue probes: every app, website and web service (HTTP status, TLS, latency, app backends, newest release, crash rate)"
+    },
+    {
       "name": "logs_journal",
       "category": "health",
       "title": "Journal (low priority)",
@@ -2846,6 +2853,52 @@
       "desc": "Security network report"
     }
   ],
+  "alert_channels": {
+    "topic_prefix": {
+      "app": "al-app",
+      "website": "al-web",
+      "pages": "al-web",
+      "web-service": "al-svc"
+    },
+    "topic_pattern": "^al-(app|web|svc)-[a-z0-9-]{1,30}-[0-9a-f]{20}$",
+    "health_report_topic": "health_targets",
+    "infra_extra": [
+      {
+        "name": "cloud-sa-notifications",
+        "category": "advisory",
+        "title": "Advisories",
+        "desc": "Out-of-band install and repair notices (Cloud C3 advisory scope)"
+      },
+      {
+        "name": "fleet_advisory",
+        "category": "advisory",
+        "title": "Fleet advisory",
+        "desc": "Fleet-wide advisories (Cloud C3 advisory scope)"
+      },
+      {
+        "name": "infra_mail-health",
+        "category": "health",
+        "title": "Mail health",
+        "desc": "Mail stack health checks"
+      }
+    ],
+    "probe": {
+      "every_ticks": 5,
+      "down_after": 2,
+      "up_after": 1,
+      "report_every_min": 60,
+      "timeout_ms": 10000,
+      "tls_warn_days": 14,
+      "crash_rate_window_h": 24,
+      "crash_rate_down": 5,
+      "release_repo": "diegonmarcos/cloudy-u-android"
+    },
+    "post": {
+      "dedup_window_s": 3600,
+      "rate_per_hour": 20,
+      "max_body_chars": 2000
+    }
+  },
   "profiles": [
     {
       "id": "security",
@@ -2895,6 +2948,10 @@
   },
   "dns_aliases": [],
   "tests": {
+    "rss-gateway-alert-topics": {
+      "cmd": "python3 src/code/test_rss_gateway_alert_topics.py",
+      "_doc": "#2119 the RSS view of the per-app / per-site alert channels (declared topic pattern, fail closed)"
+    },
     "github-rss-classify": {
       "cmd": "python3 src/code/test_github_rss_classify.py"
     }
