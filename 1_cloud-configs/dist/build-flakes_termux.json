@@ -1598,14 +1598,14 @@
       "description": "Go port of c3-public-api (public API: analytics passthrough, Bearer-gated mail bridge with the delivery ledger, SuperApp config artifact, Profile > Connect with mailed one-time codes), shadow stage: runs next to the Node container on its own port, outside every request path (ticket #1882).",
       "enabled": true,
       "flake": "infra-api_c3-public-go-api",
-      "port": 8097,
+      "port": 8099,
       "dns": "c3-public-go-api.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.6:8097",
+      "upstream": "10.0.0.6:8099",
       "containers": {
         "app": {
           "container_name": "c3-public-go-api",
           "image": "ghcr.io/diegonmarcos/c3-public-go-api:latest",
-          "port": 8097,
+          "port": 8099,
           "port_env": "PORT",
           "public": false,
           "proxy": null,
@@ -1623,7 +1623,7 @@
         "c3-public-go-api"
       ],
       "all_ports": [
-        "8097"
+        "8099"
       ],
       "all_dns": [],
       "compose": {
@@ -1635,7 +1635,7 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 8097
+        "app": 8099
       },
       "health": {
         "path": "/health"
@@ -1741,7 +1741,7 @@
           "_doc": "Mutation proof: the Go port's rate limit is one lower; the harness must report differing requests."
         }
       },
-      "_doc_shadow": "Shadow stage (#1882). The live Node c3-public-api (container c3-public-api, oci-apps 10.0.0.6:8087) is untouched. No env_file (the vault mapping of OPENOBSERVE_AUTHORIZATION for this service name belongs to the switch-over: the openobserve passthrough carries the caller's Authorization until then) and no baked SuperApp artifact (the Node image gets build-cloud-superapp-<user>.json through a CI-resolved symlink; the Go image needs the service-shipped Dockerfile flavour for that, a switch-over prerequisite): /superapp/config answers 404 for every user until then, as the Node service does for an absent artifact. The profile bundle is mounted read-only from the same host dir the Node service uses. Binds the oci-apps WG IP on port 8097.",
+      "_doc_shadow": "Shadow stage (#1882). The live Node c3-public-api (container c3-public-api, oci-apps 10.0.0.6:8087) is untouched. No env_file (the vault mapping of OPENOBSERVE_AUTHORIZATION for this service name belongs to the switch-over: the openobserve passthrough carries the caller's Authorization until then) and no baked SuperApp artifact (the Node image gets build-cloud-superapp-<user>.json through a CI-resolved symlink; the Go image needs the service-shipped Dockerfile flavour for that, a switch-over prerequisite): /superapp/config answers 404 for every user until then, as the Node service does for an absent artifact. The profile bundle is mounted read-only from the same host dir the Node service uses. Binds the oci-apps WG IP on port 8099.",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -3651,7 +3651,7 @@
         "parity-compare": {
           "cmd": "PARITY_REQUIRE=1 go test -count=1 -timeout 9m -tags parity -v -run TestParity ./parity/",
           "cwd": "src/code",
-          "_doc": "Reference = the Node service (infra-api_cloudy-all-api/src/code/api/index.ts under tsx, npm ci in CI); the Go port; each with its own fake upstream services behind one fixture peer map; the same ordered request list (every route and its validation, coercion and error shapes, CORS, auth from a mesh and a non-mesh address, Fastify 404s, the OpenAPI document as JSON and YAML, the Swagger UI index, initializer and every static file with conditional and range requests, the Radicale XML conversion) must give identical status, headers and raw bodies, and the fakes must have seen identical upstream requests. The Swagger UI files embedded in the Go binary are also compared byte for byte with the installed @fastify/swagger-ui package."
+          "_doc": "Reference = the Node service (infra-api_cloudy-all-api/src/code/api/index.ts under tsx, npm ci in CI); the Go port; each with its own fake upstream services behind one fixture peer map; the same ordered request list (every route and its validation, coercion and error shapes, CORS, auth from a mesh and a non-mesh address, Fastify 404s, the OpenAPI document as JSON and YAML, the Swagger UI index, initializer and every static file with conditional and range requests, the Radicale XML conversion) must give identical status, headers and raw bodies, and the fakes must have seen identical upstream requests. The Swagger UI static files are served by the Node service too (@fastify/static pinned to 9.0.0, see its package.json: 9.1.x answers 404 for every /docs/static file under the swagger-ui prefix). The Swagger UI files embedded in the Go binary are also compared byte for byte with the installed @fastify/swagger-ui package."
         },
         "parity-mutation": {
           "cmd": "o=$(mktemp); PARITY_MUTATE=1 PARITY_REQUIRE=1 go test -count=1 -timeout 9m -tags parity -run TestParity ./parity/ >\"$o\" 2>&1; grep -q 'requests differ' \"$o\"",
