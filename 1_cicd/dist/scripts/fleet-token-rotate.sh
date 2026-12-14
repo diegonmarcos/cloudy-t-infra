@@ -82,7 +82,7 @@ mint)
   printf '%s: %s\n_credentials:\n  %s:\n    type: token\n    token: %s\n    note: "fleet token %s (engine id %s, audience %s, scopes %s, expires %s); minted by fleet-token-rotate run %s"\n' \
     "$KEY" "$VAL" "$KEY" "$VAL" "$TOKEN" "$TID" "$AUDIENCE" "$SCOPES" "$EXP_DATE" "${GITHUB_RUN_ID:-local}" > "$W/plain.yaml"
   mkdir -p "$W/pvt/$(dirname "$REL")"
-  sops --encrypt --age "$RECIP" --input-type yaml --output-type yaml "$W/plain.yaml" > "$W/pvt/$REL"
+  (cd "$W" && sops --encrypt --age "$RECIP" --input-type yaml --output-type yaml "$W/plain.yaml" > "$W/pvt/$REL")
   grep -q '^sops:' "$W/pvt/$REL" || { echo "::error::not encrypted"; exit 1; }
   if grep -qF "$VAL" "$W/pvt/$REL"; then echo "::error::plaintext leaked into the sealed file"; exit 1; fi
   GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_vault -o IdentitiesOnly=yes" \

@@ -30,9 +30,11 @@ locals {
 
 terraform {
   required_providers {
+    # #2066: 6.x for google_cloud_run_v2_service.invoker_iam_disabled (5.x reset it on every update: agy 403).
+    # Exact pin; the lock entry is written by init in CI.
     google = {
       source  = "hashicorp/google"
-      version = "~> 5.0"
+      version = "6.50.0"
     }
     google-beta = {
       source  = "hashicorp/google-beta"
@@ -45,6 +47,8 @@ provider "google" {
   project = local.config.provider.project_id
   region  = local.config.provider.region
   zone    = local.config.provider.zone
+  # 6.x would add a goog-terraform-provisioned label to new resources; keep labels exactly as declared.
+  add_terraform_attribution_label = false
 }
 
 provider "google-beta" {
@@ -264,6 +268,8 @@ resource "google_cloud_run_v2_service" "svc" {
   name     = each.key
   location = each.value.region
   ingress  = try(each.value.ingress, "INGRESS_TRAFFIC_ALL")
+  # #2066: invoker=public opens the service with the invoker IAM check off (the org policy refuses allUsers).
+  invoker_iam_disabled = try(each.value.invoker, "iam") == "public" && try(each.value.public_binding, "") != "allUsers"
 
   template {
     execution_environment            = try(each.value.execution_environment, "EXECUTION_ENVIRONMENT_GEN2")
@@ -343,6 +349,13 @@ resource "google_cloud_run_v2_service" "svc" {
   }
 
   depends_on = [google_storage_bucket.cloud_run_volumes, google_secret_manager_secret_version.cloud_run, google_secret_manager_secret_iam_member.cloud_run_accessor]
+
+  # #2066 provider 6.x: the service-level scaling block (API defaults 0/0, the fleet scales per revision in
+  # template.scaling) and the client/client_version stamps of the last gcloud caller would otherwise show as
+  # in-place changes on every service (held plan, run 49217032819).
+  lifecycle {
+    ignore_changes = [scaling, client, client_version]
+  }
 }
 
 # Secret Manager API (#1686): enabled declaratively; free tier covers the handful of secrets used here.

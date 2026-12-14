@@ -162,6 +162,7 @@
       },
       "instance_id": "ocid1.instance.oc1.eu-marseille-1.anwxeljruadvczacj7dfxl7uifar574je7fzlvtdjp4ghljdwuwdemsdbiva",
       "services": [
+        "am-api",
         "cloudy-ai-api",
         "cloudy-ai-embeddings-api",
         "jev-sidecar",
@@ -177,6 +178,7 @@
         "cloud-superapp-mcp",
         "cloud-vault-mcp",
         "cloudy-all-api",
+        "cloudy-all-go-api",
         "cloudy-all-go-mcp",
         "cloudy-all-mcp",
         "cloudy-apps-communication-mcp",
@@ -250,7 +252,7 @@
         "send",
         "vaultwarden"
       ],
-      "container_count": 110
+      "container_count": 113
     },
     "gcp-E2-f_0": {
       "ip": "35.226.147.64",
@@ -949,6 +951,113 @@
         "healthcheck_paths": []
       }
     },
+    "am-api": {
+      "category": "agi",
+      "vm": "oci-A1-f_0",
+      "folder": "infra-ai_am-api",
+      "description": "Agents Memory API (#2098): the SINGLE WRITER of the fleet's curated agent memory (cloud-me-pvt-my-ai 4___ASSETS___/4.3.Memory) for every remote client, and its read API. Container agents propose (status proposed), cloud sessions write and promote, the dagu lifecycle job sweeps, the phone (Cloud Me > Configs > Memory) reads. Every write = entry + ledger line + regenerated index in one commit, pushed with this container's own token; no deploy key and no credential in any agent shell. Optional semantic recall over the fleet's own embeddings service. Rules: _git-repos-master 0_claude-sot/agents-memory/memory.schema.json (byte copy in src/code). Stdlib Node 22, no dependencies.",
+      "enabled": true,
+      "flake": "infra-ai_am-api",
+      "port": 3114,
+      "dns": "am-api.mesh.diegonmarcos.com",
+      "upstream": "10.0.0.6:3114",
+      "containers": {
+        "app": {
+          "container_name": "am-api",
+          "image": "ghcr.io/diegonmarcos/am-api:latest",
+          "port": 3114,
+          "port_env": "PORT",
+          "dns": "am-api.mesh.diegonmarcos.com",
+          "public": false,
+          "healthcheck": "/health",
+          "monitoring": null,
+          "env_file": true,
+          "depends_on": [],
+          "resources": null,
+          "read_only": false,
+          "protocol": "http"
+        }
+      },
+      "container_names": [
+        "am-api"
+      ],
+      "all_ports": [
+        "3114"
+      ],
+      "all_dns": [
+        "am-api.mesh.diegonmarcos.com"
+      ],
+      "compose": {
+        "containers": [],
+        "ports": [],
+        "networks": []
+      },
+      "proxy": {
+        "_doc": "No proxy block: like cloud-me-api, the container gets its c3 route from the derive (c3-am-api, and c3-pvt.diegonmarcos.com/am-api behind the shared edge gate: fleet bearer or Authelia cookie; handle_path strips /am-api, so the service answers at its root). Mesh first: http://am-api.mesh.diegonmarcos.com:3114 (owned Hickory row, wg0 bind). The service verifies the fleet bearer itself too, because a direct mesh dial skips the edge (rules/addressing.md).",
+        "app_hub": false
+      },
+      "declared_ports": {
+        "app": 3114
+      },
+      "health": {
+        "path": "/health"
+      },
+      "monitoring": {
+        "tls_check": false,
+        "dns_check": true,
+        "endpoint_check": true
+      },
+      "taxonomy": {
+        "group": "Cloud Apps",
+        "category": "AGI"
+      },
+      "git_tree_maintenance": {
+        "_comment": "#2098: am-api is the one committer of the memory repo (cloud-me-pvt-my-ai in the shared checkout). It is NOT an agent (no model, no toolbelt), so it uses the non-agent mount; `writer: true` gives it the git contract from _shared/engine.nix (safe.directory, the credential helper reading its own GH_TOKEN, AGENT_GIT_TREE, the agent-memory env). The mount must be the canonical tree path (engine.nix throws otherwise). Runs as uid 10001, the tree's owner.",
+        "mount": "/home/appuser/git",
+        "writer": true
+      },
+      "resources": {
+        "mem_limit": "192M",
+        "mem_reservation": "32M"
+      },
+      "runtime": {
+        "_doc": "Read by server.mjs from the build.json the image-wrapper copies beside it. Same Authelia values as infra-api_cloudy-drive-git-proxy-api, so a token minted for any existing Authelia client is accepted with no new OIDC client.",
+        "authelia": {
+          "jwks_url": "https://auth.diegonmarcos.com/jwks.json",
+          "issuer": "https://auth.diegonmarcos.com",
+          "jwks_cache_ttl_s": 600
+        }
+      },
+      "tests": {
+        "unit": {
+          "cmd": "node test/test-am-api.mjs",
+          "cwd": "src/code"
+        },
+        "mutants": {
+          "cmd": "node test/mutants.mjs",
+          "cwd": "src/code"
+        },
+        "sot-copy": {
+          "cmd": "node test/test-am-copy.mjs",
+          "cwd": "src/code"
+        }
+      },
+      "api": {
+        "has_api": true,
+        "has_web_ui": false,
+        "api_path": "/",
+        "api_url": null,
+        "healthcheck_paths": [
+          "/health"
+        ],
+        "type": "custom-rest",
+        "base_path": "/",
+        "endpoint_count": 15,
+        "display_name": "am-api (Agents Memory single writer and read API)",
+        "description": "GET /health /schema /index /entries /entry /recall /ledger /review /health-report; POST /entry /promote /reject /supersede /rollback /sweep. Contract: memory.schema.json api.endpoints.",
+        "auth": "bearer"
+      }
+    },
     "cloudy-ai-api": {
       "category": "sec",
       "vm": "oci-A1-f_0",
@@ -1313,7 +1422,7 @@
       },
       "_doc_shadow": "Shadow stage (#1879). The live Python jev-sidecar (port 3110, OPENROUTER_API_KEY, volume jev-sidecar-data) and every in-image jev-gate (claude, goose, hermes) are untouched; hermes keeps the Python module as its plugin shim (select_tools and route_context stay in jev_gate.py). The config is embedded in the binary (a unit test keeps it identical to _shared/jev-gate/jev-gate.json). Known dialect notes: \\\\s and \\\\S follow Python's Unicode whitespace; \\\\b and \\\\w stay ASCII (a non-ASCII letter before a secret prefix counts as a boundary, so Go redacts slightly more, never less).",
       "_doc_mirror": "Mirrored parity (#1879, started 2026-12-14): the live Python sidecar (jev-sidecar, :3110) replays every answered POST /decide/<use> and /outcome/<use> to this shadow's POST /mirror/<kind>/<use> AFTER the caller has its answer, together with the Decisions answers it got from Jev. This container runs the same decision code (RunUse / Outcome) on those answers with a stub in place of the Decisions call, so it needs no OPENROUTER_API_KEY and spends nothing; both decisions are compared (verdict, reason, call, scores, picks, threshold, class; the final result too) and the Python sidecar journals one 'mirror' line per request (MATCH, DIFF, GATE-STATE = same decision but the two journals' evidence gate differs, UNCOMPARABLE = Python answered from its cache, GO-DOWN) and keeps the tally on GET http://10.0.0.6:3110/mirror (started_at, clean_since, clean_days, counts, cutover_ready). A DIFF restarts the clean clock; 7 clean days (cutover_ready=true) is the gate. The Go answer is never returned to a caller and a dead or slow shadow changes nothing: the gate keeps failing closed exactly as today (sidecar unreachable = deny; no fail-open path exists in either implementation).",
-      "_doc_cutover": "Cutover (not yet taken; decision 2026-12-14): a PORT SWAP on 10.0.0.6:3110 in a quiet window (no Dagu run in flight), after GET :3110/mirror reports cutover_ready=true. One change: this container takes ports.app 3110 plus the env_file secret (OPENROUTER_API_KEY, same mounts as jev-sidecar) and the Python container moves to 3111 as the 14-day rollback; ship only this service so the engine parks the displaced Python container and restores it when the fail-closed cutover gate (deploy.cutover_probe) or the health check fails. The Python jev_gate.py stays as the hermes plugin shim and the CLI hook; rollback is the swap back.",
+      "_doc_cutover": "Cutover (not yet taken; decision 2026-12-14): a PORT SWAP on 10.0.0.6:3110 in a quiet window (no Dagu run in flight), after GET :3110/mirror reports cutover_ready=true. One change: this container takes the app port 3110 plus the env_file secret (OPENROUTER_API_KEY, same mounts as jev-sidecar) and the Python container moves to 3111 as the 14-day rollback; ship only this service so the engine parks the displaced Python container and restores it when the fail-closed cutover gate (deploy.cutover_probe) or the health check fails. The Python jev_gate.py stays as the hermes plugin shim and the CLI hook; rollback is the swap back.",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -3662,6 +3771,98 @@
         "auth": "bearer"
       }
     },
+    "cloudy-all-go-api": {
+      "category": "obs",
+      "vm": "oci-A1-f_0",
+      "folder": "infra-api_cloudy-all-go-api",
+      "description": "Go port of cloudy-all-api (the C3 Services gateway: service catalogue and reach/spec/proxy routes over the derived peer map, Matomo, Syncthing, Mailu, ntfy, Ollama and Radicale wrappers, Swagger UI with the generated OpenAPI document), shadow stage: runs next to the Node container on its own port and container, outside every request path (ticket #1882)",
+      "enabled": true,
+      "flake": "infra-api_cloudy-all-go-api",
+      "port": 8096,
+      "dns": "cloudy-all-go-api.mesh.diegonmarcos.com",
+      "upstream": "10.0.0.6:8096",
+      "containers": {
+        "app": {
+          "container_name": "cloudy-all-go-api",
+          "image": "ghcr.io/diegonmarcos/cloudy-all-go-api:latest",
+          "port": 8096,
+          "port_env": "PORT",
+          "public": false,
+          "proxy": null,
+          "healthcheck": "/health",
+          "monitoring": null,
+          "volumes": [],
+          "env_file": false,
+          "depends_on": [],
+          "resources": null,
+          "read_only": true,
+          "protocol": "http"
+        }
+      },
+      "container_names": [
+        "cloudy-all-go-api"
+      ],
+      "all_ports": [
+        "8096"
+      ],
+      "all_dns": [],
+      "compose": {
+        "containers": [],
+        "ports": [],
+        "networks": []
+      },
+      "proxy": {
+        "app_hub": false
+      },
+      "declared_ports": {
+        "app": 8096
+      },
+      "health": {
+        "path": "/health"
+      },
+      "taxonomy": {
+        "group": "Infra Apps",
+        "category": "Ops-API-MCP"
+      },
+      "bind_host": "10.0.0.6",
+      "resources": {
+        "mem_limit": "64M",
+        "mem_reservation": "8M"
+      },
+      "tests": {
+        "unit": {
+          "cmd": "go test -count=1 ./...",
+          "cwd": "src/code"
+        },
+        "parity-compare": {
+          "cmd": "PARITY_REQUIRE=1 go test -count=1 -timeout 9m -tags parity -v -run TestParity ./parity/",
+          "cwd": "src/code",
+          "_doc": "Reference = the Node service (infra-api_cloudy-all-api/src/code/api/index.ts under tsx, npm ci in CI); the Go port; each with its own fake upstream services behind one fixture peer map; the same ordered request list (every route and its validation, coercion and error shapes, CORS, auth from a mesh and a non-mesh address, Fastify 404s, the OpenAPI document as JSON and YAML, the Swagger UI index, initializer and every static file with conditional and range requests, the Radicale XML conversion) must give identical status, headers and raw bodies, and the fakes must have seen identical upstream requests. The Swagger UI files embedded in the Go binary are also compared byte for byte with the installed @fastify/swagger-ui package."
+        },
+        "parity-mutation": {
+          "cmd": "o=$(mktemp); PARITY_MUTATE=1 PARITY_REQUIRE=1 go test -count=1 -timeout 9m -tags parity -run TestParity ./parity/ >\"$o\" 2>&1; grep -q 'requests differ' \"$o\"",
+          "cwd": "src/code",
+          "_doc": "Mutation proof: the Go port's auth refuses the mesh address range 10.0.0.x only when told to; the harness must then report differing requests."
+        }
+      },
+      "_doc_shadow": "Shadow stage (#1882). The live Node cloudy-all-api (container cloudy-all-api, oci-apps 10.0.0.6:8082, behind Caddy /cloudy-all-api) is untouched. This container has no env_file and no secret: the upstream tokens (MATOMO_API_TOKEN, SYNCTHING_API_KEY, MAILU_API_KEY, RADICALE_USER/PASSWORD, <SERVICE>_API_TOKEN) are part of the switch-over, so the token-carrying routes answer exactly as the Node service does with no token set. The peer map is the embedded snapshot of the derived build-cloudy-all-api.json (the pure render of this directory has no derived file; switch-over wires the CI-staged build-<name>.json into the image). Binds the oci-apps WG IP on port 8096; nothing outside the host dials it.",
+      "api": {
+        "has_api": true,
+        "has_web_ui": false,
+        "api_path": "/docs/json",
+        "api_url": null,
+        "healthcheck_paths": [
+          "/health"
+        ],
+        "type": "openapi",
+        "spec_path": "/docs/json",
+        "base_path": "/",
+        "endpoint_count": 25,
+        "display_name": "C3 Services API Gateway (Go, shadow)",
+        "description": "Same contract as cloudy-all-api: the service catalogue, reach/spec/proxy routes and the Matomo, Syncthing, Mailu, ntfy, Ollama and Radicale wrappers, with Swagger UI at /docs.",
+        "auth": "none"
+      }
+    },
     "cloudy-all-go-mcp": {
       "category": "obs",
       "vm": "oci-A1-f_0",
@@ -3761,7 +3962,7 @@
         "_why_oom_score_adj": "#1659: every MCP server on oci-apps is in the last tier the kernel OOM killer picks (_shared/test/oom-mcp-tier.json, tier mcp; _shared/oom-priority.json). This Go port of the fleet MCP router (#1874, shadow stage) declares an mcp block on oci-apps, so it joins the tier like cloudy-all-mcp. Restart policy stays no. Applied by _shared/oom-priority.nix to the rendered compose on this service's next ship."
       },
       "_doc_sampler": "Continuous live parity sampler (#1874, started 2026-12-14): container cloudy-all-parity-sampler runs this same binary with -sampler. Every 300 s it replays initialize, tools/list, list_servers and list_tools (once per listed server) against the live TypeScript router (:3112, the reference) and this port (:3140), normalises SDK-only fields, and appends one JSON line per comparison to /data/parity.jsonl (docker volume cloudy-all-parity-data) and every non-MATCH line to the container log; the clock and tally are /data/state.json and GET http://10.0.0.6:3141/summary (started_at, clean_since, clean_days, verdicts, cutover_ready). A difference is re-sampled at once: confirmed DIFF resets the clean clock, TRANSIENT (equal on the re-sample) is logged but does not; SHADOW-NO-BEARER marks servers only the TypeScript router can reach through the public fallback (the shadow has no ROUTER_BEARER by design). No log, no switch: the cutover needs cutover_ready=true (7 clean days).",
-      "_doc_cutover": "Cutover (not yet taken; decision 2026-12-14): a PORT SWAP on 10.0.0.6:3112, not a hub Caddy change, so the auth plane (mcp.diegonmarcos.com/cloudy-all-mcp route, mesh name cloudy-all-mcp) is untouched. Preconditions: 7 clean days in the sampler log (summary.cutover_ready=true), then ONE change that (1) gives this container ports.app 3112, env_file .secrets (ROUTER_BEARER, same mounts as the TypeScript compose) and the name of the live router's role, (2) moves the TypeScript container to 3113 declared as the rollback for 14 days, and (3) re-points the sampler at 3113 vs 3112. Ship only the Go service first: the engine parks the displaced TypeScript container and restores it when the cutover gate (deploy.cutover_probe, fail-closed) or the health check fails. Rollback is the swap back. The TypeScript router is retired in its own change after 14 days.",
+      "_doc_cutover": "Cutover (not yet taken; decision 2026-12-14): a PORT SWAP on 10.0.0.6:3112, not a hub Caddy change, so the auth plane (mcp.diegonmarcos.com/cloudy-all-mcp route, mesh name cloudy-all-mcp) is untouched. Preconditions: 7 clean days in the sampler log (summary.cutover_ready=true), then ONE change that (1) gives this container the app port 3112, env_file .secrets (ROUTER_BEARER, same mounts as the TypeScript compose) and the name of the live router's role, (2) moves the TypeScript container to 3113 declared as the rollback for 14 days, and (3) re-points the sampler at 3113 vs 3112. Ship only the Go service first: the engine parks the displaced TypeScript container and restores it when the cutover gate (deploy.cutover_probe, fail-closed) or the health check fails. Rollback is the swap back. The TypeScript router is retired in its own change after 14 days.",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -4523,6 +4724,11 @@
         "endpoint-list": {
           "cmd": "node test-endpoint-list.ts",
           "cwd": "src"
+        },
+        "execd-live-parity": {
+          "cmd": "bash test-execd-live-parity.sh",
+          "cwd": "src",
+          "_doc": "#1875: the real c3-execd binary and the real shadow hook over one throwaway sshd: every replayable read-only command runs the legacy ssh way and through the sidecar, the hook prints its MATCH/MISMATCH lines, the run ends with the count and fails on any MISMATCH or ERROR (and proves a differing answer is a MISMATCH)."
         }
       },
       "ssh": {
@@ -6996,6 +7202,9 @@
         },
         "ops_backup-databases": {
           "cmd": "python3 src/dags/test_ops_backup-databases.py"
+        },
+        "ops_memory-lifecycle": {
+          "cmd": "python3 src/dags/test_ops_memory-lifecycle.py"
         }
       },
       "api": {
@@ -8401,13 +8610,31 @@
             "poll_max_wait_s": 50,
             "allowed_from": "6431508617"
           }
+        },
+        "sampler": {
+          "container_name": "c3bot-relay-parity-sampler",
+          "image": "ghcr.io/diegonmarcos/c3bot-relay-go:latest",
+          "port": 3149,
+          "port_env": "LISTEN",
+          "public": false,
+          "proxy": null,
+          "healthcheck": "/health",
+          "monitoring": null,
+          "volumes": [],
+          "env_file": false,
+          "depends_on": [],
+          "resources": null,
+          "read_only": true,
+          "protocol": "http"
         }
       },
       "container_names": [
-        "c3bot-relay-go"
+        "c3bot-relay-go",
+        "c3bot-relay-parity-sampler"
       ],
       "all_ports": [
-        "3129"
+        "3129",
+        "3149"
       ],
       "all_dns": [],
       "compose": {
@@ -8419,7 +8646,8 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 3129
+        "app": 3129,
+        "sampler": 3149
       },
       "health": {
         "path": "/health"
@@ -8456,12 +8684,15 @@
       },
       "_doc_shadow": "Shadow stage (#1873). The live Node relay (container c3bot-relay, port 3119, its own vault secrets) is untouched. This container has NO env_file and mounts no secret: the shadow-ephemeral flag (env SHADOW_EPHEMERAL, value one) makes the process generate a random bearer and webhook value at start and ignore any bot credential, so it cannot read or acknowledge the live queue, cannot post to Telegram and cannot claim a lease on the live relay; nothing outside the process can call its API. It logs a periodic `shadow-selfcheck PASS|FAIL` of its own contract. State lives on a tmpfs (/state, uid 65532): the Ship's generated Dockerfile cannot pre-create a writable volume dir for the nonroot user, and the persistence logic is covered by the Go tests and the parity run.",
       "_doc_addressing": "No mesh name, no Caddy route and no client wiring on purpose during the shadow stage: only the container itself dials its bind address (10.0.0.6:3129, oci-apps WG IP), so it needs no Hickory row and no Caddy fallback-map entry. Switch-over (real secrets, mesh name, route) is a separate step after the shadow has run clean.",
+      "_doc_parity_clock": "Live parity clock (#1873, started 2026-12-14, runs until cutover_ready=true = 7 clean days): container c3bot-relay-parity-sampler (this binary, -parity-sampler) sends the fixed read-only case table (liveparity.Cases: /health by key shape, the bearer gate on every route, a wrong webhook secret, unknown routes and methods; no credential is ever presented, so nothing on the live Node relay changes) to the Node relay (:3119, the reference) and to this shadow (:3129) every 300 s, re-samples a difference at once (confirmed DIFF restarts the clean clock, TRANSIENT does not), appends one JSON line per case to /data/parity.jsonl (volume c3bot-relay-parity-data) and serves the tally on GET http://10.0.0.6:3149/summary (started_at, clean_since, clean_days, verdicts, cutover_ready). Authenticated behaviour is the CI parity-compare and handover-parity runs on the shipped commit.",
+      "_doc_cutover": "Cutover (not taken; it goes LAST in the Go order: #1878 senders, #1879, #1874, then this relay, because it is the owner channel). Decision 2026-12-14, all gates required: (1) deploy.cutover_probe, declared here as the live parity tester: after the swap it runs the case table against the new container on the app port (docker exec of -parity-probe, exit 0 only when every case holds) and requires the sampler's cutover_ready=true; (2) parity-compare and handover-parity green on the shipped commit; (3) 7 clean days in the sampler log; (4) the fail-closed engine: the displaced Node container is parked and restored on any failure of compose up, step_health or this gate. The cutover change itself (not made yet): stage live, the app port 3119, cutover.secrets_env_file / state_volume of the Node deploy, cutover.engine_evict_rollback naming the engine commit, Node standby declared and parked for 14 days; ship ONLY the Go service; the Node relay is retired in its own change after the 14 days. test-cutover-declarations.sh (cutover-guard) rejects any of it without the rollback declaration.",
       "api": {
         "has_api": true,
         "has_web_ui": false,
         "api_path": "/",
         "api_url": null,
         "healthcheck_paths": [
+          "/health",
           "/health"
         ],
         "type": "custom-rest",
@@ -18749,6 +18980,12 @@
         "service": "alerts-api"
       },
       {
+        "name": "am-api.mesh.diegonmarcos.com",
+        "type": "A",
+        "value": "10.0.0.6",
+        "service": "am-api"
+      },
+      {
         "name": "cloudy-ai-api.mesh.diegonmarcos.com",
         "type": "A",
         "value": "10.0.0.6",
@@ -19775,6 +20012,7 @@
         "is_public_ingress": false,
         "idle_shutdown": null,
         "containers": [
+          "am-api",
           "cloudy-ai-api",
           "cloudy-ai-embeddings-api",
           "jev-sidecar",
@@ -19790,6 +20028,7 @@
           "cloud-superapp-mcp",
           "cloud-vault-mcp",
           "cloudy-all-api",
+          "cloudy-all-go-api",
           "cloudy-all-go-mcp",
           "cloudy-all-mcp",
           "cloudy-apps-communication-mcp",
@@ -20336,6 +20575,11 @@
         "vm": "oci-analytics",
         "has_docker": true
       },
+      "am-api": {
+        "dir": "infra-ai_am-api",
+        "vm": "oci-apps",
+        "has_docker": true
+      },
       "cloudy-ai-api": {
         "dir": "infra-ai_cloudy-ai-api",
         "vm": "oci-apps",
@@ -20418,6 +20662,11 @@
       },
       "cloudy-all-api": {
         "dir": "infra-api_cloudy-all-api",
+        "vm": "oci-apps",
+        "has_docker": true
+      },
+      "cloudy-all-go-api": {
+        "dir": "infra-api_cloudy-all-go-api",
         "vm": "oci-apps",
         "has_docker": true
       },

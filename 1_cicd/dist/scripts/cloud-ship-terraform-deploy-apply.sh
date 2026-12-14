@@ -221,6 +221,14 @@ for name in cloudflare gcloud oci hetzner; do
   fi
   terraform plan -input=false -out=tfplan || { echo "FAIL $name (plan)"; FAIL=$((FAIL + 1)); tf_cleanup; cd "$REPO_ROOT"; continue; }
 
+  # #2066 apply hold: a risky declaration change (e.g. a provider major bump) lands with "apply_hold": true in its
+  # terraform.json; the run then stops after the plan printed above, applies nothing and commits no state (imports
+  # done by import.sh are discarded with the local state). Review the plan, then remove the key to apply.
+  if grep -q '"apply_hold"[[:space:]]*:[[:space:]]*true' terraform.json 2>/dev/null; then
+    echo "HOLD $name: terraform.json apply_hold=true, plan only, nothing applied, no state committed"
+    tf_cleanup; SKIP=$((SKIP + 1)); cd "$REPO_ROOT"; continue
+  fi
+
   # apply's exit code is captured, NOT branched on immediately: terraform
   # writes terraform.tfstate incrementally as each resource in the graph
   # finishes, so a PARTIAL apply (one resource created, a later one failing
