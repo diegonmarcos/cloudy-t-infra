@@ -6,22 +6,22 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2954,
+    "files": 2963,
     "by_lang": {
-      "sh": 251,
-      "js": 164,
+      "sh": 252,
+      "js": 167,
       "nix": 236,
       "py": 545,
-      "ts": 1379,
+      "ts": 1384,
       "rust": 379
     },
     "by_role": {
-      "shell": 218,
-      "file": 385,
+      "shell": 219,
+      "file": 388,
       "hook": 75,
       "nix-module": 20,
       "python": 523,
-      "module": 883,
+      "module": 888,
       "script": 12,
       "flake": 109,
       "compose": 107,
@@ -12016,18 +12016,65 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-all-mcp/src/catalogue/fetch-backends.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "node:url"
+      ],
+      "symbols": [
+        "rpc(method, params)",
+        "call(name, args)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-all-mcp/src/catalogue/gen-catalogue.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [
+        "paramsLine",
+        "summaryOf",
+        "generate",
+        "renderMd",
+        "OUT_JSON",
+        "OUT_MD"
+      ],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "node:url"
+      ],
+      "symbols": [
+        "typeOf(s)",
+        "paramsLine(schema)",
+        "summaryOf(desc)",
+        "declaredSchema(params)",
+        "stripMeta(s)",
+        "matchTool(rule, tool)",
+        "generate(rules = read(\"catalogue.rules.json\")",
+        "renderMd(cat)"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-all-mcp/src/code/mcp/catalog.ts",
       "lang": "ts",
       "role": "module",
       "exports": [
+        "loadCatalogue",
         "loadCatalog",
         "SELF",
         "DEFAULT_CATALOG"
       ],
       "imports": [
-        "./router.ts"
+        "./router.ts",
+        "node:fs",
+        "./search.ts"
       ],
       "symbols": [
+        "loadCatalogue()",
         "loadCatalog(env: Record<string, string | undefined> = process.env)"
       ]
     },
@@ -12048,20 +12095,61 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-all-mcp/src/code/mcp/facade.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "./router.ts",
+        "./facade.ts",
+        "./search.ts",
+        "./catalog.ts",
+        "./surface.ts",
+        "./probe.ts"
+      ],
+      "symbols": [
+        "fakeRouter()"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-all-mcp/src/code/mcp/facade.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "validate",
+        "Facade"
+      ],
+      "imports": [
+        "./router.ts",
+        "./search.ts"
+      ],
+      "symbols": [
+        "validate(schema: Record<string, any>, args: Record<string, unknown>)",
+        "exampleArgs(schema: Record<string, any>)",
+        "class Facade"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-all-mcp/src/code/mcp/http.ts",
       "lang": "ts",
       "role": "module",
       "exports": [
         "createMcpServer",
         "startMcpHttpServer",
-        "router"
+        "router",
+        "facade"
       ],
       "imports": [
         "node:http",
+        "@modelcontextprotocol/sdk/server/index.js",
         "@modelcontextprotocol/sdk/server/mcp.js",
         "@modelcontextprotocol/sdk/server/streamableHttp.js",
         "./router.ts",
         "./catalog.ts",
+        "./facade.ts",
+        "./probe.ts",
         "./client-backend.ts",
         "./tools/router-tools.ts"
       ],
@@ -12081,6 +12169,28 @@
       ],
       "symbols": [
         "main()"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-all-mcp/src/code/mcp/probe.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "probeUrl",
+        "probeAll",
+        "verdict",
+        "UrlResult",
+        "ProbeReport"
+      ],
+      "imports": [
+        "./search.ts",
+        "./surface.ts"
+      ],
+      "symbols": [
+        "rpc(f: Fetch, url: string, body: unknown, headers: Record<string, string>, sid?: string, ms = 20_000)",
+        "probeUrl(f: Fetch, url: string, bearer?: string)",
+        "probeAll(cat: Catalogue, snapshot: Record<string, string[]>, f: Fetch = fetch, bearer = process.env.ROUTER_BEARER || process.env.FLEET_BEARER)",
+        "verdict(r: ProbeReport)"
       ]
     },
     {
@@ -12117,19 +12227,56 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-all-mcp/src/code/mcp/search.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "CatTool",
+        "CatServer",
+        "Catalogue",
+        "LIMIT_DEFAULT",
+        "LIMIT_MAX",
+        "SearchIndex"
+      ],
+      "imports": [],
+      "symbols": [
+        "class SearchIndex"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-all-mcp/src/code/mcp/surface.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "SURFACE_BUDGET_BYTES",
+        "SURFACE_NAMES",
+        "LEGACY_HIDDEN",
+        "SURFACE",
+        "surfaceBytes"
+      ],
+      "imports": [],
+      "symbols": []
+    },
+    {
       "path": "infra-api_cloudy-all-mcp/src/code/mcp/tools/router-tools.ts",
       "lang": "ts",
       "role": "mcp-tool",
       "exports": [
-        "registerRouterTools"
+        "registerRouterTools",
+        "registerLegacySurface"
       ],
       "imports": [
+        "@modelcontextprotocol/sdk/server/index.js",
         "@modelcontextprotocol/sdk/server/mcp.js",
         "zod",
-        "../router.ts"
+        "@modelcontextprotocol/sdk/types.js",
+        "../router.ts",
+        "../facade.ts",
+        "../surface.ts"
       ],
       "symbols": [
-        "registerRouterTools(server: McpServer, router: Router)"
+        "registerRouterTools(server: Server, router: Router, facade: Facade)",
+        "registerLegacySurface(server: McpServer, router: Router)"
       ]
     },
     {
@@ -12216,6 +12363,27 @@
       "symbols": [
         "check()",
         "mut()"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-all-mcp/src/test/test-mcp-catalogue.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [
+        "check",
+        "registerLegacySurface"
+      ],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "../catalogue/gen-catalogue.mjs",
+        "../code/mcp/surface.ts",
+        "../code/mcp/search.ts"
+      ],
+      "symbols": [
+        "c3pvtPaths(caddy)",
+        "check({ fresh, cat, md, surface, routerSrc, httpSrc, caddy })"
       ]
     },
     {
@@ -28440,6 +28608,24 @@
       "imports": [],
       "symbols": [
         "chk()"
+      ]
+    },
+    {
+      "path": "infra-sec_authelia/src/test/test-totp-by-file.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ok()",
+        "bad()",
+        "run()"
+      ],
+      "imports": [
+        "$W/block.sh"
+      ],
+      "symbols": [
+        "ok()",
+        "bad()",
+        "run()"
       ]
     },
     {

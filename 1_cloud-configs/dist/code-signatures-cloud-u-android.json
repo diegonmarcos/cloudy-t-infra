@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26025,
+    "files": 26030,
     "by_lang": {
       "js": 604,
-      "sh": 992,
+      "sh": 993,
       "py": 319,
-      "kotlin": 14842,
+      "kotlin": 14846,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2281,
-      "shell": 803,
+      "shell": 804,
       "hook": 172,
       "script": 394,
       "python": 123,
       "module": 6488,
       "java": 662,
-      "kotlin": 14839,
+      "kotlin": 14843,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -10905,6 +10905,8 @@
         "armPlane(c: Context, policy: androidx.work.ExistingWorkPolicy)",
         "armPlane(ctx: Context)",
         "keeper(ctx: Context, set: Boolean?)",
+        "keeperReply(ctx: Context, set: Boolean?)",
+        "keeperEffective(ctx: Context)",
         "keeperEnabled(ctx: Context)",
         "setKeeper(ctx: Context, on: Boolean)",
         "keeperRows(ctx: Context)",
@@ -26877,6 +26879,7 @@
         "read(ctx: Context, item: String)",
         "sample(ctx: Context, id: String)",
         "set(ctx: Context, item: String, on: Boolean, captured: String)",
+        "wireless(ctx: Context, item: String, on: Boolean)",
         "global(ctx: Context, item: String, key: String, on: Boolean, read: (Context)",
         "fleetBound(ctx: Context)",
         "fleet(ctx: Context, on: Boolean, captured: String)",
@@ -27740,13 +27743,14 @@
         "android.content.Context",
         "android.content.pm.PackageManager",
         "android.provider.Settings",
+        "com.diegonmarcos.superapp.shellclient.AdbWifiWrite",
         "com.diegonmarcos.superapp.shellclient.ShellClient",
         "com.diegonmarcos.superapp.shellclient.ShellResult"
       ],
       "symbols": [
         "openSettings(ctx: Context)",
         "isOn(ctx: Context)",
-        "set(ctx: Context, on: Boolean)",
+        "set(ctx: Context, on: Boolean, why: AdbWifiWrite.Why = AdbWifiWrite.Why.OWNER_TAP, gateOn: ()",
         "class WirelessDebuggingSwitch",
         "class Result"
       ]
@@ -28804,6 +28808,7 @@
         "keeperEnabled(ctx: Context)",
         "setKeeper(ctx: Context, on: Boolean)",
         "keeperRows(ctx: Context)",
+        "keeperEffective(ctx: Context)",
         "page(pageId: String)",
         "devRoute(ctx: Context, op: String, query: Map<String, String>)",
         "devAutoConnectAtStart(app: Context)",
@@ -50196,6 +50201,7 @@
       "symbols": [
         "install()",
         "installAtProcessStart(ctx: android.content.Context)",
+        "keeperDetailJson(ctx: android.content.Context)",
         "wireKeepAlive()",
         "class itself",
         "class AdbReadinessOwner"
@@ -50295,6 +50301,7 @@
         "androidx.work.WorkerParameters",
         "androidx.work.workDataOf",
         "com.diegonmarcos.superapp.core.FleetAlerts",
+        "com.diegonmarcos.superapp.adbdebug.ChannelAutoArm",
         "com.diegonmarcos.superapp.adbdebug.EmbeddedAdbChannel",
         "com.diegonmarcos.superapp.adbdebug.WirelessDebugging",
         "com.diegonmarcos.superapp.configs.AdbOwnerHost",
@@ -50316,6 +50323,8 @@
         "needsOwner(ctx: Context)",
         "rows(ctx: Context)",
         "at(k: String)",
+        "running()",
+        "unregisterCallbacks(app: Context)",
         "sync(ctx: Context, trigger: Trigger)",
         "kick(ctx: Context, trigger: Trigger, delayS: Long = EVENT_DELAY_S)",
         "registerCallbacks(app: Context)",
@@ -50433,6 +50442,7 @@
       "imports": [
         "com.diegonmarcos.superapp.adbdebug.ChannelAutoArm",
         "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
         "org.junit.Test"
       ],
       "symbols": [
@@ -50445,7 +50455,8 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "WirelessDebugKeepAliveTest"
+        "WirelessDebugKeepAliveTest",
+        "WirelessDebugKeeperGateTest"
       ],
       "imports": [
         "com.diegonmarcos.superapp.system.WirelessDebugKeepAlive.Trigger",
@@ -50469,8 +50480,12 @@
         "platformRejectsTheWrite_asksTheOwner_andDoesNotPretend()",
         "reconnectFails_causeIsKept_notReportedReady()",
         "clearedAfterARejectedRearm_doesNotLoopThePrompt()",
+        "aNetworkChangeWithTheGateOffWritesNothing()",
+        "theGateOnStillReArms()",
         "class WirelessDebugKeepAliveTest",
-        "class FakePhone"
+        "class FakePhone",
+        "class WirelessDebugKeeperGateTest",
+        "class Phone"
       ]
     },
     {
@@ -118960,6 +118975,27 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/perms/src/main/java/com/diegonmarcos/superapp/shellclient/AdbWifiWrite.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AdbWifiWrite"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.provider.Settings",
+        "android.util.Log"
+      ],
+      "symbols": [
+        "allowed(on: Boolean, why: Why, gateOn: Boolean)",
+        "put(ctx: Context, on: Boolean, why: Why, gateOn: Boolean)",
+        "command(on: Boolean, why: Why, gateOn: Boolean)",
+        "refused(what: String)",
+        "class AdbWifiWrite",
+        "class Why"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/perms/src/test/java/com/diegonmarcos/superapp/perms/AdbGrantTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -119334,6 +119370,25 @@
         "unavailableSaysWhy()",
         "datasetEntryCarriesTheGrants()",
         "class VaultGrantsTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/perms/src/test/java/com/diegonmarcos/superapp/shellclient/AdbWifiWriteTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AdbWifiWriteTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.shellclient.AdbWifiWrite.Why",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "class AdbWifiWriteTest"
       ]
     },
     {
@@ -124007,11 +124062,18 @@
         "org.json.JSONObject"
       ],
       "symbols": [
+        "effective(parentOn: Boolean, keepAliveOn: Boolean)",
+        "disabledReason(parentOn: Boolean, parentName: String = \"Server\")",
+        "migrated(alreadyDone: Boolean, explicitAt: Long, storedOn: Boolean?)",
         "resolveWithHost(host: Boolean?, stored: Boolean?, json: String?)",
         "declaredDefault(json: String?)",
         "resolve(stored: Boolean?, json: String?)",
         "defaultOn()",
+        "parentOn(ctx: Context)",
+        "keepAlive(ctx: Context)",
         "enabled(ctx: Context)",
+        "migrate(ctx: Context)",
+        "apply(ctx: Context)",
         "storeOwn(ctx: Context, on: Boolean)",
         "set(ctx: Context, on: Boolean)",
         "class ChannelAutoArm"
@@ -124813,6 +124875,8 @@
         "save(json: String)",
         "start(ctx: Context)",
         "stop(ctx: Context)",
+        "running()",
+        "unhook(app: Context)",
         "kick(ctx: Context, trigger: String, delayMs: Long = EVENT_DELAY_MS)",
         "noteOwnerOff(ctx: Context)",
         "evaluate(app: Context, trigger: String)",
@@ -124843,7 +124907,8 @@
       "role": "kotlin",
       "exports": [
         "WdKeeperCore",
-        "WdKeeperLeader"
+        "WdKeeperLeader",
+        "KeeperLifecycle"
       ],
       "imports": [],
       "symbols": [
@@ -124851,12 +124916,17 @@
         "guessCause(wifiConnected: Boolean, sinceNetworkEventMs: Long?, sinceBootMs: Long, selfWriteRecent: Boolean)",
         "elect(claims: List<Claim>, now: Long, ttl: Long = TTL_MS)",
         "isLeader(self: String, claims: List<Claim>, now: Long, ttl: Long = TTL_MS)",
+        "step(running: Boolean, parentOn: Boolean, keepAliveOn: Boolean)",
+        "onNetworkChange(parentOn: Boolean, keepAliveOn: Boolean, facts: WdKeeperCore.Facts)",
+        "writes(a: WdKeeperCore.Action)",
         "class WdKeeperCore",
         "class Action",
         "class Facts",
         "class Cause",
         "class WdKeeperLeader",
-        "class Claim"
+        "class Claim",
+        "class KeeperLifecycle",
+        "class Step"
       ]
     },
     {
@@ -124940,11 +125010,12 @@
         "android.Manifest",
         "android.content.Context",
         "android.content.pm.PackageManager",
-        "android.provider.Settings"
+        "android.provider.Settings",
+        "com.diegonmarcos.superapp.shellclient.AdbWifiWrite"
       ],
       "symbols": [
         "isOn(ctx: Context)",
-        "set(ctx: Context, on: Boolean, busy: Boolean = false)",
+        "set(ctx: Context, on: Boolean, busy: Boolean = false, why: AdbWifiWrite.Why = AdbWifiWrite.Why.OWNER_TAP)",
         "class WirelessDebugging",
         "class Result"
       ]
@@ -125130,7 +125201,7 @@
       ],
       "symbols": [
         "declaredDefaultComesFromTheBlock()",
-        "anAppThatDeclaresNothingKeepsTheOldBehaviour()",
+        "anAppThatDeclaresNothingNeverArms()",
         "theUsersExplicitChoiceBeatsTheDefault()",
         "defaultPerApp()",
         "def(app: String)",
@@ -125381,6 +125452,28 @@
         "noBackgroundNoService()",
         "noPassSoonerThanThirtySeconds()",
         "class KeepAlivePolicyTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/shizuku-adb-debug-tools/src/test/java/com/diegonmarcos/superapp/adbdebug/KeeperLifecycleTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "KeeperLifecycleTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.adbdebug.KeeperLifecycle.Step",
+        "com.diegonmarcos.superapp.adbdebug.WdKeeperCore.Action",
+        "com.diegonmarcos.superapp.adbdebug.WdKeeperCore.Facts",
+        "com.diegonmarcos.superapp.shellclient.AdbWifiWrite",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "class KeeperLifecycleTest"
       ]
     },
     {
@@ -146911,6 +147004,7 @@
         "HomeStatus(tick: Int, open: (String, String?)",
         "readLive(ctx: Context)",
         "setKeepAlive(ctx: Context, on: Boolean)",
+        "onParentChanged(ctx: Context)",
         "startServer(ctx: Context)",
         "stopServer(ctx: Context)",
         "class AdbOwnerSide"
@@ -147544,6 +147638,7 @@
         "adb(adb: JSONObject?, live: AdbLive)",
         "onOff(b: Boolean?)",
         "startStopMsg(pw: JSONObject?, adb: JSONObject?)",
+        "adbKeepAliveNote(live: AdbLive, fmt: (Long)",
         "keepAliveMsg(pw: JSONObject?, live: AdbLive)",
         "servicesMsg(pw: JSONObject?)",
         "probeMsg(served: JSONObject?, health: JSONObject?, sshd: JSONObject?, adb: JSONObject?, live: AdbLive)",
@@ -147579,6 +147674,7 @@
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.alpha",
         "androidx.compose.ui.unit.dp",
         "com.diegonmarcos.superapp.uikit.KitDensity",
         "androidx.compose.material3.Text",
@@ -147604,7 +147700,7 @@
         "HomePage(open: (String, String?)",
         "PowerCard(st: JSONObject, bump: ()",
         "set(key: String, value: Any?)",
-        "SwitchRow(label: String, on: Boolean, note: String, tag: String, onSet: (Boolean)",
+        "SwitchRow(label: String, on: Boolean, note: String, tag: String, disabledWhy: String = \"\", onSet: (Boolean)",
         "DRow2(k: String, v: String, up: Boolean)",
         "AboutGroups(groups: JSONArray)",
         "aboutText(groups: JSONArray)",
@@ -148318,6 +148414,9 @@
       ],
       "symbols": [
         "install(ctx: Context)",
+        "watchParent(app: Context)",
+        "onEvent(event: Int, path: String?)",
+        "onParentChanged(ctx: Context)",
         "HomeStatus(tick: Int, open: (String, String?)",
         "readLive(ctx: Context)",
         "setKeepAlive(ctx: Context, on: Boolean)",
@@ -449567,7 +449666,7 @@
         "OfflineFallback",
         "LnktreeResolver",
         "SwPolicy",
-        "MetaIndex"
+        "FreeSpace"
       ],
       "imports": [
         "org.json.JSONArray",
@@ -449681,6 +449780,7 @@
         "withBackgroundNet(net: NetworkType, jobId: String)",
         "cancel(ctx: Context)",
         "scheduleOnStart(ctx: Context)",
+        "skipped()",
         "schedule(ctx: Context, trigger: String = \"start\")",
         "onReceive(ctx: Context, intent: android.content.Intent)",
         "unmetered(ctx: Context)",
@@ -449696,8 +449796,7 @@
         "web(key: String, create: ()",
         "peek(key: String)",
         "forget(key: String)",
-        "list(key: String)",
-        "destroy()"
+        "list(key: String)"
       ]
     },
     {
@@ -452297,6 +452396,24 @@
       ]
     },
     {
+      "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/FreeSpace1951Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FreeSpace1951Test"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.TemporaryFolder"
+      ],
+      "symbols": [
+        "class FreeSpace1951Test"
+      ]
+    },
+    {
       "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/health/HealthChartsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -454832,7 +454949,8 @@
         "measure()"
       ],
       "imports": [
-        "$HERE/walk-no-autoupdate.sh"
+        "$HERE/walk-no-autoupdate.sh",
+        "$HERE/walk-unmetered.sh"
       ],
       "symbols": [
         "fail()",
@@ -455062,7 +455180,8 @@
         "newlines()"
       ],
       "imports": [
-        "$HERE/walk-no-autoupdate.sh"
+        "$HERE/walk-no-autoupdate.sh",
+        "$HERE/walk-unmetered.sh"
       ],
       "symbols": [
         "fail()",
@@ -456156,6 +456275,18 @@
       "imports": [],
       "symbols": [
         "no_autoupdate()"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/test/walk-unmetered.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "unmetered_net()"
+      ],
+      "imports": [],
+      "symbols": [
+        "unmetered_net()"
       ]
     },
     {

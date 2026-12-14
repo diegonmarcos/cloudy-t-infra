@@ -257,7 +257,25 @@
           "c3-public-api"
         ],
         "_tier1_rename_doc": "2026-11-19: the #1450 API rebrand renamed c3-infra-api -> cloudy-c3-api; the list kept the old name, so the C3 API was silently sheddable. Names here must equal docker container names (guard: 9_others/test/test_tier1_names_are_containers.sh).",
-        "unshed_delay_secs": 5
+        "unshed_delay_secs": 5,
+        "obsolete_systemd_units": [
+          {
+            "unit": "idle-shutdown.service",
+            "_why": "Undeclared leftover of the 2026-02 hand install (z_archive vm_oci-A1-f_0/1.os/deploy-idle-shutdown.sh), owner ubuntu, mode 0600, disabled and inactive; infra/idle-shutdown.nix is not imported by modules/default.nix, so nothing declares an idle or daily shutdown on this VM. Every systemctl daemon-reload logged 'is marked world-inaccessible' for each of the four files (about 1900 times a day each, forwarded by journal-ntfy into health_resources, #2111). daily-shutdown would power the fleet's main VM off at 01:00 Berlin if anything ever re-enabled it."
+          },
+          {
+            "unit": "idle-shutdown.timer",
+            "_why": "Same 2026-02 leftover as idle-shutdown.service (#2111)."
+          },
+          {
+            "unit": "daily-shutdown.service",
+            "_why": "Same 2026-02 leftover as idle-shutdown.service (#2111)."
+          },
+          {
+            "unit": "daily-shutdown.timer",
+            "_why": "Same 2026-02 leftover as idle-shutdown.service (#2111)."
+          }
+        ]
       },
       "ssh_containers": [
         {
