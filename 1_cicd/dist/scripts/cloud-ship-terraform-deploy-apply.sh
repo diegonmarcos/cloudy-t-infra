@@ -277,7 +277,21 @@ if [ "$STATE_CHANGED" = true ]; then
     # which matches this very workflow's push-path trigger. sops re-encryption
     # is non-deterministic, so without the marker every apply would re-trigger
     # ship-terraform → infinite loop. [skip ci] makes the state push inert.
-    git \
+    # #2066: the checkout is the TRIGGER commit, so rebasing this commit replays "trigger state -> applied state"
+    # onto origin/main; whenever main's state moved after the trigger (any earlier apply) that conflicted and the
+    # applied state was never committed (runs 49208815189, 49209152422). The job applied against origin/main's newest
+    # state (taken at job start, serialised by the terraform concurrency group), so the applied files replace main's
+    # whole: stage them on top of origin/main instead of replaying a diff.
+    _st="$(mktemp -d)"
+    for f in $(git diff --cached --name-only); do mkdir -p "$_st/${f%/*}"; cp "$f" "$_st/$f"; done
+    git reset -q
+    git fetch -q origin main
+    git stash push -q 2>/dev/null || true   # dist drift from the build: never pushed (was --autostash)
+    git checkout -q --detach origin/main
+    (cd "$_st" && find . -type f) | while read -r f; do cp "$_st/$f" "$f"; git add "$f"; done
+    rm -rf "$_st"
+    git diff --cached --quiet && { echo "  tfstate unchanged against origin/main"; exit_after_state=1; }
+    [ "${exit_after_state:-0}" = 1 ] || git \
       -c user.name="github-actions" \
       -c user.email="actions@github.com" \
       commit -m "terraform: update encrypted tfstate [skip ci]"
@@ -292,8 +306,7 @@ if [ "$STATE_CHANGED" = true ]; then
     # Explicit `origin main` / `HEAD:main` refspecs: GHA actions/checkout
     # leaves a DETACHED HEAD at the commit SHA, so bare `git pull --rebase` /
     # `git push` abort with "You are not currently on a branch."
-    git pull --rebase --autostash origin main
-    git push origin HEAD:main
+    [ "${exit_after_state:-0}" = 1 ] || git push origin HEAD:main
   fi
 fi
 
