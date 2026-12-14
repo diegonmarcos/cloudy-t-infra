@@ -1,0 +1,43 @@
+name: MCP router deployed probe (#2110)
+
+# Deployed health of the fleet MCP layer. The router (cloudy-u-containers infra-api_cloudy-all-mcp) serves
+# GET /probe: MCP initialize + tools/list on EVERY declared backend url (mesh first, then the public c3-pvt
+# path), its own fixed surface (exactly search_tools / describe_tool / call_tool / list_servers, under 2 KB),
+# and drift between the live backends and the catalogue snapshot. This job fails on any problem it reports,
+# on a non-JSON answer and on an edge refusal; it never skips. The pass rule (verdict) and its planted
+# failures are unit-tested in cloudy-u-containers infra-api_cloudy-all-mcp/src/code/mcp/facade.test.ts.
+# Source: 1_cicd/src/cicd (rendered by 9_others/build.sh). The bearer never reaches the log.
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-router-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe every fleet MCP server through the router
+        env:
+          BEARER_TOKEN: ${{ secrets.BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "${BEARER_TOKEN:-}" ] || { echo "::error::secrets.BEARER_TOKEN is not set; the probe cannot pass the c3-pvt gate"; exit 1; }
+          url=https://c3-pvt.diegonmarcos.com/cloudy-all-mcp/probe
+          code=$(curl -sS -m 120 -o probe.json -w '%{http_code}' -H "Authorization: Bearer $BEARER_TOKEN" "$url") || code=000
+          echo "GET $url -> HTTP $code"
+          if ! jq -e . probe.json >/dev/null 2>&1; then echo "::error::the router did not answer JSON (HTTP $code)"; head -c 300 probe.json | grep -v "$BEARER_TOKEN" || true; exit 1; fi
+          jq -r '.report.servers | to_entries[] | .key as $s | .value.urls[] | "\($s)\t\(if .ok then "ok" else "FAIL" end)\t\(.tools // "-") tools\t\(.ms) ms\t\(.url)\t\(.error // "")"' probe.json | column -t -s "$(printf '\t')"
+          jq -r '"router surface: \(.report.surface.names | join(",")) \(.report.surface.bytes) B of \(.report.surface.budget) B"' probe.json
+          if [ "$(jq -r .ok probe.json)" != true ]; then
+            jq -r '.problems[] | "::error::" + .' probe.json
+            exit 1
+          fi
+          echo "all fleet MCP servers answer initialize + tools/list; router surface fixed"
