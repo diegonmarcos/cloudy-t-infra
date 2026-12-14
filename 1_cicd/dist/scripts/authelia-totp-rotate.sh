@@ -90,7 +90,7 @@ mint)
   printf 'AUTHELIA_USER_ME_TOTP_SECRET_NEXT: %s\n_credentials:\n  authelia_totp_next:\n    type: totp\n    secret: %s\n    uri: "%s"\n    note: "#1884 NEXT Authelia TOTP seed for %s, minted by authelia-totp-rotate run %s on %s; NOT live. Enrol it in the authenticator app, then dispatch phase=promote and phase=ship with reenrolled=yes."\n' \
     "$SEED" "$SEED" "$URI" "$USER_ID" "${GITHUB_RUN_ID:-local}" "$(date -u +%Y-%m-%d)" > "$W/next.yaml"
   mkdir -p "$W/pvt/$(dirname "$NEXT_REL")"
-  sops --encrypt --age "$RECIP" --input-type yaml --output-type yaml "$W/next.yaml" > "$W/pvt/$NEXT_REL"
+  (cd "$W" && sops --encrypt --age "$RECIP" --input-type yaml --output-type yaml "$W/next.yaml" > "$W/pvt/$NEXT_REL")
   grep -q '^sops:' "$W/pvt/$NEXT_REL" && ! grep -qF "$SEED" "$W/pvt/$NEXT_REL" || { echo "::error::sealing failed"; exit 1; }
   publish "authelia TOTP: NEXT seed minted and sealed, not live (#1884, authelia-totp-rotate run ${GITHUB_RUN_ID:-local})" "$NEXT_REL"
   echo "NEXT seed sealed at $NEXT_REL. Live Authelia is unchanged."
@@ -100,8 +100,8 @@ promote)
   [ -n "${SOPS_AGE_KEY:-}" ] || { echo "::error::SOPS_AGE_KEY is not available"; exit 1; }
   vault_clone
   [ -f "$W/pvt/$NEXT_REL" ] || { echo "::error::no NEXT seed; run phase=mint first"; exit 1; }
-  sops -d --input-type yaml --output-type json "$W/pvt/$NEXT_REL" > "$W/next.json"
-  sops -d --input-type yaml --output-type json "$W/pvt/$LIVE_REL" > "$W/live.json"
+  (cd "$W" && sops -d --input-type yaml --output-type json "$W/pvt/$NEXT_REL" > "$W/next.json")
+  (cd "$W" && sops -d --input-type yaml --output-type json "$W/pvt/$LIVE_REL" > "$W/live.json")
   python3 -I - "$W/next.json" "$W/live.json" "$W/new.json" <<'PY'
 import json, sys
 nxt, live = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
@@ -117,7 +117,7 @@ cred["note"] = "Authelia TOTP seed for me@diegonmarcos.com, rotated by #1884 (en
 assert set(live) >= before, "a key was lost"
 json.dump(live, open(sys.argv[3], "w"))
 PY
-  sops --encrypt --age "$RECIP" --input-type json --output-type yaml "$W/new.json" > "$W/pvt/$LIVE_REL"
+  (cd "$W" && sops --encrypt --age "$RECIP" --input-type json --output-type yaml "$W/new.json" > "$W/pvt/$LIVE_REL")
   grep -q '^sops:' "$W/pvt/$LIVE_REL" || { echo "::error::sealing failed"; exit 1; }
   publish "authelia TOTP: the enrolled NEXT seed becomes AUTHELIA_USER_ME_TOTP_SECRET (#1884, run ${GITHUB_RUN_ID:-local})" "$LIVE_REL"
   ;;
