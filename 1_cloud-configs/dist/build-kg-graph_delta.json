@@ -33,12 +33,12 @@
   "_generated": "",
   "_source": "_cloud-data-consolidated.json via cloud-data-config-derive.ts/kg-delta",
   "counts": {
-    "nodes": 430,
-    "edges": 590,
+    "nodes": 431,
+    "edges": 591,
     "by_table": {
       "vm": 4,
       "service": 108,
-      "container": 135,
+      "container": 136,
       "domain": 44,
       "repo": 3,
       "module": 108,
@@ -609,6 +609,18 @@
         "image": "ghcr.io/diegonmarcos/cloudy-all-go-mcp:latest",
         "role": "app",
         "port": 3140,
+        "public": false
+      }
+    },
+    {
+      "table": "container",
+      "id": "cloudy_all_parity_sampler",
+      "key": "container:cloudy_all_parity_sampler",
+      "properties": {
+        "name": "cloudy-all-parity-sampler",
+        "image": "ghcr.io/diegonmarcos/cloudy-all-go-mcp:latest",
+        "role": "sampler",
+        "port": 3141,
         "public": false
       }
     },
@@ -5455,6 +5467,15 @@
       "key": "service:cloudy_all_go_mcp->runs_container->container:cloudy_all_go_mcp",
       "properties": {
         "role": "app"
+      }
+    },
+    {
+      "table": "runs_container",
+      "from": "service:cloudy_all_go_mcp",
+      "to": "container:cloudy_all_parity_sampler",
+      "key": "service:cloudy_all_go_mcp->runs_container->container:cloudy_all_parity_sampler",
+      "properties": {
+        "role": "sampler"
       }
     },
     {

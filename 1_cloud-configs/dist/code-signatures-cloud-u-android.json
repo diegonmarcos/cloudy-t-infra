@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 25987,
+    "files": 25991,
     "by_lang": {
       "sh": 982,
       "js": 602,
       "py": 319,
-      "kotlin": 14816,
+      "kotlin": 14820,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 123,
       "module": 6488,
       "java": 662,
-      "kotlin": 14813,
+      "kotlin": 14817,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -12529,9 +12529,12 @@
         "civil(t: Map<String, String>)",
         "candidates(mode: Mode, all: List<Osm>)",
         "nearest(mode: Mode, all: List<Osm>, lat: Double, lon: Double)",
+        "website(t: Map<String, String>)",
+        "websiteUrl(s: Stop)",
+        "websiteFromOsm(s: Stop)",
         "geoUri(s: Stop)",
         "osmUrl(s: Stop)",
-        "stoptimesUrl(s: Stop)",
+        "stoptimesUrl(base: String, s: Stop)",
         "ms(s: String?)",
         "str(k: String)",
         "parseStoptimes(body: String?, modes: List<String>)",
@@ -12619,6 +12622,7 @@
         "retry(m: String)",
         "updated(m: String)",
         "sources(m: String)",
+        "website(m: String)",
         "locate(ctx: Context)",
         "Body(modeId: String, pull: Int, onOpen: (String)",
         "kind(mode: Transit.Mode)",
@@ -12642,6 +12646,8 @@
       "imports": [
         "android.content.Context",
         "com.diegonmarcos.superapp.core.BackgroundNet",
+        "com.diegonmarcos.superapp.core.BackgroundNetRefused",
+        "com.diegonmarcos.superapp.fleetendpoints.FleetHttp",
         "com.diegonmarcos.superapp.notificationcenter.WeatherModel",
         "org.json.JSONObject",
         "java.net.URL"
@@ -12650,6 +12656,7 @@
         "prefs(ctx: Context)",
         "load(ctx: Context, mode: Transit.Mode)",
         "get(ctx: Context, url: String, userInitiated: Boolean)",
+        "fleetGet(ctx: Context, url: String, userInitiated: Boolean)",
         "stopsStale(stopsMs: Long, lat: Double?, lon: Double?, hereLat: Double, hereLon: Double, nowMs: Long)",
         "refreshStops(ctx: Context, lat: Double, lon: Double, userInitiated: Boolean, nowMs: Long = System.currentTimeMillis()",
         "refreshDepartures(ctx: Context, mode: Transit.Mode, userInitiated: Boolean, nowMs: Long = System.currentTimeMillis()",
@@ -16198,6 +16205,30 @@
         "class ExtTileRing",
         "class Binding",
         "class RingDrawable"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/fleethost/WebserverHosting.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebserverHosting"
+      ],
+      "imports": [
+        "android.content.BroadcastReceiver",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.content.IntentFilter",
+        "com.diegonmarcos.superapp.core.FleetHost"
+      ],
+      "symbols": [
+        "installed(ctx: Context)",
+        "ensure(ctx: Context)",
+        "onPackageEvent(ctx: Context, action: String?, pkg: String?)",
+        "onReceive(context: Context, intent: Intent)",
+        "register(ctx: Context)",
+        "class WebserverHosting",
+        "class PackageReceiver"
       ]
     },
     {
@@ -32755,6 +32786,40 @@
       ],
       "symbols": [
         "class CredentialProviderStatusTest"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/fleethost/WebserverHostingTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebserverHostingTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.ComponentName",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.content.pm.ApplicationInfo",
+        "android.content.pm.PackageInfo",
+        "com.diegonmarcos.superapp.core.FleetHost",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "java.io.File"
+      ],
+      "symbols": [
+        "release()",
+        "installWebserver()",
+        "liveWebserverBindings()",
+        "class WebserverHostingTest"
       ]
     },
     {
@@ -144535,6 +144600,8 @@
         "Java_com_diegonmarcos_cloudwebserver_MainActivity_nativeAttach(\n    mut env: jni::JNIEnv,\n    _this: jni::objects::JObject,\n    activity: jni::objects::JObject,\n)",
         "Java_com_diegonmarcos_cloudwebserver_MainActivity_nativeDetach(_env: jni::JNIEnv, _this: jni::objects::JObject)",
         "Java_com_diegonmarcos_cloudwebserver_KeepAliveService_nativeStart(\n    mut env: jni::JNIEnv,\n    service: jni::objects::JObject,\n)",
+        "Java_com_diegonmarcos_cloudwebserver_HostedServer_nativeHostStart(\n    mut env: jni::JNIEnv,\n    _this: jni::objects::JObject,\n    ctx: jni::objects::JObject,\n)",
+        "Java_com_diegonmarcos_cloudwebserver_HostedServer_nativeHostRelease(_env: jni::JNIEnv, _this: jni::objects::JObject)",
         "Java_com_diegonmarcos_cloudwebserver_KeepAliveService_nativeStop(\n    mut env: jni::JNIEnv,\n    service: jni::objects::JObject,\n)",
         "admin_port_is_the_declared_runtime_port()",
         "ui_sections_are_the_declared_ones()"
@@ -144985,6 +145052,9 @@
       "role": "rust-module",
       "exports": [
         "wanted",
+        "set_superapp_hosted",
+        "superapp_hosted",
+        "wanted_hosted",
         "decide",
         "owned_after",
         "set_sender",
@@ -145010,10 +145080,7 @@
         "state_real",
         "summary",
         "doors_json",
-        "command",
-        "set",
-        "set_mesh_only",
-        "set_door_mesh_only"
+        "command"
       ],
       "imports": [
         "crate::",
@@ -145021,6 +145088,7 @@
         "std::collections::HashMap",
         "std::io::Read",
         "std::net::",
+        "std::sync::atomic::",
         "std::sync::",
         "std::time::",
         "crate::sshd_status::Verdict::",
@@ -145030,6 +145098,10 @@
       ],
       "symbols": [
         "wanted(sw: power::Switches, explicit: Option<bool>)",
+        "set_superapp_hosted(on: bool)",
+        "superapp_hosted()",
+        "wanted_hosted(sw: power::Switches, explicit: Option<bool>, hosted: bool)",
+        "wanted_now(st: &power::State)",
         "decide(wanted: bool, up: bool, owned: bool, force_stop: bool, recent_start: bool, reapply: bool)",
         "owned_after(act: Action, up: bool, owned: bool)",
         "set_sender(f: Box<Sender>)",
@@ -145064,11 +145136,7 @@
         "command(door: &str, op: &str)",
         "set(op: &str)",
         "set_mesh_only(on: Option<bool>)",
-        "set_door_mesh_only(door: &str, on: Option<bool>)",
-        "the_door_follows_keep_alive_until_the_owner_sets_it()",
-        "keep_alive_on_starts_a_down_door_and_only_that()",
-        "stop_only_what_this_app_started_or_what_the_owner_just_stopped()",
-        "ownership_follows_who_started_it()"
+        "set_door_mesh_only(door: &str, on: Option<bool>)"
       ]
     },
     {
@@ -146173,6 +146241,35 @@
         "class Delivery",
         "class FleetTokenVault",
         "class Status"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/HostedServer.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "HostedServer"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.util.Log",
+        "com.diegonmarcos.superapp.core.BackgroundApps",
+        "com.diegonmarcos.superapp.core.BackgroundCards",
+        "com.diegonmarcos.superapp.core.FleetHost",
+        "com.diegonmarcos.superapp.devtools.BackgroundStatus"
+      ],
+      "symbols": [
+        "start(ctx: Context)",
+        "release()",
+        "nativeHostStart(ctx: Context)",
+        "nativeHostRelease()",
+        "install()",
+        "onHosted(ctx: Context, key: String)",
+        "onReleased(ctx: Context, key: String)",
+        "card(pkg: String, now: Long, hosted: Boolean, serverOn: Boolean, up: Boolean, ports: String, mesh: String, clients: Int?, startedAt: Long)",
+        "statusCard(ctx: Context, now: Long)",
+        "class HostedServer",
+        "class Engine"
       ]
     },
     {
@@ -147607,6 +147704,48 @@
         "pws(server: Boolean, pages: Boolean, api: Boolean, sshd: Boolean, ports: String = \"\")",
         "pwk(server: Boolean, ka: Boolean, pages: Boolean = true)",
         "class HomeModelTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/test/java/com/diegonmarcos/cloudwebserver/HostedServerTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "HostedServerTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.app.NotificationManager",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.provider.Settings",
+        "com.diegonmarcos.superapp.core.BackgroundCards",
+        "com.diegonmarcos.superapp.core.FleetHost",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.Robolectric",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "java.io.File"
+      ],
+      "symbols": [
+        "start(ctx: Context)",
+        "release()",
+        "setUp()",
+        "tearDown()",
+        "power(server: Boolean?, keepAlive: Boolean = false)",
+        "service()",
+        "bindIntent()",
+        "class HostedServerTest",
+        "class Recorder"
       ]
     },
     {

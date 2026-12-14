@@ -94,6 +94,7 @@
         "cloud-vault-mcp",
         "cloudy-all-api",
         "cloudy-all-go-mcp",
+        "cloudy-all-parity-sampler",
         "cloudy-all-mcp",
         "cloudy-apps-communication-mcp",
         "cloudy-apps-drive-mcp",
@@ -2267,13 +2268,31 @@
           "resources": null,
           "read_only": true,
           "protocol": "http"
+        },
+        "sampler": {
+          "container_name": "cloudy-all-parity-sampler",
+          "image": "ghcr.io/diegonmarcos/cloudy-all-go-mcp:latest",
+          "port": 3141,
+          "port_env": "LISTEN",
+          "public": false,
+          "proxy": null,
+          "healthcheck": "/health",
+          "monitoring": null,
+          "volumes": [],
+          "env_file": false,
+          "depends_on": [],
+          "resources": null,
+          "read_only": true,
+          "protocol": "http"
         }
       },
       "container_names": [
-        "cloudy-all-go-mcp"
+        "cloudy-all-go-mcp",
+        "cloudy-all-parity-sampler"
       ],
       "all_ports": [
-        "3140"
+        "3140",
+        "3141"
       ],
       "all_dns": [],
       "compose": {
@@ -2285,7 +2304,8 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 3140
+        "app": 3140,
+        "sampler": 3141
       },
       "health": {
         "path": "/health"
