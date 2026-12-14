@@ -1,0 +1,99 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/cicd/cloud-run-env-capture.yml
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+name: "Cloud Run env capture (one live plaintext env value into a new encrypted fragment, artifact)"
+
+# #2066: a Cloud Run service created by hand (agy) carries values as plain env vars that exist nowhere in the vault,
+# so terraform cannot move them into Secret Manager. This reads ONE env var of ONE live service with the CI GCP
+# identity, masks it, encrypts it to the PUBLIC fleet age recipient with `sops -e` as a single-key fragment and hands
+# it back as a one-day artifact. The plaintext never reaches a log, an argument list or an upload; the caller commits
+# the fragment to the vault at Linux-Containers/<vault_service>/src/secrets.<fragment>.yaml. No rotation: a captured
+# value that was exposed is still to be rotated at its issuer.
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Cloud Run service name (region and project from c_vps/vps_gcloud/src/terraform.json)"
+        required: true
+        type: string
+      env:
+        description: "env var name on the live service, e.g. ALLOWED_EMAIL"
+        required: true
+        type: string
+      key:
+        description: "key name in the fragment (defaults to the env name)"
+        required: false
+        type: string
+        default: ""
+      vault_service:
+        description: "service dir name of the consumer (documentation only, goes into the _credentials note)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            2_sops
+            c_vps/vps_gcloud/src/terraform.json
+          sparse-checkout-cone-mode: false
+      - name: Authenticate GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Install sops
+        run: |
+          set -eu
+          curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+          sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+          sops --version
+      - name: Capture and encrypt
+        env:
+          T_SVC: ${{ inputs.service }}
+          T_ENV: ${{ inputs.env }}
+          T_KEY: ${{ inputs.key }}
+          T_VSVC: ${{ inputs.vault_service }}
+        run: |
+          set -eu
+          T_KEY="${T_KEY:-$T_ENV}"
+          case "$T_SVC$T_ENV$T_KEY$T_VSVC" in *[!A-Za-z0-9_.-]*) echo "::error::refusing odd name"; exit 1;; esac
+          TFJ=c_vps/vps_gcloud/src/terraform.json
+          P="$(jq -r .provider.project_id "$TFJ")"; R="$(jq -r .provider.region "$TFJ")"
+          RECIP="$(grep -m1 -oE 'age1[a-z0-9]+' 2_sops/sops.yaml)"
+          [ -n "$RECIP" ] || { echo "::error::no age recipient in 2_sops/sops.yaml"; exit 1; }
+          umask 077; mkdir -p pl out
+          gcloud run services describe "$T_SVC" --region="$R" --project="$P" --format=json > pl/svc.json
+          VAL="$(jq -r --arg e "$T_ENV" '[.spec.template.spec.containers[0].env[]? | select(.name==$e) | .value // empty][0] // empty' pl/svc.json)"
+          shred -u pl/svc.json 2>/dev/null || rm -f pl/svc.json
+          [ -n "$VAL" ] || { echo "::error::$T_SVC has no plain env value $T_ENV (absent, empty or already a secret ref)"; exit 1; }
+          echo "::add-mask::$VAL"
+          export VAL T_KEY T_SVC T_ENV T_VSVC
+          # yaml-safe via JSON quoting (a value can hold ':' or '@'); never on a command line.
+          python3 -c 'import json,os;k=os.environ["T_KEY"];v=json.dumps(os.environ["VAL"]);print("%s: %s\n_credentials:\n  %s:\n    type: token\n    token: %s\n    note: \"captured in CI from live Cloud Run %s env %s; consumer %s\"" % (k,v,k,v,os.environ["T_SVC"],os.environ["T_ENV"],os.environ["T_VSVC"]))' > pl/secrets.yaml
+          sops --config 2_sops/sops.yaml -e --input-type yaml --output-type yaml pl/secrets.yaml > out/secrets.yaml
+          shred -u pl/secrets.yaml 2>/dev/null || rm -f pl/secrets.yaml
+          grep -q '^sops:' out/secrets.yaml
+          if grep -qF "$VAL" out/secrets.yaml; then echo "::error::plaintext leaked into the encrypted file"; exit 1; fi
+          echo "encrypted file ready: $(grep -c 'ENC\[' out/secrets.yaml) encrypted values, $(printf '%s' "$VAL" | wc -c) characters"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-run-env-capture-result
+          path: out/
+          retention-days: 1
