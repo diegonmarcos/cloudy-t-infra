@@ -139,6 +139,35 @@ in {
         echo "$CLEANUP_PREFIX no conflicting system packages found"
       fi
     fi
+
+    # ── Orphaned standalone containerd store (#2113) ────────────────
+    # The distro containerd removed above leaves its store behind. Docker here
+    # runs its OWN managed containerd (root /var/lib/docker/containerd/daemon,
+    # from /var/run/docker/containerd/containerd.toml), so /var/lib/containerd
+    # is read by nothing: on oci-mail it held 11.4 GB last written 2026-03-08,
+    # the single largest reclaimable item on a 45 GB disk at 87%. Purged only
+    # when ALL hold: no distro containerd package installed, containerd.service
+    # not active, docker's managed root is elsewhere, and the store has not
+    # been written for 30 days. Anything else leaves it untouched and says why.
+    ORPHAN=/var/lib/containerd
+    if $SUDO test -d "$ORPHAN"; then
+      _why=""
+      if command -v dpkg >/dev/null 2>&1 && dpkg -l containerd containerd.io 2>/dev/null | grep -q '^ii'; then _why="a distro containerd package is installed"; fi
+      if command -v rpm >/dev/null 2>&1 && rpm -q containerd >/dev/null 2>&1; then _why="a distro containerd package is installed"; fi
+      $SUDO systemctl is-active --quiet containerd 2>/dev/null && _why="containerd.service is active"
+      _root=$($SUDO sed -n 's/^root = "\(.*\)"/\1/p' /var/run/docker/containerd/containerd.toml 2>/dev/null | head -1)
+      [ -n "$_root" ] || _why="docker's managed containerd root is unknown"
+      [ "$_root" = "$ORPHAN" ] && _why="docker's managed containerd uses it"
+      if [ -z "$_why" ] && $SUDO find "$ORPHAN" -maxdepth 2 -newermt "30 days ago" 2>/dev/null | grep -q .; then _why="written in the last 30 days"; fi
+      if [ -z "$_why" ]; then
+        _before=$(df -Pk / | awk 'NR==2{print $4}')
+        $SUDO rm -rf --one-file-system "$ORPHAN"
+        _after=$(df -Pk / | awk 'NR==2{print $4}')
+        echo "$CLEANUP_PREFIX purged orphaned $ORPHAN (docker uses $_root): freed $(( (_after - _before) / 1024 )) MB"
+      else
+        echo "$CLEANUP_PREFIX kept $ORPHAN: $_why"
+      fi
+    fi
     ) || echo "[system-cleanup] FAILED — see errors above, activation continues"
   '';
 }
