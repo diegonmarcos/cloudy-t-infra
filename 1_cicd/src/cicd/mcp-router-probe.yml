@@ -26,10 +26,24 @@ jobs:
     steps:
       - name: Probe every fleet MCP server through the router
         env:
-          BEARER_TOKEN: ${{ secrets.BEARER_TOKEN }}
+          # Same credentials and mint as health_mail_full.yml: a fresh Authelia client_credentials token
+          # (a stored bearer goes stale ~1 h after mint); BEARER_TOKEN / AUTHELIA_OIDC_BEARER_TOKEN only as fallbacks.
+          AUTHELIA_TOKEN_URL: ${{ secrets.AUTHELIA_TOKEN_URL }}
+          AUTHELIA_OIDC_CLIENT_ID: ${{ secrets.AUTHELIA_OIDC_CLIENT_ID }}
+          AUTHELIA_OIDC_CLIENT_SECRET: ${{ secrets.AUTHELIA_OIDC_CLIENT_SECRET }}
+          FALLBACK_BEARER: ${{ secrets.BEARER_TOKEN || secrets.AUTHELIA_OIDC_BEARER_TOKEN }}
         run: |
           set -euo pipefail
-          [ -n "${BEARER_TOKEN:-}" ] || { echo "::error::secrets.BEARER_TOKEN is not set; the probe cannot pass the c3-pvt gate"; exit 1; }
+          BEARER_TOKEN="${FALLBACK_BEARER:-}"
+          if [ -n "${AUTHELIA_TOKEN_URL:-}" ] && [ -n "${AUTHELIA_OIDC_CLIENT_ID:-}" ] && [ -n "${AUTHELIA_OIDC_CLIENT_SECRET:-}" ]; then
+            # client id/secret ride a curl config on stdin, never argv
+            fresh=$(printf 'user = "%s:%s"\n' "$AUTHELIA_OIDC_CLIENT_ID" "$AUTHELIA_OIDC_CLIENT_SECRET" \
+              | curl -sS -m 15 -K - -X POST "$AUTHELIA_TOKEN_URL" -d "grant_type=client_credentials&scope=authelia.bearer.authz" \
+              | jq -r '.access_token // empty') || fresh=""
+            [ -n "$fresh" ] && BEARER_TOKEN="$fresh"
+          fi
+          [ -n "$BEARER_TOKEN" ] || { echo "::error::no bearer: neither the Authelia client_credentials mint nor secrets.BEARER_TOKEN / AUTHELIA_OIDC_BEARER_TOKEN gave one; the probe cannot pass the c3-pvt gate"; exit 1; }
+          echo "::add-mask::$BEARER_TOKEN"
           url=https://c3-pvt.diegonmarcos.com/cloudy-all-mcp/probe
           code=$(curl -sS -m 120 -o probe.json -w '%{http_code}' -H "Authorization: Bearer $BEARER_TOKEN" "$url") || code=000
           echo "GET $url -> HTTP $code"
