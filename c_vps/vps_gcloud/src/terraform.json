@@ -141,7 +141,7 @@
       { "service": "aiplatform.googleapis.com", "phase": "deleted", "why": "Vertex AI API turned off by owner approval 2026-12-09 (Veo 3 + Gemini Image cost 10.59 EUR Dec 7-8); no declared fleet service, workflow or MCP calls it" }
     ],
     "firewalls": [
-      { "name": "default-allow-rdp", "network": "default", "protocol": "tcp", "ports": ["3389"], "source": "0.0.0.0/0", "priority": 65534, "description": "Allow RDP from anywhere", "phase": "adopt", "why": "#2063 owner-approved 2026-12-12: GCP auto-created rule opening RDP 3389 to 0.0.0.0/0; the fleet runs no Windows host (gcp-proxy is Fedora)" }
+      { "name": "default-allow-rdp", "network": "default", "protocol": "tcp", "ports": ["3389"], "source": "0.0.0.0/0", "priority": 65534, "description": "Allow RDP from anywhere", "phase": "deleted", "why": "#2063 owner-approved 2026-12-12: GCP auto-created rule opening RDP 3389 to 0.0.0.0/0; the fleet runs no Windows host (gcp-proxy is Fedora)" }
     ]
   },
 
@@ -165,7 +165,11 @@
 
   "cloud_run_secret_sources": {
     "_doc": "#1686 Secret Manager secret name -> key in the decrypted vault env (CI only). cloud-ship-terraform-deploy-apply.sh builds TF_VAR_cloud_run_secret_values from it; main.tf creates the secret, its version and the runtime-SA secretAccessor grant. A managed service whose secret has no value is held back (output cloud_run_skipped_missing_secrets), never failing the apply.",
-    "cloudy-browser-headless-token": "Linux-Containers/user-data_cloudy-browser-headless/src/secrets.yaml#BROWSER_TOKEN"
+    "cloudy-browser-headless-token": "Linux-Containers/user-data_cloudy-browser-headless/src/secrets.yaml#BROWSER_TOKEN",
+    "agy-oauth-client-id": "Linux-Containers/user-ai_antigravity/src/secrets.oauth-client-id.yaml#OAUTH_CLIENT_ID",
+    "agy-oauth-client-secret": "Linux-Containers/user-ai_antigravity/src/secrets.oauth-client-secret.yaml#OAUTH_CLIENT_SECRET",
+    "agy-cookie-secret": "Linux-Containers/user-ai_antigravity/src/secrets.yaml#COOKIE_SECRET",
+    "agy-allowed-email": "Linux-Containers/user-ai_antigravity/src/secrets.allowed-email.yaml#ALLOWED_EMAIL"
   },
 
   "cloud_run_services": [
