@@ -349,6 +349,13 @@ resource "google_cloud_run_v2_service" "svc" {
   }
 
   depends_on = [google_storage_bucket.cloud_run_volumes, google_secret_manager_secret_version.cloud_run, google_secret_manager_secret_iam_member.cloud_run_accessor]
+
+  # #2066 provider 6.x: the service-level scaling block (API defaults 0/0, the fleet scales per revision in
+  # template.scaling) and the client/client_version stamps of the last gcloud caller would otherwise show as
+  # in-place changes on every service (held plan, run 49217032819).
+  lifecycle {
+    ignore_changes = [scaling, client, client_version]
+  }
 }
 
 # Secret Manager API (#1686): enabled declaratively; free tier covers the handful of secrets used here.
