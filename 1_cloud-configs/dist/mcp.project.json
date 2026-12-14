@@ -3,13 +3,16 @@
   "_schema": "mcp-servers/v1",
   "_doc": "Owner decision 31: mesh first (no auth), else public https://c3-pvt.diegonmarcos.com/<container>/mcp with Authorization: Bearer $FLEET_BEARER (fallback $AUTHELIA_BEARER_TOKEN). No OAuth/DCR. Set FLEET_BEARER in the Claude Code cloud environment secrets / your shell. Bridge: .claude/mcp-connect.mjs.",
   "mcpServers": {
-    "cloudy-c3-mcp": {
-      "type": "http",
-      "url": "https://c3-pvt.diegonmarcos.com/cloudy-c3-mcp/mcp",
-      "headers": {
-        "Authorization": "Bearer ${AUTHELIA_BEARER_TOKEN:-}"
-      },
-      "headersHelper": "sh \"${CLAUDE_PROJECT_DIR:-.}/.claude/mcp-auth-headers.sh\""
+    "cloudy-all-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${CLAUDE_PROJECT_DIR:-.}/.claude/mcp-connect.mjs",
+        "--mesh",
+        "https://c3-cloudy-all-mcp.mesh.diegonmarcos.com/mcp",
+        "--public",
+        "https://c3-pvt.diegonmarcos.com/cloudy-all-mcp/mcp"
+      ]
     }
   }
 }
