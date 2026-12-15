@@ -85,6 +85,12 @@ jobs:
           done
           echo "--- A37 phone MCP (10.0.0.10 :8024 MCP, :8023) from here"
           for p in 8024 8023; do timeout 5 bash -c "exec 3<>/dev/tcp/10.0.0.10/$p" 2>/dev/null && echo "10.0.0.10:$p open" || echo "10.0.0.10:$p closed/timeout"; done
+          echo "--- apex and mail discovery from this VM (resolver answer, then HTTP code / remote address / TLS error if any)"
+          for h in diegonmarcos.com jmap.diegonmarcos.com c3-pvt.diegonmarcos.com; do echo "$h -> $(getent ahosts "$h" | awk '{print $1}' | sort -u | tr '\n' ' ')"; done
+          for u in https://diegonmarcos.com/.well-known/jmap https://jmap.diegonmarcos.com/.well-known/jmap; do
+            echo "$u -> $(curl -sS -o /dev/null -m 10 -w '%{http_code} %{remote_ip}:%{remote_port}' "$u" 2>&1 | tr '\n' ' ')"
+            echo "$u (v4) -> $(curl -4 -sS -o /dev/null -m 10 -w '%{http_code} %{remote_ip}:%{remote_port}' "$u" 2>&1 | tr '\n' ' ')"
+          done
           echo "--- containers"
           docker ps --format "{{.Names}}\t{{.Status}}" 2>/dev/null | sort
           echo "--- parked by a ship cutover (#1873: <name>.ship-parked + ledger <deploy path>/.ship-parked)"
