@@ -193,6 +193,7 @@
         "backup-borg",
         "backup-bup",
         "gitea",
+        "postlite",
         "redis",
         "cloudflared",
         "wireguard-mesh",
@@ -339,8 +340,7 @@
       "gcloud_zone": "us-central1-a",
       "instance_id": "projects/diegonmarcos-infra-prod/zones/us-central1-a/instances/gcp-proxy",
       "services": [
-        "cloudy-mail-http-to-smtp-api",
-        "postlite"
+        "cloudy-mail-http-to-smtp-api"
       ],
       "container_count": 0
     },
@@ -6351,7 +6351,7 @@
     },
     "postlite": {
       "category": "data",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-A1-f_0",
       "folder": "infra-db_postlite",
       "description": "SQLite REST API (WireGuard only)",
       "enabled": false,
@@ -6377,12 +6377,15 @@
         "npm_pg": 5433,
         "vaultwarden_pg": 5434,
         "ntfy_pg": 5435,
-        "authelia_pg": 5436
+        "authelia_pg": 5437
       },
       "taxonomy": {
         "group": "Infra Apps",
         "category": "Ops-dBs-infra"
       },
+      "_authelia_pg_doc": "#2124: 5437 on oci-apps (was 5436 on gcp-proxy; user-prod_etherpad holds 5436 there).",
+      "authelia_data_dir": "/var/lib/docker/volumes/authelia_authelia_data/_data",
+      "_authelia_data_dir_doc": "#2124: postlite-authelia (authelia's sidecar, declared in infra-sec_authelia containers.postlite) moved with authelia to oci-apps. It serves Authelia's sqlite store read-only: the host directory of authelia's compose volume authelia_data (compose project authelia -> volume authelia_authelia_data). On gcp-proxy it was /home/diego/authelia/config (the flake's fallback). This service must be shipped before infra-sec_authelia (#1886 foreign-container gate).",
       "_doc_containers": "postlite-authelia is deliberately ABSENT from containers{} below: infra-sec_authelia/build.json carries the real spec (image, volumes, depends_on) and deploys it as authelia's sidecar. A bare stub here made two build.json files claim the same container_name — the owner declares, the catalogue only points. This note sits BESIDE containers{}, not inside it: the ship engine iterates containers{} values and reads .container_name off each one, so a string value there aborts the iteration mid-list (see _doc note history / debt #20 L3).",
       "_retired_containers_doc": "#2063 owner order 2026-12-09 (1-A, hub to e2-micro): postlite-npm, postlite-vaultwarden and postlite-ntfy left the hub compose (src/flake.nix); they served empty dirs with no connections and their apps run on oci-apps. Kept here as the record, outside containers{} so the deploy liveness gate does not expect them. postlite-authelia (authelia's sidecar) still ships from this compose.",
       "_retired_containers": {
@@ -9556,7 +9559,7 @@
       "containers": {
         "app": {
           "container_name": "caddy",
-          "_image_doc": "#2124: the hub Caddy moved to oci-apps (aarch64); the pinned caddy-l4 digest (sha256:d8309fad…, amd64 only, pinned after the 2026-06-19 broken :latest) cannot run there. It now runs the service's OWN xcaddy image (src/code/Dockerfile: caddy-l4 + caddy-ratelimit + caddy-dns/cloudflare, the same plugin set as caddy-l4-image), built by the ship engine for docker.arch amd64,arm64 (arm64 for oci-apps, amd64 for the x86 liveness/validate guards) and pushed as ghcr.io/diegonmarcos/caddy-binaries. Its guards still apply: caddy-liveness-image-guard runs the healthcheck in this exact image, caddy-validate-guard validates the rendered config, and the ship cutover gate restores the previous container if the new one fails.",
+          "_image_doc": "#2124: the hub Caddy moved to oci-apps (aarch64); the pinned caddy-l4 digest (sha256:d8309fad…, amd64 only, pinned after the 2026-06-19 broken :latest) cannot run there. It now runs the service's OWN xcaddy image (src/code/Dockerfile: caddy-l4 + caddy-ratelimit + caddy-dns/cloudflare, the same plugin set as caddy-l4-image), built by the ship engine for docker.arch arm64 (oci-apps; a multi-platform build is not supported by the builder's docker driver, Ship 49644864625), its liveness guard runs on an arm64 runner and pushed as ghcr.io/diegonmarcos/caddy-binaries. Its guards still apply: caddy-liveness-image-guard runs the healthcheck in this exact image, caddy-validate-guard validates the rendered config, and the ship cutover gate restores the previous container if the new one fails.",
           "image": "ghcr.io/diegonmarcos/caddy-binaries:latest",
           "port": 443,
           "extra_ports": [
@@ -20319,6 +20322,7 @@
           "backup-borg",
           "backup-bup",
           "gitea",
+          "postlite",
           "redis",
           "cloudflared",
           "wireguard-mesh",
@@ -20672,8 +20676,7 @@
         "is_public_ingress": true,
         "idle_shutdown": null,
         "containers": [
-          "cloudy-mail-http-to-smtp-api",
-          "postlite"
+          "cloudy-mail-http-to-smtp-api"
         ],
         "method": "gcloud",
         "gha": {
@@ -21041,7 +21044,7 @@
       },
       "postlite": {
         "dir": "infra-db_postlite",
-        "vm": "gcp-proxy",
+        "vm": "oci-apps",
         "has_docker": true
       },
       "redis": {
