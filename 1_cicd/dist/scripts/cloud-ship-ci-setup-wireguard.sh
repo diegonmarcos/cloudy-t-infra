@@ -58,6 +58,24 @@ if [ ! -f "$CONFIG_JSON" ]; then
 fi
 echo "[wireguard] Reading topology from $CONFIG_JSON"
 
+# #2124: config.json native.ci_transport declares how CI reaches the VMs. In wg-public-bridge mode (the wg0
+# hub was lost with gcp-proxy) hand over to the bridge whenever its client key is in the fetch-vault checkout;
+# without the vault checkout fall through to the classic wg0 path below (which follows native.wireguard.wg_hub).
+_CI_MODE=$(jq -r '.native.ci_transport.mode // "wg0"' "$CONFIG_JSON" 2>/dev/null || echo wg0)
+if [ "$_CI_MODE" = "wg-public-bridge" ]; then
+  _KEY_REL=$(jq -r '.native.ci_transport.key // empty' "$CONFIG_JSON")
+  if [ -n "$_KEY_REL" ] && { [ -f "${VAULT_DIR:-$HOME/git/cloud-vault}/$_KEY_REL" ] || [ -f "${VAULT_DIR:-$HOME/git/cloud-vault}/Shared/Providers/$_KEY_REL" ]; }; then
+    echo "[wireguard] native.ci_transport = wg-public-bridge → cloud-ship-ci-mesh-bridge.sh"
+    for _b in "$(dirname "$0")/cloud-ship-ci-mesh-bridge.sh" "${GITHUB_WORKSPACE:-.}/1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh"; do
+      [ -f "$_b" ] && exec bash "$_b"
+    done
+    echo "[wireguard] bridge script not found — classic wg0 path"
+  fi
+  echo "[wireguard] native.ci_transport = wg-public-bridge but no vault checkout here — classic wg0 path"
+fi
+# The hand-written config.json carries no hub public key; the generated consolidated does (#2124: prefer it).
+_CONS_JSON="$(dirname "$CONFIG_JSON")/1_cloud-configs/dist/_cloud-data-consolidated.json"
+
 WG=$(jq -c '.native.wireguard' "$CONFIG_JSON")
 # Two schemas answer to CLOUD_CONFIG_JSON. The hand-written config.json calls
 # the hub `wg_hub` but carries no vms[*].wg_public_key, so resolving the peer
@@ -68,6 +86,9 @@ WG=$(jq -c '.native.wireguard' "$CONFIG_JSON")
 HUB_VM=$(echo "$WG" | jq -r '.wg_hub // .hub')
 HUB_IP=$(jq -r --arg h "$HUB_VM" '.vms[$h].ip' "$CONFIG_JSON")
 HUB_PUBKEY=$(jq -r --arg h "$HUB_VM" '.vms[$h].wg_public_key' "$CONFIG_JSON")
+if { [ -z "$HUB_PUBKEY" ] || [ "$HUB_PUBKEY" = "null" ]; } && [ -f "$_CONS_JSON" ]; then
+  HUB_PUBKEY=$(jq -r --arg h "$HUB_VM" '.vms[$h].wg_public_key // empty' "$_CONS_JSON")
+fi
 if [ -z "$HUB_PUBKEY" ] || [ "$HUB_PUBKEY" = "null" ]; then
   HUB_PUBKEY="${WG_HUB_PUBKEY:-}"
 fi
