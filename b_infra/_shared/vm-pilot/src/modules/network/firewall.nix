@@ -43,6 +43,16 @@ let
   isWgHub = (thisPeer != null) && ((thisPeer.role or null) == "hub");
   wgFallbackPort = "443";  # UDP
   wgPort = toString (cloudData.wireguard.port or 51820);
+  # #2124: when the wg0 hub and the wg-public hub share a host (oci-analytics since gcp-proxy was
+  # lost), one public IP cannot REDIRECT udp/443 to both listen ports: the first PREROUTING rule
+  # would swallow the other. udp/443 stays the wg-public fallback there (the one the OCI security
+  # list exposes), and the wg0 fallback redirect is emitted only where udp/443 is free.
+  wgpFallbackOnThisHost =
+    let tp = lib.findFirst (p: p.name == vmName) null (cloudData.wireguardPublic.peers or []);
+    in tp != null && (tp.role or null) == "hub"
+       && toString (cloudData.wireguardPublic.port_fallback or "") == wgFallbackPort
+       && (cloudData.wireguardPublic.port_fallback_proto or "udp") == "udp";
+  emitWg0Fallback = isWgHub && !wgpFallbackOnThisHost;
 
   # ── Phase 6/7: wg-public mesh membership + DOCKER-USER chain ───────────
   # Data-driven from consolidated.native.wireguard_public.{subnet,port,hub,peers}.
@@ -321,7 +331,7 @@ ${lib.optionalString (wgSubnetV6 != null) ''      if [ -n "''${EGRESS_IF:-}" ]; 
     else
       echo "[firewall] ip6tables unavailable — IPv6 mirror skipped"
     fi
-${if isWgHub then ''
+${if emitWg0Fallback then ''
 
     # ══════════════════════════════════════════════════════════════
     # WG0 FALLBACK — redirect UDP/${wgFallbackPort} → UDP/${wgPort}

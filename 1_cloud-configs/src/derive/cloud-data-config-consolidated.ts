@@ -769,6 +769,11 @@ function main() {
     port_fallback: native.wireguard?.port_fallback ?? null,
     port_fallback_proto: native.wireguard?.port_fallback_proto ?? "udp",
     hub: native.wireguard?.wg_hub ?? null,
+    // #2124: extra addresses the hub carries besides its own wg_ip (the address peers and the mesh DNS
+    // know as "the hub", 10.0.0.1 / fd0c:1d00::1). They moved with the hub role when gcp-proxy was lost;
+    // vm-pilot wireguard.nix adds them to the hub's [Interface] Address. null = the hub has only its wg_ip.
+    hub_address: native.wireguard?.hub_address ?? null,
+    hub_address_v6: native.wireguard?.hub_address_v6 ?? null,
     // Direct spoke-to-spoke /32 peers on wg0 (#1989). Declared in config.json
     // native.wireguard.direct_spoke_peers; only a literal true turns it on, so
     // an absent or malformed value stays hub-and-spoke. wireguard.nix reads

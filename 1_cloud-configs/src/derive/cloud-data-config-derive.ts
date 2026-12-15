@@ -1013,7 +1013,11 @@ function deriveCaddy(c: any): DerivedFile[] {
 
   // ── The edge reaches the hub over wg-public, never over the hub's docker
   // bridge. Same literal as oidc_public.upstream / private_forward_upstream.
-  const EDGE_TO_HUB = "https://10.1.0.2:443";
+  // #2124: derived from the Caddy host's wg-public address (was the literal 10.1.0.2, gcp-proxy). The
+  // hub Caddy moved to oci-apps (wg-public 10.1.0.4) when gcp-proxy was lost; the edge follows the
+  // caddy service's deploy host. 10.1.0.2 stays only as the fallback for data without the peer.
+  const EDGE_HUB_WGP = caddyWgPublicPeer?.wg_ip ?? "10.1.0.2";
+  const EDGE_TO_HUB = `https://${EDGE_HUB_WGP}:443`;
 
   // authUpstreams.authelia is authelia's bind_host (172.18.0.3:9091) — correct
   // ONLY for the hub's own caddy, which shares the docker bridge. 172.18.0.0/16
@@ -1604,7 +1608,7 @@ function deriveCaddy(c: any): DerivedFile[] {
       //     the @wg gate decides. Passthrough (not termination) avoids any TLS re-encryption AND
       //     keeps mixed hosts (api./analytics.) served by gcp-proxy's existing routing.
       // Non-served requests reach gcp-proxy over wg-PUBLIC (10.1.0.2) → @wg 403 for private. NEVER wg0.
-      private_forward_upstream: "10.1.0.2:443",
+      private_forward_upstream: `${EDGE_HUB_WGP}:443`,  // #2124: the Caddy host's wg-public address
       mail_l4_routes:       (l4Routes ?? []).filter((r: any) => r && r.sni),
       // Only hosts caddy-public SERVES at L7 (gh-pages + auth=none subdomains).
       // Authed-public subdomains are NOT here — they passthrough to gcp-proxy where
