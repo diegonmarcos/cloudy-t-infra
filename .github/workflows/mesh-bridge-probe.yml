@@ -78,6 +78,13 @@ jobs:
           sudo -n ss -lntup 2>/dev/null | grep -E ":(22|25|53|80|443|2019|4182|4192|8090|9091) " || true
           echo "--- reach the wg-public hub 10.1.0.1 from here"
           for p in 22 443 8092 53; do timeout 5 bash -c "exec 3<>/dev/tcp/10.1.0.1/$p" 2>/dev/null && echo "10.1.0.1:$p open" || echo "10.1.0.1:$p closed/timeout"; done
+          echo "--- phone clients on this VM's wg (A37 10.0.0.10 / 10.1.0.12, S21+ termux 10.0.0.9 / 10.1.0.9): peer, allowed IPs, last handshake (epoch, 0 = never)"
+          hs=$(sudo -n wg show all latest-handshakes 2>/dev/null)
+          sudo -n wg show all allowed-ips 2>/dev/null | grep -E '10\.0\.0\.(9|10)/|10\.1\.0\.(9|12)/' | while read -r ifc key ips; do
+            echo "$ifc ${key:0:8}… $ips last=$(printf '%s\n' "$hs" | awk -v k="$key" '$2==k{print $3}')"
+          done
+          echo "--- A37 phone MCP (10.0.0.10 :8024 MCP, :8023) from here"
+          for p in 8024 8023; do timeout 5 bash -c "exec 3<>/dev/tcp/10.0.0.10/$p" 2>/dev/null && echo "10.0.0.10:$p open" || echo "10.0.0.10:$p closed/timeout"; done
           echo "--- containers"
           docker ps --format "{{.Names}}\t{{.Status}}" 2>/dev/null | sort
           echo "--- parked by a ship cutover (#1873: <name>.ship-parked + ledger <deploy path>/.ship-parked)"
