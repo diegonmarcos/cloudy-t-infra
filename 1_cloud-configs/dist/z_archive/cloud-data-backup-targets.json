@@ -94,8 +94,8 @@
     },
     {
       "service": "authelia",
-      "vm": "gcp-E2-f_0",
-      "vm_alias": "gcp-proxy",
+      "vm": "oci-A1-f_0",
+      "vm_alias": "oci-apps",
       "volumes": [],
       "databases": [
         {
@@ -383,6 +383,19 @@
           "db": "umami"
         },
         {
+          "service": "authelia",
+          "container": "authelia",
+          "container_key": "app",
+          "type": "sqlite",
+          "path": "/data/db.sqlite3"
+        },
+        {
+          "service": "authelia",
+          "container": "authelia-redis",
+          "container_key": "redis",
+          "type": "redis"
+        },
+        {
           "service": "cloud-me-cgc-pvt-graph-api",
           "container": "cloud-me-cgc-pvt-graph-api",
           "container_key": "app",
@@ -472,26 +485,6 @@
         "grist_data",
         "vaultwarden_data"
       ]
-    },
-    "gcp-proxy": {
-      "wg_ip": "10.0.0.1",
-      "user": "diego",
-      "databases": [
-        {
-          "service": "authelia",
-          "container": "authelia",
-          "container_key": "app",
-          "type": "sqlite",
-          "path": "/data/db.sqlite3"
-        },
-        {
-          "service": "authelia",
-          "container": "authelia-redis",
-          "container_key": "redis",
-          "type": "redis"
-        }
-      ],
-      "volumes": []
     },
     "oci-mail": {
       "wg_ip": "10.0.0.3",

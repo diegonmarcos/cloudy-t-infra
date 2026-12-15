@@ -180,7 +180,9 @@
     "port": 51820,
     "port_fallback": 443,
     "port_fallback_proto": "udp",
-    "hub": "gcp-E2-f_0",
+    "hub": "oci-E2-f_1",
+    "hub_address": "10.0.0.1",
+    "hub_address_v6": "fd0c:1d00::1",
     "direct_spoke_peers": false,
     "peers": [
       {
@@ -196,7 +198,7 @@
         "wg_ip": "10.0.0.4",
         "wg_public_key": "ugc3YpOgw9DokiM8yqT0uADF8UUkSTGad9WSODX1kC0=",
         "endpoint": "129.151.228.66:51820",
-        "role": "spoke",
+        "role": "hub",
         "wg_ipv6": "fd0c:1d00::4"
       },
       {
@@ -212,7 +214,7 @@
         "wg_ip": "10.0.0.1",
         "wg_public_key": "vV/phXUwnCjxACQ5Df11Uw47BzJaK4r85jPYMu2HmDc=",
         "endpoint": "35.226.147.64:51820",
-        "role": "hub",
+        "role": "standby",
         "wg_ipv6": "fd0c:1d00::1"
       }
     ],
@@ -317,7 +319,8 @@
         "role": "client",
         "_doc": "Diego's phone — same X25519 identity as wg0 termux (the operator's unified personal credential). The vault dir termux-public/ mirrors the pubkey from termux/.",
         "extra_allowed_ips": [
-          "10.0.0.9/32"
+          "10.0.0.9/32",
+          "fd0c:1d00::9/128"
         ],
         "wg_public_key": "Ke/zvGRI4Y5qUwnIyEfzog/UAw1olBUHRtvXZztztVA="
       },
@@ -341,7 +344,8 @@
         "role": "client",
         "_doc": "#582 Diego's second phone (Samsung Galaxy A37), declared exactly like 'termux' (the S21+): same X25519 identity as its wg0 row (config.json native.wireguard.clients.samsung-a37), vault dir samsung-a37-public/ mirrors the pubkey from samsung-a37/. Its four wg-quick profiles are derived from these two rows by cloud-vault A0_keys/providers/wireguard/derive-phone-profiles.py. The public key is carried here as well (as on its wg0 row) because CI has no vault checkout when it derives, and a client whose key the consolidator cannot see is emitted with wg_public_key null and left out of the hub's [Peer] blocks.",
         "extra_allowed_ips": [
-          "10.0.0.10/32"
+          "10.0.0.10/32",
+          "fd0c:1d00::10/128"
         ],
         "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="
       }
@@ -406,7 +410,7 @@
       "wg_ipv6": "fd0c:1d00::4",
       "wg_public_key": "ugc3YpOgw9DokiM8yqT0uADF8UUkSTGad9WSODX1kC0=",
       "wg_port": 51820,
-      "wg_role": "spoke",
+      "wg_role": "hub",
       "user": "ubuntu",
       "home": "/home/ubuntu",
       "method": "key",
@@ -441,10 +445,12 @@
         "cloud-me-go-api",
         "cloudy-drive-git-proxy-api",
         "cloudy-drive-git-proxy-go-api",
+        "hickory-dns",
         "unbound-dns64",
+        "wireguard-mesh-ws-tunnel",
         "caddy-public"
       ],
-      "container_count": 7
+      "container_count": 9
     },
     "oci-A1-f_0": {
       "ip": "82.70.229.129",
@@ -526,10 +532,15 @@
         "disk-janitor",
         "auth-broker",
         "auth-broker-go",
+        "authelia",
+        "caddy",
         "cloudy-ai-tokens-api",
         "cloudy-ai-tokens-go-api",
         "crowdsec",
+        "introspect-proxy",
+        "introspect-proxy-go",
         "mcp-oauth",
+        "mcp-oauth-go",
         "steel-browser",
         "zap",
         "cloud-cgc-pub-mcp",
@@ -568,7 +579,7 @@
         "send",
         "vaultwarden"
       ],
-      "container_count": 113
+      "container_count": 120
     },
     "gcp-E2-f_0": {
       "ip": "35.226.147.64",
@@ -588,7 +599,7 @@
       "wg_ipv6": "fd0c:1d00::1",
       "wg_public_key": "vV/phXUwnCjxACQ5Df11Uw47BzJaK4r85jPYMu2HmDc=",
       "wg_port": 51820,
-      "wg_role": "hub",
+      "wg_role": "standby",
       "user": "diego",
       "home": "/home/diego",
       "method": "gcloud",
@@ -649,16 +660,9 @@
       "instance_id": "projects/diegonmarcos-infra-prod/zones/us-central1-a/instances/gcp-proxy",
       "services": [
         "cloudy-mail-http-to-smtp-api",
-        "postlite",
-        "hickory-dns",
-        "wireguard-mesh-ws-tunnel",
-        "authelia",
-        "caddy",
-        "introspect-proxy",
-        "introspect-proxy-go",
-        "mcp-oauth-go"
+        "postlite"
       ],
-      "container_count": 9
+      "container_count": 0
     },
     "gcp-L4-e_0": {
       "ip": "34.66.107.117",
@@ -6362,7 +6366,7 @@
     },
     "hickory-dns": {
       "category": "cloud",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-E2-f_1",
       "folder": "infra-net_hickory-dns",
       "description": "Internal DNS server for WireGuard mesh (per-service mesh zone)",
       "enabled": true,
@@ -6370,7 +6374,7 @@
       "flake": "infra-net_hickory-dns",
       "port": 53,
       "dns": "hickory-dns.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:53",
+      "upstream": "10.0.0.4:53",
       "containers": {
         "app": {
           "container_name": "hickory-dns",
@@ -6414,6 +6418,11 @@
         "group": "Infra Apps",
         "category": "Net-Mesh"
       },
+      "bind_host": [
+        "10.0.0.1",
+        "fd0c:1d00::1"
+      ],
+      "_bind_host_doc": "#2124: the resolver binds exactly the wg0 hub addresses (dns.listen_ipv4 / listen_ipv6) on oci-analytics, next to unbound-dns64 on the same host and port 53 (host-port-guard: distinct explicit addresses do not clash).",
       "api": {
         "has_api": false,
         "has_web_ui": false,
@@ -6476,6 +6485,22 @@
         "category": "Net-Mesh"
       },
       "upstream_image": "klutchell/unbound:latest",
+      "listen_ipv6": [
+        "2603:c026:c104:8f00:0:c704:63b:6eee",
+        "fd0c:1d01::1",
+        "fd0c:1d00::4",
+        "::1"
+      ],
+      "_listen_ipv6_doc": "#2124: explicit IPv6 listeners instead of ::0@53. The wg0 hub (and with it the mesh DNS hickory on the hub address fd0c:1d00::1 / 10.0.0.1) moved onto oci-analytics; a wildcard [::]:53 socket here would refuse hickory's bind on fd0c:1d00::1. The list keeps every v6 address unbound answered on before: the public address (ANALYTICS_IPV6 in cloud-infra c_vps/vps_oci/src/bootstrap.sh, the edge AAAA), the wg-public ULA fd0c:1d01::1, this VM's wg0 ULA fd0c:1d00::4 and loopback. ip-freebind lets each bind before its address is up.",
+      "bind_host": [
+        "10.0.0.4",
+        "10.1.0.1",
+        "2603:c026:c104:8f00:0:c704:63b:6eee",
+        "fd0c:1d01::1",
+        "fd0c:1d00::4",
+        "::1"
+      ],
+      "_bind_host_doc": "#2124: every address unbound binds port 53 on (src/flake.nix interface lines: 10.1.0.1, 10.0.0.4 and listen_ipv6). Distinct from hickory-dns on the hub addresses 10.0.0.1 / fd0c:1d00::1.",
       "api": {
         "has_api": false,
         "has_web_ui": true,
@@ -6581,7 +6606,7 @@
     },
     "wireguard-mesh-ws-tunnel": {
       "category": "tools",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-E2-f_1",
       "folder": "infra-net_wireguard-mesh-ws-tunnel",
       "description": "WireGuard-over-TCP/443 fallback for hostile networks (airport / hotel / corporate guest Wi-Fi blocking UDP). Sibling to bb-net_wireguard-mesh (the panel) — this folder owns the wstunnel-server that terminates WSS on gcp-proxy and forwards UDP to the kernel WG listener at 127.0.0.1:51820. UDP/51820 remains the primary transport; this kicks in only when clients can't reach UDP.",
       "enabled": true,
@@ -6589,7 +6614,7 @@
       "flake": "infra-net_wireguard-mesh-ws-tunnel",
       "port": 8080,
       "dns": "wireguard-mesh-ws-tunnel.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:8080",
+      "upstream": "10.0.0.4:8080",
       "containers": {
         "app": {
           "container_name": "wireguard-mesh-ws-tunnel",
@@ -6734,6 +6759,7 @@
         "port_fallback_proto": "udp",
         "_port_fallback_doc": "Hotel-WiFi/airport-network resistance: hub also accepts handshake on udp/443 (PREROUTING REDIRECT → udp/51821). Same mechanism wg0 uses. The two meshes' fallbacks coexist because their hubs are on different VMs (wg0 hub gcp-proxy 35.226.147.64 / wg-public hub oci-analytics 129.151.228.66) — each REDIRECT is local to its own host.",
         "hub": "oci-E2-f_1",
+        "_colocated_hubs_doc": "#2124 (2026-12-15): the wg0 hub moved onto this same VM (oci-analytics) when gcp-proxy was lost. A phone (termux, samsung-a37) is ONE X25519 identity with both meshes' addresses; with both hubs on one host its profile carries a single peer, this hub, whose AllowedIPs also cover the wg0 mesh (10.0.0.0/24, fd0c:1d00::/64). The hub accepts the phone's wg0 source addresses through extra_allowed_ips (v4 and, since #2124, v6) and routes replies to them back over wg-public (wg-quick and vm-pilot wireguard.nix add those /32 and /128 routes), so mesh traffic to and from the phone never splits across two tunnels. The wg0 client rows (config.json native.wireguard.clients) stay declared on the wg0 hub.",
         "peers": [
           {
             "name": "oci-analytics",
@@ -6773,7 +6799,8 @@
             "role": "client",
             "_doc": "Diego's phone — same X25519 identity as wg0 termux (the operator's unified personal credential). The vault dir termux-public/ mirrors the pubkey from termux/.",
             "extra_allowed_ips": [
-              "10.0.0.9/32"
+              "10.0.0.9/32",
+              "fd0c:1d00::9/128"
             ]
           },
           "termux-share": {
@@ -6794,7 +6821,8 @@
             "role": "client",
             "_doc": "#582 Diego's second phone (Samsung Galaxy A37), declared exactly like 'termux' (the S21+): same X25519 identity as its wg0 row (config.json native.wireguard.clients.samsung-a37), vault dir samsung-a37-public/ mirrors the pubkey from samsung-a37/. Its four wg-quick profiles are derived from these two rows by cloud-vault A0_keys/providers/wireguard/derive-phone-profiles.py. The public key is carried here as well (as on its wg0 row) because CI has no vault checkout when it derives, and a client whose key the consolidator cannot see is emitted with wg_public_key null and left out of the hub's [Peer] blocks.",
             "extra_allowed_ips": [
-              "10.0.0.10/32"
+              "10.0.0.10/32",
+              "fd0c:1d00::10/128"
             ],
             "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="
           }
@@ -7475,7 +7503,9 @@
           "auth": "ntfy-3tier",
           "wg_only": true,
           "_feed_auth_comment": "The /feed/* RSS routes (rss-gateway) are served with NO Authelia/bearer — the whole rss.diegonmarcos.com site is already wg0-gated (wg_only), so on-mesh is the only way in. Cloud Mail (SUPER RSS READER) polls channels.json + per-topic Atom feeds over wg0 without a token. The ntfy app itself (publish/web UI) keeps ntfy-3tier.",
-          "feed_auth": "none"
+          "feed_auth": "none",
+          "strip_authorization": true,
+          "_strip_authorization_doc": "#2092/#2103 push wake: on the c3-pvt tier (c3-pvt.diegonmarcos.com/ntfy/*) the shared edge gate validates the fleet bearer, then the edge withholds that fleet JWT (Authorization: Bearer eyJ...) from ntfy. ntfy reads any bearer as one of its own tokens and answered 401 to every c3-pvt request the gate had passed, so Cloud SI could not hold its wake subscription off the mesh. ntfy's own credentials (tk_ token, Basic) pass untouched; the rss.diegonmarcos.com 3-tier block is unchanged."
         }
       },
       "declared_ports": {
@@ -8453,8 +8483,8 @@
             "pids_limit": 128
           },
           "chat_publish_url": "http://mattermost-bots.mesh.diegonmarcos.com:8887",
-          "ntfy_url": "https://ntfy.mesh.diegonmarcos.com",
-          "_ntfy_url_doc": "#2092/#2103 push wake (no Firebase): the fleet's own ntfy on its mesh name (hub vhost ntfy.mesh.diegonmarcos.com, mesh-only, no auth on the mesh). The relay POSTs one content-free wake (the feed head) to each device topic C3BOT_WAKE_TOPIC_<DEVICE> (.secrets, vault secrets.wake.yaml, 64-hex minted by CI sops-create) for every new item the owner did not write; the same topic reaches the device only through its sealed delivery bundle (appcred ntfy.wake_topic). Passed as C3BOT_NTFY_URL. Without a topic the wake is off (/feed/status wake.state unconfigured).",
+          "ntfy_url": "http://ntfy.mesh.diegonmarcos.com:8090",
+          "_ntfy_url_doc": "#2092/#2103 push wake (no Firebase): the fleet's own ntfy on its mesh name, dialled directly on oci-apps (http://ntfy.mesh.diegonmarcos.com:8090, the owned infra-net_hickory-dns row; ntfy answers anonymous read-write on the mesh). The relay POSTs one content-free wake (the feed head) to each device topic C3BOT_WAKE_TOPIC_<DEVICE> (.secrets, vault secrets.wake.yaml, 64-hex minted by CI sops-create) for every new item the owner did not write; the same topic reaches the device only through its sealed delivery bundle (appcred ntfy.wake_topic). Passed as C3BOT_NTFY_URL. Without a topic the wake is off (/feed/status wake.state unconfigured).",
           "limits": {
             "buffer_size": 500,
             "max_clients": 32,
@@ -9151,7 +9181,7 @@
     },
     "authelia": {
       "category": "sec",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-A1-f_0",
       "folder": "infra-sec_authelia",
       "description": "SSO and 2FA authentication portal",
       "enabled": true,
@@ -9159,7 +9189,7 @@
       "flake": "infra-sec_authelia",
       "port": 9091,
       "dns": "authelia.mesh.diegonmarcos.com",
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "containers": {
         "app": {
           "container_name": "authelia",
@@ -9167,7 +9197,7 @@
           "port": 9091,
           "port_env": null,
           "_doc_bind_host": "Caddy (host network, same VM) must dial the container directly on auth-net, NOT the host-published 10.0.0.1:9091 the deriver would otherwise compute from the VM's wg0 IP. Publishing to a WireGuard address makes the host-side hop go through docker-proxy, and that hairpin hangs: every auth.diegonmarcos.com request stalled ~15s and /api/health never answered. The address is pinned in src/compose.nix (auth-net ipv4_address, explicit 172.18.0.0/16 subnet) so it survives recreate. Only the derived Caddy/probe upstream reads this — the published port mapping comes from svc.authelia.ip in compose.nix and is unaffected.",
-          "bind_host": "172.18.0.3",
+          "bind_host": "172.16.101.3",
           "dns": "authelia.mesh.diegonmarcos.com",
           "public": true,
           "proxy": {
@@ -9298,6 +9328,12 @@
         "group": "Infra Apps",
         "category": "Net-Routing & Security"
       },
+      "auth_net": {
+        "subnet": "172.16.101.0/24",
+        "authelia_ip": "172.16.101.3",
+        "redis_ip": "172.16.101.4",
+        "_doc": "#2124: auth-net addressing, declared once. Moved with the hub Caddy from gcp-proxy (172.18.0.0/16) to oci-apps, where Docker's default pool is exhausted (every 172.17-31 /16 is taken, see user-comm_tools-stalwart compose) and 172.16.0.0/16 is free apart from Stalwart's 172.16.100.0/24; firewall.nix forwards/masquerades 172.16.0.0/12. authelia_ip = containers.app.bind_host (the derived Caddy upstream) = the host of infra-sec_introspect-proxy(-go) authelia_jwks_url; redis_ip = the session redis host in src/templates/configuration.yml.tpl. The sqlite store (authelia_data volume) did not come along: it stayed on the unreachable gcp-proxy, so TOTP/WebAuthn registrations and consents start empty on oci-apps."
+      },
       "tests": {
         "sso-oidc": {
           "cmd": "bash test/test-sso-oidc.sh",
@@ -9326,7 +9362,7 @@
     },
     "caddy": {
       "category": "sec",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-A1-f_0",
       "folder": "infra-sec_caddy",
       "description": "Caddy reverse proxy + security dashboard (gcp-proxy, wg0 bind)",
       "enabled": true,
@@ -9334,7 +9370,7 @@
       "flake": "infra-sec_caddy",
       "port": 443,
       "dns": "caddy.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:443",
+      "upstream": "10.0.0.6:443",
       "containers": {
         "app": {
           "container_name": "caddy",
@@ -9488,6 +9524,10 @@
         "group": "Infra Apps",
         "category": "Net-Routing & Security"
       },
+      "runtime": {
+        "oom_score_adj": -800,
+        "_why_oom_score_adj": "#2124: the hub Caddy is the only L7 ingress for every c3-pvt/c3-pub route and the auth gates; on gcp-proxy it ran at -900 (#1898). On oci-apps the fleet kill order (_shared/oom-priority.json) keeps the control-plane MCP alone at the bottom (-900), so the edge auth plane sits right above it at -800: killed after every default (0) and sacrificial container, before the c3 control plane. Not -1000 (see infra-api_cloud-infra-mcp)."
+      },
       "caddy_config": {
         "public_landing": {
           "_doc": "Public scheme {app}.diegonmarcos.com (cloud-infra a0_docs/eng-specs/url-scheme.md). A request to an Authelia-gated vhost with NO credential (no Authorization header, no session cookie) is redirected to base_url + the service's proxy.primary.landing (or default_path) instead of the Authelia wall. Bearer / Basic / cookie requests are untouched. Interactive sign-in: <vhost><login_path> redirects to auth_portal with rd back to the vhost.",
@@ -9518,8 +9558,8 @@
           "admin_bind": "localhost:2019",
           "order": "respond before handle",
           "auto_https": "disable_redirects",
-          "_doc_wg_bind_ip": "Caddy's wg0 IP on gcp-proxy (10.0.0.1) — every public *.diegonmarcos.com site block dual-binds to (0.0.0.0, wg_bind_ip). Caddy lives on gcp-proxy (the public-facing VM); reverse-proxy upstreams to internal services traverse the wg0 mesh (10.0.0.x). Engine resolveVmIpForCaddy() still prefers wg-public IPs (10.1.0.x) when both endpoints are peers — gcp-proxy is a wg-public peer (10.1.0.2) so mail-side upstreams keep using wg-public transit.",
-          "wg_bind_ip": "10.0.0.1",
+          "_doc_wg_bind_ip": "Caddy's wg0 IP on its host: oci-apps (10.0.0.6) since #2124 (2026-12-15), gcp-proxy (10.0.0.1) before it was lost with its suspended GCP project. Every public *.diegonmarcos.com site block dual-binds to (0.0.0.0, wg_bind_ip). Public clients reach this Caddy through the front edge caddy-public on oci-analytics (raw-TLS passthrough with PROXY v2 over wg-public to this host's wg-public address, trusted via front_edge); mesh clients dial it directly (hickory answers the Caddy host for every mesh name). Reverse-proxy upstreams traverse the meshes; resolveVmIpForCaddy() still prefers wg-public IPs (10.1.0.x) when both endpoints are wg-public peers (oci-apps is 10.1.0.4).",
+          "wg_bind_ip": "10.0.0.6",
           "_doc_wg_cidrs": "Source CIDRs that count as \"on the mesh\" for every wg_only / bearer gate caddyfile.nix emits (@wg, @not_wg). Mirrors config.json wireguard.subnet + wireguard.subnet_v6. The wg0 mesh went dual-stack on 2026-07-26 but this gate stayed IPv4-only, so any client resolving the AAAA record (fd0c:1d00::1 — Hickory serves both, and clients prefer IPv6) arrived from fd0c:1d00::/64, missed the matcher and got 403. Keep both families listed or mesh-only routes break for IPv6-capable peers. Space-separated: Caddy remote_ip takes a CIDR list.",
           "wg_cidrs": "10.0.0.0/24 fd0c:1d00::/64",
           "_doc_front_edge": "#1897: the public front edge (caddy-public on oci-analytics) as the hub sees it over wg-public: config.json wireguard_public peer oci-analytics wg_ip/32 + wg_ipv6/128, nothing wider. Only this source may (a) prefix a PROXY v2 header on the hub's :443 layer4 (the front edge's raw-TLS passthrough tier carries the real client address that way) and (b) set X-Forwarded-For (trusted_proxies, for the hops the front edge terminates and re-proxies: c3-pvt, auth, WKD). Every other peer, mesh peers included, is keyed on its own connection address; a PROXY header or X-Forwarded-For from anyone else is ignored. remote_ip gates never read it (client_ip only feeds rate-limit keys and the access log).",
@@ -10206,7 +10246,7 @@
           "order": "respond before handle",
           "auto_https": "disable_redirects",
           "https_port": 8443,
-          "_doc_wg_bind_ip": "oci-analytics wg0 IP (10.0.0.4). caddy-public OWNS 0.0.0.0:443 via its layer4 SNI mux (mail→maddy L4, pure-public→local :8443 L7, rest→gcp-proxy passthrough) and an internal :8443 L7 server. Non-allowlisted traffic reaches gcp-proxy over wg-public (private_forward_upstream = 10.1.0.2:443).",
+          "_doc_wg_bind_ip": "oci-analytics wg0 IP (10.0.0.4). caddy-public OWNS 0.0.0.0:443 via its layer4 SNI mux (mail→maddy/Stalwart L4, pure-public→local :8443 L7, rest→raw-TLS passthrough with PROXY v2 to the hub Caddy) and an internal :8443 L7 server. The passthrough target (private_forward_upstream) is DERIVED from the caddy service's deploy host wg-public address (cloud-data-config-derive.ts EDGE_HUB_WGP): oci-apps 10.1.0.4:443 since #2124 (2026-12-15), gcp-proxy 10.1.0.2:443 before it was lost with its suspended GCP project. Since #2124 this VM is also the wg0 hub (10.0.0.1 is one of its addresses), so mesh clients that dial 10.0.0.1:443 land here as well and take the same mux.",
           "wg_bind_ip": "10.0.0.4"
         },
         "on_demand_tls": {
@@ -10615,19 +10655,19 @@
     },
     "introspect-proxy": {
       "category": "sec",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-A1-f_0",
       "folder": "infra-sec_introspect-proxy",
       "description": "OIDC token introspection sidecar for Caddy Bearer auth",
       "enabled": true,
       "flake": "infra-sec_introspect-proxy",
-      "port": 4182,
+      "port": 4192,
       "dns": "introspect-proxy.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:4182",
+      "upstream": "10.0.0.6:4192",
       "containers": {
         "app": {
           "container_name": "introspect-proxy",
           "image": "ghcr.io/diegonmarcos/introspect-proxy:latest",
-          "port": 4182,
+          "port": 4192,
           "port_env": null,
           "dns": "introspect-proxy.mesh.diegonmarcos.com",
           "public": false,
@@ -10646,7 +10686,7 @@
         "introspect-proxy"
       ],
       "all_ports": [
-        "4182"
+        "4192"
       ],
       "all_dns": [
         "introspect-proxy.mesh.diegonmarcos.com"
@@ -10660,7 +10700,7 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 4182
+        "app": 4192
       },
       "health": {
         "path": "/health"
@@ -10669,7 +10709,10 @@
         "group": "Infra Apps",
         "category": "Net-Routing & Security"
       },
-      "bind_host": "10.0.0.1",
+      "bind_host": "10.0.0.6",
+      "authelia_jwks_url": "http://172.16.101.3:9091/jwks.json",
+      "shadow_mirror_url": "http://10.0.0.6:4186",
+      "_move_doc": "#2124: moved gcp-proxy -> oci-apps with the hub Caddy. Binds oci-apps wg0 10.0.0.6; :4182 there is the auth broker's Cloudflare listener (infra-sec_auth-broker, bind 10.0.0.6), so the port is 4192. authelia_jwks_url = Authelia's static address on auth-net (infra-sec_authelia build.json auth_net, 172.16.101.0/24 on oci-apps, bypassing docker-proxy as before); shadow_mirror_url = the Go shadow on the same host (infra-sec_introspect-proxy-go). Caddy and caddy-public find this service through the derived auth_upstreams (bind_host:port).",
       "resources": {
         "mem_limit": "96M",
         "mem_reservation": "16M"
@@ -10698,14 +10741,14 @@
     },
     "introspect-proxy-go": {
       "category": "sec",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-A1-f_0",
       "folder": "infra-sec_introspect-proxy-go",
       "description": "Go port of introspect-proxy (Caddy forward_auth Bearer check), shadow stage: runs next to the Python container on its own port, outside the request path, and logs a periodic decision comparison against it (ticket #1872)",
       "enabled": true,
       "flake": "infra-sec_introspect-proxy-go",
       "port": 4186,
       "dns": "introspect-proxy-go.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:4186",
+      "upstream": "10.0.0.6:4186",
       "containers": {
         "app": {
           "container_name": "introspect-proxy-go",
@@ -10749,7 +10792,10 @@
         "group": "Infra Apps",
         "category": "Net-Routing & Security"
       },
-      "bind_host": "10.0.0.1",
+      "bind_host": "10.0.0.6",
+      "authelia_jwks_url": "http://172.16.101.3:9091/jwks.json",
+      "shadow_compare_url": "http://10.0.0.6:4192",
+      "_move_doc": "#2124: moved gcp-proxy -> oci-apps next to the Python original (introspect-proxy, now 10.0.0.6:4192 = shadow_compare_url). authelia_jwks_url = Authelia on auth-net 172.16.101.0/24 (infra-sec_authelia auth_net).",
       "resources": {
         "mem_limit": "24M",
         "mem_reservation": "8M"
@@ -10770,7 +10816,7 @@
           "_doc": "Reference = the Python service under gunicorn in a venv on CPython 3.11 when the runner has it (production image is python:3.11-slim); see shadow/harness_test.go."
         }
       },
-      "_doc_addressing": "No mesh name on purpose during the shadow stage: nothing dials this container but itself (the comparison loop, at its bind address 10.0.0.1:4186), so it needs no Hickory row and no Caddy fallback-map entry; Caddy's forward_auth is untouched until the switch-over.",
+      "_doc_addressing": "No mesh name on purpose during the shadow stage: nothing dials this container but itself (the comparison loop, at its bind address (10.0.0.6:4186 since #2124, 10.0.0.1:4186 on gcp-proxy before)), so it needs no Hickory row and no Caddy fallback-map entry; Caddy's forward_auth is untouched until the switch-over.",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -10880,14 +10926,14 @@
     },
     "mcp-oauth-go": {
       "category": "sec",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-A1-f_0",
       "folder": "infra-sec_mcp-oauth-go",
       "description": "Go port of mcp-oauth (MCP OAuth 2.1 authorization server: RFC 8414/9728 discovery, RFC 7591 registration, PKCE S256 authorization code with signed consent form, refresh rotation, RFC 7662 introspection), shadow stage: own sqlite file, own port, outside every request path (ticket #1877). Parity harness drives the Python original with identical requests.",
       "enabled": true,
       "flake": "infra-sec_mcp-oauth-go",
       "port": 4189,
       "dns": "mcp-oauth-go.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:4189",
+      "upstream": "10.0.0.6:4189",
       "containers": {
         "app": {
           "container_name": "mcp-oauth-go",
@@ -10933,7 +10979,7 @@
         "group": "Infra Apps",
         "category": "Net-Routing & Security"
       },
-      "bind_host": "10.0.0.1",
+      "bind_host": "10.0.0.6",
       "resources": {
         "mem_limit": "24M",
         "mem_reservation": "8M"

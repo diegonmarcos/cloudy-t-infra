@@ -54,7 +54,7 @@
       "alias": "oci-analytics",
       "ip": "129.151.228.66",
       "wg_ip": "10.0.0.4",
-      "wg_role": "spoke",
+      "wg_role": "hub",
       "user": "ubuntu",
       "arch": "x86_64",
       "cpu": 1,
@@ -83,7 +83,9 @@
       "description": "Oracle Free - E2 Micro 1 - Analytics + Workflows",
       "declared": [
         "cloudy-drive-git-proxy-api",
-        "unbound-dns64"
+        "hickory-dns",
+        "unbound-dns64",
+        "wireguard-mesh-ws-tunnel"
       ],
       "actions": {
         "ssh": {
@@ -123,8 +125,10 @@
       "public_ports": [],
       "description": "Oracle Free - A1 Flex 0 (4 OCPUs / 24GB / 100GB) — Consolidated",
       "declared": [
+        "authelia",
         "c3-public-api",
         "c3bot-relay",
+        "caddy",
         "calendar-radicale",
         "capital-stack-finterm-api",
         "chat-mattermost",
@@ -201,7 +205,7 @@
       "alias": "gcp-proxy",
       "ip": "35.226.147.64",
       "wg_ip": "10.0.0.1",
-      "wg_role": "hub",
+      "wg_role": "standby",
       "user": "diego",
       "arch": "x86_64",
       "cpu": 2,
@@ -256,11 +260,7 @@
       ],
       "description": "GCloud E2 Small - Central Proxy + Control (resized from e2-micro 2026-11-30, #1989)",
       "declared": [
-        "authelia",
-        "caddy",
-        "cloudy-mail-http-to-smtp-api",
-        "hickory-dns",
-        "wireguard-mesh-ws-tunnel"
+        "cloudy-mail-http-to-smtp-api"
       ],
       "actions": {
         "ssh": {
@@ -545,7 +545,8 @@
         "role": "client",
         "_doc": "Diego's phone — same X25519 identity as wg0 termux (the operator's unified personal credential). The vault dir termux-public/ mirrors the pubkey from termux/.",
         "extra_allowed_ips": [
-          "10.0.0.9/32"
+          "10.0.0.9/32",
+          "fd0c:1d00::9/128"
         ],
         "wg_public_key": "Ke/zvGRI4Y5qUwnIyEfzog/UAw1olBUHRtvXZztztVA="
       },
@@ -569,7 +570,8 @@
         "role": "client",
         "_doc": "#582 Diego's second phone (Samsung Galaxy A37), declared exactly like 'termux' (the S21+): same X25519 identity as its wg0 row (config.json native.wireguard.clients.samsung-a37), vault dir samsung-a37-public/ mirrors the pubkey from samsung-a37/. Its four wg-quick profiles are derived from these two rows by cloud-vault A0_keys/providers/wireguard/derive-phone-profiles.py. The public key is carried here as well (as on its wg0 row) because CI has no vault checkout when it derives, and a client whose key the consolidator cannot see is emitted with wg_public_key null and left out of the hub's [Peer] blocks.",
         "extra_allowed_ips": [
-          "10.0.0.10/32"
+          "10.0.0.10/32",
+          "fd0c:1d00::10/128"
         ],
         "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="
       }

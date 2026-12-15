@@ -1004,12 +1004,12 @@
       }
     },
     "hickory-dns": {
-      "ip": "10.0.0.1",
+      "ip": "10.0.0.4",
       "ports": {
         "dns": 53,
         "app": 53
       },
-      "vm": "gcp-proxy",
+      "vm": "oci-analytics",
       "domain": "dns.internal",
       "description": "Internal DNS server for WireGuard mesh (per-service mesh zone)",
       "api": {
@@ -1065,12 +1065,12 @@
       }
     },
     "wireguard-mesh-ws-tunnel": {
-      "ip": "10.0.0.1",
+      "ip": "10.0.0.4",
       "ports": {
         "ws": 8080,
         "app": 8080
       },
-      "vm": "gcp-proxy",
+      "vm": "oci-analytics",
       "domain": "vpn.diegonmarcos.com",
       "description": "WireGuard-over-TCP/443 fallback for hostile networks (airport / hotel / corporate guest Wi-Fi blocking UDP). Sibling to bb-net_wireguard-mesh (the panel) — this folder owns the wstunnel-server that terminates WSS on gcp-proxy and forwards UDP to the kernel WG listener at 127.0.0.1:51820. UDP/51820 remains the primary transport; this kicks in only when clients can't reach UDP.",
       "api": {
@@ -1432,12 +1432,12 @@
       }
     },
     "authelia": {
-      "ip": "10.0.0.1",
+      "ip": "10.0.0.6",
       "ports": {
         "app": 9091,
         "redis": 6380
       },
-      "vm": "gcp-proxy",
+      "vm": "oci-apps",
       "healthcheck": "/api/health",
       "domain": "auth.diegonmarcos.com",
       "description": "SSO and 2FA authentication portal",
@@ -1457,11 +1457,11 @@
       }
     },
     "caddy": {
-      "ip": "10.0.0.1",
+      "ip": "10.0.0.6",
       "ports": {
         "app": 443
       },
-      "vm": "gcp-proxy",
+      "vm": "oci-apps",
       "domain": "proxy.diegonmarcos.com",
       "description": "Caddy reverse proxy + security dashboard (gcp-proxy, wg0 bind)",
       "api": {
@@ -1583,11 +1583,11 @@
       }
     },
     "introspect-proxy": {
-      "ip": "10.0.0.1",
+      "ip": "10.0.0.6",
       "ports": {
-        "app": 4182
+        "app": 4192
       },
-      "vm": "gcp-proxy",
+      "vm": "oci-apps",
       "healthcheck": "/health",
       "description": "OIDC token introspection sidecar for Caddy Bearer auth",
       "api": {
@@ -1607,11 +1607,11 @@
       }
     },
     "introspect-proxy-go": {
-      "ip": "10.0.0.1",
+      "ip": "10.0.0.6",
       "ports": {
         "app": 4186
       },
-      "vm": "gcp-proxy",
+      "vm": "oci-apps",
       "healthcheck": "/health",
       "description": "Go port of introspect-proxy (Caddy forward_auth Bearer check), shadow stage: runs next to the Python container on its own port, outside the request path, and logs a periodic decision comparison against it (ticket #1872)",
       "api": {
@@ -1655,11 +1655,11 @@
       }
     },
     "mcp-oauth-go": {
-      "ip": "10.0.0.1",
+      "ip": "10.0.0.6",
       "ports": {
         "app": 4189
       },
-      "vm": "gcp-proxy",
+      "vm": "oci-apps",
       "healthcheck": "/health",
       "description": "Go port of mcp-oauth (MCP OAuth 2.1 authorization server: RFC 8414/9728 discovery, RFC 7591 registration, PKCE S256 authorization code with signed consent form, refresh rotation, RFC 7662 introspection), shadow stage: own sqlite file, own port, outside every request path (ticket #1877). Parity harness drives the Python original with identical requests.",
       "api": {

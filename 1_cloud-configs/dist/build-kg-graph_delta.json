@@ -1154,7 +1154,7 @@
         "description": "Internal DNS server for WireGuard mesh (per-service mesh zone)",
         "domain": "dns.internal",
         "port": 53,
-        "vm": "gcp-proxy",
+        "vm": "oci-analytics",
         "folder": "infra-net_hickory-dns"
       }
     },
@@ -1232,7 +1232,7 @@
         "description": "WireGuard-over-TCP/443 fallback for hostile networks (airport / hotel / corporate guest Wi-Fi blocking UDP). Sibling to bb-net_wireguard-mesh (the panel) — this folder owns the wstunnel-server that terminates WSS on gcp-proxy and forwards UDP to the kernel WG listener at 127.0.0.1:51820. UDP/51820 remains the primary transport; this kicks in only when clients can't reach UDP.",
         "domain": "vpn.diegonmarcos.com",
         "port": 8080,
-        "vm": "gcp-proxy",
+        "vm": "oci-analytics",
         "folder": "infra-net_wireguard-mesh-ws-tunnel"
       }
     },
@@ -1892,7 +1892,7 @@
         "description": "SSO and 2FA authentication portal",
         "domain": "auth.diegonmarcos.com",
         "port": 9091,
-        "vm": "gcp-proxy",
+        "vm": "oci-apps",
         "folder": "infra-sec_authelia"
       }
     },
@@ -1942,7 +1942,7 @@
         "description": "Caddy reverse proxy + security dashboard (gcp-proxy, wg0 bind)",
         "domain": "proxy.diegonmarcos.com",
         "port": 443,
-        "vm": "gcp-proxy",
+        "vm": "oci-apps",
         "folder": "infra-sec_caddy"
       }
     },
@@ -2097,8 +2097,8 @@
         "category": "sec",
         "description": "OIDC token introspection sidecar for Caddy Bearer auth",
         "domain": null,
-        "port": 4182,
-        "vm": "gcp-proxy",
+        "port": 4192,
+        "vm": "oci-apps",
         "folder": "infra-sec_introspect-proxy"
       }
     },
@@ -2110,7 +2110,7 @@
         "name": "introspect-proxy",
         "image": "ghcr.io/diegonmarcos/introspect-proxy:latest",
         "role": "app",
-        "port": 4182,
+        "port": 4192,
         "public": false
       }
     },
@@ -2124,7 +2124,7 @@
         "description": "Go port of introspect-proxy (Caddy forward_auth Bearer check), shadow stage: runs next to the Python container on its own port, outside the request path, and logs a periodic decision comparison against it (ticket #1872)",
         "domain": null,
         "port": 4186,
-        "vm": "gcp-proxy",
+        "vm": "oci-apps",
         "folder": "infra-sec_introspect-proxy-go"
       }
     },
@@ -2176,7 +2176,7 @@
         "description": "Go port of mcp-oauth (MCP OAuth 2.1 authorization server: RFC 8414/9728 discovery, RFC 7591 registration, PKCE S256 authorization code with signed consent form, refresh rotation, RFC 7662 introspection), shadow stage: own sqlite file, own port, outside every request path (ticket #1877). Parity harness drives the Python original with identical requests.",
         "domain": null,
         "port": 4189,
-        "vm": "gcp-proxy",
+        "vm": "oci-apps",
         "folder": "infra-sec_mcp-oauth-go"
       }
     },
@@ -5889,8 +5889,8 @@
     {
       "table": "hosted_on",
       "from": "service:hickory_dns",
-      "to": "vm:gcp_proxy",
-      "key": "service:hickory_dns->hosted_on->vm:gcp_proxy",
+      "to": "vm:oci_analytics",
+      "key": "service:hickory_dns->hosted_on->vm:oci_analytics",
       "properties": {}
     },
     {
@@ -5937,8 +5937,8 @@
     {
       "table": "hosted_on",
       "from": "service:wireguard_mesh_ws_tunnel",
-      "to": "vm:gcp_proxy",
-      "key": "service:wireguard_mesh_ws_tunnel->hosted_on->vm:gcp_proxy",
+      "to": "vm:oci_analytics",
+      "key": "service:wireguard_mesh_ws_tunnel->hosted_on->vm:oci_analytics",
       "properties": {}
     },
     {
@@ -6362,8 +6362,8 @@
     {
       "table": "hosted_on",
       "from": "service:authelia",
-      "to": "vm:gcp_proxy",
-      "key": "service:authelia->hosted_on->vm:gcp_proxy",
+      "to": "vm:oci_apps",
+      "key": "service:authelia->hosted_on->vm:oci_apps",
       "properties": {}
     },
     {
@@ -6405,8 +6405,8 @@
     {
       "table": "hosted_on",
       "from": "service:caddy",
-      "to": "vm:gcp_proxy",
-      "key": "service:caddy->hosted_on->vm:gcp_proxy",
+      "to": "vm:oci_apps",
+      "key": "service:caddy->hosted_on->vm:oci_apps",
       "properties": {}
     },
     {
@@ -6503,8 +6503,8 @@
     {
       "table": "hosted_on",
       "from": "service:introspect_proxy",
-      "to": "vm:gcp_proxy",
-      "key": "service:introspect_proxy->hosted_on->vm:gcp_proxy",
+      "to": "vm:oci_apps",
+      "key": "service:introspect_proxy->hosted_on->vm:oci_apps",
       "properties": {}
     },
     {
@@ -6519,8 +6519,8 @@
     {
       "table": "hosted_on",
       "from": "service:introspect_proxy_go",
-      "to": "vm:gcp_proxy",
-      "key": "service:introspect_proxy_go->hosted_on->vm:gcp_proxy",
+      "to": "vm:oci_apps",
+      "key": "service:introspect_proxy_go->hosted_on->vm:oci_apps",
       "properties": {}
     },
     {
@@ -6551,8 +6551,8 @@
     {
       "table": "hosted_on",
       "from": "service:mcp_oauth_go",
-      "to": "vm:gcp_proxy",
-      "key": "service:mcp_oauth_go->hosted_on->vm:gcp_proxy",
+      "to": "vm:oci_apps",
+      "key": "service:mcp_oauth_go->hosted_on->vm:oci_apps",
       "properties": {}
     },
     {

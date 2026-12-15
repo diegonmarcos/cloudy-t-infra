@@ -32,8 +32,8 @@
     "admin_bind": "localhost:2019",
     "order": "respond before handle",
     "auto_https": "disable_redirects",
-    "_doc_wg_bind_ip": "Caddy's wg0 IP on gcp-proxy (10.0.0.1) — every public *.diegonmarcos.com site block dual-binds to (0.0.0.0, wg_bind_ip). Caddy lives on gcp-proxy (the public-facing VM); reverse-proxy upstreams to internal services traverse the wg0 mesh (10.0.0.x). Engine resolveVmIpForCaddy() still prefers wg-public IPs (10.1.0.x) when both endpoints are peers — gcp-proxy is a wg-public peer (10.1.0.2) so mail-side upstreams keep using wg-public transit.",
-    "wg_bind_ip": "10.0.0.1",
+    "_doc_wg_bind_ip": "Caddy's wg0 IP on its host: oci-apps (10.0.0.6) since #2124 (2026-12-15), gcp-proxy (10.0.0.1) before it was lost with its suspended GCP project. Every public *.diegonmarcos.com site block dual-binds to (0.0.0.0, wg_bind_ip). Public clients reach this Caddy through the front edge caddy-public on oci-analytics (raw-TLS passthrough with PROXY v2 over wg-public to this host's wg-public address, trusted via front_edge); mesh clients dial it directly (hickory answers the Caddy host for every mesh name). Reverse-proxy upstreams traverse the meshes; resolveVmIpForCaddy() still prefers wg-public IPs (10.1.0.x) when both endpoints are wg-public peers (oci-apps is 10.1.0.4).",
+    "wg_bind_ip": "10.0.0.6",
     "_doc_wg_cidrs": "Source CIDRs that count as \"on the mesh\" for every wg_only / bearer gate caddyfile.nix emits (@wg, @not_wg). Mirrors config.json wireguard.subnet + wireguard.subnet_v6. The wg0 mesh went dual-stack on 2026-07-26 but this gate stayed IPv4-only, so any client resolving the AAAA record (fd0c:1d00::1 — Hickory serves both, and clients prefer IPv6) arrived from fd0c:1d00::/64, missed the matcher and got 403. Keep both families listed or mesh-only routes break for IPv6-capable peers. Space-separated: Caddy remote_ip takes a CIDR list.",
     "wg_cidrs": "10.0.0.0/24 fd0c:1d00::/64",
     "_doc_front_edge": "#1897: the public front edge (caddy-public on oci-analytics) as the hub sees it over wg-public: config.json wireguard_public peer oci-analytics wg_ip/32 + wg_ipv6/128, nothing wider. Only this source may (a) prefix a PROXY v2 header on the hub's :443 layer4 (the front edge's raw-TLS passthrough tier carries the real client address that way) and (b) set X-Forwarded-For (trusted_proxies, for the hops the front edge terminates and re-proxies: c3-pvt, auth, WKD). Every other peer, mesh peers included, is keyed on its own connection address; a PROXY header or X-Forwarded-For from anyone else is ignored. remote_ip gates never read it (client_ip only feeds rate-limit keys and the access log).",
@@ -539,7 +539,7 @@
     },
     {
       "domain": "vpn.diegonmarcos.com",
-      "upstream": "10.0.0.1:8080",
+      "upstream": "10.0.0.4:8080",
       "auth": "none",
       "comment": "WireGuard-over-TCP/443 fallback for hostile networks (airport / hotel / corporate guest Wi-Fi blocking UDP). Sibling to bb-net_wireguard-mesh (the panel) — this folder owns the wstunnel-server that terminates WSS on gcp-proxy and forwards UDP to the kernel WG listener at 127.0.0.1:51820. UDP/51820 remains the primary transport; this kicks in only when clients can't reach UDP."
     },
@@ -559,7 +559,7 @@
     },
     {
       "domain": "auth.diegonmarcos.com",
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "bypass_paths": [
         "/.well-known/openid-configuration",
         "/api/oidc/token",
@@ -910,7 +910,7 @@
     },
     {
       "domain": "c3-authelia.diegonmarcos.com",
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "auth": "none",
       "wg_only": true,
       "container": "authelia",
@@ -1977,7 +1977,7 @@
       "/jwks.json"
     ],
     "wg_only": false,
-    "upstream": "https://10.1.0.2:443"
+    "upstream": "https://10.1.0.4:443"
   },
   "special": {
     "ntfy": {
@@ -2217,12 +2217,12 @@
     },
     {
       "service": "authelia.mesh.diegonmarcos.com",
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "private_name": "cloud.authelia.mesh.diegonmarcos.com"
     },
     {
       "service": "caddy.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:443",
+      "upstream": "10.0.0.6:443",
       "private_name": "cloud.caddy.mesh.diegonmarcos.com"
     },
     {
@@ -2659,13 +2659,13 @@
     },
     {
       "service": "cloud.authelia.mesh.diegonmarcos.com",
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "alias_of": "authelia.mesh.diegonmarcos.com",
       "source": "internal_routes"
     },
     {
       "service": "cloud.caddy.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:443",
+      "upstream": "10.0.0.6:443",
       "alias_of": "caddy.mesh.diegonmarcos.com",
       "source": "internal_routes"
     },
@@ -3103,7 +3103,7 @@
     },
     {
       "service": "c3-authelia.mesh.diegonmarcos.com",
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "scheme": "c3",
       "source": "url_scheme"
     },
@@ -4064,8 +4064,8 @@
     }
   ],
   "auth_upstreams": {
-    "authelia": "172.18.0.3:9091",
-    "introspect_proxy": "10.0.0.1:4182"
+    "authelia": "172.16.101.3:9091",
+    "introspect_proxy": "10.0.0.6:4192"
   },
   "all_app_urls": [
     {
@@ -4663,7 +4663,7 @@
       "container": "authelia",
       "container_key": "app",
       "svc": "authelia",
-      "vm": "gcp-E2-f_0"
+      "vm": "oci-A1-f_0"
     },
     {
       "kind": "canonical",
@@ -4671,10 +4671,10 @@
       "container": "authelia",
       "container_key": "app",
       "svc": "authelia",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-A1-f_0",
       "port": 9091,
       "protocol": "http",
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "source": "containers.app.port"
     },
     {
@@ -4684,7 +4684,7 @@
       "container": "caddy",
       "container_key": "app",
       "svc": "caddy",
-      "vm": "gcp-E2-f_0"
+      "vm": "oci-A1-f_0"
     },
     {
       "kind": "canonical",
@@ -4692,10 +4692,10 @@
       "container": "caddy",
       "container_key": "app",
       "svc": "caddy",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-A1-f_0",
       "port": 443,
       "protocol": "https",
-      "upstream": "10.0.0.1:443",
+      "upstream": "10.0.0.6:443",
       "source": "containers.app.port"
     },
     {
@@ -5493,7 +5493,7 @@
       "container": "authelia",
       "container_key": "app",
       "svc": "authelia",
-      "vm": "gcp-E2-f_0",
+      "vm": "oci-A1-f_0",
       "engine": "sqlite",
       "port": null,
       "path": "/data/db.sqlite3"
@@ -5866,7 +5866,7 @@
     {
       "host": "vpn.diegonmarcos.com",
       "path": null,
-      "upstream": "10.0.0.1:8080",
+      "upstream": "10.0.0.4:8080",
       "kind": "reverse_proxy",
       "tls": "public",
       "zone": "com",
@@ -5896,7 +5896,7 @@
     {
       "host": "auth.diegonmarcos.com",
       "path": null,
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "kind": "reverse_proxy",
       "tls": "public",
       "zone": "com",
@@ -6336,7 +6336,7 @@
     {
       "host": "c3-authelia.diegonmarcos.com",
       "path": null,
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "kind": "reverse_proxy",
       "tls": "public",
       "zone": "com",
@@ -7468,7 +7468,7 @@
     {
       "host": "authelia.mesh.diegonmarcos.com",
       "path": null,
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "kind": "reverse_proxy",
       "tls": "internal",
       "zone": "com",
@@ -7478,7 +7478,7 @@
     {
       "host": "caddy.mesh.diegonmarcos.com",
       "path": null,
-      "upstream": "10.0.0.1:443",
+      "upstream": "10.0.0.6:443",
       "kind": "reverse_proxy",
       "tls": "internal",
       "zone": "com",
@@ -8150,7 +8150,7 @@
     {
       "host": "authelia-http-9091.mesh.diegonmarcos.com",
       "path": null,
-      "upstream": "172.18.0.3:9091",
+      "upstream": "172.16.101.3:9091",
       "kind": "reverse_proxy",
       "tls": "on_demand",
       "zone": "com",
@@ -8160,7 +8160,7 @@
     {
       "host": "caddy-https-443.mesh.diegonmarcos.com",
       "path": null,
-      "upstream": "10.0.0.1:443",
+      "upstream": "10.0.0.6:443",
       "kind": "reverse_proxy",
       "tls": "on_demand",
       "zone": "com",
@@ -8609,7 +8609,7 @@
       "tls": "on_demand",
       "zone": "db",
       "service": "authelia",
-      "notes": "engine=sqlite vm=gcp-E2-f_0"
+      "notes": "engine=sqlite vm=oci-A1-f_0"
     },
     {
       "host": "cloud-me-cgc-pvt-graph-api-surrealdb-8001.db",

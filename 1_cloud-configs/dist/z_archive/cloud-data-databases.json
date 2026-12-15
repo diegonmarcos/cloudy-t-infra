@@ -187,9 +187,9 @@
       "container_key": "app",
       "type": "sqlite",
       "enabled": true,
-      "vm": "gcp-E2-f_0",
-      "vm_alias": "gcp-proxy",
-      "wg_ip": "10.0.0.1",
+      "vm": "oci-A1-f_0",
+      "vm_alias": "oci-apps",
+      "wg_ip": "10.0.0.6",
       "image": "authelia/authelia:4.39.15",
       "port": 9091,
       "dns": "authelia.mesh.diegonmarcos.com",
@@ -208,9 +208,9 @@
       "container_key": "redis",
       "type": "redis",
       "enabled": true,
-      "vm": "gcp-E2-f_0",
-      "vm_alias": "gcp-proxy",
-      "wg_ip": "10.0.0.1",
+      "vm": "oci-A1-f_0",
+      "vm_alias": "oci-apps",
+      "wg_ip": "10.0.0.6",
       "image": "redis:7-bookworm",
       "port": 6380,
       "dns": "authelia-redis.mesh.diegonmarcos.com",
@@ -219,7 +219,7 @@
       ],
       "resources": null,
       "backup": true,
-      "connection": "redis://10.0.0.1:6380"
+      "connection": "redis://10.0.0.6:6380"
     },
     {
       "service": "cloud-me-cgc-pvt-graph-api",
@@ -634,9 +634,9 @@
         "container_key": "app",
         "type": "sqlite",
         "enabled": true,
-        "vm": "gcp-E2-f_0",
-        "vm_alias": "gcp-proxy",
-        "wg_ip": "10.0.0.1",
+        "vm": "oci-A1-f_0",
+        "vm_alias": "oci-apps",
+        "wg_ip": "10.0.0.6",
         "image": "authelia/authelia:4.39.15",
         "port": 9091,
         "dns": "authelia.mesh.diegonmarcos.com",
@@ -807,9 +807,9 @@
         "container_key": "redis",
         "type": "redis",
         "enabled": true,
-        "vm": "gcp-E2-f_0",
-        "vm_alias": "gcp-proxy",
-        "wg_ip": "10.0.0.1",
+        "vm": "oci-A1-f_0",
+        "vm_alias": "oci-apps",
+        "wg_ip": "10.0.0.6",
         "image": "redis:7-bookworm",
         "port": 6380,
         "dns": "authelia-redis.mesh.diegonmarcos.com",
@@ -818,7 +818,7 @@
         ],
         "resources": null,
         "backup": true,
-        "connection": "redis://10.0.0.1:6380"
+        "connection": "redis://10.0.0.6:6380"
       }
     ],
     "mariadb": [
@@ -1274,6 +1274,46 @@
           "connection": "postgresql://umami@10.0.0.6:5442/umami"
         },
         {
+          "service": "authelia",
+          "container": "authelia",
+          "container_key": "app",
+          "type": "sqlite",
+          "enabled": true,
+          "vm": "oci-A1-f_0",
+          "vm_alias": "oci-apps",
+          "wg_ip": "10.0.0.6",
+          "image": "authelia/authelia:4.39.15",
+          "port": 9091,
+          "dns": "authelia.mesh.diegonmarcos.com",
+          "path": "/data/db.sqlite3",
+          "healthcheck": "/api/health",
+          "volumes": [
+            "authelia_data:/data",
+            "./configs:/config:ro"
+          ],
+          "resources": null,
+          "backup": true
+        },
+        {
+          "service": "authelia",
+          "container": "authelia-redis",
+          "container_key": "redis",
+          "type": "redis",
+          "enabled": true,
+          "vm": "oci-A1-f_0",
+          "vm_alias": "oci-apps",
+          "wg_ip": "10.0.0.6",
+          "image": "redis:7-bookworm",
+          "port": 6380,
+          "dns": "authelia-redis.mesh.diegonmarcos.com",
+          "volumes": [
+            "authelia_redis_data:/data"
+          ],
+          "resources": null,
+          "backup": true,
+          "connection": "redis://10.0.0.6:6380"
+        },
+        {
           "service": "cloud-me-cgc-pvt-graph-api",
           "container": "cloud-me-cgc-pvt-graph-api",
           "container_key": "app",
@@ -1556,52 +1596,6 @@
           ],
           "resources": null,
           "backup": true
-        }
-      ]
-    },
-    "gcp-proxy": {
-      "wg_ip": "10.0.0.1",
-      "user": "diego",
-      "databases": [
-        {
-          "service": "authelia",
-          "container": "authelia",
-          "container_key": "app",
-          "type": "sqlite",
-          "enabled": true,
-          "vm": "gcp-E2-f_0",
-          "vm_alias": "gcp-proxy",
-          "wg_ip": "10.0.0.1",
-          "image": "authelia/authelia:4.39.15",
-          "port": 9091,
-          "dns": "authelia.mesh.diegonmarcos.com",
-          "path": "/data/db.sqlite3",
-          "healthcheck": "/api/health",
-          "volumes": [
-            "authelia_data:/data",
-            "./configs:/config:ro"
-          ],
-          "resources": null,
-          "backup": true
-        },
-        {
-          "service": "authelia",
-          "container": "authelia-redis",
-          "container_key": "redis",
-          "type": "redis",
-          "enabled": true,
-          "vm": "gcp-E2-f_0",
-          "vm_alias": "gcp-proxy",
-          "wg_ip": "10.0.0.1",
-          "image": "redis:7-bookworm",
-          "port": 6380,
-          "dns": "authelia-redis.mesh.diegonmarcos.com",
-          "volumes": [
-            "authelia_redis_data:/data"
-          ],
-          "resources": null,
-          "backup": true,
-          "connection": "redis://10.0.0.1:6380"
         }
       ]
     },
