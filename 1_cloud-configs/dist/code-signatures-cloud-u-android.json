@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26040,
+    "files": 26051,
     "by_lang": {
       "js": 604,
-      "sh": 994,
+      "sh": 995,
       "py": 320,
-      "kotlin": 14854,
+      "kotlin": 14864,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2281,
-      "shell": 805,
+      "shell": 806,
       "hook": 172,
       "script": 394,
       "python": 124,
       "module": 6488,
       "java": 662,
-      "kotlin": 14851,
+      "kotlin": 14861,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -2709,6 +2709,7 @@
       "exports": [
         "_verify_source()",
         "log()",
+        "compile_seconds()",
         "out()",
         "_asset()",
         "_asset_resolved()",
@@ -2720,6 +2721,7 @@
       "symbols": [
         "_verify_source()",
         "log()",
+        "compile_seconds()",
         "out()",
         "_asset()",
         "_asset_resolved()",
@@ -6487,6 +6489,7 @@
       "exports": [
         "_verify_source()",
         "log()",
+        "compile_seconds()",
         "out()",
         "_asset()",
         "_asset_resolved()",
@@ -6498,6 +6501,7 @@
       "symbols": [
         "_verify_source()",
         "log()",
+        "compile_seconds()",
         "out()",
         "_asset()",
         "_asset_resolved()",
@@ -9495,9 +9499,14 @@
         "_code()",
         "s_stamp()",
         "s_check()",
+        "s_compile()",
+        "_cs()",
+        "mut_c()",
         "mut()"
       ],
-      "imports": [],
+      "imports": [
+        "$TMP/cs.sh"
+      ],
       "symbols": [
         "ok()",
         "bad()",
@@ -9507,6 +9516,9 @@
         "_code()",
         "s_stamp()",
         "s_check()",
+        "s_compile()",
+        "_cs()",
+        "mut_c()",
         "mut()"
       ]
     },
@@ -29967,6 +29979,7 @@
         "resetRoom()",
         "cached(name: String, pkg: String, code: Long, bytes: Int, age: Long)",
         "oneApp()",
+        "manyApps(n: Int)",
         "aborted(pkg: String, message: String, session: Int)",
         "class StoreAutoTest",
         "class Killed"
@@ -29997,6 +30010,9 @@
         "versionNameShaIsRead()",
         "sameComparesByPrefixAndNeverOnUnknown()",
         "commitUrlUsesTheReleaseRepo()",
+        "compileSecondsIsReadFromLine3()",
+        "oldSidecarsHaveNoCompileTime()",
+        "compileTimeReadsInWords()",
         "class StoreBuiltFromTest"
       ]
     },
@@ -34742,6 +34758,31 @@
         "parity(s: BackgroundStatus.Card, d: NotifyBackground.Decl)",
         "inAppWithShade(d: NotifyBackground.Decl, shade: BackgroundStatus.Card, st: BackgroundStatus.Card?)",
         "class NotifyBackground2101Test"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/launcher/NotifyBackground2125Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NotifyBackground2125Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.core.BackgroundApps",
+        "com.diegonmarcos.superapp.core.BackgroundCards",
+        "com.diegonmarcos.superapp.devtools.BackgroundStatus",
+        "com.diegonmarcos.superapp.notificationcenter.NotifyBackground",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "ids(json: String, key: String?)",
+        "read(vararg candidates: String)",
+        "class NotifyBackground2125Test"
       ]
     },
     {
@@ -54287,6 +54328,7 @@
         "reap(ctx: Context, s: State, byId: Map<String, Fleet.App>)",
         "clear(ctx: Context, s: State, byId: Map<String, Fleet.App>, selfAfter: Boolean)",
         "stop(ctx: Context, s: State, why: String)",
+        "dnsDown(message: String?)",
         "fail(i: Item, at: String, why: String)",
         "landed(i: Item)",
         "stopWhy(rest: String)",
@@ -54313,8 +54355,7 @@
         "wifiEdge(was: Boolean?, now: Boolean)",
         "attach(ctx: Context, kick: (Context, String)",
         "onCapabilitiesChanged(network: Network, caps: NetworkCapabilities)",
-        "onLost(network: Network)",
-        "class StoreAuto"
+        "onLost(network: Network)"
       ]
     },
     {
@@ -72674,6 +72715,28 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/core/src/main/java/com/diegonmarcos/superapp/core/StoreAlertCard.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoreAlertCard"
+      ],
+      "imports": [
+        "android.app.NotificationManager",
+        "android.content.Context",
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "put(ctx: Context, key: String, title: String, text: String)",
+        "remove(ctx: Context, key: String)",
+        "lines(ctx: Context)",
+        "load(ctx: Context)",
+        "save(ctx: Context, all: List<Pair<String, String>>)",
+        "class StoreAlertCard"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/core/src/main/java/com/diegonmarcos/superapp/core/StoreNotifyGate.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -80466,7 +80529,7 @@
         "missingFields(card: BackgroundApps.Card)",
         "missingButtons(card: BackgroundApps.Card)",
         "uptime(ms: Long)",
-        "webserverFields(up: Boolean?, url: String, ports: String, mesh: String, clients: Int?, uptimeMs: Long, since: String = \"\")",
+        "webserverFields(up: Boolean?, url: String, ports: String, mesh: String, clients: Int?, uptimeMs: Long, since: String = \"\", services: Map<String, String> = emptyMap()",
         "clientsOn(port: Int, tables: List<String?>)",
         "class BackgroundCards",
         "class Spec",
@@ -81194,12 +81257,16 @@
       "imports": [],
       "symbols": [
         "commitFromSidecar(text: String?)",
+        "compileSecondsFromSidecar(text: String?)",
+        "compileTime(seconds: Long?)",
         "shaFromVersionName(versionName: String?)",
         "short(sha: String?)",
         "same(a: String?, b: String?)",
         "commitUrl(releaseUrl: String, sha: String?)",
+        "fetchReleaseSidecar(assetUrl: String)",
         "fetchReleaseCommit(assetUrl: String)",
-        "class BuiltFrom"
+        "class BuiltFrom",
+        "class Sidecar"
       ]
     },
     {
@@ -147262,7 +147329,7 @@
         "install()",
         "onHosted(ctx: Context, key: String)",
         "onReleased(ctx: Context, key: String)",
-        "card(pkg: String, now: Long, hosted: Boolean, serverOn: Boolean, up: Boolean, ports: String, mesh: String, clients: Int?, startedAt: Long)",
+        "card(pkg: String, now: Long, hosted: Boolean, serverOn: Boolean, up: Boolean, ports: String, mesh: String, clients: Int?, startedAt: Long, services: Map<String, String> = emptyMap()",
         "statusCard(ctx: Context, now: Long)",
         "class HostedServer",
         "class Engine"
@@ -147364,7 +147431,7 @@
         "onCreate()",
         "enterForeground(lines: List<String>)",
         "plainNotification()",
-        "notification(lines: List<String>, up: Boolean? = null, ports: String = \"\", mesh: String = \"\")",
+        "notification(lines: List<String>, up: Boolean? = null, ports: String = \"\", mesh: String = \"\", services: Map<String, String> = emptyMap()",
         "refreshStatus()",
         "onDestroy()",
         "onStartCommand(intent: Intent?, flags: Int, startId: Int)",
@@ -147374,6 +147441,7 @@
         "stopSelfNow()",
         "startServers()",
         "onBind(intent: Intent?)",
+        "refresh(fresh: Map<String, String>)",
         "statusCard(pkg: String, now: Long)",
         "class KeepAliveService",
         "class exists"
@@ -147451,6 +147519,30 @@
         "keepAliveOn(ctx: Context)",
         "serviceAllowed(ctx: Context)",
         "class PowerState"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/ServiceStatus.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ServiceStatus"
+      ],
+      "imports": [
+        "android.content.Context",
+        "com.diegonmarcos.cloudwebserver.ui.AdbLive",
+        "com.diegonmarcos.cloudwebserver.ui.HomeModel",
+        "com.diegonmarcos.cloudwebserver.ui.Lights",
+        "com.diegonmarcos.superapp.core.BackgroundCards",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "word(l: Lights)",
+        "fields(rows: List<HomeModel.SumRow>)",
+        "read(ctx: Context)",
+        "obj(path: String)",
+        "merge(fields: List<Pair<String, String>>, services: Map<String, String>)",
+        "class ServiceStatus"
       ]
     },
     {
@@ -148741,7 +148833,7 @@
         "start(ctx: Context)",
         "setUp()",
         "tearDown()",
-        "power(server: Boolean?, keepAlive: Boolean = false)",
+        "power(server: Boolean?, keepAlive: Boolean = true)",
         "service()",
         "bindIntent()",
         "class HostedServerTest",
@@ -148799,6 +148891,29 @@
         "row(p: Probe, id: String)",
         "class KeepAliveHealthTest",
         "class P"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/test/java/com/diegonmarcos/cloudwebserver/ServiceStatusTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ServiceStatusTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudwebserver.ui.AdbLive",
+        "com.diegonmarcos.cloudwebserver.ui.HomeModel",
+        "com.diegonmarcos.cloudwebserver.ui.Lights",
+        "com.diegonmarcos.superapp.core.BackgroundCards",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "pw(ports: List<String>)",
+        "class ServiceStatusTest"
       ]
     },
     {
@@ -150382,6 +150497,7 @@
       ],
       "symbols": [
         "get(path: String, bearer: String, what: String)",
+        "runProbe(json: String, bearer: String)",
         "container(vm: String, name: String, action: String, bearer: String)",
         "service(vm: String, service: String, action: String, bearer: String)",
         "runReport(kind: String, subject: String, bearer: String)",
@@ -153171,6 +153287,131 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/Probes.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Probes",
+        "Checks"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonElement",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.booleanOrNull",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.longOrNull"
+      ],
+      "symbols": [
+        "s(k: String)",
+        "sn(k: String)",
+        "l(k: String)",
+        "a(k: String)",
+        "modeOf(declared: String?)",
+        "esc(v: String)",
+        "requestJson(mode: String, target: String, port: String = \"\", method: String = \"GET\", expectStatus: String = \"\", jsonPath: String = \"\", jsonEquals: String = \"\")",
+        "parseResult(body: String)",
+        "parseTargets(body: String)",
+        "suggestions(mode: String, t: Targets)",
+        "statusCode(state: String)",
+        "path(suite: String?)",
+        "parse(body: String)",
+        "strs(k: String)",
+        "order(rows: List<Row>)",
+        "bySuite(rows: List<Row>)",
+        "class Probes",
+        "class Check",
+        "class Result",
+        "class UrlTarget",
+        "class IpTarget",
+        "class ServiceTarget",
+        "class Targets",
+        "class Checks",
+        "class Row",
+        "class Snapshot"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/ProbesScreens.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ProbesTags",
+        "ProbesFragment",
+        "ChecksFragment",
+        "CheckDetail"
+      ],
+      "imports": [
+        "android.os.Bundle",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Button",
+        "androidx.compose.material3.OutlinedTextField",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateListOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cloudc3.R",
+        "com.diegonmarcos.cloudc3.cloud.OpsClient",
+        "com.diegonmarcos.superapp.ops.charts.OpsBar",
+        "com.diegonmarcos.superapp.ops.charts.OpsBarList",
+        "com.diegonmarcos.superapp.ops.charts.OpsColumn",
+        "com.diegonmarcos.superapp.ops.charts.OpsDataTable",
+        "com.diegonmarcos.superapp.ops.charts.OpsDonut",
+        "com.diegonmarcos.superapp.ops.charts.OpsKpiCard",
+        "com.diegonmarcos.superapp.ops.charts.OpsPanel",
+        "com.diegonmarcos.superapp.ops.charts.OpsRow",
+        "com.diegonmarcos.superapp.ops.charts.OpsSlice"
+      ],
+      "symbols": [
+        "field(f: String)",
+        "checkField(f: String)",
+        "bearer(ctx: android.content.Context)",
+        "palette()",
+        "Content()",
+        "modeTitle(m: String)",
+        "modeHint(m: String)",
+        "modeTarget(m: String)",
+        "newInstance(mode: String)",
+        "ResultFields(r: Probes.Result)",
+        "field(f: String, label: Int, value: String?, color: androidx.compose.ui.graphics.Color = p.textPrimary)",
+        "newInstance()",
+        "CheckDetail(c: Checks.Row)",
+        "field(f: String, label: Int, value: String?)",
+        "class ProbesTags",
+        "class ProbeRun",
+        "class Idle",
+        "class Running",
+        "class Done",
+        "class Failed",
+        "class ProbesFragment",
+        "class ChecksFragment"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/ProjectsPages.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -154275,6 +154516,7 @@
         "theBakedCatalogueDrawsEveryChannelWithItsReason()",
         "obsvParityNoPageOfTheBaselineIsLost()",
         "walk(ps: JsonArray?, out: MutableMap<String, String>)",
+        "parentOf(id: String)",
         "class AlertsRenderTest"
       ]
     },
@@ -155916,6 +156158,40 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/ProbesModelTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ProbesModelTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.Checks",
+        "com.diegonmarcos.cloudc3.pages.Probes",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "s(o: JsonObject, k: String)",
+        "healthDeclaresProbesTheFourModesChecksAndMetrics()",
+        "urlAndServiceRequests()",
+        "ipRequestCarriesAPortAndRefusesABadOne()",
+        "apiRequestCarriesMethodStatusAndTheJsonCheck()",
+        "theAnswerIsParsedWithEveryField()",
+        "targetsFeedTheSuggestionsOfEachMode()",
+        "checksAreParsedAndOrderedFailedFirst()",
+        "class ProbesModelTest"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/ProjectsNavTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -157188,6 +157464,22 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/test/test-c3-probes.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "stage()",
+        "mutate()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "stage()",
+        "mutate()"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/test/test-c3-projects-2047.sh",
       "lang": "sh",
       "role": "shell",
@@ -158387,6 +158679,33 @@
         "pickList(api: CalcApi, base: String, picked: List<String>)",
         "currencies(api: CalcApi, base: String, fallback: List<String>)",
         "class Exchange"
+      ]
+    },
+    {
+      "path": "ac_cloud-calc/app/src/main/java/com/diegonmarcos/cloudcalc/ExchangeGeo.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ExchangeGeo"
+      ],
+      "imports": [
+        "android.Manifest",
+        "android.content.Context",
+        "android.content.pm.PackageManager",
+        "android.location.Geocoder",
+        "android.location.Location",
+        "android.location.LocationManager",
+        "android.telephony.TelephonyManager",
+        "androidx.core.content.ContextCompat",
+        "java.util.Currency",
+        "java.util.Locale"
+      ],
+      "symbols": [
+        "granted(ctx: Context)",
+        "currencyForCountry(country: String?)",
+        "country(ctx: Context)",
+        "currency(ctx: Context)",
+        "class ExchangeGeo"
       ]
     },
     {
@@ -159622,10 +159941,9 @@
         "targetAmount(code: String)",
         "targetRate(code: String)",
         "remove(code: String)",
-        "clear(code: String)",
         "pickerItem(code: String)",
         "pickerNoRate(code: String)",
-        "ExchangeMode(mode: Declarations.Mode)",
+        "ExchangeMode(mode: Declarations.Mode, geoCurrency: (Context)",
         "edit(next: Exchange.State)",
         "activate(i: Int)",
         "type(i: Int, v: String)",
@@ -161258,6 +161576,7 @@
         "androidx.compose.ui.test.longClick",
         "androidx.compose.ui.test.onAllNodesWithTag",
         "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onAllNodesWithText",
         "androidx.compose.ui.test.onNodeWithText",
         "androidx.compose.ui.test.performClick",
         "androidx.compose.ui.test.performTextReplacement",
@@ -161299,6 +161618,7 @@
         "fresh()",
         "launch()",
         "waitText(tag: String, text: String)",
+        "launchGeo(country: String?)",
         "class ExchangeScreen2079Test",
         "class SlowEngine"
       ]
@@ -593499,6 +593819,31 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/TopicsNotifyActions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsNotifyActions"
+      ],
+      "imports": [
+        "android.app.NotificationManager",
+        "android.app.PendingIntent",
+        "android.content.BroadcastReceiver",
+        "android.content.Context",
+        "android.content.Intent",
+        "androidx.core.app.NotificationCompat",
+        "androidx.core.app.RemoteInput"
+      ],
+      "symbols": [
+        "onReceive(context: Context, intent: Intent)",
+        "perform(backend: ChatBackend, action: String, channelId: String, text: String, replyTo: String)",
+        "intent(ctx: Context, action: String, channelId: String, postId: String)",
+        "replyAction(ctx: Context, channelId: String, postId: String)",
+        "markReadAction(ctx: Context, channelId: String)",
+        "class TopicsNotifyActions"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/TopicsOutbox.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -593545,7 +593890,7 @@
       "symbols": [
         "read()",
         "write(json: String)",
-        "post(title: String, sender: String, text: String, channelId: String)",
+        "post(title: String, sender: String, text: String, channelId: String, postId: String = \"\")",
         "of(channelId: String, feedDmId: String, feedTopicKey: (String)",
         "maxFor(channelId: String, decl: TopicsDecl)",
         "pick(ctx: Context, uri: Uri, max: Int)",
@@ -593614,6 +593959,7 @@
       "symbols": [
         "doWork()",
         "receive(feed: FeedBackend, notify: (title: String, sender: String, text: String, channelId: String)",
+        "receiveWith(feed: FeedBackend, notify: (title: String, sender: String, text: String, channelId: String, postId: String)",
         "receive(feed: FeedBackend, notifier: TopicsNotifier, waitS: Int)",
         "linkOf(feed: FeedBackend)",
         "retryOrStop(ok: Boolean, attempt: Int, max: Int)",
@@ -593680,6 +594026,9 @@
         "rowKeyOf(d: TopicsData, channelId: String)",
         "searchMessages(d: TopicsData, query: String, limit: Int = 50)",
         "repliedTo(d: TopicsData, m: TopicMessage)",
+        "threadRoot(d: TopicsData, m: TopicMessage)",
+        "replyThread(d: TopicsData, m: TopicMessage)",
+        "replyCount(d: TopicsData, m: TopicMessage)",
         "emojiChar(name: String)",
         "inFolder(rows: List<ChatRow>, folder: String)",
         "tabBadge(rows: List<ChatRow>, folder: String)",
@@ -594302,6 +594651,8 @@
         "menuDelete(id: String)",
         "menuForward(id: String)",
         "forwardTo(channelId: String)",
+        "threadChip(id: String)",
+        "menuThread(id: String)",
         "sourceNote(source: String)",
         "hit(id: String)",
         "quote(id: String)",
@@ -594329,9 +594680,7 @@
         "Avatar(text: String, name: String, size: androidx.compose.ui.unit.Dp)",
         "GroupScreen(d: TopicsData, g: ChatGroup, onSend: (String, String)",
         "HeaderPill(title: String, count: String, onBack: ()",
-        "TopicRail(g: ChatGroup, selected: String?, compact: Boolean, onToggle: ()",
-        "RailTopic(gt: GroupTopic, on: Boolean, compact: Boolean, onClick: ()",
-        "RailItem( on: Boolean, tag: String, pinTag: String?, accentTag: String, compact: Boolean, label: String, icon: @Composable ()"
+        "TopicRail(g: ChatGroup, selected: String?, compact: Boolean, onToggle: ()"
       ]
     },
     {
@@ -595828,6 +596177,34 @@
         "afterStopNothingRetries()",
         "class TopicsSourcesTest",
         "class Chat"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/TopicsThreadNotifyActionsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopicsThreadNotifyActionsTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "msg(id: String, replyTo: String = \"\", at: Long = 0, c: String = \"c\")",
+        "data(vararg ms: TopicMessage)",
+        "theThreadOfAnyMessageStartsAtItsRootAndHoldsEveryAnswerOldestFirst()",
+        "theReplyChipCountsDirectAndNestedAnswersAndIsZeroForALeaf()",
+        "n(id: String)",
+        "aReplyToAnUnloadedMessageIsItsOwnRootAndALoopDoesNotHang()",
+        "feed()",
+        "theReplyActionSendsTheTextToThatChatAsAnAnswerToTheNotifiedPost()",
+        "anEmptyReplyAnUnknownActionOrNoChatDoesNothing()",
+        "aRefusedReplyReportsFailureSoTheNotificationStays()",
+        "markAsReadMovesTheLocalAndTheServerMark()",
+        "class TopicsThreadNotifyActionsTest"
       ]
     },
     {
