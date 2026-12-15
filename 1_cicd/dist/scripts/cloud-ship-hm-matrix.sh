@@ -50,7 +50,17 @@ OPTIN="${HM_OPTIN_SCRIPT:-$HERE/cloud-ship-hm-vm-optin.sh}"
 
 PATHS="$(cat)"
 out=""
+# #2124: a VM declared standby (config.json vms.<id>.wg_role == "standby", b_infra build.json the same) is out
+# of path: unreachable, nothing to deploy. It stays in HM_FLEET (declared) but gets no job, even on dispatch.
+CONFIG_JSON="${HM_CONFIG_JSON:-$HERE/../../../config.json}"
+standby=""
+if [ -f "$CONFIG_JSON" ] && command -v jq >/dev/null 2>&1; then
+  standby=$(jq -r '.vms[] | select(.wg_role == "standby") | .ssh_alias // empty' "$CONFIG_JSON" 2>/dev/null | tr '\n' ' ')
+fi
 for vm in $FLEET; do
+  case " $standby " in
+    *" $vm "*) echo "::notice::hm-matrix: $vm left out — declared standby (config.json wg_role, #2124)" >&2; continue ;;
+  esac
   if [ -n "$DISPATCH_VM" ] && [ "$DISPATCH_VM" != "$vm" ]; then
     echo "::notice::hm-matrix: $vm left out — dispatch targets $DISPATCH_VM" >&2
     continue

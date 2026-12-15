@@ -35,8 +35,10 @@ CONS="1_cloud-configs/dist/_cloud-data-consolidated.json"
 
 run() { # event dispatch_vm include paths...
   local ev="$1" dv="$2" inc="$3"; shift 3
+  # HM_CONFIG_JSON: the opt-in cases run with no standby declaration (hermetic); the #2124 standby
+  # cases below pass a fixture config.
   printf '%s\n' "$@" | HM_FLEET="$FLEET" HM_OPT_IN_VMS="${OPTIN_VMS-oci-mail}" HM_RELEVANCE_ROOT="$ROOT" \
-    bash "$M" "$ev" "$dv" "$inc" 2>/dev/null
+    HM_CONFIG_JSON="${HM_CONFIG_JSON_CASE:-/nonexistent}" bash "$M" "$ev" "$dv" "$inc" 2>/dev/null
 }
 expect() { [ "$3" = "$2" ] && ok "$1 → $3" || bad "$1: want $2, got '$3'"; }
 
@@ -54,6 +56,12 @@ expect "dispatch of an unknown VM"        '[]' "$(run workflow_dispatch nosuch-v
 OPTIN_VMS="" expect "empty HM_OPT_IN_VMS = old behaviour" "$ALL" "$(OPTIN_VMS="" run workflow_run "" "" "$CONS")"
 # helper error (unknown event) → every VM kept, so the in-job gate fails loud
 expect "opt-in helper error keeps the VM" "$ALL" "$(run schedule "" "" "")"
+# #2124: a VM declared standby (config.json vms.<id>.wg_role == "standby") gets no job, even on dispatch
+SB_CFG="$(mktemp)"; printf '%s' '{"vms":{"gcp-E2-f_0":{"ssh_alias":"gcp-proxy","wg_role":"standby"},"oci-E2-f_1":{"ssh_alias":"oci-analytics","wg_role":"hub"}}}' > "$SB_CFG"
+expect "standby VM left out (dispatch all)" '["oci-analytics","oci-mail","oci-apps"]' "$(HM_CONFIG_JSON_CASE="$SB_CFG" run workflow_dispatch "" true "")"
+expect "standby VM left out even when dispatched by name" '[]' "$(HM_CONFIG_JSON_CASE="$SB_CFG" run workflow_dispatch gcp-proxy true "")"
+expect "the real config.json declares gcp-proxy standby" '["oci-analytics","oci-mail","oci-apps"]' "$(HM_CONFIG_JSON_CASE="$ROOT/config.json" run workflow_dispatch "" true "")"
+rm -f "$SB_CFG"
 # missing helper → loud failure, never an empty (silently green) matrix
 if printf '' | HM_FLEET="$FLEET" HM_OPTIN_SCRIPT=/nonexistent bash "$M" push "" "" >/dev/null 2>&1; then
   bad "missing opt-in helper exited 0"; else ok "missing opt-in helper fails loud"; fi

@@ -791,10 +791,24 @@ retired_host_ssh_opts() {
     printf '\n'
 }
 
+# #2124: a host declared standby (cloud-infra config.json vms.<id>.wg_role == "standby", e.g. gcp-proxy
+# after its GCP project was suspended) is out of path and unreachable by declaration: retiring an old copy
+# there is skipped (logged), never attempted. Attempting it would fail every deploy of a service that lists
+# it in deploy.retired_hosts, and its old wg_ip may now belong to another VM (10.0.0.1 moved to the hub).
+host_is_standby() {
+    _his_cfg="${RETIRE_CONFIG_JSON:-${SERVICE_DIR:-.}/../../config.json}"
+    [ -f "$_his_cfg" ] || return 1
+    jq -e --arg h "$1" '[.vms[]? | select(.ssh_alias == $h and .wg_role == "standby")] | length > 0' "$_his_cfg" >/dev/null 2>&1
+}
+
 step_retire_moved_hosts() {
     _rmh_hosts="$(retired_other_hosts)"
     [ -n "$_rmh_hosts" ] || return 0
     for _rmh_h in $_rmh_hosts; do
+        if host_is_standby "$_rmh_h"; then
+            log "═══ $SERVICE_NAME: old copy on $_rmh_h left as is — $_rmh_h is declared standby (#2124), not reachable ═══"
+            continue
+        fi
         log "═══ $SERVICE_NAME moved to $DEPLOY_HOST: retiring the old copy on $_rmh_h ═══"
         _rmh_opts="$(retired_host_ssh_opts "$_rmh_h")" \
             || { log_error "$SERVICE_NAME is up on $DEPLOY_HOST but there is no ssh route to $_rmh_h"; return 1; }

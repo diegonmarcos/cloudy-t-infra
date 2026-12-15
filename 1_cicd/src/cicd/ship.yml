@@ -1172,6 +1172,16 @@ jobs:
         with:
           vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
 
+      # #2124: reach the VMs over the transport declared in config.json native.ci_transport.
+      # wg-public-bridge = the runner joins wg-public via the oci-analytics hub as the declared client
+      # and DNATs every VM's wg0 address to its wg-public twin (1_cicd/src/scripts/
+      # cloud-ship-ci-mesh-bridge.sh); the builder then gets an EMPTY WG_PRIVATE_KEY so its own
+      # hardcoded wg0 block (the lost gcp-proxy hub) never runs. wg0 = the classic path, unchanged.
+      - name: Mesh transport (config.json native.ci_transport)
+        id: mesh
+        if: steps.built.outputs.go == 'true' && matrix.runner_label == ''
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh
+
       - name: Resolve builder image
         uses: ./.github/actions/resolve-builder-image
 
@@ -1241,7 +1251,8 @@ jobs:
           # not something this GHA job needs to join), and bringing up a
           # SECOND wg-quick identity inside a container that may already
           # share the host's network namespace risks conflicting with it.
-          WG_PRIVATE_KEY: ${{ matrix.runner_label == '' && secrets.WG_PRIVATE_KEY || '' }}
+          # #2124: empty in wg-public-bridge mode (steps.mesh.outputs.builder_wg == 'off').
+          WG_PRIVATE_KEY: ${{ matrix.runner_label == '' && steps.mesh.outputs.builder_wg != 'off' && secrets.WG_PRIVATE_KEY || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Long-lived read:packages PAT the deploy logs each VM into ghcr.io
           # with (step_compose). Optional: unset, the VM keeps its existing
@@ -1303,6 +1314,7 @@ jobs:
             -e GITHUB_ACTOR \
             -e SHIP_MODE \
             -e SHIP_DEADLINE_EPOCH \
+            -e WG_PRIVATE_KEY="$WG_PRIVATE_KEY" \
             cloud-builder ship ${{ matrix.vm }}
 
       - name: Upload trace

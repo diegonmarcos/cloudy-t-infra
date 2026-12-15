@@ -458,6 +458,17 @@ jobs:
         with:
           vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
 
+      # #2124: reach the VM over the transport declared in config.json native.ci_transport.
+      # wg-public-bridge = the runner joins wg-public via the oci-analytics hub as the declared client
+      # and DNATs every VM's wg0 address to its wg-public twin (1_cicd/src/scripts/
+      # cloud-ship-ci-mesh-bridge.sh), so ship-hm's ssh to the build.json wg_ip works with no wg0 hub;
+      # the builder gets an EMPTY WG_PRIVATE_KEY (its ship-hm.sh wg0 block hardcodes the lost hub).
+      # It does not ride wg0 at all, so it survives the home-manager deploy that moves the wg0 hub.
+      - name: Mesh transport (config.json native.ci_transport)
+        id: mesh
+        if: steps.gate.outputs.skip != 'true'
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh
+
       - name: Resolve builder image
         if: steps.gate.outputs.skip != 'true'
         uses: ./.github/actions/resolve-builder-image
@@ -483,7 +494,8 @@ jobs:
           GCP_PROXY_SSH_KEY: ${{ secrets.GCP_PROXY_SSH_KEY }}
           GCP_T4_SSH_KEY: ${{ secrets.GCP_T4_SSH_KEY }}
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-          WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
+          # #2124: empty in wg-public-bridge mode (steps.mesh.outputs.builder_wg == 'off').
+          WG_PRIVATE_KEY: ${{ steps.mesh.outputs.builder_wg != 'off' && secrets.WG_PRIVATE_KEY || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_ACTIONS: true
@@ -516,6 +528,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/root/git/cloud-t-infra" \
             -e VM="${{ matrix.vm }}" \
             -e HM_DEADLINE_EPOCH \
+            -e WG_PRIVATE_KEY="$WG_PRIVATE_KEY" \
             cloud-builder ship-hm ${{ matrix.vm }}
 
       # The source revision now live on this VM, read by the next run's

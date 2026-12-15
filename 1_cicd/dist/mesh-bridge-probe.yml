@@ -38,6 +38,9 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # fetch-vault materialises the age key from this (same job-level env as Ship's deploy job)
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -77,6 +80,11 @@ jobs:
                 sudo -n ss -lntup 2>/dev/null | grep -E ":(25|53|80|443|2019|4182|9091|8090) " || true
                 echo "--- containers"
                 docker ps --format "{{.Names}}\t{{.Status}}" 2>/dev/null | sort
+                echo "--- parked by a ship cutover (#1873: <name>.ship-parked + ledger <deploy path>/.ship-parked)"
+                docker ps -a --filter name=ship-parked --format "{{.Names}}\t{{.Status}}" 2>/dev/null
+                for l in /opt/containers/*/.ship-parked; do [ -s "$l" ] && { echo "ledger $l:"; cat "$l"; }; done 2>/dev/null
+                echo "--- exited/created containers"
+                docker ps -a --filter status=exited --filter status=created --format "{{.Names}}\t{{.Status}}" 2>/dev/null | sort
                 echo "--- docker mem"
                 docker stats --no-stream --format "{{.Name}}\t{{.MemUsage}}" 2>/dev/null | sort
               '; then echo "[probe] $vm OK"; else echo "::error::[probe] $vm unreachable over the declared transport"; rc=1; fi

@@ -42,8 +42,9 @@ ck "deploy runs-on uses matrix.runner_label with ubuntu-latest fallback" \
    "$(grep -c "runs-on: \${{ matrix.runner_label || 'ubuntu-latest' }}" "$SHIP_YML")" "1"
 
 # ── 4) deploy job: WG_PRIVATE_KEY empties out when a label is set ──
+# #2124: also emptied when the declared CI transport is the wg-public bridge (steps.mesh builder_wg=off).
 ck "WG_PRIVATE_KEY is gated on an empty runner_label" \
-   "$(grep -c "WG_PRIVATE_KEY: \${{ matrix.runner_label == '' && secrets.WG_PRIVATE_KEY || '' }}" "$SHIP_YML")" "1"
+   "$(grep -c "WG_PRIVATE_KEY: \${{ matrix.runner_label == '' && steps.mesh.outputs.builder_wg != 'off' && secrets.WG_PRIVATE_KEY || '' }}" "$SHIP_YML")" "1"
 
 # ── 5) build job is untouched by any of this — it never had a runner_label
 #      concept and must not gain one (build never deploys). Stop the range at

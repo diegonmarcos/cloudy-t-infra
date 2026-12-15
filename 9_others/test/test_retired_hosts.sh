@@ -120,6 +120,15 @@ EOF
     jq '.deploy.retired_hosts = ["oci-mail"]' "$W/b3.json" > "$W/b5.json"; CONFIG="$W/b5.json"
     printf 'postlite-npm\ncaddy\n' > "$W/state"
     step_retire_moved_hosts 2>/dev/null; echo "mv4=$?"; echo "left5=$(tr '\n' ' ' < "$W/state")"
+    # 10. #2124: an old host declared standby (config.json wg_role) is skipped, never dialled, and the ship goes on
+    CONFIG="$W/b3.json"; DEPLOY_HOST=oci-apps; : > "$W/sshopts"; touch "$W/unreach"
+    echo '{"vms":{"gcp-E2-f_0":{"ssh_alias":"gcp-proxy","wg_role":"standby"}}}' > "$W/cfg-standby.json"
+    printf 'postlite-npm\ncaddy\n' > "$W/state"
+    RETIRE_CONFIG_JSON="$W/cfg-standby.json" step_retire_moved_hosts 2>/dev/null; echo "sb1=$?"
+    [ -s "$W/sshopts" ] && echo sbssh=yes || echo sbssh=no; echo "left8=$(tr '\n' ' ' < "$W/state")"
+    echo '{"vms":{"gcp-E2-f_0":{"ssh_alias":"gcp-proxy","wg_role":"hub"}}}' > "$W/cfg-live.json"
+    RETIRE_CONFIG_JSON="$W/cfg-live.json" step_retire_moved_hosts 2>/dev/null; echo "sb2=$?"
+    rm -f "$W/unreach"
     # 9. retry warnings on stdout are not containers; an unreachable host fails with nothing touched
     CONFIG="$W/build.json"; DEPLOY_HOST=gcp-proxy; touch "$W/noisy"
     printf 'postlite-npm\npostlite-ntfy\ncaddy\n' > "$W/state"; printf 'postlite-npm\npostlite-ntfy\n' > "$W/project"
@@ -129,6 +138,10 @@ EOF
     step_retire_from_host 2>/dev/null; echo "u1=$?"; rm -f "$W/unreach"; echo "left7=$(tr '\n' ' ' < "$W/state")"
   )"
   want() { printf '%s\n' "$out" | grep -Fxq "$1" || { echo "  FAIL $2"; bad=$((bad+1)); }; }
+  want sb1=0 "10 a standby old host (#2124) is skipped and the ship goes on"
+  want sbssh=no "10 a standby old host is never dialled"
+  want "left8=postlite-npm caddy " "10 nothing is touched on a standby old host"
+  want sb2=1 "10 the same host NOT declared standby is still dialled (and fails unreachable)"
   want m1=yes "1 listed host is retired"
   want m2=no  "1 other host is not retired"
   want m3=no  "1 no retired_hosts field means not retired"
