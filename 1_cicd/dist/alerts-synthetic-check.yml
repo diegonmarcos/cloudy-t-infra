@@ -76,9 +76,18 @@ jobs:
           c3 curl -sS -m 30 "$API/alerts/channels" > channels.json
           jq -r '"catalogue: \(.rows|length) channels, key_held=\(.key_held), ntfy=\(.ntfy)"' channels.json
           id="$CHANNEL"
-          [ -n "$id" ] || id=$(jq -r '[.rows[] | select((.section|test("web";"i")) and ((.probes|length) > 0) and .status == "up")][0].id // empty' channels.json)
+          if [ -z "$id" ]; then
+            # websites section first; skip a channel that posted in the last hour, where the alert gate's dedup window
+            # (post.dedup_window_s, 3600 s) would hold the test's down or recovered back (#2124: svc:am-api had a real
+            # RECOVERED 53 min earlier, so the clear's recovered was gated and the test could not prove its delivery)
+            for cand in $(jq -r '[.rows[] | select((.probes|length) > 0 and .status == "up")] | (map(select(.section == "websites")) + map(select(.section != "websites" and (.section|test("web";"i"))))) | .[0:8][] | .id' channels.json); do
+              c3 curl -sS -m 30 "'$API/alerts/channels/$cand/messages?since=65m&limit=5'" > probe-msgs.json || continue
+              if [ "$(jq '[(.messages // .)[]?] | length' probe-msgs.json)" = 0 ]; then id=$cand; break; fi
+              echo "skip $cand: posted in the last hour (dedup window)"
+            done
+          fi
           [ -n "$id" ] || { echo "::error::no probed website channel that is up"; jq -r '.rows[] | select(.section|test("web";"i")) | "\(.id) \(.status) probes=\(.probes|length)"' channels.json | head -20; exit 1; }
-          echo "channel: $id ($(jq -r --arg i "$id" '.rows[]|select(.id==$i)|.name+" — "+(.probes|join(", "))' channels.json))"
+          echo "channel: $id ($(jq -r --arg i "$id" '.rows[]|select(.id==$i)|"section "+(.section|tostring)+", "+.name+" — "+(.probes|join(", "))' channels.json))"
           if [ "${READ_ONLY:-false}" = true ]; then
             # the VMs' login shell is fish: quote the URL ('?' globs, '&' backgrounds)
             c3 curl -sS -m 30 "'$API/alerts/channels/$id/messages?since=${READ_MINUTES:-60}m&limit=50'" > msgs.json
@@ -90,10 +99,10 @@ jobs:
           fi
           t0=$(date -u +%s)
           c3 curl -sS -m 120 -X POST -H content-type:application/json -d "'{\"action\":\"down\"}'" "$API/alerts/channels/$id/synthetic" > down.json
-          echo "down  -> $(jq -c '{status,status_reason,posts:(.posts|length)}' down.json)"
+          echo "down  -> $(jq -c '{status,status_reason,posts}' down.json)"
           sleep 5
           c3 curl -sS -m 120 -X POST -H content-type:application/json -d "'{\"action\":\"clear\"}'" "$API/alerts/channels/$id/synthetic" > clear.json
-          echo "clear -> $(jq -c '{status,status_reason,posts:(.posts|length)}' clear.json)"
+          echo "clear -> $(jq -c '{status,status_reason,posts}' clear.json)"
           sleep 10
           since=$(( $(date -u +%s) - t0 + 60 ))s
           c3 curl -sS -m 30 "'$API/alerts/channels/$id/messages?since=$since&limit=50'" > msgs.json
@@ -102,6 +111,11 @@ jobs:
           [ "$(jq '.posts|length' down.json)" -gt 0 ] || { echo "::error::the synthetic down posted nothing"; rc=1; }
           [ "$(jq -r '.status' down.json)" = down ] || { echo "::error::channel not down after the synthetic down ($(jq -r .status down.json))"; rc=1; }
           [ "$(jq '.posts|length' clear.json)" -gt 0 ] || { echo "::error::the clear posted no recovered alert"; rc=1; }
+          # a post entry reads "<id> <kind>: <why>"; only "posted" is a delivered alert (dedup / rate / no topic are not)
+          jq -e '[.posts[]? | select(test(" down: posted$"))] | length > 0' down.json >/dev/null || { echo "::error::the down was not delivered: $(jq -c .posts down.json)"; rc=1; }
+          jq -e '[.posts[]? | select(test(" recovered: posted$"))] | length > 0' clear.json >/dev/null || { echo "::error::the recovered was not delivered: $(jq -c .posts clear.json)"; rc=1; }
+          jq -e --argjson t0 "$t0" '[(.messages // .)[]? | select((.time // 0) >= $t0 - 5 and ((.title // "")|test("DOWN:")))] | length > 0' msgs.json >/dev/null || { echo "::error::no DOWN message on the channel since the test began"; rc=1; }
+          jq -e --argjson t0 "$t0" '[(.messages // .)[]? | select((.time // 0) >= $t0 - 5 and ((.title // "")|test("RECOVERED:")))] | length > 0' msgs.json >/dev/null || { echo "::error::no RECOVERED message on the channel since the test began"; rc=1; }
           [ "$(jq -r '.status' clear.json)" = up ] || { echo "::warning::channel status after clear: $(jq -r .status clear.json) ($(jq -r .status_reason clear.json))"; }
           n=$(jq '[(.messages // .)[]?] | length' msgs.json)
           [ "$n" -ge 2 ] || { echo "::error::only $n message(s) on the channel since the test began (want the down and the recovered)"; rc=1; }
