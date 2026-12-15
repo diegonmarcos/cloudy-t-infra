@@ -1,0 +1,85 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/cicd/mesh-bridge-probe.yml
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+name: Mesh bridge probe (#2124)
+
+# Read-only proof of the CI deploy transport declared in config.json native.ci_transport.
+# Brings the runner onto the fleet exactly as Ship / Ship → home-manager do
+# (1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh), then SSHes to every live VM's wg0 address and
+# prints hostname, uptime/load, memory, WireGuard interface summary (no keys), listening ports of
+# interest and the running containers. Nothing on a VM is changed. Same concurrency group as every
+# job holding the runner's mesh identity (ship-wg-runner), so it never races a deploy for it.
+# Source: 1_cicd/src/cicd (rendered by 9_others/build.sh).
+on:
+  workflow_dispatch:
+    inputs:
+      vms:
+        description: "Space-separated VM aliases (default: every wg0 peer that is not standby)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ship-wg-runner
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch vault
+        uses: ./.github/actions/fetch-vault
+        with:
+          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+
+      - name: Mesh transport (config.json native.ci_transport)
+        id: mesh
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh
+
+      - name: Read-only VM survey over the mesh
+        env:
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+          VMS_INPUT: ${{ inputs.vms }}
+        run: |
+          set -uo pipefail
+          CONS=1_cloud-configs/dist/_cloud-data-consolidated.json
+          GHA=1_cloud-configs/dist/build-gha.json
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/id_probe && chmod 600 ~/.ssh/id_probe
+          VMS="$VMS_INPUT"
+          [ -n "$VMS" ] || VMS=$(jq -r '.native.wireguard.peers[] | select((.role // "spoke") != "standby") | .name' "$CONS" | grep -v '^gcp-proxy$' | tr '\n' ' ')
+          rc=0
+          for vm in $VMS; do
+            ip=$(jq -r --arg v "$vm" '.native.wireguard.peers[] | select(.name==$v) | .wg_ip' "$CONS")
+            user=$(jq -r --arg v "$vm" '.vms[$v].user // "ubuntu"' "$GHA")
+            echo "::group::$vm ($user@$ip)"
+            if ssh -i ~/.ssh/id_probe -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=15 "$user@$ip" '
+                hostname; uptime; free -m
+                echo "--- wg (interfaces, peers, endpoints, handshakes; no keys)"
+                sudo -n wg show all endpoints 2>/dev/null | awk "{print \$1, substr(\$2,1,8)\"…\", \$3}"
+                sudo -n wg show all latest-handshakes 2>/dev/null | awk "{print \$1, substr(\$2,1,8)\"…\", \$3}"
+                ip -4 -br addr | grep -E "wg|ens|eth|enp" || true
+                echo "--- listeners :25 :53 :80 :443 :2019 :4182 :9091 :8090"
+                sudo -n ss -lntup 2>/dev/null | grep -E ":(25|53|80|443|2019|4182|9091|8090) " || true
+                echo "--- containers"
+                docker ps --format "{{.Names}}\t{{.Status}}" 2>/dev/null | sort
+                echo "--- docker mem"
+                docker stats --no-stream --format "{{.Name}}\t{{.MemUsage}}" 2>/dev/null | sort
+              '; then echo "[probe] $vm OK"; else echo "::error::[probe] $vm unreachable over the declared transport"; rc=1; fi
+            echo "::endgroup::"
+          done
+          exit $rc
