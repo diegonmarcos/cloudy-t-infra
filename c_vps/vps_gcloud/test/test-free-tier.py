@@ -8,9 +8,11 @@ The project must stay inside the GCP Always Free tier. CI fails when the declara
     ticket), a region outside the free regions, a non pd-standard disk or more than 30 GB, any gpu / accelerator
   - Billing: the 1 EUR budget (budget_free_tier) missing or above 1
   - Audit: Vertex AI Data Access logs undeclared
-  - Removals (absent): Vertex AI API (aiplatform.googleapis.com) and roles/aiplatform.user on diego-cli must stay
+  - Removals (absent): Vertex AI API (aiplatform.googleapis.com), Gemini API (generativelanguage.googleapis.com, #2123)
+    and roles/aiplatform.user on diego-cli must stay
     declared absent, every entry phase adopt|deleted, the API removal must disable on destroy, nothing in main.tf
-    may enable aiplatform, and the live guard workflow gcp-free-tier-live.yml must exist (owner approval 2026-12-09)
+    may enable either API, and the live guard workflow gcp-free-tier-live.yml must exist and run hourly (owner approval
+    2026-12-09; hourly since #2123)
   - main.tf: the Cloud Run defaults must stay min 0 / max bounded / cpu_idle true
 Every check is then proven red by its own mutation (a guard that cannot fail is not a guard).
   python3 c_vps/vps_gcloud/test/test-free-tier.py [terraform.json] [main.tf]
@@ -122,6 +124,12 @@ def check(cfg, tf):
         bad.append("main.tf: google_project_service.absent missing or not disable_on_destroy = true")
     if re.search(r'service\s*=\s*"aiplatform\.googleapis\.com"', tf):
         bad.append("main.tf: a resource enables aiplatform.googleapis.com")
+    if "generativelanguage.googleapis.com" not in {a.get("service") for a in ab.get("apis", [])}:
+        bad.append("absent.apis: Gemini API (generativelanguage.googleapis.com) no longer declared off (#2123)")
+    if re.search(r'service\s*=\s*"generativelanguage\.googleapis\.com"', tf):
+        bad.append("main.tf: a resource enables generativelanguage.googleapis.com (#2123)")
+    if os.path.isfile(LIVE) and not re.search(r'cron:\s*"\d+ \* \* \* \*"', open(LIVE).read()):
+        bad.append("live guard %s must run at least hourly (#2123)" % os.path.relpath(LIVE))
     if not os.path.isfile(LIVE):
         bad.append("live guard workflow %s missing" % os.path.relpath(LIVE))
 
@@ -198,6 +206,9 @@ def mutations(cfg, tf):
         "rdp re-declared open": m(lambda c: c["firewall_rules"].append({"name": "rdp", "protocol": "tcp", "ports": ["3389"], "source": "0.0.0.0/0", "tags": [], "description": "x"})),
         "tf api keeps on destroy": m(lambda t: t.replace("disable_on_destroy         = true", "disable_on_destroy         = false"), True),
         "tf enables aiplatform": m(lambda t: t + '\nresource "google_project_service" "v" { service = "aiplatform.googleapis.com" }\n', True),
+        "gemini API entry removed": m(lambda c: c["absent"].__setitem__("apis", [a for a in c["absent"]["apis"] if a["service"] != "generativelanguage.googleapis.com"])),
+        "gemini API phase enabled": m(lambda c: [a.__setitem__("phase", "enabled") for a in c["absent"]["apis"] if a["service"] == "generativelanguage.googleapis.com"]),
+        "tf enables gemini API": m(lambda t: t + '\nresource "google_project_service" "g" { service = "generativelanguage.googleapis.com" }\n', True),
         "tf min default 1": m(lambda t: t.replace("try(each.value.min_instances, 0)", "try(each.value.min_instances, 1)"), True),
         "tf max default 100": m(lambda t: re.sub(r"try\(each\.value\.max_instances,\s*1\)", "try(each.value.max_instances, 100)", t), True),
         "tf cpu_idle default false": m(lambda t: t.replace("try(each.value.cpu_throttling, true)", "try(each.value.cpu_throttling, false)"), True),

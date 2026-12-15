@@ -10,9 +10,9 @@
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
-# GCP free-tier LIVE guard (#2063): read-only, daily. Data-driven from c_vps/vps_gcloud/src/terraform.json.
+# GCP free-tier LIVE guard (#2063): read-only, hourly (#2123). Data-driven from c_vps/vps_gcloud/src/terraform.json.
 # Fails when the live project drifts from the declared removals or the declared machine types:
-#   - absent.apis[phase=deleted]        : the API is enabled again (e.g. aiplatform.googleapis.com, Vertex AI)
+#   - absent.apis[phase=deleted]        : the API is enabled again (aiplatform.googleapis.com Vertex AI, generativelanguage.googleapis.com Gemini API)
 #   - absent.iam_members[phase=deleted] : the role binding exists again
 #   - absent.budgets[phase=deleted]     : the budget id still exists
 #   - instances[]                       : the live machine type differs from the declared one
@@ -21,7 +21,8 @@ name: gcp-free-tier-live
 
 on:
   schedule:
-    - cron: "17 6 * * *"
+    # hourly since #2123 (2026-12-15): aiplatform was re-enabled twice between daily runs and billed 159 EUR in one day
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
