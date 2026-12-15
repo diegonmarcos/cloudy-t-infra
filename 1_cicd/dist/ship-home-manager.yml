@@ -467,6 +467,9 @@ jobs:
       - name: Mesh transport (config.json native.ci_transport)
         id: mesh
         if: steps.gate.outputs.skip != 'true'
+        env:
+          # the hub VM is reached through a spoke (ssh local-forward); same fleet deploy key as the deploy itself
+          TUNNEL_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
         run: bash 1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh
 
       - name: Resolve builder image
