@@ -1,0 +1,78 @@
+name: Alerts synthetic down/recover check (#2119 P7)
+
+# The #2119 P7 test, run from CI over the declared mesh transport (config.json native.ci_transport): on one probed
+# website channel of the Cloud C3 alert catalogue, POST /alerts/channels/:id/synthetic {"action":"down"} then
+# {"action":"clear"} on cloudy-c3-api (oci-apps 10.0.0.6:8081, mesh-trusted; called from the VM itself over ssh), and
+# confirm that both the down post and the recovered post went out (the synthetic responses' posts) and arrived on the
+# channel's ntfy topic (GET /alerts/channels/:id/messages since the test began). The synthetic down expires by
+# itself after 30 min; the clear lifts it at once. Sends exactly one down and one recovered alert to that channel.
+# Source: 1_cicd/src/cicd (rendered by 9_others/build.sh).
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel id (default: the first website channel that has probes and is up)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ship-wg-runner
+  cancel-in-progress: false
+
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch vault
+        uses: ./.github/actions/fetch-vault
+        with:
+          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+
+      - name: Mesh transport (config.json native.ci_transport)
+        env:
+          TUNNEL_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh
+
+      - name: Synthetic down, then clear, on one website channel
+        env:
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/id_c3 && chmod 600 ~/.ssh/id_c3
+          VM=ubuntu@10.0.0.6; API=http://10.0.0.6:8081
+          c3() { ssh -i ~/.ssh/id_c3 -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=15 "$VM" "$@"; }
+          c3 curl -sS -m 30 "$API/alerts/channels" > channels.json
+          jq -r '"catalogue: \(.rows|length) channels, key_held=\(.key_held), ntfy=\(.ntfy)"' channels.json
+          id="$CHANNEL"
+          [ -n "$id" ] || id=$(jq -r '[.rows[] | select((.section|test("web";"i")) and ((.probes|length) > 0) and .status == "up")][0].id // empty' channels.json)
+          [ -n "$id" ] || { echo "::error::no probed website channel that is up"; jq -r '.rows[] | select(.section|test("web";"i")) | "\(.id) \(.status) probes=\(.probes|length)"' channels.json | head -20; exit 1; }
+          echo "channel: $id ($(jq -r --arg i "$id" '.rows[]|select(.id==$i)|.name+" — "+(.probes|join(", "))' channels.json))"
+          t0=$(date -u +%s)
+          c3 curl -sS -m 120 -X POST -H content-type:application/json -d "'{\"action\":\"down\"}'" "$API/alerts/channels/$id/synthetic" > down.json
+          echo "down  -> $(jq -c '{status,status_reason,posts:(.posts|length)}' down.json)"
+          sleep 5
+          c3 curl -sS -m 120 -X POST -H content-type:application/json -d "'{\"action\":\"clear\"}'" "$API/alerts/channels/$id/synthetic" > clear.json
+          echo "clear -> $(jq -c '{status,status_reason,posts:(.posts|length)}' clear.json)"
+          sleep 10
+          since=$(( $(date -u +%s) - t0 + 60 ))s
+          c3 curl -sS -m 30 "$API/alerts/channels/$id/messages?since=$since&limit=50" > msgs.json
+          jq -r '(.messages // .)[]? | "\(.time // "-")  p\(.priority // "-")  \(.title // "")  \((.message // "")|.[0:120])"' msgs.json | head -20 || true
+          rc=0
+          [ "$(jq '.posts|length' down.json)" -gt 0 ] || { echo "::error::the synthetic down posted nothing"; rc=1; }
+          [ "$(jq -r '.status' down.json)" = down ] || { echo "::error::channel not down after the synthetic down ($(jq -r .status down.json))"; rc=1; }
+          [ "$(jq '.posts|length' clear.json)" -gt 0 ] || { echo "::error::the clear posted no recovered alert"; rc=1; }
+          [ "$(jq -r '.status' clear.json)" = up ] || { echo "::warning::channel status after clear: $(jq -r .status clear.json) ($(jq -r .status_reason clear.json))"; }
+          n=$(jq '[(.messages // .)[]?] | length' msgs.json)
+          [ "$n" -ge 2 ] || { echo "::error::only $n message(s) on the channel since the test began (want the down and the recovered)"; rc=1; }
+          [ "$rc" = 0 ] && echo "#2119 P7: down and recovered both posted and both on the channel ($n messages since the start)"
+          exit $rc
