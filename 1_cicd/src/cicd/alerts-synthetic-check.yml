@@ -14,6 +14,14 @@ on:
         description: "Channel id (default: the first website channel that has probes and is up)"
         required: false
         default: ""
+      read_only:
+        description: "true = no synthetic POST: only read the channel's messages of the last read_minutes (proof that an earlier run's alerts arrived)"
+        required: false
+        default: "false"
+      read_minutes:
+        description: "Window for read_only (minutes)"
+        required: false
+        default: "60"
 
 permissions:
   contents: read
@@ -45,6 +53,8 @@ jobs:
         env:
           OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
           CHANNEL: ${{ inputs.channel }}
+          READ_ONLY: ${{ inputs.read_only }}
+          READ_MINUTES: ${{ inputs.read_minutes }}
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
@@ -57,6 +67,15 @@ jobs:
           [ -n "$id" ] || id=$(jq -r '[.rows[] | select((.section|test("web";"i")) and ((.probes|length) > 0) and .status == "up")][0].id // empty' channels.json)
           [ -n "$id" ] || { echo "::error::no probed website channel that is up"; jq -r '.rows[] | select(.section|test("web";"i")) | "\(.id) \(.status) probes=\(.probes|length)"' channels.json | head -20; exit 1; }
           echo "channel: $id ($(jq -r --arg i "$id" '.rows[]|select(.id==$i)|.name+" — "+(.probes|join(", "))' channels.json))"
+          if [ "${READ_ONLY:-false}" = true ]; then
+            # the VMs' login shell is fish: quote the URL ('?' globs, '&' backgrounds)
+            c3 curl -sS -m 30 "'$API/alerts/channels/$id/messages?since=${READ_MINUTES:-60}m&limit=50'" > msgs.json
+            jq -r '(.messages // .)[]? | "\(.time // "-")  p\(.priority // "-")  \(.title // "")  \((.message // "")|.[0:140])"' msgs.json | head -20
+            n=$(jq '[(.messages // .)[]?] | length' msgs.json)
+            echo "messages on $id in the last ${READ_MINUTES:-60} min: $n"
+            [ "$n" -ge 2 ] || { echo "::error::fewer than 2 messages on $id in the window"; exit 1; }
+            exit 0
+          fi
           t0=$(date -u +%s)
           c3 curl -sS -m 120 -X POST -H content-type:application/json -d "'{\"action\":\"down\"}'" "$API/alerts/channels/$id/synthetic" > down.json
           echo "down  -> $(jq -c '{status,status_reason,posts:(.posts|length)}' down.json)"
@@ -65,7 +84,7 @@ jobs:
           echo "clear -> $(jq -c '{status,status_reason,posts:(.posts|length)}' clear.json)"
           sleep 10
           since=$(( $(date -u +%s) - t0 + 60 ))s
-          c3 curl -sS -m 30 "$API/alerts/channels/$id/messages?since=$since&limit=50" > msgs.json
+          c3 curl -sS -m 30 "'$API/alerts/channels/$id/messages?since=$since&limit=50'" > msgs.json
           jq -r '(.messages // .)[]? | "\(.time // "-")  p\(.priority // "-")  \(.title // "")  \((.message // "")|.[0:120])"' msgs.json | head -20 || true
           rc=0
           [ "$(jq '.posts|length' down.json)" -gt 0 ] || { echo "::error::the synthetic down posted nothing"; rc=1; }
