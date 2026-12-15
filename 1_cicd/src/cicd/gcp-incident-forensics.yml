@@ -1,23 +1,33 @@
-# GCP incident forensics (#2120): READ-ONLY evidence for the 2026-12-15 Vertex AI charges and project suspension.
-# Collects, for the last DAYS days: Admin Activity audit logs (EnableService/DisableService, SetIamPolicy, service
-# account key create/delete, API keys, every call by diego-cli), Data Access logs of aiplatform/generativelanguage
-# (needs logging.privateLogViewer; a refusal is recorded, not routed around), per-key authentication counts and
-# per-credential Vertex/Gemini request counts (Cloud Monitoring), the live IAM policy, every user-managed service
-# account key (id + dates), API keys (metadata only), enabled APIs, project state and the billing-export split.
-# Every call's refusal (e.g. a suspended project) is recorded with its error text.
-# This repo is PUBLIC: the log shows caller IPs masked to /24 (IPv6 /48) with ASN, country and a source class
-# (github-actions, fleet:<vm>, google, other) and human principals hashed. The full unmasked report is encrypted to
-# the fleet age recipient (2_sops/sops.yaml) and uploaded as an artifact; decrypt with the vault age key.
-# No writes: list/describe/get/read and SELECT only. No secret or token is printed.
+# GCP incident forensics (#2123): READ-ONLY, complete evidence export for the 2026-12-15 Vertex AI charges and the
+# suspension of the project, preserved before Google may delete it. For the window since SINCE (default 2026-11-01;
+# Data Access logs only exist for their 30-day retention):
+#   raw/admin_activity.jsonl.gz   every Admin Activity audit entry, full (EnableService, SetIamPolicy with policyDelta,
+#                                 Create/DeleteServiceAccountKey, compute/run/iam changes, ...)
+#   raw/data_access_ai.jsonl.gz   every Data Access entry of aiplatform + generativelanguage (each predict call)
+#   raw/monitoring_*.json         per-key authentication counts, per-credential Vertex/Gemini requests (daily + hourly)
+#   raw/billing_ai_hourly.csv     billing export rows per hour x SKU x location x resource for Vertex AI / Gemini
+#   raw/iam_policy.json, raw/service_accounts.json (key ids + dates), raw/key_last_auth.json, raw/api_keys.json
+#                                 (metadata, never the key string), raw/enabled_apis.json, raw/project.json, raw/calls.json
+#   agg/*.tsv                     per IP / key / hour / principal / user agent / model x location / method
+#   ips.tsv                       every caller IP: class (github-actions, fleet:<vm>, cloudflare, google, other), ASN, country
+#   summary.md                    timeline and the aggregates, unmasked
+# Every refused call (a suspended project) is recorded with its exact error. This repo is PUBLIC: the log shows IPs
+# masked to /24 (/48) with ASN and class and human principals hashed; the full export is age-encrypted to the fleet
+# recipient (2_sops/sops.yaml) and, if given, to the one-off recipient of the session that preserves it in the private
+# backlog repo. Artifact retention is the maximum for a public repo (90 days). No writes to GCP, no secret printed.
 name: gcp-incident-forensics
 
 on:
   workflow_dispatch:
     inputs:
-      days:
-        description: "look-back window in days"
+      since:
+        description: "window start (YYYY-MM-DD, UTC)"
         required: false
-        default: "10"
+        default: "2026-11-01"
+      recipient:
+        description: "extra age public key (age1...) for the export; optional"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -25,14 +35,15 @@ permissions:
 jobs:
   forensics:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 150
     env:
       TFJ: c_vps/vps_gcloud/src/terraform.json
-      DAYS: ${{ github.event.inputs.days || '10' }}
+      SINCE: ${{ github.event.inputs.since || '2026-11-01' }}
       SA: diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com
       # fleet public IPs (cloudy-u-containers mesh-snapshot.json), used only to label callers
       FLEET_IPS: "oci-E2-f_0=130.110.251.193 oci-E2-f_1=129.151.228.66 oci-A1-f_0=82.70.229.129 gcp-proxy=35.226.147.64"
-      AGE_RECIPIENT: age1u575hx8h4t5cgle2uznmyfy75e7cgd02h9t5dax506luz9e05vlqxtd7pq
+      AGE_FLEET: age1u575hx8h4t5cgle2uznmyfy75e7cgd02h9t5dax506luz9e05vlqxtd7pq
+      AGE_EXTRA: ${{ github.event.inputs.recipient }}
     steps:
       - uses: actions/checkout@v4
       - name: Authenticate GCP
@@ -45,225 +56,286 @@ jobs:
       - name: Collect (read-only)
         run: |
           set -u
-          python3 - <<'PY'
-          import collections, datetime as dt, hashlib, ipaddress, json, os, re, subprocess, urllib.error, urllib.parse, urllib.request
-          P = json.load(open(os.environ["TFJ"]))["provider"]["project_id"]
-          BA = json.load(open(os.environ["TFJ"]))["budget"]["billing_account"]
-          DAYS = int(os.environ["DAYS"]); SA = os.environ["SA"]
-          now = dt.datetime.now(dt.timezone.utc); start = now - dt.timedelta(days=DAYS)
-          full, pub = {"project": P, "window_days": DAYS, "generated": now.isoformat()}, []
+          cat > "$RUNNER_TEMP/collect.py" <<'PY'
+          import collections, concurrent.futures as cf, csv, datetime as dt, gzip, hashlib, ipaddress, json, os, re, subprocess
+          import urllib.error, urllib.parse, urllib.request
+          T = json.load(open(os.environ["TFJ"])); P = T["provider"]["project_id"]; BA = T["budget"]["billing_account"]
+          SINCE = os.environ["SINCE"]; SA = os.environ["SA"]
+          OUT = os.path.join(os.environ["RUNNER_TEMP"], "evidence"); os.makedirs(OUT + "/raw", exist_ok=True); os.makedirs(OUT + "/agg", exist_ok=True)
+          now = dt.datetime.now(dt.timezone.utc); start = dt.datetime.fromisoformat(SINCE).replace(tzinfo=dt.timezone.utc)
+          pub, md, calls = [], [], []
           def out(s=""): pub.append(s); print(s, flush=True)
+          def M(s=""): md.append(s)
           SCRUB = re.compile(r"(ya29\.[\w.-]+|-----BEGIN[^-]+-----[^-]+-----END[^-]+-----|AIza[\w-]{30,})")
-          def sh(args, timeout=300):
-              r = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
-              return r.returncode, r.stdout, SCRUB.sub("[redacted]", r.stderr.strip())[-600:]
-          def gj(label, args, timeout=300):
+          def sh(args, timeout=600):
+              try: r = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+              except subprocess.TimeoutExpired: return 124, "", "timeout"
+              return r.returncode, r.stdout, SCRUB.sub("[redacted]", r.stderr.strip())[-1500:]
+          def refused(label, rc, se, extra=""):
+              calls.append({"call": label, "rc": rc, "error": se, "detail": extra})
+              out(f"REFUSED/FAILED [{label}] rc={rc}: {se.splitlines()[-1] if se else ''}")
+              M(f"- REFUSED/FAILED `{label}` {extra} rc={rc}: `{se[-600:]}`")
+          def gj(label, args, timeout=600):
               rc, so, se = sh(args, timeout)
-              full.setdefault("calls", []).append({"label": label, "rc": rc, "stderr": se})
-              if rc != 0:
-                  out(f"REFUSED/FAILED [{label}] rc={rc}: {se.splitlines()[-1] if se else ''}")
-                  return None
+              if rc != 0: refused(label, rc, se); return None
+              calls.append({"call": label, "rc": 0})
               try: return json.loads(so or "null")
               except Exception: return so
-          # ---- caller IP classification -------------------------------------------------------------
+          def save(name, obj): json.dump(obj, open(f"{OUT}/raw/{name}", "w"), indent=1, default=str)
+          def nq(s): return "" if s in ('""', "") else s
+          # ---------------- IP enrichment ----------------
           fleet = dict(reversed(x.split("=")) for x in os.environ["FLEET_IPS"].split())
-          try:
-              meta = json.load(urllib.request.urlopen("https://api.github.com/meta", timeout=30))
-              gha = [ipaddress.ip_network(c) for c in meta.get("actions", [])]
-          except Exception as e:
-              gha = []; out(f"note: GitHub meta not loaded ({e})")
-          asn_cache = {}
-          def asn(ip):
-              if ip in asn_cache: return asn_cache[ip]
-              res = "?"
+          def nets(url, pick):
+              try: return [ipaddress.ip_network(c) for c in pick(urllib.request.urlopen(url, timeout=30).read().decode()) if c]
+              except Exception as e: out(f"note: ranges {url} not loaded ({e})"); return []
+          GHA = nets("https://api.github.com/meta", lambda t: json.loads(t).get("actions", []))
+          CF = nets("https://www.cloudflare.com/ips-v4", lambda t: t.split()) + nets("https://www.cloudflare.com/ips-v6", lambda t: t.split())
+          GOOG = nets("https://www.gstatic.com/ipranges/goog.json", lambda t: [p.get("ipv4Prefix") or p.get("ipv6Prefix") for p in json.loads(t)["prefixes"]])
+          GCLOUD = nets("https://www.gstatic.com/ipranges/cloud.json", lambda t: [p.get("ipv4Prefix") or p.get("ipv6Prefix") for p in json.loads(t)["prefixes"]])
+          def cymru(ip):
               try:
                   a = ipaddress.ip_address(ip)
-                  if a.version == 4: q = ".".join(reversed(ip.split("."))) + ".origin.asn.cymru.com"
-                  else: q = ".".join(reversed(a.exploded.replace(":", ""))) + ".origin6.asn.cymru.com"
-                  t = subprocess.run(["dig", "+short", "TXT", q], capture_output=True, text=True, timeout=10).stdout.strip().strip('"')
-                  if t:
-                      f = [x.strip() for x in t.splitlines()[0].strip('"').split("|")]
-                      n = subprocess.run(["dig", "+short", "TXT", f"AS{f[0].split()[0]}.asn.cymru.com"], capture_output=True, text=True, timeout=10).stdout.strip().strip('"')
-                      name = n.split("|")[-1].strip() if n else ""
-                      res = f"AS{f[0].split()[0]} {f[2]} {name[:40]}"
-              except Exception: pass
-              asn_cache[ip] = res; return res
-          def cls(ip):
-              if not ip: return "none"
-              if ip in fleet: return "fleet:" + fleet[ip]
-              try: a = ipaddress.ip_address(ip)
-              except ValueError: return "special:" + ip[:30]
-              if a.is_private: return "private"
-              if any(a in n for n in gha): return "github-actions"
-              s = asn(ip)
-              if s.startswith(("AS15169 ", "AS396982 ", "AS19527 ")): return "google"
-              return "other"
+                  q = (".".join(reversed(ip.split("."))) + ".origin.asn.cymru.com") if a.version == 4 else (".".join(reversed(a.exploded.replace(":", ""))) + ".origin6.asn.cymru.com")
+                  t = subprocess.run(["dig", "+short", "+time=3", "TXT", q], capture_output=True, text=True, timeout=12).stdout.strip()
+                  if not t: return ("?", "?", "?", "?")
+                  f = [x.strip() for x in t.splitlines()[0].strip('"').split("|")]
+                  asn = f[0].split()[0]
+                  n = subprocess.run(["dig", "+short", "+time=3", "TXT", f"AS{asn}.asn.cymru.com"], capture_output=True, text=True, timeout=12).stdout.strip().strip('"')
+                  return ("AS" + asn, f[1], f[2], (n.split("|")[-1].strip() if n else "")[:60])
+              except Exception: return ("?", "?", "?", "?")
+          ipinfo = {}
+          def classify(ips):
+              def one(ip):
+                  try: a = ipaddress.ip_address(ip)
+                  except ValueError: return ip, {"class": "special", "asn": "", "prefix": "", "cc": "", "as_name": ""}
+                  asn, pfx, cc, name = ("", "", "", "") if a.is_private else cymru(ip)
+                  if ip in fleet: c = "fleet:" + fleet[ip]
+                  elif a.is_private: c = "private"
+                  elif any(a in n for n in GHA): c = "github-actions"
+                  elif any(a in n for n in CF): c = "cloudflare"
+                  elif any(a in n for n in GCLOUD): c = "google-cloud-customer"
+                  elif any(a in n for n in GOOG): c = "google"
+                  else: c = "other"
+                  return ip, {"class": c, "asn": asn, "prefix": pfx, "cc": cc, "as_name": name}
+              with cf.ThreadPoolExecutor(16) as ex:
+                  for ip, inf in ex.map(one, [i for i in ips if i and i not in ipinfo]): ipinfo[ip] = inf
           def mask(ip):
               try: a = ipaddress.ip_address(ip)
               except Exception: return ip or "-"
               if ip in fleet: return ip
-              if a.version == 4: return ".".join(ip.split(".")[:3]) + ".x"
-              return str(ipaddress.ip_network(ip + "/48", strict=False))
+              return (".".join(ip.split(".")[:3]) + ".x") if a.version == 4 else str(ipaddress.ip_network(ip + "/48", strict=False))
           def who(p):
-              if not p: return "-"
-              if p.endswith("gserviceaccount.com"): return p
-              u, _, d = p.partition("@"); return f"user:{hashlib.sha256(p.encode()).hexdigest()[:8]}@{d}"
-          def ua(u): return re.sub(r"\s+", " ", u or "-")[:150]
-          def keyid(ai):
-              k = (ai or {}).get("serviceAccountKeyName", "")
-              return k.rsplit("/", 1)[-1][:12] if k else "-"
-          # ---- project state ----------------------------------------------------------------------------
-          out("=== project"); pr = gj("projects describe", ["gcloud", "projects", "describe", P, "--format=json"])
-          if isinstance(pr, dict): out(f"lifecycleState={pr.get('lifecycleState')} created={pr.get('createTime')}"); full["project_describe"] = pr
-          bi = gj("billing info", ["gcloud", "billing", "projects", "describe", P, "--format=json"])
-          if isinstance(bi, dict): out(f"billingEnabled={bi.get('billingEnabled')}")
-          # ---- audit logs -----------------------------------------------------------------------------
-          FMT = "--format=json(timestamp,logName,protoPayload.methodName,protoPayload.serviceName,protoPayload.resourceName,protoPayload.authenticationInfo,protoPayload.requestMetadata,protoPayload.status.code,protoPayload.status.message,protoPayload.request,resource.labels)"
-          def logs(label, flt, limit):
-              d = gj(label, ["gcloud", "logging", "read", flt, f"--project={P}", f"--freshness={DAYS}d", f"--limit={limit}", "--order=asc", FMT], timeout=900)
-              return d if isinstance(d, list) else None
+              if not p or p.endswith("gserviceaccount.com"): return p or "-"
+              return f"user:{hashlib.sha256(p.encode()).hexdigest()[:8]}@{p.partition('@')[2]}"
+          # ---------------- project ----------------
+          out(f"=== project {P}, window since {SINCE}")
+          pr = gj("projects describe", ["gcloud", "projects", "describe", P, "--format=json"]); save("project.json", pr)
+          if isinstance(pr, dict): out(f"lifecycleState={pr.get('lifecycleState')}"); M(f"- project lifecycleState: {pr.get('lifecycleState')}")
+          save("billing_info.json", gj("billing projects describe", ["gcloud", "billing", "projects", "describe", P, "--format=json"]))
+          # ---------------- audit logs (raw, full) ----------------
+          TS = f'timestamp>="{SINCE}T00:00:00Z"'
+          def export(label, flt, fname, limit):
+              rc, so, se = sh(["gcloud", "logging", "read", flt + " AND " + TS, f"--project={P}", f"--limit={limit}", "--order=asc", "--format=json"], timeout=5400)
+              if rc != 0: refused(label, rc, se, f"(filter {flt})"); return []
+              calls.append({"call": label, "rc": 0})
+              d = json.loads(so or "[]")
+              with gzip.open(f"{OUT}/raw/{fname}", "wt") as f:
+                  for e in d: f.write(json.dumps(e) + "\n")
+              note = "  (LIMIT REACHED, truncated)" if len(d) >= limit else ""
+              out(f"exported {label}: {len(d)} entries -> raw/{fname}{note}"); M(f"- {label}: {len(d)} entries{note}"); return d
           def row(e):
-              pp = e.get("protoPayload", {}); rm = pp.get("requestMetadata", {}) or {}; ai = pp.get("authenticationInfo", {}) or {}
-              ip = rm.get("callerIp", ""); rn = pp.get("resourceName", "") or ""; c = cls(ip)
-              m = re.search(r"locations/([\w-]+)", rn); mo = re.search(r"models/([\w.@-]+)", rn)
-              return {"ts": e.get("timestamp", ""), "day": e.get("timestamp", "")[:10], "log": e.get("logName", "").rsplit("%2F", 1)[-1],
-                      "svc": pp.get("serviceName", ""), "method": (pp.get("methodName", "") or "").rsplit(".", 1)[-1],
-                      "full_method": pp.get("methodName", ""), "resource": rn, "principal": ai.get("principalEmail", ""),
-                      "key": keyid(ai), "ip": ip, "class": c, "asn": asn(ip) if c in ("other", "google") else "",
-                      "ua": rm.get("callerSuppliedUserAgent", ""), "status": (pp.get("status") or {}).get("code", 0),
-                      "location": m.group(1) if m else "", "model": mo.group(1) if mo else "",
-                      "request_service": json.dumps((pp.get("request") or {}).get("serviceIds") or (pp.get("request") or {}).get("name") or "")[:200]}
-          def detail(title, rows, cap=200):
-              out(f"\n=== {title}: {len(rows)} entries")
-              for r in rows[:cap]:
-                  tgt = r['request_service'] if r['request_service'] not in ('""', '') else r['resource'][-80:]
-                  out(f"{r['ts'][:19]} {r['svc']} {r['method']} {tgt} status={r['status']} by={who(r['principal'])} key={r['key']} ip={mask(r['ip'])} [{r['class']}] {r['asn']} ua={ua(r['ua'])}")
-          def daily(title, rows, keys):
-              c = collections.Counter(tuple([r["day"]] + [r[k] if k != "principal" else who(r[k]) for k in keys]) for r in rows)
-              out(f"\n=== {title} (daily counts by {', '.join(keys)})")
-              for k, n in sorted(c.items()): out(f"{n:7d}  " + "  ".join(map(str, k)))
-          ACT = 'logName:"cloudaudit.googleapis.com%2Factivity"'
-          full["audit"] = {}
-          for label, flt, lim in [
-              ("serviceusage enable/disable", ACT + ' AND protoPayload.serviceName="serviceusage.googleapis.com"', 2000),
-              ("SetIamPolicy (any service)", ACT + ' AND protoPayload.methodName:"SetIamPolicy"', 2000),
-              ("IAM admin (SA + key create/delete/disable)", ACT + ' AND protoPayload.serviceName="iam.googleapis.com"', 2000),
-              ("API keys admin", ACT + ' AND protoPayload.serviceName="apikeys.googleapis.com"', 2000),
-              ("Vertex/Gemini admin activity", ACT + ' AND protoPayload.serviceName=("aiplatform.googleapis.com" OR "generativelanguage.googleapis.com")', 5000)]:
-              d = logs(label, flt, lim)
-              if d is None: continue
-              rows = [row(e) for e in d]; full["audit"][label] = rows; detail(label, rows)
-          d = logs("all Admin Activity by diego-cli", ACT + f' AND protoPayload.authenticationInfo.principalEmail="{SA}"', 20000)
-          if d is not None:
-              rows = [row(e) for e in d]; full["audit"]["diego-cli activity"] = rows
-              daily("diego-cli Admin Activity", rows, ["svc", "method", "class", "key"])
-              c = collections.Counter((r["class"], mask(r["ip"]), r["asn"], ua(r["ua"])[:90], r["key"]) for r in rows)
-              out("\n=== diego-cli Admin Activity: distinct caller (class, ip/24, ASN, user agent, key) with counts")
-              for k, n in c.most_common(80): out(f"{n:6d}  " + " | ".join(k))
-          DA = 'logName:"cloudaudit.googleapis.com%2Fdata_access" AND protoPayload.serviceName=("aiplatform.googleapis.com" OR "generativelanguage.googleapis.com")'
-          d = logs("Vertex/Gemini Data Access (predictions)", DA, 50000)
-          if d is not None:
-              rows = [row(e) for e in d]; full["audit"]["vertex data_access"] = rows
-              out(f"\nData Access entries returned: {len(rows)} (0 can also mean the caller lacks logging.privateLogViewer)")
-              daily("Vertex/Gemini Data Access", rows, ["principal", "method", "location", "class"])
-              c = collections.Counter((who(r["principal"]), r["class"], mask(r["ip"]), r["asn"], ua(r["ua"])[:90], r["key"]) for r in rows)
-              out("\n=== Vertex/Gemini Data Access: distinct callers"); [out(f"{n:7d}  " + " | ".join(k)) for k, n in c.most_common(80)]
-              m = collections.Counter((r["model"], r["location"]) for r in rows)
-              out("\n=== Vertex/Gemini Data Access: model x location"); [out(f"{n:7d}  {k[0]}  {k[1]}") for k, n in m.most_common(60)]
-          # ---- Cloud Monitoring (viewer) --------------------------------------------------------------
-          rc, tok, se = sh(["gcloud", "auth", "print-access-token"])
-          tok = tok.strip()
-          def ts_query(label, flt, group, align="ALIGN_SUM"):
-              q = {"filter": flt, "interval.startTime": start.strftime("%Y-%m-%dT%H:%M:%SZ"), "interval.endTime": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                   "aggregation.alignmentPeriod": "86400s", "aggregation.perSeriesAligner": align,
-                   "aggregation.crossSeriesReducer": "REDUCE_SUM", "aggregation.groupByFields": group, "pageSize": "10000"}
+              pp = e.get("protoPayload", {}) or {}; rm = pp.get("requestMetadata", {}) or {}; ai = pp.get("authenticationInfo", {}) or {}
+              rn = pp.get("resourceName", "") or ""; m = re.search(r"locations/([\w-]+)", rn); mo = re.search(r"models/([\w.@-]+)", rn)
+              k = ai.get("serviceAccountKeyName", "") or ""
+              deleg = ";".join((x.get("firstPartyPrincipal") or {}).get("principalEmail", "") or str(x.get("principalSubject", "")) for x in ai.get("serviceAccountDelegationInfo", []) or [])
+              req = pp.get("request") or {}
+              pd = (pp.get("serviceData") or {}).get("policyDelta") or (pp.get("metadata") or {}).get("datasetChange") or {}
+              return {"ts": e.get("timestamp", ""), "hour": e.get("timestamp", "")[:13], "day": e.get("timestamp", "")[:10],
+                      "log": e.get("logName", "").rsplit("%2F", 1)[-1], "svc": pp.get("serviceName", ""),
+                      "method": pp.get("methodName", ""), "resource": rn, "principal": ai.get("principalEmail", ""),
+                      "key": k.rsplit("/", 1)[-1] if k else "", "delegation": deleg, "ip": rm.get("callerIp", ""),
+                      "ua": re.sub(r"\s+", " ", rm.get("callerSuppliedUserAgent", "") or ""), "status": (pp.get("status") or {}).get("code", 0),
+                      "status_msg": (pp.get("status") or {}).get("message", ""),
+                      "location": m.group(1) if m else (e.get("resource", {}).get("labels", {}) or {}).get("location", ""),
+                      "model": mo.group(1) if mo else "", "target": nq(json.dumps(req.get("serviceIds") or req.get("name") or ""))[:300],
+                      "policy_delta": json.dumps(pd)[:1500] if pd else ""}
+          ACT = 'logName="projects/%s/logs/cloudaudit.googleapis.com%%2Factivity"' % P
+          DA = ('logName="projects/%s/logs/cloudaudit.googleapis.com%%2Fdata_access" AND protoPayload.serviceName=("aiplatform.googleapis.com" OR "generativelanguage.googleapis.com")' % P)
+          act = [row(e) for e in export("Admin Activity (all)", ACT, "admin_activity.jsonl.gz", 400000)]
+          da = [row(e) for e in export("Data Access aiplatform+generativelanguage", DA, "data_access_ai.jsonl.gz", 1500000)]
+          export("System Event", 'logName="projects/%s/logs/cloudaudit.googleapis.com%%2Fsystem_event"' % P, "system_event.jsonl.gz", 50000)
+          export("Policy Denied", 'logName="projects/%s/logs/cloudaudit.googleapis.com%%2Fpolicy"' % P, "policy_denied.jsonl.gz", 50000)
+          classify({r["ip"] for r in act + da})
+          for r in act + da:
+              i = ipinfo.get(r["ip"], {}); r.update({"class": i.get("class", "none" if not r["ip"] else "?"), "asn": i.get("asn", ""), "cc": i.get("cc", ""), "as_name": i.get("as_name", "")})
+          ca = collections.Counter(r["ip"] for r in act); cd = collections.Counter(r["ip"] for r in da)
+          with open(f"{OUT}/ips.tsv", "w") as f:
+              f.write("ip\tclass\tasn\tcc\tas_name\tprefix\tadmin_activity\tdata_access\n")
+              for ip, i in sorted(ipinfo.items(), key=lambda x: -(ca[x[0]] + cd[x[0]])):
+                  f.write(f"{ip}\t{i['class']}\t{i['asn']}\t{i['cc']}\t{i['as_name']}\t{i['prefix']}\t{ca[ip]}\t{cd[ip]}\n")
+          COLS = ["ts", "svc", "method", "target", "resource", "principal", "key", "delegation", "ip", "class", "asn", "cc", "as_name", "ua", "status", "status_msg", "location", "model", "policy_delta"]
+          def tsv(name, rows):
+              with open(f"{OUT}/agg/{name}", "w") as f:
+                  f.write("\t".join(COLS) + "\n")
+                  for r in rows: f.write("\t".join(str(r.get(c, "")).replace("\t", " ").replace("\n", " ") for c in COLS) + "\n")
+          def agg(name, rows, keys):
+              c = collections.Counter(tuple(r[k] for k in keys) for r in rows)
+              with open(f"{OUT}/agg/{name}", "w") as f:
+                  f.write("count\t" + "\t".join(keys) + "\n")
+                  for k, n in sorted(c.items()): f.write(f"{n}\t" + "\t".join(map(str, k)) + "\n")
+          KEYM = re.compile(r"(EnableService|DisableService|SetIamPolicy|ServiceAccountKey|ServiceAccount\b|CreateServiceAccount|DeleteServiceAccount|CreateKey|DeleteKey|UpdateKey|UpdateAuditConfig)", re.I)
+          KEYS = ("serviceusage.googleapis.com", "apikeys.googleapis.com", "iam.googleapis.com", "aiplatform.googleapis.com", "generativelanguage.googleapis.com")
+          key_ev = [r for r in act if KEYM.search(r["method"]) or r["svc"] in KEYS]
+          tsv("admin_key_events.tsv", key_ev); tsv("admin_activity_all.tsv", act); tsv("data_access_ai_all.tsv", da)
+          agg("admin_by_day_principal_method_class.tsv", act, ["day", "principal", "method", "class"])
+          agg("admin_by_caller.tsv", act, ["principal", "key", "ip", "class", "asn", "cc", "ua"])
+          for nm, ks in [("ai_by_hour_principal_key_class.tsv", ["hour", "principal", "key", "class", "cc"]), ("ai_by_ip.tsv", ["ip", "class", "asn", "cc", "as_name"]),
+                         ("ai_by_key.tsv", ["principal", "key"]), ("ai_by_ua.tsv", ["ua"]), ("ai_by_model_location.tsv", ["model", "location", "method"]),
+                         ("ai_by_day_status.tsv", ["day", "status", "status_msg"])]:
+              agg(nm, da, ks)
+          # ---------------- public + markdown summary ----------------
+          out(f"\n=== key admin events (service usage, IAM policy, SA keys, API keys, Vertex/Gemini admin): {len(key_ev)}")
+          M("\n## Key admin events (unmasked)\n\n| time (UTC) | method | target | principal | key | ip | class | ASN | cc | user agent | status |\n|---|---|---|---|---|---|---|---|---|---|---|")
+          for r in key_ev:
+              tgt = r["target"] or r["resource"][-70:]; meth = r["method"].rsplit(".", 1)[-1]
+              out(f"{r['ts'][:19]} {meth} {tgt} st={r['status']} by={who(r['principal'])} key={r['key'][:12]} ip={mask(r['ip'])} [{r['class']}] {r['asn']} {r['cc']} ua={r['ua'][:110]}")
+              M(f"| {r['ts'][:19]} | {meth} | {tgt} | {r['principal']} | {r['key'][:12]} | {r['ip']} | {r['class']} | {r['asn']} {r['as_name'][:25]} | {r['cc']} | {r['ua'][:110]} | {r['status']} |")
+              if r["policy_delta"]:
+                  out(f"      policyDelta {r['policy_delta'][:600]}"); M(f"| | policyDelta | `{r['policy_delta'][:900]}` | | | | | | | | |")
+          c = collections.Counter((r["class"], r["cc"], r["asn"], r["ua"][:80], r["key"][:12]) for r in act if r["principal"] == SA)
+          out(f"\n=== diego-cli Admin Activity callers (class, cc, ASN, user agent, key): {sum(c.values())} entries")
+          M(f"\n## diego-cli Admin Activity callers ({sum(c.values())} entries)\n\n```")
+          for k, n in c.most_common(80): s = f"{n:7d}  " + " | ".join(k); out(s); M(s)
+          M("```")
+          out(f"\n=== Vertex/Gemini Data Access: {len(da)} entries (0 can also mean logging.privateLogViewer is missing)")
+          M(f"\n## Vertex/Gemini Data Access: {len(da)} entries\n")
+          for title, ks in [("per day x principal x class x status", ["day", "principal", "class", "status"]), ("per caller", ["principal", "key", "class", "asn", "cc", "as_name"]),
+                            ("per IP", ["ip", "class", "asn", "cc"]), ("per user agent", ["ua"]), ("per model x location", ["model", "location"])]:
+              cc_ = collections.Counter(tuple(r[k] for k in ks) for r in da)
+              out(f"\n--- {title}"); M(f"\n### {title}\n\n```")
+              for k, n in cc_.most_common(80):
+                  out(f"{n:8d}  " + " | ".join(mask(v) if ks[i] == "ip" else who(v) if ks[i] == "principal" else str(v)[:110] for i, v in enumerate(k)))
+                  M(f"{n:8d}  " + " | ".join(str(v)[:140] for v in k))
+              M("```")
+          if da: out(f"first predict {da[0]['ts']}  last predict {da[-1]['ts']}"); M(f"\nfirst {da[0]['ts']}, last {da[-1]['ts']}")
+          # ---------------- Cloud Monitoring ----------------
+          rc, tok, _ = sh(["gcloud", "auth", "print-access-token"]); tok = tok.strip()
+          def ts_query(label, fname, flt, group, period, t0):
+              q = {"filter": flt, "interval.startTime": t0.strftime("%Y-%m-%dT%H:%M:%SZ"), "interval.endTime": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                   "aggregation.alignmentPeriod": f"{period}s", "aggregation.perSeriesAligner": "ALIGN_SUM",
+                   "aggregation.crossSeriesReducer": "REDUCE_SUM", "aggregation.groupByFields": group, "pageSize": "100000"}
               url = f"https://monitoring.googleapis.com/v3/projects/{P}/timeSeries?" + urllib.parse.urlencode(q, doseq=True)
+              res, page = [], None
               try:
-                  req = urllib.request.Request(url, headers={"Authorization": "Bearer " + tok})
-                  d = json.load(urllib.request.urlopen(req, timeout=120))
+                  while True:
+                      req = urllib.request.Request(url + ("&pageToken=" + urllib.parse.quote(page) if page else ""), headers={"Authorization": "Bearer " + tok})
+                      d = json.load(urllib.request.urlopen(req, timeout=180))
+                      for s in d.get("timeSeries", []):
+                          lab = {**s.get("metric", {}).get("labels", {}), **s.get("resource", {}).get("labels", {})}
+                          for p in s.get("points", []):
+                              v = p["value"]; res.append({"t": p["interval"]["endTime"], "n": float(v.get("int64Value") or v.get("doubleValue") or 0), **lab})
+                      page = d.get("nextPageToken")
+                      if not page: break
               except urllib.error.HTTPError as e:
-                  msg = SCRUB.sub("[redacted]", e.read().decode(errors="replace"))[:400]
-                  out(f"REFUSED/FAILED [{label}] HTTP {e.code}: {msg}"); full.setdefault("calls", []).append({"label": label, "rc": e.code, "stderr": msg}); return
+                  refused(label, e.code, SCRUB.sub("[redacted]", e.read().decode(errors="replace"))[:800]); return
               except Exception as e:
-                  out(f"REFUSED/FAILED [{label}] {e}"); return
-              out(f"\n=== {label} (per UTC day)"); res = []
-              for s in d.get("timeSeries", []):
-                  lab = {**s.get("metric", {}).get("labels", {}), **s.get("resource", {}).get("labels", {})}
-                  for p in s.get("points", []):
-                      v = p["value"]; n = v.get("int64Value") or v.get("doubleValue") or 0
-                      res.append((p["interval"]["endTime"][:10], json.dumps(lab, sort_keys=True), n))
-              for r in sorted(res): out(f"{r[0]}  {float(r[2]):10.0f}  {r[1]}")
-              full.setdefault("monitoring", {})[label] = res
-          ts_query("service account key authentication events by key_id",
-                   'metric.type="iam.googleapis.com/service_account/key/authn_events_count"',
-                   ["resource.label.unique_id", "metric.label.key_id"])
-          ts_query("Vertex AI / Gemini API requests by credential, method, location, response",
-                   'metric.type="serviceruntime.googleapis.com/api/request_count" AND resource.type="consumed_api" AND '
-                   'resource.label.service=one_of("aiplatform.googleapis.com","generativelanguage.googleapis.com")',
-                   ["resource.label.service", "resource.label.credential_id", "resource.label.method", "resource.label.location", "metric.label.response_code_class"])
-          ts_query("all API requests by service and credential",
-                   'metric.type="serviceruntime.googleapis.com/api/request_count" AND resource.type="consumed_api"',
-                   ["resource.label.service", "resource.label.credential_id"])
+                  refused(label, -1, str(e)); return
+              calls.append({"call": label, "rc": 0}); save(fname, res); res.sort(key=lambda r: r["t"])
+              out(f"\n=== {label}: {len(res)} points -> raw/{fname}"); M(f"\n### {label}\n\n```")
+              for r in res:
+                  if r["n"]:
+                      s = f"{r['t'][:13]}  {r['n']:9.0f}  " + " ".join(f"{k}={v}" for k, v in r.items() if k not in ("t", "n", "project_id")); out(s); M(s)
+              M("```")
+          mstart = max(start, now - dt.timedelta(days=42))
+          KA = 'metric.type="iam.googleapis.com/service_account/key/authn_events_count"'
+          ts_query("SA key authentication events per key per day", "monitoring_key_authn_daily.json", KA, ["resource.label.unique_id", "metric.label.key_id"], 86400, mstart)
+          ts_query("SA key authentication events per key per hour (last 4 days)", "monitoring_key_authn_hourly.json", KA, ["resource.label.unique_id", "metric.label.key_id"], 3600, now - dt.timedelta(days=4))
+          AI = 'metric.type="serviceruntime.googleapis.com/api/request_count" AND resource.type="consumed_api" AND resource.label.service=one_of("aiplatform.googleapis.com","generativelanguage.googleapis.com")'
+          G = ["resource.label.service", "resource.label.credential_id", "resource.label.method", "resource.label.location", "metric.label.response_code"]
+          ts_query("Vertex/Gemini requests per credential x method x location x response per day", "monitoring_ai_daily.json", AI, G, 86400, mstart)
+          ts_query("Vertex/Gemini requests per credential x method x location x response per hour (last 4 days)", "monitoring_ai_hourly.json", AI, G, 3600, now - dt.timedelta(days=4))
+          ts_query("all API requests per service x credential per day", "monitoring_all_daily.json", 'metric.type="serviceruntime.googleapis.com/api/request_count" AND resource.type="consumed_api"', ["resource.label.service", "resource.label.credential_id"], 86400, mstart)
           tok = ""
-          # ---- live state -------------------------------------------------------------------------
-          out("\n=== service accounts and user-managed keys")
-          sas = gj("service accounts list", ["gcloud", "iam", "service-accounts", "list", f"--project={P}", "--format=json"]) or []
-          full["service_accounts"] = []
+          # ---------------- live state ----------------
+          out("\n=== service accounts and user-managed keys"); M("\n## Service accounts and keys\n")
+          sas = gj("service-accounts list", ["gcloud", "iam", "service-accounts", "list", f"--project={P}", "--format=json"]); full_sa = []
           for s in sas if isinstance(sas, list) else []:
-              ks = gj(f"keys list {s['email']}", ["gcloud", "iam", "service-accounts", "keys", "list", f"--iam-account={s['email']}", f"--project={P}", "--managed-by=user", "--format=json"]) or []
-              out(f"{s['email']} uniqueId={s.get('uniqueId')} disabled={s.get('disabled', False)} user-managed keys={len(ks)}")
+              ks = gj(f"keys list {s['email']}", ["gcloud", "iam", "service-accounts", "keys", "list", f"--iam-account={s['email']}", f"--project={P}", "--format=json"]) or []
+              full_sa.append({"sa": s, "keys": ks})
+              line = f"{s['email']} uniqueId={s.get('uniqueId')} disabled={s.get('disabled', False)}"; out(line); M(f"- {line}")
               for k in ks:
-                  out(f"   key {k['name'].rsplit('/', 1)[-1]} created={k.get('validAfterTime')} expires={k.get('validBeforeTime')} disabled={k.get('disabled', False)} origin={k.get('keyOrigin', '')}")
-              full["service_accounts"].append({"sa": s, "keys": ks})
-          out("\n=== live IAM policy (human members hashed)")
-          pol = gj("get-iam-policy", ["gcloud", "projects", "get-iam-policy", P, "--format=json"])
-          if isinstance(pol, dict):
-              full["iam_policy"] = pol
-              for b in pol.get("bindings", []):
-                  out(f"{b['role']}: " + ", ".join(m if "serviceAccount:" in m or m.startswith(("projectOwner", "projectEditor", "projectViewer")) else "user:" + who(m.split(":", 1)[-1]) for m in b["members"]))
-              out("auditConfigs: " + json.dumps(pol.get("auditConfigs", [])))
-          out("\n=== API keys (metadata only, never the key string)")
-          ak = gj("api-keys list", ["gcloud", "services", "api-keys", "list", f"--project={P}", "--format=json"])
-          for k in ak if isinstance(ak, list) else []:
-              out(f"{k.get('uid')} '{k.get('displayName', '')}' created={k.get('createTime')} restrictions={json.dumps(k.get('restrictions', {}))[:200]}")
-          full["api_keys"] = ak
-          out("\n=== enabled APIs")
-          en = gj("services list", ["gcloud", "services", "list", "--enabled", f"--project={P}", "--format=json(config.name)"])
-          names = sorted(x["config"]["name"] for x in en) if isinstance(en, list) else []
-          for a in ("aiplatform.googleapis.com", "generativelanguage.googleapis.com", "apikeys.googleapis.com"):
-              out(f"{a}: {'UNKNOWN (list refused)' if not isinstance(en, list) else ('ENABLED' if a in names else 'disabled')}")
-          out("all enabled: " + " ".join(names)); full["enabled_apis"] = names
-          out("\n=== key last-authentication (Policy Intelligence)")
-          la = gj("query-activity", ["gcloud", "policy-intelligence", "query-activity", "--activity-type=serviceAccountKeyLastAuthentication", f"--project={P}", "--format=json"])
+                  line = f"key {k['name'].rsplit('/', 1)[-1]} type={k.get('keyType')} created={k.get('validAfterTime')} expires={k.get('validBeforeTime')} disabled={k.get('disabled', False)} origin={k.get('keyOrigin', '')}"
+                  out("   " + line); M(f"  - {line}")
+          save("service_accounts.json", full_sa)
+          la = gj("policy-intelligence query-activity (key last authentication)", ["gcloud", "policy-intelligence", "query-activity", "--activity-type=serviceAccountKeyLastAuthentication", f"--project={P}", "--format=json"])
+          save("key_last_auth.json", la); M("\n## Key last authentication (Policy Intelligence)\n")
           for a in la if isinstance(la, list) else []:
-              act = a.get("activity", {}); out(f"{act.get('serviceAccountKey', {}).get('fullResourceName', '')[-60:]} last={act.get('lastAuthenticatedTime')}")
-          # ---- billing export -------------------------------------------------------------------------
-          ds = f"{P}.billing_export"; tbl = f"gcp_billing_export_resource_v1_{BA.replace('-', '_')}"
-          sql = (f"SELECT DATE(usage_start_time) d, service.description svc, sku.description sku, IFNULL(location.location,'-') loc, "
-                 f"ROUND(SUM(cost),2) gross, ROUND(SUM(cost)+SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c),0)),2) net "
-                 f"FROM `{ds}.{tbl}` WHERE DATE(usage_start_time) >= DATE_SUB(CURRENT_DATE(), INTERVAL {DAYS} DAY) "
-                 f"AND (service.description LIKE 'Vertex AI%' OR service.description LIKE '%Gemini%' OR service.description LIKE 'Generative Language%') "
-                 f"GROUP BY 1,2,3,4 HAVING gross > 0.005 ORDER BY 1,5 DESC")
-          rc, so, se = sh(["bq", f"--project_id={P}", "query", "--use_legacy_sql=false", "--format=pretty", "--max_rows=500", sql], 300)
-          out("\n=== billing export: Vertex AI / Gemini per day x SKU x location"); out(so if rc == 0 else f"REFUSED/FAILED rc={rc}: {se}")
-          full["billing"] = so if rc == 0 else se
-          # ---- write ------------------------------------------------------------------------------
-          json.dump(full, open(os.environ["RUNNER_TEMP"] + "/full.json", "w"), indent=1, default=str)
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-              f.write("```\n" + "\n".join(pub)[-900000:] + "\n```\n")
+              ac = a.get("activity", {}); line = f"{ac.get('serviceAccountKey', {}).get('fullResourceName', '')} last={ac.get('lastAuthenticatedTime')}"; out(line); M(f"- {line}")
+          pol = gj("get-iam-policy", ["gcloud", "projects", "get-iam-policy", P, "--format=json"]); save("iam_policy.json", pol)
+          out("\n=== live IAM policy (human members hashed)"); M("\n## Live IAM policy\n")
+          if isinstance(pol, dict):
+              for b in pol.get("bindings", []):
+                  out(f"{b['role']}: " + ", ".join(m if "serviceAccount:" in m or m.startswith("project") else "user:" + who(m.split(':', 1)[-1]) for m in b["members"]))
+                  M(f"- {b['role']}: " + ", ".join(b["members"]))
+              M("- auditConfigs: `" + json.dumps(pol.get("auditConfigs", [])) + "`")
+          ak = gj("api-keys list", ["gcloud", "services", "api-keys", "list", f"--project={P}", "--format=json"])
+          for k in ak if isinstance(ak, list) else []: k.pop("keyString", None)
+          save("api_keys.json", ak); out("\n=== API keys (metadata)"); M("\n## API keys (metadata only)\n")
+          for k in ak if isinstance(ak, list) else []:
+              line = f"{k.get('uid')} '{k.get('displayName', '')}' created={k.get('createTime')} restrictions={json.dumps(k.get('restrictions', {}))[:300]}"; out(line); M(f"- {line}")
+          en = gj("services list --enabled", ["gcloud", "services", "list", "--enabled", f"--project={P}", "--format=json(config.name)"])
+          names = sorted(x["config"]["name"] for x in en) if isinstance(en, list) else None; save("enabled_apis.json", names)
+          out("\n=== enabled APIs"); M("\n## Enabled APIs\n")
+          for a in ("aiplatform.googleapis.com", "generativelanguage.googleapis.com", "apikeys.googleapis.com"):
+              line = f"{a}: {'UNKNOWN (list refused)' if names is None else ('ENABLED' if a in names else 'disabled')}"; out(line); M(f"- {line}")
+          # ---------------- billing export (hourly) ----------------
+          tbl = f"`{P}.billing_export.gcp_billing_export_resource_v1_{BA.replace('-', '_')}`"
+          sql = (f"SELECT TIMESTAMP_TRUNC(usage_start_time, HOUR) hour, service.description svc, sku.description sku, IFNULL(location.location,'-') loc, "
+                 f"IFNULL(resource.name,'-') res, TO_JSON_STRING(labels) lbl, ROUND(SUM(usage.amount_in_pricing_units),3) qty, ANY_VALUE(usage.pricing_unit) unit, "
+                 f"ROUND(SUM(cost),4) gross, ROUND(SUM(cost)+SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c),0)),4) net, ANY_VALUE(currency) cur "
+                 f"FROM {tbl} WHERE usage_start_time >= TIMESTAMP('{SINCE}') AND (service.description LIKE 'Vertex AI%' OR service.description LIKE '%Gemini%' "
+                 f"OR service.description LIKE 'Generative Language%') GROUP BY 1,2,3,4,5,6 ORDER BY 1,3")
+          rc, so, se = sh(["bq", f"--project_id={P}", "query", "--use_legacy_sql=false", "--format=csv", "--max_rows=200000", sql], 900)
+          if rc == 0:
+              calls.append({"call": "billing export hourly", "rc": 0})
+              open(f"{OUT}/raw/billing_ai_hourly.csv", "w").write(so)
+              rows = list(csv.DictReader(so.splitlines()))
+              byday, byloc, bysku = collections.defaultdict(float), collections.defaultdict(float), collections.defaultdict(float)
+              for r in rows:
+                  try: g = float(r["gross"])
+                  except Exception: continue
+                  byday[r["hour"][:10]] += g; byloc[r["loc"]] += g; bysku[r["sku"]] += g
+              out(f"\n=== billing export Vertex/Gemini since {SINCE}: {len(rows)} hourly rows"); M(f"\n## Billing export (Vertex AI / Gemini), {len(rows)} hourly rows\n\n```")
+              for k, v in sorted(byday.items()): s = f"day {k}  gross {v:9.2f}"; out(s); M(s)
+              for k, v in sorted(byloc.items(), key=lambda x: -x[1])[:40]: s = f"location {k:28s} gross {v:9.2f}"; out(s); M(s)
+              for k, v in sorted(bysku.items(), key=lambda x: -x[1])[:40]: s = f"sku {k[:70]:70s} gross {v:9.2f}"; out(s); M(s)
+              M("```")
+          else:
+              refused("billing export hourly", rc, se)
+          save("calls.json", calls)
+          bad = [c for c in calls if c.get("rc")]
+          head = [f"# GCP incident evidence: {P}", "", f"Generated {now.isoformat()} by gcp-incident-forensics (run {os.environ.get('GITHUB_RUN_ID')}), window since {SINCE}.", "",
+                  f"Admin Activity entries: {len(act)}; Vertex/Gemini Data Access entries: {len(da)}; distinct caller IPs: {len(ipinfo)}; refused or failed calls: {len(bad)}.", ""]
+          if bad:
+              head += ["## Refused or failed calls (export these from the console instead)", ""] + [f"- `{c['call']}` {c.get('detail', '')} rc={c['rc']}: `{str(c.get('error', ''))[-500:]}`" for c in bad] + [""]
+          open(f"{OUT}/summary.md", "w").write("\n".join(head + md) + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write("```\n" + "\n".join(pub)[-900000:] + "\n```\n")
           PY
-      - name: Encrypt the full report to the fleet age recipient
+          python3 -I "$RUNNER_TEMP/collect.py"
+      - name: Encrypt the export
         if: always()
         run: |
           set -eu
-          f="$RUNNER_TEMP/full.json"; [ -s "$f" ] || { echo "no full report"; exit 0; }
-          age -r "$AGE_RECIPIENT" -o "$RUNNER_TEMP/gcp-incident-forensics.json.age" "$f"
-          shred -u "$f"
-          ls -l "$RUNNER_TEMP/gcp-incident-forensics.json.age"
+          d="$RUNNER_TEMP/evidence"; [ -d "$d" ] || { echo "no export"; exit 0; }
+          set -- -r "$AGE_FLEET"
+          case "$AGE_EXTRA" in age1*) set -- "$@" -r "$AGE_EXTRA" ;; "") ;; *) echo "::error::recipient is not an age public key"; exit 1 ;; esac
+          tar -C "$RUNNER_TEMP" -czf - evidence | age "$@" -o "$RUNNER_TEMP/gcp-incident-evidence.tar.gz.age"
+          rm -rf "$d"
+          ls -l "$RUNNER_TEMP/gcp-incident-evidence.tar.gz.age"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gcp-incident-forensics-${{ github.run_id }}
-          path: ${{ runner.temp }}/gcp-incident-forensics.json.age
+          name: gcp-incident-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/gcp-incident-evidence.tar.gz.age
           retention-days: 90
           if-no-files-found: warn
