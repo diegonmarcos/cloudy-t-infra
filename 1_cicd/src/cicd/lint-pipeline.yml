@@ -302,6 +302,10 @@ jobs:
       # $GITHUB_WORKSPACE, and both scripts locate each other as SIBLINGS
       # ($REPO/../cloud-t-infra) — the same layout as a dev machine's ~/git.
       # Both repos are public, so no token is involved.
+      # #2098: the Agents Memory tests (Phase 44, test-claude-sot.sh) exercise
+      # the sealed tier and FAIL when age / age-keygen are missing.
+      - name: Install age (Agents Memory sealed-tier tests)
+        run: sudo apt-get update && sudo apt-get install -y age
       - name: Phase 44-45 — fetch the claude config SoT (cloud-u-linux)
         run: git clone --depth 1 https://github.com/diegonmarcos/cloudy-u-linux.git "$(dirname "$GITHUB_WORKSPACE")/cloud-u-linux"
       # 2026-09-06: quoted — the bare ": " inside this name made the whole file
