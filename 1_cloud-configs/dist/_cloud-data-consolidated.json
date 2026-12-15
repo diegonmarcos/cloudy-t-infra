@@ -1011,6 +1011,10 @@
         "group": "Cloud Apps",
         "category": "AGI"
       },
+      "agent": {
+        "_comment": "#2098: am-api is category agi but NOT an agent (no model, no toolbelt): it opts out of the agent shared-tree contract (git_tree false). It reaches the shared checkout as the non-agent writer through git_tree_maintenance below.",
+        "git_tree": false
+      },
       "git_tree_maintenance": {
         "_comment": "#2098: am-api is the one committer of the memory repo (cloud-me-pvt-my-ai in the shared checkout). It is NOT an agent (no model, no toolbelt), so it uses the non-agent mount; `writer: true` gives it the git contract from _shared/engine.nix (safe.directory, the credential helper reading its own GH_TOKEN, AGENT_GIT_TREE, the agent-memory env). The mount must be the canonical tree path (engine.nix throws otherwise). Runs as uid 10001, the tree's owner.",
         "mount": "/home/appuser/git",
@@ -3873,7 +3877,7 @@
       "category": "obs",
       "vm": "oci-A1-f_0",
       "folder": "infra-api_cloudy-all-go-mcp",
-      "description": "Go port of cloudy-all-mcp (fleet MCP router: list_servers, list_tools, call over stateless Streamable HTTP, mesh-first with public bearer fallback, 60 s tool cache), shadow stage: runs next to the TypeScript container on its own port and container, outside every request path (ticket #1874)",
+      "description": "Go port of cloudy-all-mcp 2.0.0 (fleet MCP router: search-only surface search_tools, describe_tool, call_tool, list_servers over the embedded generated catalogue, hidden legacy list_tools/call, GET /probe, over stateless Streamable HTTP, mesh-first with public bearer fallback, 60 s tool cache, 55 s call timeout), shadow stage: runs next to the TypeScript container on its own port and container, outside every request path (ticket #1874)",
       "enabled": true,
       "flake": "infra-api_cloudy-all-go-mcp",
       "port": 3140,
@@ -3967,7 +3971,7 @@
         "oom_score_adj": -900,
         "_why_oom_score_adj": "#1659: every MCP server on oci-apps is in the last tier the kernel OOM killer picks (_shared/test/oom-mcp-tier.json, tier mcp; _shared/oom-priority.json). This Go port of the fleet MCP router (#1874, shadow stage) declares an mcp block on oci-apps, so it joins the tier like cloudy-all-mcp. Restart policy stays no. Applied by _shared/oom-priority.nix to the rendered compose on this service's next ship."
       },
-      "_doc_sampler": "Continuous live parity sampler (#1874, started 2026-12-14): container cloudy-all-parity-sampler runs this same binary with -sampler. Every 300 s it replays initialize, tools/list, list_servers and list_tools (once per listed server) against the live TypeScript router (:3112, the reference) and this port (:3140), normalises SDK-only fields, and appends one JSON line per comparison to /data/parity.jsonl (docker volume cloudy-all-parity-data) and every non-MATCH line to the container log; the clock and tally are /data/state.json and GET http://10.0.0.6:3141/summary (started_at, clean_since, clean_days, verdicts, cutover_ready). A difference is re-sampled at once: confirmed DIFF resets the clean clock, TRANSIENT (equal on the re-sample) is logged but does not; SHADOW-NO-BEARER marks servers only the TypeScript router can reach through the public fallback (the shadow has no ROUTER_BEARER by design). No log, no switch: the cutover needs cutover_ready=true (7 clean days).",
+      "_doc_sampler": "Continuous live parity sampler (#1874, started 2026-12-14): container cloudy-all-parity-sampler runs this same binary with -sampler. Every 300 s it replays initialize, tools/list, list_servers, the 2.0.0 search surface (search_tools overview and fixed queries, describe_tool, call_tool errors) and the hidden legacy list_tools (once per listed server) against the live TypeScript router (:3112, the reference) and this port (:3140), normalises SDK-only fields, and appends one JSON line per comparison to /data/parity.jsonl (docker volume cloudy-all-parity-data) and every non-MATCH line to the container log; the clock and tally are /data/state.json and GET http://10.0.0.6:3141/summary (started_at, clean_since, clean_days, verdicts, cutover_ready). A difference is re-sampled at once: confirmed DIFF resets the clean clock, TRANSIENT (equal on the re-sample) is logged but does not; SHADOW-NO-BEARER marks servers only the TypeScript router can reach through the public fallback (the shadow has no ROUTER_BEARER by design). No log, no switch: the cutover needs cutover_ready=true (7 clean days).",
       "_doc_cutover": "Cutover (not yet taken; decision 2026-12-14): a PORT SWAP on 10.0.0.6:3112, not a hub Caddy change, so the auth plane (mcp.diegonmarcos.com/cloudy-all-mcp route, mesh name cloudy-all-mcp) is untouched. Preconditions: 7 clean days in the sampler log (summary.cutover_ready=true), then ONE change that (1) gives this container the app port 3112, env_file .secrets (ROUTER_BEARER, same mounts as the TypeScript compose) and the name of the live router's role, (2) moves the TypeScript container to 3113 declared as the rollback for 14 days, and (3) re-points the sampler at 3113 vs 3112. Ship only the Go service first: the engine parks the displaced TypeScript container and restores it when the cutover gate (deploy.cutover_probe, fail-closed) or the health check fails. Rollback is the swap back. The TypeScript router is retired in its own change after 14 days.",
       "api": {
         "has_api": true,
@@ -3982,7 +3986,7 @@
         "base_path": "/",
         "endpoint_count": 2,
         "display_name": "Cloudy All MCP (Go, shadow)",
-        "description": "Same contract as cloudy-all-mcp: stateless Streamable HTTP POST /mcp with tools list_servers, list_tools, call; GET /health.",
+        "description": "Same contract as cloudy-all-mcp: stateless Streamable HTTP POST /mcp with the 2.0.0 search surface (tools search_tools, describe_tool, call_tool, list_servers; list_tools and call stay callable but unlisted); GET /health; GET /probe.",
         "auth": "none"
       },
       "mcp": {
@@ -4720,6 +4724,10 @@
           "cmd": "node test-reports-xray.ts",
           "cwd": "src"
         },
+        "reports-graph": {
+          "cmd": "node test-reports-graph.ts",
+          "cwd": "src"
+        },
         "service-events": {
           "cmd": "node test-service-events.ts",
           "cwd": "src"
@@ -4740,6 +4748,11 @@
           "cmd": "node test-alert-channels.ts",
           "cwd": "src",
           "_doc": "#2119 alert channel catalogue (generator drift + the guard: every declared app, Pages site, website and web service has a channel), unguessable topics, probe state machine (posts only on a change of state), redaction, de-dup/rate gate, consolidated report, wiring; 20 planted mutants must all be caught."
+        },
+        "probes": {
+          "cmd": "node test-probes.ts",
+          "cwd": "src",
+          "_doc": "#2119 the probe system's rules (Health > Probes: URL, IP, service, API): which targets may be dialled (fleet domain, declared VMs, mesh/private IPs, catalogue services), refusals, JSON field read, route wiring; 10 planted mutants must all be caught."
         },
         "endpoint-list": {
           "cmd": "node test-endpoint-list.ts",
@@ -7229,6 +7242,9 @@
         },
         "alert-senders": {
           "cmd": "python3 src/dags/test_alert-senders.py"
+        },
+        "alert-channels-routing": {
+          "cmd": "python3 src/dags/test_alert-channels-routing.py"
         }
       },
       "api": {
@@ -7714,6 +7730,27 @@
           "desc": "Dagu DAG run failures"
         },
         {
+          "name": "ci_gha",
+          "category": "ci",
+          "title": "GHA",
+          "path": "Cloud-Infra/CICD",
+          "desc": "#2119 GitHub Actions run status per repo (the dev_gha-status DAG posts here)"
+        },
+        {
+          "name": "ci_dagu",
+          "category": "ci",
+          "title": "Dagu",
+          "path": "Cloud-Infra/CICD",
+          "desc": "#2119 Dagu DAG run failures (the base config failure handler posts here)"
+        },
+        {
+          "name": "ci_repos-commits",
+          "category": "ci",
+          "title": "Repos Commits",
+          "path": "Cloud-Infra/CICD/GH",
+          "desc": "#2119 push and branch events of every repo (a copy of dev_commits, which stays the trigger topic of the sync DAGs)"
+        },
+        {
           "name": "health_mesh",
           "category": "health",
           "title": "Mesh",
@@ -7902,7 +7939,8 @@
           "title": "CI/CD",
           "categories": [
             "dev",
-            "deploy"
+            "deploy",
+            "ci"
           ]
         },
         {
@@ -14270,6 +14308,18 @@
           ]
         }
       ],
+      "_doc_tracers": "#2027 declared session tracer. At the info tracer neither IMAP sessions nor failed logins are logged (measured 2026-12-14: two failed IMAP logins through the public edge wrote no line), so a real client address (PROXY protocol, proxy_listeners) and a scan-ban could not be attributed. activate.sh Step H2 reconciles ONE extra Stdout x:Tracer (eventsPolicy include) next to the untouched info tracer through configs/apply-tracers.py, then one container restart on change. Event keys were validated against the live v0.16.5 registry (network.connection-start is not a valid key). Gate: src/test-apply-tracers.py.",
+      "tracers": {
+        "session": {
+          "level": "debug",
+          "eventsPolicy": "include",
+          "events": [
+            "imap.connection-start",
+            "smtp.connection-start",
+            "auth.failed"
+          ]
+        }
+      },
       "_doc_security": "#2027. Declared x:Security registry singleton fields (stalwart v0.16.5 crates/registry/src/schema/structs.rs Security), applied by activate.sh Step F2 through configs/apply-security.py; only the keys listed here are compared and written. scanBanRate null turns the port-scan auto-ban off: every connection through a docker published port (public edge reverse proxy, the hub's layer4 SNI routes for imap./smtps., maddy relay, the admin API) arrives from the stalwart_default bridge gateway 172.16.100.1, and AllowedIp 172.16.100.0/24 (allowed_ips above) does not exempt that ban class in v0.16.5. On 2026-12-02 10:07-10:38 UTC nine invalid IMAP connections banned the gateway forever (ban period null) and took web mail, SMTP and IMAP down; scanBanRate null was set at runtime that day and verified (40 TLS connections sending HTTP to :2993, no BlockedIp). The previous value, for a deliberate rollback: {\"count\": 30, \"period\": 86400000}. The auth, abuse and loiter bans stay at their defaults. proxyTrustedNetworks is deliberately not declared: it makes Stalwart expect a PROXY header from those sources, and nothing in front of the published ports sends one yet. Gate: src/test-apply-security.py. Ban periods (#2027, 2026-12-09): every ban class declares a 1 h period (3600000 ms, the same Duration unit as Rate.period) instead of the default null (permanent). Every client Stalwart sees is the bridge gateway or a mesh address, so a ban that still lands on a shared address now lifts itself within an hour instead of keeping mail down until someone deletes the BlockedIp; the auth, abuse and loiter rates stay at their defaults. The allowed list (allowed_ips) exempts every ban class once loaded; Step F issues ReloadSettings after creating an AllowedIp, because the allowed list only takes effect after that action or a restart (Stalwart docs, Auto-ban). Verified 2026-12-09 on oci-apps: three scanBanPaths requests (/wp-login.php, /cgi-bin/test.cgi, /xmlrpc.php) from 172.16.100.4 on stalwart_default answered 404 and left BlockedIp empty.",
       "security": {
         "scanBanRate": null,
@@ -14332,6 +14382,10 @@
         },
         "proxy-listeners": {
           "cmd": "python3 test-apply-listeners.py",
+          "cwd": "src"
+        },
+        "session-tracer": {
+          "cmd": "python3 test-apply-tracers.py",
           "cwd": "src"
         }
       },
@@ -19652,6 +19706,36 @@
           "title": "Dagu"
         },
         {
+          "name": "ci_gha",
+          "category": "ci",
+          "desc": "#2119 GitHub Actions run status per repo (the dev_gha-status DAG posts here)",
+          "publishers": [
+            "system"
+          ],
+          "path": "Cloud-Infra/CICD",
+          "title": "GHA"
+        },
+        {
+          "name": "ci_dagu",
+          "category": "ci",
+          "desc": "#2119 Dagu DAG run failures (the base config failure handler posts here)",
+          "publishers": [
+            "system"
+          ],
+          "path": "Cloud-Infra/CICD",
+          "title": "Dagu"
+        },
+        {
+          "name": "ci_repos-commits",
+          "category": "ci",
+          "desc": "#2119 push and branch events of every repo (a copy of dev_commits, which stays the trigger topic of the sync DAGs)",
+          "publishers": [
+            "system"
+          ],
+          "path": "Cloud-Infra/CICD/GH",
+          "title": "Repos Commits"
+        },
+        {
           "name": "health_mesh",
           "category": "health",
           "desc": "WireGuard mesh connectivity",
@@ -19894,6 +19978,21 @@
               "name": "deploy_dagu",
               "desc": "Dagu DAG run failures",
               "feed": "/feed/c/deploy_dagu.atom"
+            },
+            {
+              "name": "ci_gha",
+              "desc": "#2119 GitHub Actions run status per repo (the dev_gha-status DAG posts here)",
+              "feed": "/feed/c/ci_gha.atom"
+            },
+            {
+              "name": "ci_dagu",
+              "desc": "#2119 Dagu DAG run failures (the base config failure handler posts here)",
+              "feed": "/feed/c/ci_dagu.atom"
+            },
+            {
+              "name": "ci_repos-commits",
+              "desc": "#2119 push and branch events of every repo (a copy of dev_commits, which stays the trigger topic of the sync DAGs)",
+              "feed": "/feed/c/ci_repos-commits.atom"
             }
           ]
         },

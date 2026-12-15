@@ -5,7 +5,7 @@
   "base_url": "https://rss.diegonmarcos.com",
   "auth_default_access": "read-write",
   "users": [],
-  "all_topics": "all,dev_commits,dev_pull-requests,dev_releases,deploy_containers,deploy_ship,deploy_dagu,health_mesh,health_endpoints,health_dns,health_resources,health_containers,health_targets,logs_journal,ops_backups,ops_reports,sec_audit,sec_tls,sec_connections,sec_yara,health_report_cloud-health-full-daily,health_report_cloud-health-full-2,health_report_cloud-mail-health-full,health_report_cloud-sec-data-report,health_report_cloud-sec-network-report",
+  "all_topics": "all,dev_commits,dev_pull-requests,dev_releases,deploy_containers,deploy_ship,deploy_dagu,ci_gha,ci_dagu,ci_repos-commits,health_mesh,health_endpoints,health_dns,health_resources,health_containers,health_targets,logs_journal,ops_backups,ops_reports,sec_audit,sec_tls,sec_connections,sec_yara,health_report_cloud-health-full-daily,health_report_cloud-health-full-2,health_report_cloud-mail-health-full,health_report_cloud-sec-data-report,health_report_cloud-sec-network-report",
   "categories": {
     "universal": [
       "all"
@@ -19,6 +19,11 @@
       "deploy_containers",
       "deploy_ship",
       "deploy_dagu"
+    ],
+    "ci": [
+      "ci_gha",
+      "ci_dagu",
+      "ci_repos-commits"
     ],
     "health": [
       "health_mesh",
@@ -91,6 +96,27 @@
     "deploy_dagu": {
       "category": "deploy",
       "desc": "Dagu DAG run failures",
+      "publishers": [
+        "system"
+      ]
+    },
+    "ci_gha": {
+      "category": "ci",
+      "desc": "#2119 GitHub Actions run status per repo (the dev_gha-status DAG posts here)",
+      "publishers": [
+        "system"
+      ]
+    },
+    "ci_dagu": {
+      "category": "ci",
+      "desc": "#2119 Dagu DAG run failures (the base config failure handler posts here)",
+      "publishers": [
+        "system"
+      ]
+    },
+    "ci_repos-commits": {
+      "category": "ci",
+      "desc": "#2119 push and branch events of every repo (a copy of dev_commits, which stays the trigger topic of the sync DAGs)",
       "publishers": [
         "system"
       ]

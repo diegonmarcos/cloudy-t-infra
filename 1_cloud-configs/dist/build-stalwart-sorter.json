@@ -557,7 +557,7 @@
       },
       "vm": "oci-apps",
       "healthcheck": "/health",
-      "description": "Go port of cloudy-all-mcp (fleet MCP router: list_servers, list_tools, call over stateless Streamable HTTP, mesh-first with public bearer fallback, 60 s tool cache), shadow stage: runs next to the TypeScript container on its own port and container, outside every request path (ticket #1874)",
+      "description": "Go port of cloudy-all-mcp 2.0.0 (fleet MCP router: search-only surface search_tools, describe_tool, call_tool, list_servers over the embedded generated catalogue, hidden legacy list_tools/call, GET /probe, over stateless Streamable HTTP, mesh-first with public bearer fallback, 60 s tool cache, 55 s call timeout), shadow stage: runs next to the TypeScript container on its own port and container, outside every request path (ticket #1874)",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -571,7 +571,7 @@
         "base_path": "/",
         "endpoint_count": 2,
         "display_name": "Cloudy All MCP (Go, shadow)",
-        "description": "Same contract as cloudy-all-mcp: stateless Streamable HTTP POST /mcp with tools list_servers, list_tools, call; GET /health.",
+        "description": "Same contract as cloudy-all-mcp: stateless Streamable HTTP POST /mcp with the 2.0.0 search surface (tools search_tools, describe_tool, call_tool, list_servers; list_tools and call stay callable but unlisted); GET /health; GET /probe.",
         "auth": "none"
       },
       "mcp": {
@@ -2720,6 +2720,17 @@
       ]
     }
   ],
+  "tracers": {
+    "session": {
+      "level": "debug",
+      "eventsPolicy": "include",
+      "events": [
+        "imap.connection-start",
+        "smtp.connection-start",
+        "auth.failed"
+      ]
+    }
+  },
   "security": {
     "scanBanRate": null,
     "scanBanPeriod": 3600000,
@@ -2780,6 +2791,10 @@
     },
     "proxy-listeners": {
       "cmd": "python3 test-apply-listeners.py",
+      "cwd": "src"
+    },
+    "session-tracer": {
+      "cmd": "python3 test-apply-tracers.py",
       "cwd": "src"
     }
   }

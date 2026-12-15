@@ -579,7 +579,7 @@
       },
       "vm": "oci-apps",
       "healthcheck": "/health",
-      "description": "Go port of cloudy-all-mcp (fleet MCP router: list_servers, list_tools, call over stateless Streamable HTTP, mesh-first with public bearer fallback, 60 s tool cache), shadow stage: runs next to the TypeScript container on its own port and container, outside every request path (ticket #1874)",
+      "description": "Go port of cloudy-all-mcp 2.0.0 (fleet MCP router: search-only surface search_tools, describe_tool, call_tool, list_servers over the embedded generated catalogue, hidden legacy list_tools/call, GET /probe, over stateless Streamable HTTP, mesh-first with public bearer fallback, 60 s tool cache, 55 s call timeout), shadow stage: runs next to the TypeScript container on its own port and container, outside every request path (ticket #1874)",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -593,7 +593,7 @@
         "base_path": "/",
         "endpoint_count": 2,
         "display_name": "Cloudy All MCP (Go, shadow)",
-        "description": "Same contract as cloudy-all-mcp: stateless Streamable HTTP POST /mcp with tools list_servers, list_tools, call; GET /health.",
+        "description": "Same contract as cloudy-all-mcp: stateless Streamable HTTP POST /mcp with the 2.0.0 search surface (tools search_tools, describe_tool, call_tool, list_servers; list_tools and call stay callable but unlisted); GET /health; GET /probe.",
         "auth": "none"
       },
       "mcp": {
@@ -2732,6 +2732,10 @@
       "cmd": "node test-reports-xray.ts",
       "cwd": "src"
     },
+    "reports-graph": {
+      "cmd": "node test-reports-graph.ts",
+      "cwd": "src"
+    },
     "service-events": {
       "cmd": "node test-service-events.ts",
       "cwd": "src"
@@ -2752,6 +2756,11 @@
       "cmd": "node test-alert-channels.ts",
       "cwd": "src",
       "_doc": "#2119 alert channel catalogue (generator drift + the guard: every declared app, Pages site, website and web service has a channel), unguessable topics, probe state machine (posts only on a change of state), redaction, de-dup/rate gate, consolidated report, wiring; 20 planted mutants must all be caught."
+    },
+    "probes": {
+      "cmd": "node test-probes.ts",
+      "cwd": "src",
+      "_doc": "#2119 the probe system's rules (Health > Probes: URL, IP, service, API): which targets may be dialled (fleet domain, declared VMs, mesh/private IPs, catalogue services), refusals, JSON field read, route wiring; 10 planted mutants must all be caught."
     },
     "endpoint-list": {
       "cmd": "node test-endpoint-list.ts",

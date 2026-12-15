@@ -6,29 +6,29 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 2985,
+    "files": 3005,
     "by_lang": {
       "sh": 254,
       "js": 168,
       "nix": 236,
-      "py": 549,
-      "ts": 1399,
-      "rust": 379
+      "py": 553,
+      "ts": 1414,
+      "rust": 380
     },
     "by_role": {
       "shell": 219,
       "file": 389,
       "hook": 75,
       "nix-module": 20,
-      "python": 526,
-      "module": 900,
+      "python": 529,
+      "module": 912,
       "script": 12,
       "flake": 109,
       "compose": 107,
       "entrypoint": 73,
-      "mcp-tool": 166,
-      "workflow-dag": 14,
-      "rust-module": 375
+      "mcp-tool": 169,
+      "workflow-dag": 15,
+      "rust-module": 376
     }
   },
   "files": [
@@ -4629,6 +4629,7 @@
         "lastOf",
         "Served",
         "Health",
+        "healthProbeMs",
         "PhoneRoute",
         "PhoneServed",
         "BEARER_REFUSED",
@@ -6132,7 +6133,10 @@
         "postToChannel",
         "forwardEvent",
         "forceDown",
+        "httpProbe",
+        "meshProbes",
         "effectiveUrl",
+        "judge",
         "runAlertProbes",
         "infraStatus",
         "channelRows",
@@ -7394,6 +7398,53 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/probe-rules.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "refuse",
+        "jsonAt",
+        "ProbeKind",
+        "ProbeReq",
+        "isPrivateIp"
+      ],
+      "imports": [
+        "node:net"
+      ],
+      "symbols": [
+        "refuse(req: ProbeReq, vmIps: string[], hasChannel: (id: string)",
+        "jsonAt(body: unknown, path: string)"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/probes.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "probeRun",
+        "probeTargets",
+        "ProbeCheck",
+        "ProbeRes"
+      ],
+      "imports": [
+        "node:net",
+        "./alert-engine.js",
+        "../../api/mailLive.js",
+        "./config.js",
+        "./probe-rules.js",
+        "node:http",
+        "node:https"
+      ],
+      "symbols": [
+        "finish(r: ProbeRes)",
+        "tcp(host: string, port: number, ms: number)",
+        "tlsDays(u: URL, nowMs: number)",
+        "callApi(req: ProbeReq, timeout: number)",
+        "probeRun(req: ProbeReq, nowMs = Date.now()",
+        "probeTargets()"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/redact-argv.ts",
       "lang": "ts",
       "role": "module",
@@ -7427,6 +7478,47 @@
         "dataFamilyOk(family: string)",
         "reportInput(kinds: readonly string[], report: string, subject?: string)",
         "dataPath(base: string, family: string)"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/reports-graph.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "graphFamilyOk",
+        "parseReport",
+        "failing",
+        "source",
+        "layerOrder",
+        "graphOf",
+        "pathOver",
+        "checkView",
+        "layerLight",
+        "layersView",
+        "GRAPH_SCHEMA",
+        "GRAPH_FIXED_FAMILIES",
+        "CHECK_ID_RE",
+        "LAYER_RANK",
+        "Status",
+        "Check",
+        "Report",
+        "Parsed",
+        "Light"
+      ],
+      "imports": [],
+      "symbols": [
+        "graphFamilyOk(family: string)",
+        "parseReport(text: string)",
+        "failing(s: Status)",
+        "source(r: Report)",
+        "layerOrder(r: Report)",
+        "node(c: Check, roots: Set<string>)",
+        "byId(r: Report)",
+        "graphOf(family: string, r: Report, opts: { layer?: string; failingOnly?: boolean } = {})",
+        "pathOver(r: Report, from: string, to: string)",
+        "checkView(family: string, r: Report, id: string)",
+        "layerLight(layer: string, checks: Check[])",
+        "layersView(family: string, r: Report)"
       ]
     },
     {
@@ -12216,7 +12308,8 @@
         "generate",
         "renderMd",
         "OUT_JSON",
-        "OUT_MD"
+        "OUT_MD",
+        "OUT_GO"
       ],
       "imports": [
         "node:fs",
@@ -12559,7 +12652,7 @@
       ],
       "symbols": [
         "c3pvtPaths(caddy)",
-        "check({ fresh, cat, md, surface, routerSrc, httpSrc, caddy })"
+        "check({ fresh, cat, goCatText, md, surface, routerSrc, httpSrc, caddy })"
       ]
     },
     {
@@ -14181,6 +14274,7 @@
         "./routes/tree.js",
         "./routes/mail.js",
         "./routes/alertChannels.js",
+        "./routes/probes.js",
         "./hierarchy.js",
         "../shared/libs/poller.js"
       ],
@@ -14640,6 +14734,22 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/api/routes/probes.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "registerProbesRoutes"
+      ],
+      "imports": [
+        "fastify",
+        "../../shared/libs/probes.js",
+        "../../shared/libs/tests.js"
+      ],
+      "symbols": [
+        "registerProbesRoutes(app: FastifyInstance)"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/api/routes/publicLogs.ts",
       "lang": "ts",
       "role": "module",
@@ -14676,7 +14786,8 @@
       ],
       "imports": [
         "fastify",
-        "../../shared/libs/reports-data.js"
+        "../../shared/libs/reports-data.js",
+        "../../shared/libs/reports-graph.js"
       ],
       "symbols": [
         "ghHeaders(token?: string)"
@@ -14976,7 +15087,10 @@
         "postToChannel",
         "forwardEvent",
         "forceDown",
+        "httpProbe",
+        "meshProbes",
         "effectiveUrl",
+        "judge",
         "runAlertProbes",
         "infraStatus",
         "channelRows",
@@ -16238,6 +16352,53 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/probe-rules.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "refuse",
+        "jsonAt",
+        "ProbeKind",
+        "ProbeReq",
+        "isPrivateIp"
+      ],
+      "imports": [
+        "node:net"
+      ],
+      "symbols": [
+        "refuse(req: ProbeReq, vmIps: string[], hasChannel: (id: string)",
+        "jsonAt(body: unknown, path: string)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/probes.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "probeRun",
+        "probeTargets",
+        "ProbeCheck",
+        "ProbeRes"
+      ],
+      "imports": [
+        "node:net",
+        "./alert-engine.js",
+        "../../api/mailLive.js",
+        "./config.js",
+        "./probe-rules.js",
+        "node:http",
+        "node:https"
+      ],
+      "symbols": [
+        "finish(r: ProbeRes)",
+        "tcp(host: string, port: number, ms: number)",
+        "tlsDays(u: URL, nowMs: number)",
+        "callApi(req: ProbeReq, timeout: number)",
+        "probeRun(req: ProbeReq, nowMs = Date.now()",
+        "probeTargets()"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/redact-argv.ts",
       "lang": "ts",
       "role": "module",
@@ -16271,6 +16432,47 @@
         "dataFamilyOk(family: string)",
         "reportInput(kinds: readonly string[], report: string, subject?: string)",
         "dataPath(base: string, family: string)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/reports-graph.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "graphFamilyOk",
+        "parseReport",
+        "failing",
+        "source",
+        "layerOrder",
+        "graphOf",
+        "pathOver",
+        "checkView",
+        "layerLight",
+        "layersView",
+        "GRAPH_SCHEMA",
+        "GRAPH_FIXED_FAMILIES",
+        "CHECK_ID_RE",
+        "LAYER_RANK",
+        "Status",
+        "Check",
+        "Report",
+        "Parsed",
+        "Light"
+      ],
+      "imports": [],
+      "symbols": [
+        "graphFamilyOk(family: string)",
+        "parseReport(text: string)",
+        "failing(s: Status)",
+        "source(r: Report)",
+        "layerOrder(r: Report)",
+        "node(c: Check, roots: Set<string>)",
+        "byId(r: Report)",
+        "graphOf(family: string, r: Report, opts: { layer?: string; failingOnly?: boolean } = {})",
+        "pathOver(r: Report, from: string, to: string)",
+        "checkView(family: string, r: Report, id: string)",
+        "layerLight(layer: string, checks: Check[])",
+        "layersView(family: string, r: Report)"
       ]
     },
     {
@@ -16923,6 +17125,38 @@
         "./code/api/mailStack.ts"
       ],
       "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-probes.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:path",
+        "node:os",
+        "node:url"
+      ],
+      "symbols": [
+        "suite(m: M, wiring: boolean)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-reports-graph.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:os",
+        "node:path",
+        "node:url"
+      ],
+      "symbols": [
+        "suite(L: Lib)"
+      ]
     },
     {
       "path": "infra-api_cloudy-c3-api/src/test-reports-xray.ts",
@@ -22659,6 +22893,23 @@
       ]
     },
     {
+      "path": "infra-obs_dagu/src/dags/test_alert-channels-routing.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "load(src=None)",
+        "check(t)"
+      ],
+      "imports": [
+        "json",
+        "yaml"
+      ],
+      "symbols": [
+        "load(src=None)",
+        "check(t)"
+      ]
+    },
+    {
       "path": "infra-obs_dagu/src/dags/test_alert-senders.py",
       "lang": "py",
       "role": "workflow-dag",
@@ -23501,7 +23752,7 @@
         "classify_event(title)",
         "load_seen()",
         "save_seen(seen)",
-        "send_ntfy(topic, title, message, priority='default', tags=None, click=None)",
+        "send_ntfy(topic, title, message, priority='default', tags=None, click=None, mirror_all=True)",
         "fetch_feed(url)",
         "strip_html(text)",
         "parse_atom_feed(xml_content)",
@@ -23523,7 +23774,7 @@
         "classify_event(title)",
         "load_seen()",
         "save_seen(seen)",
-        "send_ntfy(topic, title, message, priority='default', tags=None, click=None)",
+        "send_ntfy(topic, title, message, priority='default', tags=None, click=None, mirror_all=True)",
         "fetch_feed(url)",
         "strip_html(text)",
         "parse_atom_feed(xml_content)",
@@ -25389,6 +25640,39 @@
       "symbols": []
     },
     {
+      "path": "infra-obs_reports/src/src/cloud-mail-health-full/src/blockcheck.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "parse_cidr",
+        "contains",
+        "evaluate"
+      ],
+      "imports": [
+        "crate::types::",
+        "serde_json::Value",
+        "std::net::IpAddr",
+        "super::"
+      ],
+      "symbols": [
+        "parse_cidr(s: &str)",
+        "contains(net: IpAddr, len: u8, ip: IpAddr)",
+        "mask_eq(a: u128, b: u128, len: u32, bits: u32)",
+        "check(passed: bool, details: String, severity: Severity)",
+        "evaluate(probe: Option<&str>)",
+        "ev(j: &str)",
+        "clean_registry_passes()",
+        "the_2026_12_02_gateway_ban_is_critical()",
+        "a_ban_outside_every_allowed_cidr_is_fine()",
+        "cidr_edges()",
+        "v6_ban_inside_a_v6_allow_is_critical()",
+        "a_single_address_allow_matches_only_itself()",
+        "unreadable_is_a_warning_never_critical_never_a_pass()",
+        "unparsable_entries_are_skipped_not_fatal()",
+        "the_node_probe_is_read_only()"
+      ]
+    },
+    {
       "path": "infra-obs_reports/src/src/cloud-mail-health-full/src/checks.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -26312,6 +26596,8 @@
         "mem_status",
         "disk_status",
         "load_status",
+        "cert_hosts",
+        "cert_reading",
         "handshake_status",
         "container_status",
         "build",
@@ -26331,9 +26617,7 @@
         "Tcp",
         "VmObs",
         "SvcObs",
-        "Fleet",
-        "Run",
-        "SRow"
+        "Fleet"
       ],
       "imports": [
         "crate::parse::",
@@ -26353,6 +26637,8 @@
         "mem_status(avail_pct: u64)",
         "disk_status(pct: u64)",
         "load_status(load5: f64, cpus: u32)",
+        "cert_hosts(targets: &[reports_common::caddy::CaddyTarget])",
+        "cert_reading(c: &CertObs)",
         "handshake_status(age_s: u64)",
         "container_status(c: Option<&Container>)",
         "blocked(&self, needs: &[String])",
@@ -26404,6 +26690,7 @@
         "tcp(addr: String)",
         "collect_vm(mut v: VmObs)",
         "collect_svc(mut s: SvcObs, wg_ip: Option<String>)",
+        "cert(host: String)",
         "write(out: &Out)",
         "prev(family: &str)",
         "main()"
@@ -26489,7 +26776,15 @@
         "layer_report_lights()",
         "every_report_meets_the_c3_report_v1_contract()",
         "graph_shape_order_and_phases()",
-        "missing_key_never_handshaked_and_no_disks()"
+        "missing_key_never_handshaked_and_no_disks()",
+        "cobs(host: &str, days: Option<i64>, err: &str)",
+        "target(host: &str, tls: &str)",
+        "cert_hosts_come_from_the_declared_public_routes_only()",
+        "cert_thresholds_at_every_edge()",
+        "a_session_without_not_after_never_passes()",
+        "the_certs_layer_has_one_check_per_hostname_and_lights_the_layer()",
+        "without_certs_the_layer_is_empty_and_nothing_else_changes()",
+        "cert_checks_stay_out_of_vm_and_service_reports()"
       ]
     },
     {
@@ -29845,6 +30140,36 @@
       ]
     },
     {
+      "path": "infra-sec_cloudy-ai-tokens-api/src/code/admin_cli.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "cmd_mint(store, a, now)",
+        "cmd_which(store, a, now)",
+        "cmd_revoke_others(store, a, now)",
+        "cmd_status(store, a, now)",
+        "main(argv=None, store=None, now=None)"
+      ],
+      "imports": [
+        "argparse",
+        "base64",
+        "json",
+        "os",
+        "secrets",
+        "sys",
+        "time",
+        "main"
+      ],
+      "symbols": [
+        "_store()",
+        "cmd_mint(store, a, now)",
+        "cmd_which(store, a, now)",
+        "cmd_revoke_others(store, a, now)",
+        "cmd_status(store, a, now)",
+        "main(argv=None, store=None, now=None)"
+      ]
+    },
+    {
       "path": "infra-sec_cloudy-ai-tokens-api/src/code/main.py",
       "lang": "py",
       "role": "entrypoint",
@@ -29962,6 +30287,39 @@
         "baseImage",
         "apt",
         "title"
+      ]
+    },
+    {
+      "path": "infra-sec_cloudy-ai-tokens-api/src/test/test_admin_cli.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "store(tmp_path)",
+        "run(capsys, argv, store, stdin=\"\")",
+        "test_mint_returns_ft_value_once_and_it_verifies(capsys, store)",
+        "test_mint_refuses_wildcards_admin_and_bad_ttl(capsys, store, bad)",
+        "test_which_reports_name_and_status_never_the_value(capsys, store)",
+        "test_revoke_others_keeps_exactly_one_active(capsys, store)",
+        "test_revoke_others_refuses_a_keep_id_that_is_not_active_of_that_name(capsys, store)"
+      ],
+      "imports": [
+        "base64",
+        "io",
+        "json",
+        "os",
+        "sys",
+        "pytest",
+        "main",
+        "admin_cli"
+      ],
+      "symbols": [
+        "store(tmp_path)",
+        "run(capsys, argv, store, stdin=\"\")",
+        "test_mint_returns_ft_value_once_and_it_verifies(capsys, store)",
+        "test_mint_refuses_wildcards_admin_and_bad_ttl(capsys, store, bad)",
+        "test_which_reports_name_and_status_never_the_value(capsys, store)",
+        "test_revoke_others_keeps_exactly_one_active(capsys, store)",
+        "test_revoke_others_refuses_a_keep_id_that_is_not_active_of_that_name(capsys, store)"
       ]
     },
     {
@@ -31824,7 +32182,10 @@
         "postToChannel",
         "forwardEvent",
         "forceDown",
+        "httpProbe",
+        "meshProbes",
         "effectiveUrl",
+        "judge",
         "runAlertProbes",
         "infraStatus",
         "channelRows",
@@ -33086,6 +33447,53 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/probe-rules.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "refuse",
+        "jsonAt",
+        "ProbeKind",
+        "ProbeReq",
+        "isPrivateIp"
+      ],
+      "imports": [
+        "node:net"
+      ],
+      "symbols": [
+        "refuse(req: ProbeReq, vmIps: string[], hasChannel: (id: string)",
+        "jsonAt(body: unknown, path: string)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/probes.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "probeRun",
+        "probeTargets",
+        "ProbeCheck",
+        "ProbeRes"
+      ],
+      "imports": [
+        "node:net",
+        "./alert-engine.js",
+        "../../api/mailLive.js",
+        "./config.js",
+        "./probe-rules.js",
+        "node:http",
+        "node:https"
+      ],
+      "symbols": [
+        "finish(r: ProbeRes)",
+        "tcp(host: string, port: number, ms: number)",
+        "tlsDays(u: URL, nowMs: number)",
+        "callApi(req: ProbeReq, timeout: number)",
+        "probeRun(req: ProbeReq, nowMs = Date.now()",
+        "probeTargets()"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/redact-argv.ts",
       "lang": "ts",
       "role": "module",
@@ -33119,6 +33527,47 @@
         "dataFamilyOk(family: string)",
         "reportInput(kinds: readonly string[], report: string, subject?: string)",
         "dataPath(base: string, family: string)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/reports-graph.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "graphFamilyOk",
+        "parseReport",
+        "failing",
+        "source",
+        "layerOrder",
+        "graphOf",
+        "pathOver",
+        "checkView",
+        "layerLight",
+        "layersView",
+        "GRAPH_SCHEMA",
+        "GRAPH_FIXED_FAMILIES",
+        "CHECK_ID_RE",
+        "LAYER_RANK",
+        "Status",
+        "Check",
+        "Report",
+        "Parsed",
+        "Light"
+      ],
+      "imports": [],
+      "symbols": [
+        "graphFamilyOk(family: string)",
+        "parseReport(text: string)",
+        "failing(s: Status)",
+        "source(r: Report)",
+        "layerOrder(r: Report)",
+        "node(c: Check, roots: Set<string>)",
+        "byId(r: Report)",
+        "graphOf(family: string, r: Report, opts: { layer?: string; failingOnly?: boolean } = {})",
+        "pathOver(r: Report, from: string, to: string)",
+        "checkView(family: string, r: Report, id: string)",
+        "layerLight(layer: string, checks: Check[])",
+        "layersView(family: string, r: Report)"
       ]
     },
     {
@@ -33863,7 +34312,10 @@
         "postToChannel",
         "forwardEvent",
         "forceDown",
+        "httpProbe",
+        "meshProbes",
         "effectiveUrl",
+        "judge",
         "runAlertProbes",
         "infraStatus",
         "channelRows",
@@ -35125,6 +35577,53 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/probe-rules.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "refuse",
+        "jsonAt",
+        "ProbeKind",
+        "ProbeReq",
+        "isPrivateIp"
+      ],
+      "imports": [
+        "node:net"
+      ],
+      "symbols": [
+        "refuse(req: ProbeReq, vmIps: string[], hasChannel: (id: string)",
+        "jsonAt(body: unknown, path: string)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/probes.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "probeRun",
+        "probeTargets",
+        "ProbeCheck",
+        "ProbeRes"
+      ],
+      "imports": [
+        "node:net",
+        "./alert-engine.js",
+        "../../api/mailLive.js",
+        "./config.js",
+        "./probe-rules.js",
+        "node:http",
+        "node:https"
+      ],
+      "symbols": [
+        "finish(r: ProbeRes)",
+        "tcp(host: string, port: number, ms: number)",
+        "tlsDays(u: URL, nowMs: number)",
+        "callApi(req: ProbeReq, timeout: number)",
+        "probeRun(req: ProbeReq, nowMs = Date.now()",
+        "probeTargets()"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/redact-argv.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -35158,6 +35657,47 @@
         "dataFamilyOk(family: string)",
         "reportInput(kinds: readonly string[], report: string, subject?: string)",
         "dataPath(base: string, family: string)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/reports-graph.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "graphFamilyOk",
+        "parseReport",
+        "failing",
+        "source",
+        "layerOrder",
+        "graphOf",
+        "pathOver",
+        "checkView",
+        "layerLight",
+        "layersView",
+        "GRAPH_SCHEMA",
+        "GRAPH_FIXED_FAMILIES",
+        "CHECK_ID_RE",
+        "LAYER_RANK",
+        "Status",
+        "Check",
+        "Report",
+        "Parsed",
+        "Light"
+      ],
+      "imports": [],
+      "symbols": [
+        "graphFamilyOk(family: string)",
+        "parseReport(text: string)",
+        "failing(s: Status)",
+        "source(r: Report)",
+        "layerOrder(r: Report)",
+        "node(c: Check, roots: Set<string>)",
+        "byId(r: Report)",
+        "graphOf(family: string, r: Report, opts: { layer?: string; failingOnly?: boolean } = {})",
+        "pathOver(r: Report, from: string, to: string)",
+        "checkView(family: string, r: Report, id: string)",
+        "layerLight(layer: string, checks: Check[])",
+        "layersView(family: string, r: Report)"
       ]
     },
     {
@@ -72047,6 +72587,31 @@
         "suite(helper, quiet=False)",
         "check(cond, msg)",
         "step_f_reloads_settings(text)",
+        "class Fake"
+      ]
+    },
+    {
+      "path": "user-comm_tools-stalwart/src/test-apply-tracers.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "serve(fake)",
+        "run(helper, cfg, fake)",
+        "extra(fake)",
+        "suite(helper, quiet=False)",
+        "check(cond, msg)",
+        "class Fake"
+      ],
+      "imports": [
+        "http.server",
+        "json"
+      ],
+      "symbols": [
+        "serve(fake)",
+        "run(helper, cfg, fake)",
+        "extra(fake)",
+        "suite(helper, quiet=False)",
+        "check(cond, msg)",
         "class Fake"
       ]
     },
