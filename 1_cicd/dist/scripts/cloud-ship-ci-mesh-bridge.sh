@@ -148,9 +148,10 @@ done <<< "$PAIRS"
 # Hub VM reachability (#2124, measured by the probe 49616708499): the wg-public hub forwards a client's traffic
 # to every spoke but does not accept the client's own connections to the hub VM itself (all ports time out),
 # while spoke VMs reach it. So when a mapped address does not answer :22, the runner holds an ssh local-forward
-# for it through the first spoke that does: <wg0 addr>:22 on the runner's loopback -> spoke -> <wg-public addr>:22.
-# The builder (host network) then reaches the hub VM at the same wg0 address it always used. Needs the fleet
-# deploy key in TUNNEL_SSH_KEY (the same OCI_SSH_KEY every deploy uses); users come from build-gha.json.
+# through the first spoke that does: listener on this bridge's own address (<client ip>:422NN; the runner's own
+# sshd already holds 0.0.0.0:22, run 49621339989) -> spoke -> <wg-public addr>:22, and DNATs <wg0 addr>:22 to
+# that listener. The builder (host network) then reaches the hub VM at the same wg0 address it always used.
+# Needs the fleet deploy key in TUNNEL_SSH_KEY (the OCI_SSH_KEY every deploy uses); users from build-gha.json.
 GHA_JSON="${CLOUD_GHA_JSON:-$ROOT/1_cloud-configs/dist/build-gha.json}"
 JUMP=""
 while read -r name a b; do
@@ -159,6 +160,7 @@ while read -r name a b; do
     case "$name" in *-hub) ;; *) [ -z "$JUMP" ] && JUMP="$name $a" ;; esac
   fi
 done <<< "$PAIRS"
+fport=42200
 while read -r name a b; do
   [ -n "$a" ] || continue
   timeout 6 bash -c "exec 3<>/dev/tcp/$a/22" 2>/dev/null && continue
@@ -166,16 +168,21 @@ while read -r name a b; do
     echo "::warning::[mesh-bridge] $name $a :22 unreachable and no jump (spoke: ${JUMP:-none}, key: ${TUNNEL_SSH_KEY:+set}) — deploys to it will fail"
     continue
   fi
+  fport=$((fport + 1))
   jn="${JUMP%% *}"; ja="${JUMP#* }"
   ju=$(jq -r --arg v "$jn" '.vms[$v].user // "ubuntu"' "$GHA_JSON" 2>/dev/null || echo ubuntu)
-  umask 077; printf '%s\n' "$TUNNEL_SSH_KEY" > /tmp/mesh-bridge-jump.key
-  $SUDO iptables -t nat -D OUTPUT -d "$a/32" -j DNAT --to-destination "$b" 2>/dev/null || true
-  $SUDO ip addr add "$a/32" dev lo 2>/dev/null || true
-  # local bind on a non-loopback address of lo needs no root for ports > 1024, but 22 is privileged: run as root.
-  if $SUDO ssh -f -N -o ExitOnForwardFailure=yes -o BatchMode=yes -o StrictHostKeyChecking=no -o ServerAliveInterval=15 \
-       -i /tmp/mesh-bridge-jump.key -L "$a:22:$b:22" "$ju@$ja" 2>/dev/null \
-     && timeout 10 bash -c "exec 3<>/dev/tcp/$a/22" 2>/dev/null; then
-    echo "[mesh-bridge] $name $a :22 via ssh forward through $jn ($ja) → $b:22"
+  ( umask 077; printf '%s\n' "$TUNNEL_SSH_KEY" > /tmp/mesh-bridge-jump.key )
+  if ssh -f -N -o ExitOnForwardFailure=yes -o BatchMode=yes -o StrictHostKeyChecking=no -o ServerAliveInterval=15 \
+       -i /tmp/mesh-bridge-jump.key -L "$CLIENT_IP:$fport:$b:22" "$ju@$ja" \
+     && timeout 10 bash -c "exec 3<>/dev/tcp/$CLIENT_IP/$fport" 2>/dev/null; then
+    $SUDO iptables -t nat -D OUTPUT -d "$a/32" -j DNAT --to-destination "$b" 2>/dev/null || true
+    $SUDO iptables -t nat -I OUTPUT -d "$a/32" -p tcp --dport 22 -j DNAT --to-destination "$CLIENT_IP:$fport"
+    $SUDO iptables -t nat -A OUTPUT -d "$a/32" -j DNAT --to-destination "$b"
+    if timeout 10 bash -c "exec 3<>/dev/tcp/$a/22" 2>/dev/null; then
+      echo "[mesh-bridge] $name $a :22 via ssh forward $CLIENT_IP:$fport through $jn ($ja) → $b:22"
+    else
+      echo "::warning::[mesh-bridge] $name $a :22 still unreachable after the forward — deploys to it will fail"
+    fi
   else
     echo "::warning::[mesh-bridge] $name $a :22 forward through $jn failed — deploys to it will fail"
   fi
