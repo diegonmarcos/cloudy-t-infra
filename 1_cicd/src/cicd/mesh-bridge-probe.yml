@@ -51,31 +51,51 @@ jobs:
           GHA=1_cloud-configs/dist/build-gha.json
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/id_probe && chmod 600 ~/.ssh/id_probe
+          SSHO="-i $HOME/.ssh/id_probe -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=15"
+          # The VMs' login shell is fish: every remote script is piped to bash -s, never inlined.
+          cat > /tmp/survey.sh <<'SURVEY'
+          hostname; uptime; free -m
+          echo "--- wg (interfaces, peer key prefix, endpoint / latest handshake; no keys)"
+          sudo -n wg show all endpoints 2>/dev/null | awk '{print $1, substr($2,1,8)"…", $3}'
+          sudo -n wg show all latest-handshakes 2>/dev/null | awk '{print $1, substr($2,1,8)"…", $3}'
+          ip -4 -br addr | grep -E "wg|ens|eth|enp" || true
+          echo "--- listeners :22 :25 :53 :80 :443 :2019 :4182 :4192 :8090 :9091"
+          sudo -n ss -lntup 2>/dev/null | grep -E ":(22|25|53|80|443|2019|4182|4192|8090|9091) " || true
+          echo "--- reach the wg-public hub 10.1.0.1 from here"
+          for p in 22 443 8092 53; do timeout 5 bash -c "exec 3<>/dev/tcp/10.1.0.1/$p" 2>/dev/null && echo "10.1.0.1:$p open" || echo "10.1.0.1:$p closed/timeout"; done
+          echo "--- containers"
+          docker ps --format "{{.Names}}\t{{.Status}}" 2>/dev/null | sort
+          echo "--- parked by a ship cutover (#1873: <name>.ship-parked + ledger <deploy path>/.ship-parked)"
+          docker ps -a --filter name=ship-parked --format "{{.Names}}\t{{.Status}}" 2>/dev/null
+          for l in /opt/containers/*/.ship-parked; do [ -s "$l" ] && { echo "ledger $l:"; cat "$l"; }; done 2>/dev/null
+          echo "--- exited/created containers"
+          docker ps -a --filter status=exited --filter status=created --format "{{.Names}}\t{{.Status}}" 2>/dev/null | sort
+          echo "--- docker mem"
+          docker stats --no-stream --format "{{.Name}}\t{{.MemUsage}}" 2>/dev/null | sort
+          SURVEY
+          echo "::group::runner → wg-public hub 10.1.0.1 (bridge)"
+          for p in 22 443 8092 53; do timeout 6 bash -c "exec 3<>/dev/tcp/10.1.0.1/$p" 2>/dev/null && echo "10.1.0.1:$p open" || echo "10.1.0.1:$p closed/timeout"; done
+          sudo wg show wg0 latest-handshakes | awk '{print substr($1,1,8)"…", $2}'
+          echo "::endgroup::"
           VMS="$VMS_INPUT"
           [ -n "$VMS" ] || VMS=$(jq -r '.native.wireguard.peers[] | select((.role // "spoke") != "standby") | .name' "$CONS" | grep -v '^gcp-proxy$' | tr '\n' ' ')
-          rc=0
+          rc=0; reached=""
           for vm in $VMS; do
             ip=$(jq -r --arg v "$vm" '.native.wireguard.peers[] | select(.name==$v) | .wg_ip' "$CONS")
             user=$(jq -r --arg v "$vm" '.vms[$v].user // "ubuntu"' "$GHA")
             echo "::group::$vm ($user@$ip)"
-            if ssh -i ~/.ssh/id_probe -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=15 "$user@$ip" '
-                hostname; uptime; free -m
-                echo "--- wg (interfaces, peers, endpoints, handshakes; no keys)"
-                sudo -n wg show all endpoints 2>/dev/null | awk "{print \$1, substr(\$2,1,8)\"…\", \$3}"
-                sudo -n wg show all latest-handshakes 2>/dev/null | awk "{print \$1, substr(\$2,1,8)\"…\", \$3}"
-                ip -4 -br addr | grep -E "wg|ens|eth|enp" || true
-                echo "--- listeners :25 :53 :80 :443 :2019 :4182 :9091 :8090"
-                sudo -n ss -lntup 2>/dev/null | grep -E ":(25|53|80|443|2019|4182|9091|8090) " || true
-                echo "--- containers"
-                docker ps --format "{{.Names}}\t{{.Status}}" 2>/dev/null | sort
-                echo "--- parked by a ship cutover (#1873: <name>.ship-parked + ledger <deploy path>/.ship-parked)"
-                docker ps -a --filter name=ship-parked --format "{{.Names}}\t{{.Status}}" 2>/dev/null
-                for l in /opt/containers/*/.ship-parked; do [ -s "$l" ] && { echo "ledger $l:"; cat "$l"; }; done 2>/dev/null
-                echo "--- exited/created containers"
-                docker ps -a --filter status=exited --filter status=created --format "{{.Names}}\t{{.Status}}" 2>/dev/null | sort
-                echo "--- docker mem"
-                docker stats --no-stream --format "{{.Name}}\t{{.MemUsage}}" 2>/dev/null | sort
-              '; then echo "[probe] $vm OK"; else echo "::error::[probe] $vm unreachable over the declared transport"; rc=1; fi
+            if ssh $SSHO "$user@$ip" 'bash -s' < /tmp/survey.sh; then echo "[probe] $vm OK"; reached="$reached $vm:$user@$ip"
+            else
+              echo "::warning::[probe] $vm not reached directly; trying through a reached VM as jump host"
+              ok=0
+              for j in $reached; do
+                jh="${j#*:}"
+                for tgt in "$ip" "$(jq -r --arg v "$vm" '.native.wireguard_public.peers[] | select(.name==$v) | .wg_ip' "$CONS")"; do
+                  if ssh $SSHO -o ProxyCommand="ssh $SSHO -W %h:%p $jh" "$user@$tgt" 'bash -s' < /tmp/survey.sh; then echo "[probe] $vm OK via ${j%%:*} → $tgt"; ok=1; break 2; fi
+                done
+              done
+              [ "$ok" = 1 ] || { echo "::error::[probe] $vm unreachable over the declared transport (direct and via jump)"; rc=1; }
+            fi
             echo "::endgroup::"
           done
           exit $rc
