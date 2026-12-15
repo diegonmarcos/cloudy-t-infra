@@ -79,6 +79,12 @@ jobs:
             echo "$u -> $(curl -sS -o /dev/null -m 10 -w '%{http_code} %{remote_ip}:%{remote_port}' "$u" 2>&1 | tr '\n' ' ')"
             echo "$u (v4) -> $(curl -4 -sS -o /dev/null -m 10 -w '%{http_code} %{remote_ip}:%{remote_port}' "$u" 2>&1 | tr '\n' ' ')"
           done
+          if docker inspect caddy >/dev/null 2>&1; then
+            echo "--- hub Caddy certificates held (issuer dir / name) and recent certificate log lines for the apex"
+            docker exec caddy sh -c 'ls -d /data/caddy/certificates/*/* 2>/dev/null' | sed 's#.*/certificates/##' | grep -E '/(\*\.)?(www\.)?diegonmarcos\.com$|/(c3-pvt|jmap)\.diegonmarcos\.com$' || echo "(no apex/jmap/c3-pvt certificate directory)"
+            docker exec caddy sh -c 'ls -d /data/caddy/certificates/*/* 2>/dev/null | wc -l' | sed 's/^/certificate dirs: /'
+            docker logs --since 4h caddy 2>&1 | grep -E '"(www\.)?diegonmarcos\.com"' | grep -iE 'obtain|certificate|challenge|error|rate' | tail -8 | cut -c1-400
+          fi
           echo "--- containers"
           docker ps --format "{{.Names}}\t{{.Status}}" 2>/dev/null | sort
           echo "--- parked by a ship cutover (#1873: <name>.ship-parked + ledger <deploy path>/.ship-parked)"
