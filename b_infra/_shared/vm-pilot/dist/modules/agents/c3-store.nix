@@ -93,6 +93,9 @@ let
     #!/bin/sh
     # Fetch the pinned c3-stored release asset for this architecture and install it atomically (user level, no sudo).
     # Exit 0 = binary in place (new or already current); exit 1 = nothing changed.
+    # home-manager activation runs with a minimal PATH: take curl and coreutils from the closure
+    export PATH="${lib.makeBinPath [ pkgs.curl pkgs.coreutils ]}:$PATH"
+    export SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
     TAG="$1"
     DEST="$HOME/.local/bin/c3-stored"
     TAGFILE="$HOME/.local/share/c3-store/tag"
