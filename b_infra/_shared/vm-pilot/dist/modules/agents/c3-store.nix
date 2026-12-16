@@ -156,7 +156,12 @@ lib.mkIf enabled {
       exit 0
     fi
     # ACTIVATION MUST NEVER BLOCK: every systemctl is timeout-capped, restart is --no-block.
+    # the user unit must outlive login sessions on a headless VM: enable lingering (declared here, idempotent)
+    SUDO=""
+    for p in /usr/bin/sudo /run/wrappers/bin/sudo /usr/local/bin/sudo; do [ -x "$p" ] && SUDO="$p" && break; done
+    [ -n "$SUDO" ] && timeout 15 $SUDO -n loginctl enable-linger "$(id -un)" 2>/dev/null || true
     export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    export DBUS_SESSION_BUS_ADDRESS="''${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
     timeout 15 systemctl --user daemon-reload || true
     timeout 10 systemctl --user enable c3-store.service 2>/dev/null || true
     timeout 10 systemctl --user restart --no-block c3-store.service 2>/dev/null || true
