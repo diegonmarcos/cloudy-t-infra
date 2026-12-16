@@ -37,7 +37,7 @@ let
   prot         = vm.protection or {};
   cfg          = key: fallback: prot.${key} or (defaults.${key} or fallback);
 
-  releaseTag   = "c3-stored-c5329055b3f7";
+  releaseTag   = "c3-stored-eddfed7091fb";
 
   enabled      = cfg "c3_store_enabled" true;
   home         = vm.home;
