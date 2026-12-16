@@ -348,6 +348,13 @@
           "fd0c:1d00::10/128"
         ],
         "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="
+      },
+      "sec-data-runner": {
+        "wg_ip": "10.1.0.13",
+        "wg_ipv6": "fd0c:1d01::13",
+        "role": "client",
+        "_doc": "#2132: DEDICATED wg-public identity of the cloud-me-pvt-data Security Recon sec-data job (CI mesh bridge, config.json native.ci_transport.profiles.sec-data). Its own keypair (vault dir sec-data-runner-public/) so it never shares health-runner's handshake with the URL-health prober or the deploy bridge: two concurrent jobs on one identity evict each other at the hub. It is a plain spoke: the hub accepts only its own 10.1.0.13/32 (and v6) and the host firewall on every VM admits wg-public, which is all sec-data probes need (SSH + journal/yara reads on the VMs); it carries no extra_allowed_ips, so it can never source wg0 addresses. The private key reaches the job through the cloud-me-pvt-data GHA secret WG_PUBLIC_SECDATA_PRIVATE_KEY (mirrored from the vault file, never printed). The public key is carried here because CI has no vault checkout when it derives.",
+        "wg_public_key": "YSOXDp5EExlWnT19RxO4/0eDTCbxtxnS2/H4TkRsxUY="
       }
     }
   },
@@ -864,6 +871,10 @@
         },
         "mutants": {
           "cmd": "node test/mutants.mjs",
+          "cwd": "src/code"
+        },
+        "stale-base": {
+          "cmd": "node test/test-am-stale-base.mjs",
           "cwd": "src/code"
         },
         "sot-copy": {
@@ -4563,6 +4574,11 @@
           "cmd": "node test-drift-multi-container.ts",
           "cwd": "src"
         },
+        "fleet-resources": {
+          "cmd": "node test-fleet-resources.ts",
+          "cwd": "src",
+          "_doc": "#2141 GET /fleet/resources: the probe output of a VM parses into real CPU %, memory, disk and per-container image / writable / volume sizes; idle containers carry no memory or CPU; a figure the probe did not return is null, never 0."
+        },
         "on-demand-health": {
           "cmd": "node test-on-demand-health.ts",
           "cwd": "src",
@@ -6071,6 +6087,10 @@
           "_exclude_doc": "Repo names to skip entirely (exact match against github-repos.json .repos[].name — see expandGiteaMirrors in 1_cloud-configs/src/derive/cloud-data-config-consolidated.ts). Empty = mirror every non-fork repo in the inventory. cloud-vault is hard-excluded as defense in depth: mirror privacy otherwise depends solely on the inventory's private:true flag, and that same derived-flag mechanism already republished cloud-data (also private) as a public mirror once before it existed (see _mirrors_doc above). A credential store must not depend on a single flag being right every time. cloud-me_vault is the SAME credential store under its current GitHub name: api.github.com/repos/diegonmarcos/cloud-vault answers 301 to repository id 1138187048, which is cloud-me_vault (measured 2026-10-01). Excluding only the old name let the renamed vault back into the derived mirror set as an empty private mirror, and GITHUB_MIRROR_TOKEN would have filled it. A rename must update this list; the flake also drops excluded names from the derived set, so a stale inventory cannot re-create one."
         },
         "mirror_interval": "1h",
+        "mirror_interval_overrides": {
+          "cloud-me-pvt-my-ai": "10m"
+        },
+        "_mirror_interval_overrides_doc": "#2134: per-repo mirror interval, converged by PATCH in init-mirrors (converge_interval). cloud-me-pvt-my-ai is the memory store: am-api is its single writer, pushes to GitHub (pushInsteadOf) and reads the base back from this pull-mirror, so the global 1h let it work from a base up to an hour old. 10m is Gitea's floor (mirror.MIN_INTERVAL). am-api additionally re-bases on the push URL when a push is rejected (commitPush), so a stale mirror never loses a write.",
         "gate": {
           "image": "caddy:2.11.2-alpine",
           "socket": "/run/gitea-http/gitea.sock",
@@ -6903,6 +6923,13 @@
               "fd0c:1d00::10/128"
             ],
             "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="
+          },
+          "sec-data-runner": {
+            "wg_ip": "10.1.0.13",
+            "wg_ipv6": "fd0c:1d01::13",
+            "role": "client",
+            "_doc": "#2132: DEDICATED wg-public identity of the cloud-me-pvt-data Security Recon sec-data job (CI mesh bridge, config.json native.ci_transport.profiles.sec-data). Its own keypair (vault dir sec-data-runner-public/) so it never shares health-runner's handshake with the URL-health prober or the deploy bridge: two concurrent jobs on one identity evict each other at the hub. It is a plain spoke: the hub accepts only its own 10.1.0.13/32 (and v6) and the host firewall on every VM admits wg-public, which is all sec-data probes need (SSH + journal/yara reads on the VMs); it carries no extra_allowed_ips, so it can never source wg0 addresses. The private key reaches the job through the cloud-me-pvt-data GHA secret WG_PUBLIC_SECDATA_PRIVATE_KEY (mirrored from the vault file, never printed). The public key is carried here because CI has no vault checkout when it derives.",
+            "wg_public_key": "YSOXDp5EExlWnT19RxO4/0eDTCbxtxnS2/H4TkRsxUY="
           }
         }
       },

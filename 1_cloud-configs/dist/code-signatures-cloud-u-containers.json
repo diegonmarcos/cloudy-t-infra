@@ -6,27 +6,27 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3031,
+    "files": 3038,
     "by_lang": {
       "sh": 259,
-      "js": 170,
+      "js": 171,
       "nix": 238,
       "py": 557,
-      "ts": 1427,
+      "ts": 1433,
       "rust": 380
     },
     "by_role": {
       "shell": 222,
-      "file": 392,
+      "file": 393,
       "hook": 77,
       "nix-module": 20,
       "python": 533,
-      "module": 921,
+      "module": 926,
       "script": 12,
       "flake": 110,
       "compose": 108,
       "entrypoint": 73,
-      "mcp-tool": 172,
+      "mcp-tool": 173,
       "workflow-dag": 15,
       "rust-module": 376
     }
@@ -2710,6 +2710,20 @@
       "symbols": [
         "sot(f)"
       ]
+    },
+    {
+      "path": "infra-ai_am-api/src/code/test/test-am-stale-base.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:fs",
+        "node:os",
+        "node:path",
+        "node:child_process",
+        "node:url"
+      ],
+      "symbols": []
     },
     {
       "path": "infra-ai_am-api/src/compose.nix",
@@ -7138,6 +7152,32 @@
         "getDefaultRepo(env: NodeJS.ProcessEnv)",
         "readFleetData(file: string, ifNoneMatch: string | undefined, repoArg?: FleetRepo | null, env: NodeJS.ProcessEnv = process.env, now = Date.now()",
         "clearFleetDataCache()"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/fleet-resources.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "toBytes",
+        "block",
+        "cpuPct",
+        "parseSize",
+        "parseProbe",
+        "unreachable",
+        "ContainerRes",
+        "VmRes",
+        "PROBE_CMD"
+      ],
+      "imports": [],
+      "symbols": [
+        "toBytes(s: string | undefined)",
+        "block(out: string, from: string, to: string)",
+        "cpuPct(line1: string, line2: string)",
+        "parseSize(s: string)",
+        "parseVolumes(txt: string)",
+        "parseProbe(vm: string, alias: string, out: string, onDemand: Set<string>, stoppedOnDemand: string)",
+        "unreachable(vm: string, alias: string, error: string)"
       ]
     },
     {
@@ -14614,6 +14654,7 @@
         "./routes/alertChannels.js",
         "./routes/probes.js",
         "./routes/shipProgress.js",
+        "./routes/fleetResources.js",
         "./hierarchy.js",
         "../shared/libs/poller.js"
       ],
@@ -14947,6 +14988,25 @@
         "validateDocument(body: unknown)",
         "registerFleetProfileRoutes(app: FastifyInstance)",
         "begin(req: FastifyRequest, reply: FastifyReply)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/api/routes/fleetResources.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "registerFleetResourcesRoutes"
+      ],
+      "imports": [
+        "node:crypto",
+        "fastify",
+        "../../shared/libs/config.js",
+        "../../shared/libs/async-ssh.js",
+        "../../shared/libs/health-match.js",
+        "../../shared/libs/fleet-resources.js"
+      ],
+      "symbols": [
+        "registerFleetResourcesRoutes(app: FastifyInstance)"
       ]
     },
     {
@@ -16240,6 +16300,32 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/fleet-resources.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "toBytes",
+        "block",
+        "cpuPct",
+        "parseSize",
+        "parseProbe",
+        "unreachable",
+        "ContainerRes",
+        "VmRes",
+        "PROBE_CMD"
+      ],
+      "imports": [],
+      "symbols": [
+        "toBytes(s: string | undefined)",
+        "block(out: string, from: string, to: string)",
+        "cpuPct(line1: string, line2: string)",
+        "parseSize(s: string)",
+        "parseVolumes(txt: string)",
+        "parseProbe(vm: string, alias: string, out: string, onDemand: Set<string>, stoppedOnDemand: string)",
+        "unreachable(vm: string, alias: string, error: string)"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/gha-policy.ts",
       "lang": "ts",
       "role": "module",
@@ -17495,6 +17581,17 @@
         "node:assert/strict",
         "node:fs",
         "./code/shared/libs/fleet-data-core.ts"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-fleet-resources.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "./code/shared/libs/fleet-resources.ts"
       ],
       "symbols": []
     },
@@ -21850,6 +21947,8 @@
         "excludeNames",
         "q",
         "mirrorBlock",
+        "intervalOverrides",
+        "intervalBlock",
         "excludeBlock",
         "initMirrorsVars",
         "PORT_HTTP",
@@ -21859,6 +21958,7 @@
         "EXCLUDE_NAMES",
         "EXCLUDE_BLOCK",
         "MIRROR_BLOCK",
+        "INTERVAL_BLOCK",
         "packages",
         "pkgs",
         "default",
@@ -33700,6 +33800,32 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/fleet-resources.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "toBytes",
+        "block",
+        "cpuPct",
+        "parseSize",
+        "parseProbe",
+        "unreachable",
+        "ContainerRes",
+        "VmRes",
+        "PROBE_CMD"
+      ],
+      "imports": [],
+      "symbols": [
+        "toBytes(s: string | undefined)",
+        "block(out: string, from: string, to: string)",
+        "cpuPct(line1: string, line2: string)",
+        "parseSize(s: string)",
+        "parseVolumes(txt: string)",
+        "parseProbe(vm: string, alias: string, out: string, onDemand: Set<string>, stoppedOnDemand: string)",
+        "unreachable(vm: string, alias: string, error: string)"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/gha-policy.ts",
       "lang": "ts",
       "role": "module",
@@ -35906,6 +36032,32 @@
         "getDefaultRepo(env: NodeJS.ProcessEnv)",
         "readFleetData(file: string, ifNoneMatch: string | undefined, repoArg?: FleetRepo | null, env: NodeJS.ProcessEnv = process.env, now = Date.now()",
         "clearFleetDataCache()"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/fleet-resources.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "toBytes",
+        "block",
+        "cpuPct",
+        "parseSize",
+        "parseProbe",
+        "unreachable",
+        "ContainerRes",
+        "VmRes",
+        "PROBE_CMD"
+      ],
+      "imports": [],
+      "symbols": [
+        "toBytes(s: string | undefined)",
+        "block(out: string, from: string, to: string)",
+        "cpuPct(line1: string, line2: string)",
+        "parseSize(s: string)",
+        "parseVolumes(txt: string)",
+        "parseProbe(vm: string, alias: string, out: string, onDemand: Set<string>, stoppedOnDemand: string)",
+        "unreachable(vm: string, alias: string, error: string)"
       ]
     },
     {

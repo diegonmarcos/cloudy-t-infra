@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26091,
+    "files": 26107,
     "by_lang": {
       "js": 604,
       "sh": 999,
       "py": 321,
-      "kotlin": 14899,
+      "kotlin": 14915,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 124,
       "module": 6488,
       "java": 662,
-      "kotlin": 14896,
+      "kotlin": 14912,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -18176,6 +18176,7 @@
         "androidx.compose.ui.geometry.Offset",
         "androidx.compose.ui.geometry.Size",
         "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.asImageBitmap",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.text.style.TextOverflow",
         "androidx.compose.ui.unit.dp",
@@ -24475,6 +24476,50 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/notificationcenter/BodyBatteryModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BodyBatteryModel"
+      ],
+      "imports": [
+        "org.json.JSONObject",
+        "java.time.Instant",
+        "java.time.LocalDate",
+        "java.time.ZoneId",
+        "java.util.Locale"
+      ],
+      "symbols": [
+        "params(text: (String)",
+        "v(key: String, def: Double)",
+        "split(spans: List<Span>, day: LocalDate, zone: ZoneId)",
+        "toJson()",
+        "inputFromJson(o: JSONObject?)",
+        "sleepCharge(hours: Double, p: Params = Params()",
+        "napPoints(napMin: Long, p: Params = Params()",
+        "charged(sleepMin: Long, napMin: Long, p: Params = Params()",
+        "stepPoints(steps: Long, p: Params = Params()",
+        "wakingFrac(wakeMs: Long, nowMs: Long, p: Params = Params()",
+        "baselinePoints(frac: Double, p: Params = Params()",
+        "compute(i: Input, nowMs: Long, p: Params = Params()",
+        "endLevel(sleepMin: Long?, napMin: Long, steps: Long?, carryIn: Double, p: Params = Params()",
+        "carryInto(days: List<Triple<Long?, Long, Long?>>, p: Params = Params()",
+        "signed(n: Int)",
+        "hours(min: Long)",
+        "steps(n: Long)",
+        "color(level: Int)",
+        "graphic(r: Result?)",
+        "lines(r: Result?, p: Params = Params()",
+        "trim(v: Double)",
+        "class BodyBatteryModel",
+        "class Params",
+        "class Span",
+        "class Slept",
+        "class Input",
+        "class Result"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/notificationcenter/CardGraphic.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -24487,6 +24532,7 @@
       "symbols": [
         "shown(max: Int)",
         "hidden(max: Int)",
+        "stack(items: List<G?>)",
         "allowanceGb(raw: String?)",
         "goalKm(raw: String?)",
         "clean(s: String)",
@@ -24516,6 +24562,9 @@
         "class Columns",
         "class PeerLine",
         "class PeerRows",
+        "class Pt",
+        "class Series",
+        "class Stack",
         "class Day"
       ]
     },
@@ -24540,13 +24589,20 @@
         "com.diegonmarcos.superapp.R",
         "com.diegonmarcos.superapp.notificationcenter.CardGraphic.Bar",
         "com.diegonmarcos.superapp.notificationcenter.CardGraphic.Columns",
-        "com.diegonmarcos.superapp.notificationcenter.CardGraphic.PeerRows"
+        "com.diegonmarcos.superapp.notificationcenter.CardGraphic.PeerRows",
+        "com.diegonmarcos.superapp.notificationcenter.CardGraphic.Series",
+        "com.diegonmarcos.superapp.notificationcenter.CardGraphic.Stack"
       ],
       "symbols": [
         "attach(ctx: Context, b: NotificationCompat.Builder, g: CardGraphic.G?, title: CharSequence, text: CharSequence, bigText: CharSequence? = null)",
+        "collapsedShows(g: CardGraphic.G)",
+        "stackItems(g: Stack, collapsed: Boolean)",
+        "sideBySide(items: List<CardGraphic.G>, collapsed: Boolean)",
+        "heightDp(g: CardGraphic.G, collapsed: Boolean, inStack: Boolean = false)",
         "render(ctx: Context, g: CardGraphic.G, night: Boolean, collapsed: Boolean = false)",
         "peerHeightDp(g: PeerRows, collapsed: Boolean)",
         "draw(c: Canvas, g: CardGraphic.G, w: Float, h: Float, d: Float, textColor: Int, collapsed: Boolean)",
+        "drawSeries(c: Canvas, g: Series, w: Float, h: Float, d: Float, textColor: Int, collapsed: Boolean)",
         "drawPeers(c: Canvas, g: PeerRows, w: Float, d: Float, textColor: Int, collapsed: Boolean)",
         "drawSpark(c: Canvas, spark: List<Float>, d: Float, x0: Float, y0: Float, x1: Float, y1: Float, color: Int)",
         "fit(s: String, p: Paint, max: Float)",
@@ -24697,9 +24753,12 @@
         "toJson()",
         "faceFromJson(s: String?)",
         "graphic(f: Face?, goalKm: Double)",
+        "bodyBattery(f: Face?, p: BodyBatteryModel.Params, nowMs: Long)",
+        "bodyBatteryLines(f: Face?, p: BodyBatteryModel.Params, nowMs: Long)",
         "permName(p: String)",
-        "face(read: Read<HealthBoard>?)",
-        "ok(b: HealthBoard)",
+        "face(read: Read<HealthBoard>?, p: BodyBatteryModel.Params = BodyBatteryModel.Params()",
+        "ok(b: HealthBoard, p: BodyBatteryModel.Params, today: java.time.LocalDate, zone: java.time.ZoneId)",
+        "bodyBatteryInput(b: HealthBoard, p: BodyBatteryModel.Params, today: java.time.LocalDate, zone: java.time.ZoneId)",
         "updated(ageMs: Long)",
         "class HealthBadgeModel",
         "class State",
@@ -24743,6 +24802,8 @@
         "cached()",
         "save(f: HealthBadgeModel.Face, at: Long = System.currentTimeMillis()",
         "build()",
+        "detailLines(f: HealthBadgeModel.Face?, age: String?, failure: String)",
+        "bbParams()",
         "goalKm()",
         "ensureChannel()",
         "class HealthBadgeService"
@@ -25746,10 +25807,16 @@
         "apiUrl(lat: Double, lon: Double)",
         "parse(body: String?, now: Instant, zone: ZoneId)",
         "precipProbability(data: JSONObject)",
+        "precipAmount(data: JSONObject)",
+        "deg(v: Double)",
+        "hourLabel(h: Hour, i: Int, zone: ZoneId)",
+        "tempChart(f: Forecast, zone: ZoneId)",
+        "rainChart(f: Forecast, zone: ZoneId)",
         "graphic(f: Forecast, today: java.time.LocalDate)",
         "headline(f: Forecast)",
         "class WeatherModel",
         "class Forecast",
+        "class Hour",
         "class Day"
       ]
     },
@@ -38989,6 +39056,33 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/notificationcenter/BodyBatteryModelTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BodyBatteryModelTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.notificationcenter.BodyBatteryModel.Input",
+        "com.diegonmarcos.superapp.notificationcenter.BodyBatteryModel.Params",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File",
+        "java.time.LocalDate",
+        "java.time.ZoneId"
+      ],
+      "symbols": [
+        "input(sleepMin: Long? = 420, nap: Long = 0, steps: Long? = 8_000, carry: Double = 0.0, why: String = \"\", swhy: String = \"\")",
+        "ms(d: Int, hh: Int, mm: Int)",
+        "range(k: String)",
+        "class BodyBatteryModelTest"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/notificationcenter/CardGraphicNotif2126Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -39692,6 +39786,46 @@
         "setUp()",
         "posted()",
         "class StoreNotifyGateTest"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/notificationcenter/TwoGraphics2142Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TwoGraphics2142Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.boards.HealthAgg",
+        "com.diegonmarcos.superapp.boards.HealthFixtures",
+        "com.diegonmarcos.superapp.boards.Read",
+        "com.diegonmarcos.superapp.health.HealthBoardReader",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode",
+        "java.io.File",
+        "java.time.Instant",
+        "java.time.LocalDate",
+        "java.time.ZoneId"
+      ],
+      "symbols": [
+        "rt(g: CardGraphic.G)",
+        "ms(d: Int, h: Int, m: Int)",
+        "face(raw: HealthBoardReader.Raw)",
+        "metBody(withProb: Boolean = true)",
+        "also(id: String)",
+        "class TwoGraphics2142Test"
       ]
     },
     {
@@ -54058,6 +54192,164 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/DriveCloud.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "org.json.JSONObject",
+        "java.io.IOException",
+        "java.net.HttpURLConnection",
+        "java.net.URL"
+      ],
+      "symbols": [
+        "parseDecl(text: String)",
+        "decl(ctx: Context)",
+        "cached()",
+        "live(ctx: Context, clock: ()",
+        "hostOf(url: String)",
+        "get(url: String, bearer: String, etag: String?, connectMs: Int, readMs: Int)",
+        "class DriveCloud",
+        "class Base",
+        "class Decl"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/DriveModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "org.json.JSONObject",
+        "java.util.Locale"
+      ],
+      "symbols": [
+        "key(r: Row, c: Column)",
+        "sort(rows: List<Row>, column: Column, descending: Boolean)",
+        "filter(rows: List<Row>, run: RunFilter, kind: KindFilter, phoneFleetOnly: Boolean = false, query: String = \"\")",
+        "view(rows: List<Row>, run: RunFilter, kind: KindFilter, column: Column, descending: Boolean, phoneFleetOnly: Boolean = false, query: String = \"\")",
+        "bytes(b: Long)",
+        "percent(p: Double)",
+        "cellText(r: Row, c: Column, now: Long, tz: java.util.TimeZone = java.util.TimeZone.getDefault()",
+        "headline()",
+        "figures()",
+        "tile(id: String, title: String, scope: Kind, used: Long?, total: Long?, detail: String = \"\")",
+        "parseMeminfo(text: String)",
+        "parsePs(text: String)",
+        "parseTop(text: String)",
+        "resBytes(s: String)",
+        "l(k: String)",
+        "d(k: String)",
+        "parseCloud(body: String)",
+        "cell(x: Long?)",
+        "cloudTiles(c: Cloud)",
+        "sum(f: (Vm)",
+        "class DriveModel",
+        "class Kind",
+        "class Run",
+        "class Cell",
+        "class Row",
+        "class Column",
+        "class RunFilter",
+        "class KindFilter",
+        "class Tile",
+        "class Top",
+        "class Vm",
+        "class Cloud"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/DrivePage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.sp",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.withContext"
+      ],
+      "symbols": [
+        "tag(s: String)",
+        "Tx(text: String, color: Int = Ink.WHITE, size: Float = StoreDensity.T_META, bold: Boolean = false, modifier: Modifier = Modifier, lines: Int = Int.MAX_VALUE)",
+        "Chip(label: String, on: Boolean, tag: String, onTap: ()",
+        "Segment(title: String, options: List<T>, selected: T, label: (T)",
+        "Content(st: DriveState, fleetPkgs: Set<String>)",
+        "TileView(t: DriveModel.Tile, modifier: Modifier)",
+        "Tiles(tiles: List<DriveModel.Tile>)",
+        "Overview(ctx: Context, st: DriveState)",
+        "figure(used: Long?, total: Long?)",
+        "rememberNowState()",
+        "Processes(st: DriveState)",
+        "class DriveState",
+        "class DrivePage"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/DrivePhone.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.app.ActivityManager",
+        "android.app.AppOpsManager",
+        "android.app.usage.StorageStatsManager",
+        "android.app.usage.UsageStatsManager",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.content.pm.ApplicationInfo",
+        "android.content.pm.PackageManager",
+        "android.net.Uri",
+        "android.os.Build",
+        "android.os.Environment",
+        "android.os.Process",
+        "android.os.StatFs",
+        "android.os.storage.StorageManager",
+        "android.provider.Settings",
+        "com.diegonmarcos.superapp.appstore.DriveModel.Cell",
+        "com.diegonmarcos.superapp.appstore.DriveModel.Kind",
+        "com.diegonmarcos.superapp.appstore.DriveModel.Run",
+        "com.diegonmarcos.superapp.shellclient.ShellClient",
+        "com.diegonmarcos.superapp.shellclient.ShellResult"
+      ],
+      "symbols": [
+        "hasUsageAccess(ctx: Context)",
+        "usageAccessIntent(ctx: Context)",
+        "sh(ctx: Context, cmd: String)",
+        "shellStateOf(r: ShellResult)",
+        "collect(ctx: Context, fleetPkgs: Set<String>, now: Long = System.currentTimeMillis()",
+        "size(pick: (Triple<Long, Long, Long>)",
+        "class DrivePhone",
+        "class ShellState",
+        "class Snapshot"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/ExternalInstall.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -54364,17 +54656,17 @@
         "authorize(c: HttpURLConnection)",
         "noteQuota(c: HttpURLConnection)",
         "quotaLine()",
+        "saw(t: Long)",
+        "reading(cacheOnly: Boolean, f: ()",
+        "hasToken()",
+        "clearBlock()",
         "get(url: String)",
         "failure(c: HttpURLConnection, code: Int, url: String)",
         "jobLogErrors(jobId: Long, max: Int = 12)",
         "jobAnnotations(jobId: Long)",
         "jobs(runId: Long)",
         "runsByStatus(status: String)",
-        "recentRuns(page: Int = 1)",
-        "workflowRuns(file: String, count: Int = 1)",
-        "commits(path: String?, page: Int, perPage: Int = 30)",
-        "commitDetail(sha: String)",
-        "enc(path: String)"
+        "recentRuns(page: Int = 1)"
       ]
     },
     {
@@ -54711,6 +55003,54 @@
         "class PlayFile",
         "class Proto",
         "class Field"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/ReleasesCache.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "com.diegonmarcos.superapp.updater.Fleet",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "encode(states: Map<String, Fleet.State>, at: Long)",
+        "decode(text: String)",
+        "restore()",
+        "record(id: String, s: Fleet.State, now: Long = System.currentTimeMillis()",
+        "keep(previous: Fleet.State?, fresh: Fleet.State)",
+        "reset()",
+        "class ReleasesCache",
+        "class Restored"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/RemoteCache.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RemoteCache"
+      ],
+      "imports": [
+        "org.json.JSONObject",
+        "java.io.File",
+        "java.security.MessageDigest"
+      ],
+      "symbols": [
+        "removeEldestEntry(eldest: MutableMap.MutableEntry<String, Entry>?)",
+        "init(directory: File)",
+        "ensure(ctx: android.content.Context)",
+        "detach()",
+        "clear()",
+        "name(key: String)",
+        "get(key: String)",
+        "put(key: String, etag: String?, body: String, now: Long)",
+        "touch(key: String, now: Long)",
+        "trim(d: File)",
+        "stats()",
+        "class RemoteCache",
+        "class Entry"
       ]
     },
     {
@@ -55361,6 +55701,7 @@
         "confirmDowngrade(app: Fleet.App, candidateCode: Long, installedCode: Long)",
         "Content()",
         "TabBar()",
+        "ReleasesStale()",
         "hostsStoreProvider()",
         "openDetail(app: Fleet.App)",
         "FleetPage(ctx: Context, list: List<Fleet.App>, blurb: String, hasLibSections: Boolean, buildTimeLibs: String)",
@@ -55390,8 +55731,35 @@
         "current()",
         "adoptAll(ctx: Context)",
         "checkAll(ctx: Context, list: List<Fleet.App> = current()",
-        "publishedAtOf(app: Fleet.App, st: Fleet.State)",
-        "human(b: Long)"
+        "publishedAtOf(app: Fleet.App, st: Fleet.State)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/StoreCloudNav.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.ui.semantics.role",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.sp"
+      ],
+      "symbols": [
+        "tabTag(id: String)",
+        "Bar(selected: String, onSelect: (String)",
+        "class StoreCloudNav"
       ]
     },
     {
@@ -56734,6 +57102,29 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/StoreStale.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "java.text.SimpleDateFormat",
+        "java.util.Date",
+        "java.util.Locale",
+        "java.util.TimeZone"
+      ],
+      "symbols": [
+        "copy(value: T? = this.value, at: Long? = this.at, error: String? = this.error, busy: Boolean = this.busy, fromCache: Boolean = this.fromCache)",
+        "cached(prev: Shown<T>, got: GhActions.Stamped<T>?)",
+        "live(prev: Shown<T>, r: Result<GhActions.Stamped<T>>, explain: (Throwable)",
+        "clockText(epochSeconds: Long, tz: TimeZone = TimeZone.getDefault()",
+        "asOf(now: Long, at: Long?, tz: TimeZone = TimeZone.getDefault()",
+        "line(s: Shown<*>, now: Long, tz: TimeZone = TimeZone.getDefault()",
+        "banner(s: Shown<*>, now: Long, tz: TimeZone = TimeZone.getDefault()",
+        "class StoreStale",
+        "class Shown"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/StoreStatus.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -56826,8 +57217,11 @@
         "pageTag(id: String)",
         "appRefs(fleet: List<Fleet.App>)",
         "SecondRow(selected: String?, onSelect: (String?)",
+        "Workflow(selected: String?, onSelect: (String?)",
         "Page(id: String, apps: List<AppRef>)",
-        "fetch(f: ()",
+        "fetch(onValue: (T)",
+        "rememberNow()",
+        "Stale(load: Load<*>, tag: String)",
         "Tx(text: String, color: Int = Ink.WHITE, size: Float = StoreDensity.T_META, bold: Boolean = false, mono: Boolean = false, modifier: Modifier = Modifier, lines: Int = Int.MAX_VALUE)",
         "ScopeChip(label: String, on: Boolean, tag: String, onTap: ()",
         "SubLink(label: String, tag: String, onTap: ()",
@@ -57631,6 +58025,52 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/test/java/com/diegonmarcos/superapp/appstore/DriveModelTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DriveModelTest",
+        "DriveServedDatasetTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.appstore.DriveModel.Cell",
+        "com.diegonmarcos.superapp.appstore.DriveModel.Column",
+        "com.diegonmarcos.superapp.appstore.DriveModel.Kind",
+        "com.diegonmarcos.superapp.appstore.DriveModel.KindFilter",
+        "com.diegonmarcos.superapp.appstore.DriveModel.Run",
+        "com.diegonmarcos.superapp.appstore.DriveModel.RunFilter",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "row(name: String, kind: Kind = Kind.PHONE, run: Cell<Run> = Cell.of(Run.RUNNING)",
+        "names(l: List<DriveModel.Row>)",
+        "everyColumnSortsBothWaysWithoutLosingARow()",
+        "storageSortsByValueBothWays()",
+        "nameSortsCaseInsensitively()",
+        "memoryCpuApkDataCacheAndLastUsedSortAndSink()",
+        "typeAndStateSortTheirSegments()",
+        "theRunSegmentFiltersAndAnUnknownStateIsInAllOnly()",
+        "theTypeSegmentFiltersAndCombinesWithTheRunSegment()",
+        "thePhoneScopeToggleNarrowsToFleetAppsAndNeverTouchesCloudRows()",
+        "viewIsFilterThenSort()",
+        "aMissingGrantReadsNeedsAndNeverZero()",
+        "cellsPrintUnitsAndTheStateWord()",
+        "meminfoGivesPssPerPackageWithItsProcessesSummed()",
+        "topGivesThePhoneCpuAndEachPackagesCpuAndResidentSet()",
+        "theCloudAnswerBecomesRowsWithRealValuesOnly()",
+        "cloudTilesSumTheReachableVmsAndSayHowManyAnswered()",
+        "aTileWithoutNumbersSaysWhatItNeeds()",
+        "theColumnsAreExactlyTheOrdersListAndLastUsed()",
+        "theDeclarationIsServedNotBaked()",
+        "class DriveModelTest",
+        "class DriveServedDatasetTest"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/appstore/src/test/java/com/diegonmarcos/superapp/appstore/FDroidIconsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -57665,6 +58105,40 @@
       ],
       "symbols": [
         "class GhActionsAuth2140Test"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/test/java/com/diegonmarcos/superapp/appstore/GhActionsCacheTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "GhActionsCacheTest"
+      ],
+      "imports": [
+        "com.sun.net.httpserver.HttpServer",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Assert.fail",
+        "org.junit.Before",
+        "org.junit.Test",
+        "java.io.File",
+        "java.net.InetSocketAddress",
+        "java.nio.file.Files",
+        "java.util.concurrent.atomic.AtomicInteger"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "theFirstReadIsStoredAndTheRefreshIsConditional()",
+        "aRateLimitLeavesTheStoredDataReadableWithItsTimestamp()",
+        "aRefusedQuotaIsNotHammeredBeforeItsResetTime()",
+        "offlineKeepsTheStoredDataToo()",
+        "aViewNeverReadBeforeHasNothingToPaintFromDisk()",
+        "aCompositeReadIsStampedWithItsOldestIngredient()",
+        "class GhActionsCacheTest"
       ]
     },
     {
@@ -57827,6 +58301,66 @@
         "onlyAllowlistedFilesStartTheTerminal()",
         "terminalDoesNotAutostartOrKeepAlive()",
         "class NoForeignTerminalStartTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/test/java/com/diegonmarcos/superapp/appstore/ReleasesCacheTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ReleasesCacheTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.updater.Fleet",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "everyKindOfStatusSurvivesAnEncodeDecodeRound()",
+        "anErrorIsNeverPersisted()",
+        "aFailedCheckKeepsTheKnownStatus()",
+        "recordedStatusesAreRestoredWithTheirFetchTime()",
+        "garbageDecodesToNothing()",
+        "class ReleasesCacheTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/test/java/com/diegonmarcos/superapp/appstore/RemoteCacheTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RemoteCacheTest"
+      ],
+      "imports": [
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Test",
+        "java.io.File",
+        "java.nio.file.Files"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "anAnswerSurvivesARestartWithItsEtagAndFetchTime()",
+        "aNotModifiedMovesTheTimeAndKeepsTheBody()",
+        "anAnswerWithoutAnEtagIsStillKeptForTheOfflineView()",
+        "theNumberOfEntriesIsBoundedAndTheOldestFetchGoesFirst()",
+        "theBytesOnDiskAreBounded()",
+        "aBodyOverTheEntryLimitIsNotKept()",
+        "aCorruptFileIsAMissNotACrash()",
+        "withoutADirectoryItIsAnInMemoryCache()",
+        "class RemoteCacheTest"
       ]
     },
     {
@@ -58394,6 +58928,36 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/test/java/com/diegonmarcos/superapp/appstore/StoreStaleTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoreStaleTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.IOException",
+        "java.util.TimeZone"
+      ],
+      "symbols": [
+        "stamped(v: String, at: Long)",
+        "quota(reset: Long)",
+        "theSavedCopyIsDrawnAtOnceAndLiveReplacesIt()",
+        "aSavedCopyNeverReplacesDataAlreadyOnScreen()",
+        "aRateLimitKeepsTheLastDataAndAddsTheRealErrorWithTheRefillTime()",
+        "offlineKeepsTheDataToo()",
+        "anErrorOnlyViewExistsOnlyWhenThereWasNeverAnyData()",
+        "theAsOfTextShowsTheClockAndTheAge()",
+        "theLineSaysWhatIsGoingOn()",
+        "class StoreStaleTest"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/appstore/src/test/java/com/diegonmarcos/superapp/appstore/StoreStripTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -58421,6 +58985,7 @@
       ],
       "imports": [
         "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
         "org.junit.Assert.assertTrue",
         "org.junit.Test",
         "java.io.File"
@@ -58429,6 +58994,10 @@
         "src(name: String)",
         "everyPreviousAboutFieldIsStillThere()",
         "theFirstRowAndThePageBelowAreUntouched()",
+        "releasesKeepsEveryBlockTheCloudPageHad()",
+        "theTopRowIsReleasesWorkflowDriveAndEachPageIsReachable()",
+        "workflowKeepsEveryFeatureOfTheSecondRow()",
+        "everyWorkflowViewReadsThroughTheStoredCopy()",
         "theFeedDeclarationsAreStillServedAndReadable()",
         "load(feed: Feed)",
         "theSecondRowHasExactlyReposCommitsActions()",
@@ -87638,11 +88207,13 @@
         "read(context: Context, days: Int = 30, today: LocalDate = LocalDate.now()",
         "guarded(perm: String, empty: T, f: suspend ()",
         "nights(sessions: List<SessionIn>)",
+        "asleepMinutes(s: SessionIn)",
         "minutes(a: Instant, b: Instant)",
         "class HealthBoardReader",
         "class Night",
         "class Status",
         "class Raw",
+        "class SleepSpan",
         "class StageIn",
         "class SessionIn"
       ]

@@ -2755,6 +2755,13 @@
           "fd0c:1d00::10/128"
         ],
         "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="
+      },
+      "sec-data-runner": {
+        "wg_ip": "10.1.0.13",
+        "wg_ipv6": "fd0c:1d01::13",
+        "role": "client",
+        "_doc": "#2132: DEDICATED wg-public identity of the cloud-me-pvt-data Security Recon sec-data job (CI mesh bridge, config.json native.ci_transport.profiles.sec-data). Its own keypair (vault dir sec-data-runner-public/) so it never shares health-runner's handshake with the URL-health prober or the deploy bridge: two concurrent jobs on one identity evict each other at the hub. It is a plain spoke: the hub accepts only its own 10.1.0.13/32 (and v6) and the host firewall on every VM admits wg-public, which is all sec-data probes need (SSH + journal/yara reads on the VMs); it carries no extra_allowed_ips, so it can never source wg0 addresses. The private key reaches the job through the cloud-me-pvt-data GHA secret WG_PUBLIC_SECDATA_PRIVATE_KEY (mirrored from the vault file, never printed). The public key is carried here because CI has no vault checkout when it derives.",
+        "wg_public_key": "YSOXDp5EExlWnT19RxO4/0eDTCbxtxnS2/H4TkRsxUY="
       }
     }
   }
