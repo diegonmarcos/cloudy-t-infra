@@ -19,7 +19,8 @@ const all = [...dirs(m.targets), ...files(m.root_targets), ...pub, ...(m.fleet.m
 // whitespace), which shifted the path list into `skip` and reported EVERY
 // public repo as ci_skip — the live guard then checked 0 repos and passed.
 // scope "public" repos carry only the public gates (deploy-dotfiles-fleet.sh), so only those are fetched.
-for (const r of m.fleet.repos) console.log([r.dir, r.github, r.private ? "private" : "public", r.ci_skip ? "skip" : "-", [...new Set(r.scope === "public" ? pub : all)].join(" ")].join("\t"));
+const oos = ((m.fleet.out_of_scope || {}).github_prefixes) || [];
+for (const r of m.fleet.repos) if (!oos.some(p => String(r.github || r.dir).startsWith(p))) console.log([r.dir, r.github, r.private ? "private" : "public", r.ci_skip ? "skip" : "-", [...new Set(r.scope === "public" ? pub : all)].join(" ")].join("\t"));
 ' "$MANIFEST" | while IFS="$(printf '\t')" read -r dir gh vis skip paths; do
     [ "$vis" = public ] || { echo "fetch-fleet-public: $dir skipped (private — CI has no token)"; continue; }
     [ "$skip" = "-" ] || { echo "fetch-fleet-public: $dir skipped (ci_skip in manifest)"; continue; }

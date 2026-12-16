@@ -103,12 +103,31 @@ PATH="$T/stub:$PATH" sh "$ROOT/9_others/src/fetch-fleet-public.sh" "$P/src/manif
 sp=$(grep 'sparse-checkout set' "$P/gitargs" 2>/dev/null)
 grep -q '/.githooks/' <<<"$sp" && ! grep -qE '/\.claude/|/\.mcp\.json|_dotfiles/apps' <<<"$sp" && ok "C12c fetcher: scope public fetches only the public paths" || { bad "C12c fetcher paths wrong"; echo "    $sp"; }
 
+# C13: fleet.out_of_scope.github_prefixes — a z-archived_* repo is never expected, whether the
+# emitter/guard (--check) or the CI fetcher reads it. One declaration, no one-off exclusion.
+O="$T/oos"; mkdir -p "$O/src" "$O/dist/claude" "$O/base/r-live" "$O/base/z-archived_old"
+echo hdr > "$O/dist/claude/helper.sh"; cp "$O/dist/claude/helper.sh" "$O/base/r-live/"; mkdir -p "$O/base/r-live/.claude"; mv "$O/base/r-live/helper.sh" "$O/base/r-live/.claude/"
+cat > "$O/src/manifest.json" <<'J'
+{"targets":{"claude":".claude"},"root_targets":{},
+ "fleet":{"out_of_scope":{"github_prefixes":["z-archived_"]},
+  "repos":[{"dir":"r-live","github":"r-live","private":false},{"dir":"z-archived_old","github":"z-archived_old","private":false}]}}
+J
+expect C13a 0 'fleet dotfiles: 1 repo\(s\) checked, 0 absent, 0 drifted' -- sh "$FLEET" --check "$O/src" "$O/dist" "$O/base"
+expect C13b 0 'z-archived_old out of scope' -- sh "$FLEET" --check "$O/src" "$O/dist" "$O/base"
+printf '#!/bin/sh\necho "$*" >> "%s/gitargs"\n[ "$1" = clone ] && for a; do d="$a"; done && mkdir -p "$d"; exit 0\n' "$O" > "$T/stub/git"
+out="$(PATH="$T/stub:$PATH" sh "$ROOT/9_others/src/fetch-fleet-public.sh" "$O/src/manifest.json" "$O/fetched" 2>&1)"
+grep -q 'r-live fetched' <<<"$out" && ! grep -q 'z-archived_old' <<<"$out" && ! grep -q 'z-archived_old' "$O/gitargs" && ok "C13c fetcher never fetches an out-of-scope repo" || { bad "C13c fetcher touched an out-of-scope repo"; echo "$out" | sed 's/^/    /'; }
+
 # ── part 2: the real declaration ───────────────────────────────────────────
 M="$ROOT/_dotfiles/apps/src/manifest.json"
 n=$(jq '.fleet.repos|length' "$M"); u=$(jq '[.fleet.repos[].dir]|unique|length' "$M")
 [ "$n" -gt 1 ] && [ "$n" = "$u" ] && ok "R1 fleet lists $n distinct repos" || bad "R1 fleet repos missing/duplicated ($n/$u)"
+# R6: no repo in the real fleet is out of scope by the declared prefixes (archived repos are dismissed).
+oos=$(jq -r --slurpfile m "$M" '($m[0].fleet.out_of_scope.github_prefixes // []) as $p | [.fleet.repos[] | select(.github as $g | $p | any(. as $x | $g | startswith($x)))] | map(.dir) | join(",")' "$M")
+np=$(jq '.fleet.out_of_scope.github_prefixes // [] | length' "$M")
+[ "$np" -ge 1 ] && [ -z "$oos" ] && ok "R6 fleet declares out_of_scope prefixes and lists no out-of-scope repo" || bad "R6 out-of-scope prefixes missing ($np) or fleet lists: $oos"
 # #1224: the inventory is the CLOUD family only; fleet targets of other families are listed explicitly.
-NONCLOUD_OK='["Projects-___","CG-___","Capital-___","HardTech-___","DuckPeng-___","z-archived_front-data","diegonmarcos.github.io","CG-galaxy-gaia","CG-unity"]'
+NONCLOUD_OK='["Projects-___","CG-___","Capital-___","HardTech-___","DuckPeng-___","diegonmarcos.github.io","CG-galaxy-gaia","CG-unity"]'
 missing=$(jq -r --argjson nc "$NONCLOUD_OK" --slurpfile g "$ROOT/1_cloud-configs/src/inputs/github-repos.json" '[.fleet.repos[].github] - [$g[0].repos[].name] - $nc | join(",")' "$M")
 [ -z "$missing" ] && ok "R2 every fleet repo exists on GitHub" || bad "R2 not on GitHub: $missing"
 # R4 (owner decision, #1197): the shipped default MCP tier is the DECLARED default

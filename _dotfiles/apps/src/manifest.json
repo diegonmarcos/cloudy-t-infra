@@ -30,6 +30,10 @@
   "fleet": {
     "_doc": "ONE declaration of which repos must carry the SAME dotfiles, and how. Emitted by 9_others/src/deploy-dotfiles-fleet.sh (build.sh fleet) from _dotfiles/apps/dist/dotfiles/ — the output of the dotfiles build above — into every repo listed here, and verified by the same script in --check mode (tester: 9_others/test/dotfiles-fleet.test.sh). Raised 2026-09-25 (#569) when cloud-data-my-ai-memory had NO .mcp.json and its sessions saw a stale 9-server list without cloud-infra-mcp, while cloud-data, cloud-vault, front-* carried 8, 9 and 11 servers depending on when someone last copied the file by hand. Adding a repo to the fleet = one entry here; nothing else.",
     "_semantics": "Same additive per-file rule as `targets`: only files that exist in dist/dotfiles/ are written or compared; anything else in .claude/ .vscode/ .obsidian/ is machine state and untouched. A symlink where a managed file belongs is DRIFT (it dangles off the machine that made it) and is replaced by a real file.",
+    "out_of_scope": {
+      "github_prefixes": ["z-archived_"],
+      "why": "Archived z-archived_* repos are out of scope for the dotfiles fleet (the same rule as the header of 0_claude-sot/mirror-repos.txt in _git-repos-master): nothing deploys to them, so the fleet guard must not expect them. deploy-dotfiles-fleet.sh and fetch-fleet-public.sh read this list and skip any repo whose github name starts with a prefix, and the tester fails if a fleet repo carries one."
+    },
     "repos": [
       {
         "dir": "cloudy-t-infra",
@@ -122,11 +126,6 @@
       {
         "dir": "cloudy_db_assets-cdn",
         "github": "cloudy_db_assets-cdn",
-        "private": false
-      },
-      {
-        "dir": "z-archived_front-data",
-        "github": "z-archived_front-data",
         "private": false
       },
       {

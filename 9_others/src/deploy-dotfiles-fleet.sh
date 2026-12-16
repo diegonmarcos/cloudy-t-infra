@@ -56,7 +56,11 @@ const m = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
 const f = m.fleet;
 if (!f || !Array.isArray(f.repos) || f.repos.length === 0) { console.error("FATAL: manifest.json has no fleet.repos"); process.exit(1); }
 const q = process.argv[2];
-if (q === "repos") for (const r of f.repos) console.log(r.dir);
+// out_of_scope.github_prefixes (e.g. z-archived_): archived repos are never expected, so a repo listed
+// by mistake is skipped loudly instead of turning the guard red (same rule as 0_claude-sot/mirror-repos.txt).
+const oos = ((f.out_of_scope || {}).github_prefixes) || [];
+const skipped = r => oos.some(p => String(r.github || r.dir).startsWith(p));
+if (q === "repos") for (const r of f.repos) { if (skipped(r)) console.error("fleet dotfiles: " + r.dir + " out of scope (out_of_scope.github_prefixes), skipped"); else console.log(r.dir); }
 if (q === "pairs") {
   // <dist subdir>/<file> -> <repo-relative path>, for directory targets and the fleet-wide root files.
   // public_* (leak-scan gates) go only to repos declared private:false.
