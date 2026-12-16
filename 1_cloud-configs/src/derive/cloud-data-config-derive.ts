@@ -1237,6 +1237,10 @@ function deriveCaddy(c: any): DerivedFile[] {
         auth: "none",
         wg_only: true,
         container,
+        // #2092/#2103: a service whose primary proxy declares strip_authorization (ntfy, gitea) keeps it on its
+        // c3-pvt path route, so the edge withholds the validated fleet JWT from an upstream with its own
+        // Authorization scheme. Routes without the key render exactly as before.
+        ...(services[e.svc]?.proxy?.primary?.strip_authorization ? { strip_authorization: true } : {}),
         comment: `c3 container ${container} (mesh-only; ${e.service})`,
       });
       const priv = `${label}.mesh.diegonmarcos.com`;
