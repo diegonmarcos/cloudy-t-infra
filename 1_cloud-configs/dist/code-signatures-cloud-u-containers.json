@@ -6,27 +6,27 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3020,
+    "files": 3031,
     "by_lang": {
-      "sh": 258,
+      "sh": 259,
       "js": 170,
       "nix": 238,
       "py": 557,
-      "ts": 1417,
+      "ts": 1427,
       "rust": 380
     },
     "by_role": {
-      "shell": 221,
+      "shell": 222,
       "file": 392,
       "hook": 77,
       "nix-module": 20,
       "python": 533,
-      "module": 913,
+      "module": 921,
       "script": 12,
       "flake": 110,
       "compose": 108,
       "entrypoint": 73,
-      "mcp-tool": 170,
+      "mcp-tool": 172,
       "workflow-dag": 15,
       "rust-module": 376
     }
@@ -6155,7 +6155,9 @@
         "Leaf",
         "HIERARCHY_URL",
         "TreeTool",
-        "dispatcherOf"
+        "dispatcherOf",
+        "LEGACY_ORCH_DISPATCHER",
+        "legacyOrchMethod"
       ],
       "imports": [
         "node:fs"
@@ -7885,6 +7887,69 @@
         "remoteShellWrap(command: string)",
         "dockerExecShell(container: string, command: string)",
         "sqliteReadonlyCmd(db: string, sql: string)"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/ship-progress-feed.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "resetFeedCache",
+        "loadShipProgress",
+        "Readers",
+        "FeedOpts"
+      ],
+      "imports": [
+        "./ship-progress.ts"
+      ],
+      "symbols": [
+        "resetFeedCache()",
+        "logOf(rd: Readers, repo: string, j: GhJob)",
+        "loadShipProgress(rd: Readers, o: FeedOpts)"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/ship-progress.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseTs",
+        "jobKind",
+        "parseShipLog",
+        "jobState",
+        "jobView",
+        "vmRunState",
+        "lastSuccessfulBuilds",
+        "lastDeploys",
+        "lastDiskGates",
+        "SvcPhase",
+        "SvcProgress",
+        "RefusalKind",
+        "Refusal",
+        "DiskGate",
+        "ParsedLog",
+        "GhStep",
+        "GhJob",
+        "GhRun",
+        "JobState",
+        "JobView",
+        "VmRunState",
+        "LastBuild",
+        "LastDeploy"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseTs(s: string | null | undefined)",
+        "jobKind(name: string)",
+        "verbOf(v: string)",
+        "phaseOf(s: SvcProgress)",
+        "parseShipLog(text: string)",
+        "jobState(j: { status: string; conclusion: string | null })",
+        "jobView(j: GhJob, log: ParsedLog | null, nowS: number)",
+        "vmRunState(build: JobView | undefined, deploy: JobView | undefined)",
+        "lastSuccessfulBuilds(runs: { run: GhRun; jobs: JobView[] }[])",
+        "lastDeploys(runs: { run: GhRun; jobs: JobView[] }[])",
+        "lastDiskGates(runs: { run: GhRun; jobs: JobView[] }[])"
       ]
     },
     {
@@ -14548,6 +14613,7 @@
         "./routes/mail.js",
         "./routes/alertChannels.js",
         "./routes/probes.js",
+        "./routes/shipProgress.js",
         "./hierarchy.js",
         "../shared/libs/poller.js"
       ],
@@ -14565,6 +14631,7 @@
         "routeMatches",
         "ownerOfRoute",
         "canonicalPath",
+        "renamedSegs",
         "rewriteTreeUrl",
         "kindOf",
         "projectOf",
@@ -14588,6 +14655,7 @@
         "score(pattern: string)",
         "ownerOfRoute(h: Hier, path: string)",
         "canonicalPath(h: Hier, legacy: string)",
+        "renamedSegs(s: string[])",
         "rewriteTreeUrl(h: Hier, url: string, ls: Map<string, Leaf> = leaves(h)",
         "kindOf(c: ContainersDecl, name: string, category = \"\")",
         "projectOf(c: ContainersDecl, name: string, folder = \"\")"
@@ -15089,6 +15157,25 @@
         "../../shared/libs/health-history.js"
       ],
       "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/api/routes/shipProgress.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "SHIP_REPO",
+        "SHIP_WORKFLOW",
+        "registerShipProgressRoutes"
+      ],
+      "imports": [
+        "fastify",
+        "../../shared/libs/ship-progress-feed.js",
+        "../../shared/libs/db.js"
+      ],
+      "symbols": [
+        "ghHeaders(token: string)",
+        "readers(token: string)"
+      ]
     },
     {
       "path": "infra-api_cloudy-c3-api/src/code/api/routes/tree.ts",
@@ -16902,6 +16989,69 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/ship-progress-feed.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "resetFeedCache",
+        "loadShipProgress",
+        "Readers",
+        "FeedOpts"
+      ],
+      "imports": [
+        "./ship-progress.ts"
+      ],
+      "symbols": [
+        "resetFeedCache()",
+        "logOf(rd: Readers, repo: string, j: GhJob)",
+        "loadShipProgress(rd: Readers, o: FeedOpts)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/ship-progress.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseTs",
+        "jobKind",
+        "parseShipLog",
+        "jobState",
+        "jobView",
+        "vmRunState",
+        "lastSuccessfulBuilds",
+        "lastDeploys",
+        "lastDiskGates",
+        "SvcPhase",
+        "SvcProgress",
+        "RefusalKind",
+        "Refusal",
+        "DiskGate",
+        "ParsedLog",
+        "GhStep",
+        "GhJob",
+        "GhRun",
+        "JobState",
+        "JobView",
+        "VmRunState",
+        "LastBuild",
+        "LastDeploy"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseTs(s: string | null | undefined)",
+        "jobKind(name: string)",
+        "verbOf(v: string)",
+        "phaseOf(s: SvcProgress)",
+        "parseShipLog(text: string)",
+        "jobState(j: { status: string; conclusion: string | null })",
+        "jobView(j: GhJob, log: ParsedLog | null, nowS: number)",
+        "vmRunState(build: JobView | undefined, deploy: JobView | undefined)",
+        "lastSuccessfulBuilds(runs: { run: GhRun; jobs: JobView[] }[])",
+        "lastDeploys(runs: { run: GhRun; jobs: JobView[] }[])",
+        "lastDiskGates(runs: { run: GhRun; jobs: JobView[] }[])"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/ssh-argv.ts",
       "lang": "ts",
       "role": "module",
@@ -17484,6 +17634,19 @@
         "node:assert/strict",
         "node:fs",
         "./code/shared/libs/service-events.ts"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-ship-progress.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "./code/shared/libs/ship-progress.ts",
+        "./code/shared/libs/ship-progress-feed.ts"
       ],
       "symbols": []
     },
@@ -34286,6 +34449,69 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/ship-progress-feed.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "resetFeedCache",
+        "loadShipProgress",
+        "Readers",
+        "FeedOpts"
+      ],
+      "imports": [
+        "./ship-progress.ts"
+      ],
+      "symbols": [
+        "resetFeedCache()",
+        "logOf(rd: Readers, repo: string, j: GhJob)",
+        "loadShipProgress(rd: Readers, o: FeedOpts)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/ship-progress.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseTs",
+        "jobKind",
+        "parseShipLog",
+        "jobState",
+        "jobView",
+        "vmRunState",
+        "lastSuccessfulBuilds",
+        "lastDeploys",
+        "lastDiskGates",
+        "SvcPhase",
+        "SvcProgress",
+        "RefusalKind",
+        "Refusal",
+        "DiskGate",
+        "ParsedLog",
+        "GhStep",
+        "GhJob",
+        "GhRun",
+        "JobState",
+        "JobView",
+        "VmRunState",
+        "LastBuild",
+        "LastDeploy"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseTs(s: string | null | undefined)",
+        "jobKind(name: string)",
+        "verbOf(v: string)",
+        "phaseOf(s: SvcProgress)",
+        "parseShipLog(text: string)",
+        "jobState(j: { status: string; conclusion: string | null })",
+        "jobView(j: GhJob, log: ParsedLog | null, nowS: number)",
+        "vmRunState(build: JobView | undefined, deploy: JobView | undefined)",
+        "lastSuccessfulBuilds(runs: { run: GhRun; jobs: JobView[] }[])",
+        "lastDeploys(runs: { run: GhRun; jobs: JobView[] }[])",
+        "lastDiskGates(runs: { run: GhRun; jobs: JobView[] }[])"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/ssh-argv.ts",
       "lang": "ts",
       "role": "module",
@@ -36429,6 +36655,69 @@
         "remoteShellWrap(command: string)",
         "dockerExecShell(container: string, command: string)",
         "sqliteReadonlyCmd(db: string, sql: string)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/ship-progress-feed.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "resetFeedCache",
+        "loadShipProgress",
+        "Readers",
+        "FeedOpts"
+      ],
+      "imports": [
+        "./ship-progress.ts"
+      ],
+      "symbols": [
+        "resetFeedCache()",
+        "logOf(rd: Readers, repo: string, j: GhJob)",
+        "loadShipProgress(rd: Readers, o: FeedOpts)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/ship-progress.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "parseTs",
+        "jobKind",
+        "parseShipLog",
+        "jobState",
+        "jobView",
+        "vmRunState",
+        "lastSuccessfulBuilds",
+        "lastDeploys",
+        "lastDiskGates",
+        "SvcPhase",
+        "SvcProgress",
+        "RefusalKind",
+        "Refusal",
+        "DiskGate",
+        "ParsedLog",
+        "GhStep",
+        "GhJob",
+        "GhRun",
+        "JobState",
+        "JobView",
+        "VmRunState",
+        "LastBuild",
+        "LastDeploy"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseTs(s: string | null | undefined)",
+        "jobKind(name: string)",
+        "verbOf(v: string)",
+        "phaseOf(s: SvcProgress)",
+        "parseShipLog(text: string)",
+        "jobState(j: { status: string; conclusion: string | null })",
+        "jobView(j: GhJob, log: ParsedLog | null, nowS: number)",
+        "vmRunState(build: JobView | undefined, deploy: JobView | undefined)",
+        "lastSuccessfulBuilds(runs: { run: GhRun; jobs: JobView[] }[])",
+        "lastDeploys(runs: { run: GhRun; jobs: JobView[] }[])",
+        "lastDiskGates(runs: { run: GhRun; jobs: JobView[] }[])"
       ]
     },
     {
@@ -73255,6 +73544,28 @@
         "suite(helper, quiet=False)",
         "check(cond, msg)",
         "class Fake"
+      ]
+    },
+    {
+      "path": "user-comm_tools-stalwart/src/test-tracer-emission.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "start()",
+        "jm()",
+        "ACCT()",
+        "setup()",
+        "probe()",
+        "STD()"
+      ],
+      "imports": [],
+      "symbols": [
+        "start()",
+        "jm()",
+        "ACCT()",
+        "setup()",
+        "probe()",
+        "STD()"
       ]
     },
     {
