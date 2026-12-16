@@ -66,6 +66,12 @@ def expr(e, ctx):
 
 GROUP = "ship-wg-runner"
 
+def in_group(c):
+    """#2144: a deploy leg's group is an expression `matrix.deploy_group || 'ship-wg-runner'`: the shared
+    group is its fallback, so the leg is an entrant of GROUP (queue: max etc. must hold for it too)."""
+    g = c.get("group") if isinstance(c, dict) else None
+    return g == GROUP or (isinstance(g, str) and g.lstrip().startswith("${{") and ("'%s'" % GROUP) in g)
+
 def entrants(wfs):
     """Every concurrency block (workflow- or job-level) that names GROUP."""
     out = []
@@ -73,7 +79,7 @@ def entrants(wfs):
         blocks = [("<workflow>", y.get("concurrency"))]
         blocks += [(j, (d or {}).get("concurrency")) for j, d in (y.get("jobs") or {}).items()]
         for where, c in blocks:
-            if isinstance(c, dict) and c.get("group") == GROUP:
+            if isinstance(c, dict) and in_group(c):
                 out.append((path, where, c))
     return out
 
@@ -253,7 +259,7 @@ def mut_requeue_no_newer_check(s, r):
     for x in r["jobs"]["requeue"]["steps"]: x["run"] = str(x.get("run", "")).replace("NEWER_RECONCILE", "X")
 def _noq(c): c.pop("queue", None)
 def mut_844_deploy_no_queue(s, r, w):
-    _noq(next(j for j in s["jobs"].values() if (j.get("concurrency") or {}).get("group") == GROUP)["concurrency"])
+    _noq(next(j for j in s["jobs"].values() if in_group(j.get("concurrency") or {}))["concurrency"])
 def mut_844_reconcile_no_queue(s, r, w): _noq(r["jobs"]["reconcile"]["concurrency"])
 def mut_844_cgc_restore_no_queue(s, r, w):
     _noq(next(y for p, y in w.items() if p.endswith("cgc-db-index.yml"))["jobs"]["restore-all"]["concurrency"])

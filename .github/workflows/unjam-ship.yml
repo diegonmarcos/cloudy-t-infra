@@ -42,6 +42,11 @@ name: Unjam Ship
 # workflow's CALLERS — a workflow_call workflow has no runs of its own, its jobs
 # execute under the caller's run id, and the caller's id is the only thing the
 # cancel endpoints accept. Phase 46 resolves that mapping from the YAML.
+#
+# #2144: a Ship deploy leg of a VM with its own CI WireGuard identity holds the per-VM lane
+# group ship-deploy-<vm> instead of ship-wg-runner. That is still a run of ship.yml, which is
+# listed below and aged by its oldest in-progress job, so a wedged lane is cleared by the same
+# pass; no other workflow ever enters a ship-deploy-<vm> group.
 
 on:
   workflow_dispatch:

@@ -54,7 +54,9 @@ resolve_holders() {
   fi
 }
 
-DECLARED=$(for f in $(grep -lE '^[[:space:]]*group:[[:space:]]*ship-wg-runner[[:space:]]*$' \
+# #2144: ship.yml's deploy leg declares `${{ matrix.deploy_group || 'ship-wg-runner' }}`; the shared group is its
+# fallback, so the workflow can still hold it and must stay in WG_WORKFLOWS.
+DECLARED=$(for f in $(grep -lE "^[[:space:]]*group:[[:space:]]*(ship-wg-runner|\\$\\{\\{.*'ship-wg-runner'[[:space:]]*\\}\\})[[:space:]]*$" \
   "$CICD_SRC"/*.yml 2>/dev/null); do resolve_holders "$f"; done | sort -u)
 
 # 2. The list the unjammer iterates. Take the WG_WORKFLOWS assignment only.

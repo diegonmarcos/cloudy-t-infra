@@ -39,6 +39,19 @@ def group_of(node):
     return None
 
 
+def in_group(node, group):
+    """True when the node's concurrency group is `group`, literally or as the fallback of an expression.
+
+    #2144: Ship's deploy leg declares `${{ matrix.deploy_group || 'ship-wg-runner' }}`: a VM with its own CI
+    WireGuard identity queues in a per-VM lane, every other VM (and every VM while lanes are off) in the shared
+    group. The leg can hold the shared group, so it counts against the ceiling like any other holder.
+    """
+    g = group_of(node)
+    if g == group:
+        return True
+    return isinstance(g, str) and g.lstrip().startswith("${{") and ("'%s'" % group) in g
+
+
 def local_callee(job):
     """The reusable workflow this job calls, if it is a local one."""
     uses = job.get("uses")
@@ -75,13 +88,13 @@ def main():
             out.append((origin, job_name, job.get("timeout-minutes", "none")))
 
     for name, doc in docs.items():
-        if group_of(doc) == group:
+        if in_group(doc, group):
             # Workflow-level: the whole run is in the group.
             emit(name, name, set())
             continue
         for job_name, job in (doc.get("jobs") or {}).items():
             job = job or {}
-            if group_of(job) != group:
+            if not in_group(job, group):
                 continue
             callee = local_callee(job)
             if callee:

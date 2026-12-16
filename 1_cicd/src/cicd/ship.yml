@@ -537,10 +537,25 @@ jobs:
           # value written here) is what keeps "no label set" behaviour-neutral.
           RUNNER_LABEL_MAP=$(jq -c '.vms | with_entries(.value = (.value.runner_label // ""))' "$GHA_CONFIG")
 
+          # ── Per-VM deploy lane (#2144) ──
+          # Each matrix entry carries the concurrency group its "Deploy → <vm>" job queues in and the
+          # CI WireGuard identity (profile) that lane uses. config.json native.ci_transport declares
+          # them (cloud-ship-deploy-lane.sh): a VM gets its own group ship-deploy-<vm> and its own
+          # wg-public identity only when lanes.enabled is true and a profile deploy-<vm> exists;
+          # every other VM, and every VM while lanes are not enabled, keeps the shared single-identity
+          # group ship-wg-runner. A lane lookup that fails falls back to the shared group (safe).
+          LANE_MAP='{}'
+          for _vm in $(jq -r '[.services[].vm] | unique[]' "$GHA_CONFIG"); do
+            _lane=$(bash 1_cicd/src/scripts/cloud-ship-deploy-lane.sh config.json "$_vm" 2>/dev/null) \
+              || _lane='{"group":"ship-wg-runner","profile":""}'
+            LANE_MAP=$(jq -c --arg v "$_vm" --argjson l "$_lane" '. + {($v): $l}' <<<"$LANE_MAP")
+          done
+          echo "deploy lanes: $LANE_MAP"
+
           # ── Build matrix JSON ──
           MATRIX_JSON=$(jq -c \
             --arg changed "$CHANGED_DIRS" --arg vm_filter "$VM_FILTER" \
-            --argjson runner_map "$RUNNER_MAP" --argjson runner_label_map "$RUNNER_LABEL_MAP" '
+            --argjson runner_map "$RUNNER_MAP" --argjson runner_label_map "$RUNNER_LABEL_MAP" --argjson lane_map "$LANE_MAP" '
             ($changed | split(" ") | map(select(. != ""))) as $cl |
             .services | to_entries | group_by(.value.vm)
             | map({
@@ -549,7 +564,7 @@ jobs:
                   if ($cl | length) == 0 then "" else [$cl[] | select(. as $d | $a | any(. == $d))] | join(" ") end)
               })
             | map(select(($vm_filter == "" or .vm == $vm_filter) and (($cl | length) == 0 or (.changed | length) > 0)))
-            | map({vm: .vm, changed_dirs: .changed, runner: ($runner_map[.vm] // "ubuntu-latest"), runner_label: ($runner_label_map[.vm] // "")})
+            | map({vm: .vm, changed_dirs: .changed, runner: ($runner_map[.vm] // "ubuntu-latest"), runner_label: ($runner_label_map[.vm] // ""), deploy_group: ($lane_map[.vm].group // "ship-wg-runner"), deploy_profile: ($lane_map[.vm].profile // "")})
           ' "$GHA_CONFIG")
 
           echo "matrix={\"include\":$MATRIX_JSON}" >> "$GITHUB_OUTPUT"
@@ -1020,22 +1035,18 @@ jobs:
     permissions:
       contents: read
       packages: write
+      # actions: read — the newest-wins step lists the newer Ship runs and their jobs.
+      actions: read
     strategy:
       matrix: ${{ fromJson(needs.detect.outputs.matrix) }}
       fail-fast: false
-      # Serialized: all parallel deploy jobs use the same gha-runner WG key
-      # (vault/A0_keys/providers/wireguard/gha-runner/, pubkey
-      # QEPkGSsJXX...). Parallel jobs race for the single registered peer
-      # slot on the gcp-proxy hub — whichever wg-quick handshake lands
-      # last "wins" the endpoint, the others silently lose reply packets
-      # and every subsequent SSH to a wg_ip target fails with exit 255.
-      # max-parallel:1 serializes matrix jobs so only one job at a time
-      # holds the wg slot. Trade-off: total deploy time scales linearly with
-      # VM count instead of in parallel. Proper fix (per-job WG identity
-      # pool) tracked separately — needs new keys + hub peer entries +
-      # entrypoint refactor + image rebuild. `build` (above) no longer
-      # shares this constraint at all — only deploy still touches the mesh.
-      max-parallel: 1
+      # No max-parallel (#2144). It used to be 1 because every deploy job held the same WG
+      # identity (gha-runner, then health-runner): two runners on one key evict each other at
+      # the hub and every ssh to a wg_ip target dies with exit 255. The serialisation is now
+      # the concurrency group's job, per matrix leg: legs that share an identity share the
+      # group ship-wg-runner (one at a time, FIFO), legs with their OWN identity (lane,
+      # config.json native.ci_transport.lanes) queue in ship-deploy-<vm> and run side by side.
+      # `build` (above) never touched the mesh at all.
     # 2026-09-06: ONE group for every job that holds the WG slot, fleet-wide
     # (ship deploy, ship-home-manager, cgc-db*, health reports, mail health).
     # The per-VM group only serialised deploys to the SAME VM; a deploy to
@@ -1049,8 +1060,15 @@ jobs:
     # health_mail_full had left this group before). A cancelled deploy is
     # visible in the run list; a WG collision was a green build with a red
     # deploy that read like a network flake.
+    #
+    # #2144: the group is PER MATRIX LEG, `matrix.deploy_group`, resolved by detect from
+    # config.json native.ci_transport (cloud-ship-deploy-lane.sh): ship-deploy-<vm> for a VM with
+    # its own CI WireGuard identity (lanes enabled), else the shared ship-wg-runner exactly as
+    # before. Different VMs then deploy at the same time while one VM's deploys stay in order.
+    # The fallback literal keeps a matrix produced by an older detect on the shared group.
+    # Test: 9_others/test/test_ship_deploy_lanes.sh.
     concurrency:
-      group: ship-wg-runner
+      group: ${{ matrix.deploy_group || 'ship-wg-runner' }}
       cancel-in-progress: false
       # #844: `queue: max` (GitHub, 2026-05: up to 100 pending jobs/runs per
       # group, FIFO, also at job level; forbidden with cancel-in-progress:true).
@@ -1120,12 +1138,28 @@ jobs:
           fetch-depth: 2
           submodules: false
 
+      # #2144 newest wins. This job only starts once it holds its lane, so by now newer Ship runs
+      # for the same VM may have built the same services: drop those, the newer run deploys them
+      # next from the same lane with the newest tree. Anything not provably covered stays.
+      # (needs this checkout: the script lives in the repo.) Logic + tests: cloud-ship-deploy-coalesce.sh, 9_others/test/test_ship_deploy_coalesce.sh.
+      - name: Newest wins (drop services a newer Ship run deploys)
+        id: newest
+        if: steps.built.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          VM: ${{ matrix.vm }}
+          DIRS: ${{ steps.built.outputs.dirs }}
+        run: bash 1_cicd/src/scripts/cloud-ship-deploy-coalesce.sh
+
       # a_solutions is its OWN repository (diegonmarcos/cloudy-u-containers),
       # NOT a submodule of this one (split out 2026-09-06). It is checked out
       # at the path every in-repo reference already uses, so nothing
       # downstream changes. fetch-depth: 0 — per-service change detection
       # walks its history. Both repos are public, so GITHUB_TOKEN suffices.
       - name: Checkout cloud-u-containers into a_solutions
+        if: steps.newest.outputs.go == 'true'
         uses: actions/checkout@v4
         with:
           repository: diegonmarcos/cloudy-u-containers
@@ -1141,6 +1175,7 @@ jobs:
           ref: ${{ github.event.client_payload.after }}
 
       - name: Init submodules (cloud-data + unix)
+        if: steps.newest.outputs.go == 'true'
         uses: ./.github/actions/init-submodules
         with:
           include: I_cloud
@@ -1152,6 +1187,7 @@ jobs:
       # these via step_build, same as the build job did (cheap, deterministic
       # nix evaluation; no docker/network involved).
       - name: Regenerate dist/ from build.json sources
+        if: steps.newest.outputs.go == 'true'
         run: |
           # URL scheme: the derive reads cloud-u-android's generated
           # 2_configs/apk-manifest.json from the sibling checkout
@@ -1168,6 +1204,7 @@ jobs:
       # cloud-builder's compose.yaml references via env_file:. Without it,
       # `docker compose run cloud-builder` aborts: "env file ... not found".
       - name: Fetch vault
+        if: steps.newest.outputs.go == 'true'
         uses: ./.github/actions/fetch-vault
         with:
           vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
@@ -1179,16 +1216,20 @@ jobs:
       # hardcoded wg0 block (the lost gcp-proxy hub) never runs. wg0 = the classic path, unchanged.
       - name: Mesh transport (config.json native.ci_transport)
         id: mesh
-        if: steps.built.outputs.go == 'true' && matrix.runner_label == ''
+        if: steps.newest.outputs.go == 'true' && matrix.runner_label == ''
         env:
+          # #2144: the lane's own wg-public identity (empty = the shared one)
+          CI_TRANSPORT_PROFILE: ${{ matrix.deploy_profile }}
           # the hub VM is reached through a spoke (ssh local-forward); same fleet deploy key as the deploy itself
           TUNNEL_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
         run: bash 1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh
 
       - name: Resolve builder image
+        if: steps.newest.outputs.go == 'true'
         uses: ./.github/actions/resolve-builder-image
 
       - name: Resolve SSH credentials
+        if: steps.newest.outputs.go == 'true'
         id: ssh
         run: |
           GHA_CONFIG=""
@@ -1233,10 +1274,10 @@ jobs:
           echo "ssh_user=$USER" >> "$GITHUB_OUTPUT"
 
       - name: Ship via cloud-builder
-        if: steps.built.outputs.go == 'true'
+        if: steps.newest.outputs.go == 'true'
         timeout-minutes: 80
         env:
-          CHANGED_DIRS: ${{ steps.built.outputs.dirs }}
+          CHANGED_DIRS: ${{ steps.newest.outputs.dirs }}
           SHIP_MODE: deploy
           SSH_KEY: ${{ steps.ssh.outputs.ssh_key }}
           SSH_HOST: ${{ steps.ssh.outputs.ssh_host }}

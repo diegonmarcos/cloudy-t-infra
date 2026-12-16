@@ -236,8 +236,30 @@
       "mode": "wg-public-bridge",
       "client": "health-runner",
       "key": "Shared/Providers/C_TOOLS-INFRA/c0-wireguard/health-runner-public/privatekey",
+      "lanes": {
+        "_doc": "#2144: per-VM deploy lanes. Every Ship 'Deploy -> <vm>' job used the one group ship-wg-runner because the runner reaches the fleet with ONE wg-public identity (client above): two runners on one WireGuard key evict each other at the hub. With enabled=true a VM that has a profile deploy-<vm> below queues in its own group ship-deploy-<vm> (FIFO, never cancelled) and its runner joins wg-public as that profile's OWN client, AllowedIPs limited to the hub and the target VM, so deploys to different VMs run at the same time while one VM's deploys stay ordered. A VM without a profile (gcp-proxy: no wg-public peer) and every VM while enabled=false keep ship-wg-runner. Turn it on only when all three are true: the profiles' keypairs are in the vault (the key paths below), their public keys are declared in cloudy-u-containers infra-net_wireguard-public/build.json, and the hub (oci-analytics) carries the peers (home-manager ship). Resolved per VM by 1_cicd/src/scripts/cloud-ship-deploy-lane.sh; tested by 9_others/test/test_ship_deploy_lanes.sh.",
+        "enabled": false
+      },
       "profiles": {
-        "_doc": "#2132: jobs that hold their OWN wg-public identity instead of the shared one above. CI_TRANSPORT_PROFILE=<name> makes the bridge use that client; its private key comes from the env var key_env (a CI secret mirrored from the vault file <vault>/Shared/Providers/C_TOOLS-INFRA/c0-wireguard/<client>-public/privatekey, never printed). The client row lives in cloudy-u-containers infra-net_wireguard-public/build.json.",
+        "_doc": "#2132: jobs that hold their OWN wg-public identity instead of the shared one above. CI_TRANSPORT_PROFILE=<name> makes the bridge use that client; its private key comes from the env var key_env (a CI secret mirrored from the vault file <vault>/Shared/Providers/C_TOOLS-INFRA/c0-wireguard/<client>-public/privatekey, never printed). The client row lives in cloudy-u-containers infra-net_wireguard-public/build.json. #2144: a profile may instead name key (a vault-relative path read from the fetch-vault checkout, no CI secret needed) and vm (the one VM the identity reaches: AllowedIPs = hub + that VM); the deploy-<vm> profiles are the per-VM deploy lanes.",
+        "deploy-oci-apps": {
+          "client": "ci-deploy-oci-apps",
+          "key": "Shared/Providers/C_TOOLS-INFRA/c0-wireguard/ci-deploy-oci-apps-public/privatekey",
+          "vm": "oci-apps",
+          "used_by": "ship.yml Deploy -> oci-apps (lane, native.ci_transport.lanes)"
+        },
+        "deploy-oci-analytics": {
+          "client": "ci-deploy-oci-analytics",
+          "key": "Shared/Providers/C_TOOLS-INFRA/c0-wireguard/ci-deploy-oci-analytics-public/privatekey",
+          "vm": "oci-analytics",
+          "used_by": "ship.yml Deploy -> oci-analytics (lane, native.ci_transport.lanes)"
+        },
+        "deploy-oci-mail": {
+          "client": "ci-deploy-oci-mail",
+          "key": "Shared/Providers/C_TOOLS-INFRA/c0-wireguard/ci-deploy-oci-mail-public/privatekey",
+          "vm": "oci-mail",
+          "used_by": "ship.yml Deploy -> oci-mail (lane, native.ci_transport.lanes)"
+        },
         "sec-data": {
           "client": "sec-data-runner",
           "key_env": "WG_PUBLIC_SECDATA_PRIVATE_KEY",

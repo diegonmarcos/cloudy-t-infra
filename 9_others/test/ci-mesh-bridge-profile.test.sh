@@ -37,12 +37,12 @@ n=$(jq '.native.ci_transport.profiles | del(._doc) | length' "$CFG")
 [ "$n" -ge 1 ] && ok "P4a $n profile(s) declared" || bad "P4a no profile declared"
 while IFS=$'\t' read -r name client keyenv; do
   [ "$client" != "$sc" ] && ok "P4b profile $name has its own identity ($client != shared $sc)" || bad "P4b profile $name reuses the shared identity $sc"
-  [ -n "$keyenv" ] && [[ "$keyenv" =~ ^[A-Z][A-Z0-9_]+$ ]] && ok "P5 profile $name key_env $keyenv" || bad "P5 profile $name key_env missing/invalid"
+  [ -n "$keyenv" ] && [[ "$keyenv" =~ ^[A-Z][A-Z0-9_]+$ ]] && ok "P5 profile $name key source $keyenv (key_env CI secret, or VAULT_FILE = a vault path, #2144 lanes)" || bad "P5 profile $name key_env missing/invalid"
   if [ -f "$CONS" ]; then
     jq -e --arg c "$client" '.native.wireguard_public.clients[$c].wg_ip' "$CONS" >/dev/null 2>&1 \
       && ok "P4c profile client $client is a declared wg-public client (consolidated)" || bad "P4c profile client $client not in the consolidated wg-public clients (gen-configs pending?)"
   fi
-done < <(jq -r '.native.ci_transport.profiles | del(._doc) | to_entries[] | [.key,.value.client,.value.key_env] | @tsv' "$CFG")
+done < <(jq -r '.native.ci_transport.profiles | del(._doc) | to_entries[] | [.key,.value.client,(.value.key_env // (.value.key | if . == null then "" else "VAULT_FILE" end))] | @tsv' "$CFG")
 
 # P6 mutation: drop the profile gate from a copy; P1 must then NOT be refused for the right reason
 sed 's/^if \[ -n "\$PROFILE" \]; then$/if false; then/' "$SCRIPT" > "$T/mut.sh"

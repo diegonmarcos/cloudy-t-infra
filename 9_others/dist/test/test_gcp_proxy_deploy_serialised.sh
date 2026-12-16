@@ -38,6 +38,11 @@ def conc(n):
     c = (n or {}).get("concurrency")
     if isinstance(c, str): return {"group": c}
     return c if isinstance(c, dict) else {}
+def in_group(g):
+    # #2144: ship.yml's deploy leg queues in `matrix.deploy_group || 'ship-wg-runner'`: per-VM lane when the VM
+    # has its own CI identity, else the shared group. gcp-proxy has no wg-public peer, so detect always gives
+    # it the shared group (test_ship_deploy_lanes.sh pins that); here the fallback literal must be the group.
+    return g == group or (isinstance(g, str) and g.lstrip().startswith("${{") and ("'" + group + "'") in g)
 # (workflow, job) pairs that touch gcp-proxy
 targets = [("ship.yml", "deploy"), ("ship-home-manager.yml", "deploy")]
 for wf, job in targets:
@@ -46,7 +51,7 @@ for wf, job in targets:
     ck(f"{wf}:{job} exists", j is not None)
     if j is None: continue
     c = conc(j)
-    ck(f"{wf}:{job} job-level group is {group}", c.get("group") == group, str(c.get("group")))
+    ck(f"{wf}:{job} job-level group is {group}", in_group(c.get("group")), str(c.get("group")))
     ck(f"{wf}:{job} cancel-in-progress is false", c.get("cancel-in-progress") is False, str(c.get("cancel-in-progress")))
     ck(f"{wf}:{job} queue is max", c.get("queue") == "max", str(c.get("queue")))
     wc = conc(w)
@@ -60,7 +65,7 @@ for f in sorted(os.listdir(d)):
     w = load(f)
     for jn, j in (w.get("jobs") or {}).items():
         c = conc(j)
-        if "ship-" in str(c.get("group", "")) and c.get("group") != group and "gcp-proxy" in str(j):
+        if "ship-" in str(c.get("group", "")) and not in_group(c.get("group")) and "gcp-proxy" in str(j):
             ck(f"{f}:{jn} gcp-proxy job uses {group}", False, str(c.get("group")))
 print("FAIL" if fail else "PASS")
 sys.exit(1 if fail else 0)

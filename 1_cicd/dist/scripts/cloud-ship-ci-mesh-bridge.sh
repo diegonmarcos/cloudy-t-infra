@@ -41,8 +41,18 @@
 #           client is that profile's, and the private key comes from the environment
 #           variable named by key_env (a CI secret mirrored from the vault file, never
 #           printed, never an argument). Two concurrent jobs must never share one identity.
+#           #2144: a profile that names `key` (vault-relative path, read from the fetch-vault
+#           checkout like the shared key) instead of key_env, and `vm` (its one target VM), is a
+#           per-VM DEPLOY LANE (profiles.deploy-<vm>; Ship sets CI_TRANSPORT_PROFILE from its
+#           matrix when native.ci_transport.lanes.enabled). A lane reaches only its target:
+#           client AllowedIPs = hub /32 + the target's wg-public /32 (the hub VM itself is only
+#           reachable through a spoke forward, so a lane that targets the hub also lists the
+#           spokes' /32), and only the target's wg0 address is DNATed. That is what lets deploys
+#           to different VMs run side by side: each lane has its own WireGuard key.
 # Topology (hub pubkey/endpoint, client ip, wg0 ↔ wg-public address pairs) comes
 # from 1_cloud-configs/dist/_cloud-data-consolidated.json.
+# MESH_BRIDGE_RENDER_ONLY=<file> writes the rendered interface config there and stops before
+# any network or root action (the testers' seam).
 #
 # Output (GITHUB_OUTPUT when set): builder_wg=off in bridge mode, so the caller
 # passes an EMPTY WG_PRIVATE_KEY to the cloud-builder (its own hardcoded wg0
@@ -61,6 +71,7 @@ out() { [ -n "${GITHUB_OUTPUT:-}" ] && echo "$1" >> "$GITHUB_OUTPUT"; echo "[mes
 MODE=$(jq -r '.native.ci_transport.mode // "wg0"' "$CONFIG_JSON")
 PROFILE="${CI_TRANSPORT_PROFILE:-}"
 KEY_ENV=""
+TARGET_VM=""
 if [ -n "$PROFILE" ]; then
   jq -e --arg p "$PROFILE" '.native.ci_transport.profiles[$p].client' "$CONFIG_JSON" >/dev/null 2>&1 \
     || { echo "::error::[mesh-bridge] CI_TRANSPORT_PROFILE '$PROFILE' is not declared in native.ci_transport.profiles"; exit 1; }
@@ -80,9 +91,22 @@ fi
 [ -f "$CONS" ] || { echo "::error::[mesh-bridge] consolidated not found at $CONS"; exit 1; }
 if [ -n "$PROFILE" ]; then
   CLIENT=$(jq -r --arg p "$PROFILE" '.native.ci_transport.profiles[$p].client' "$CONFIG_JSON")
-  [ -n "$KEY_ENV" ] && [ -n "${!KEY_ENV:-}" ] \
-    || { echo "::error::[mesh-bridge] profile '$PROFILE' (client $CLIENT) needs the CI secret in env var '${KEY_ENV:-<key_env undeclared>}' and it is empty. Mirror vault Shared/Providers/C_TOOLS-INFRA/c0-wireguard/$CLIENT-public/privatekey into that repo secret."; exit 1; }
-  PRIVATE_KEY=$(printf '%s' "${!KEY_ENV}" | tr -d '[:space:]')
+  TARGET_VM=$(jq -r --arg p "$PROFILE" '.native.ci_transport.profiles[$p].vm // empty' "$CONFIG_JSON")
+  PKEY_REL=$(jq -r --arg p "$PROFILE" '.native.ci_transport.profiles[$p].key // empty' "$CONFIG_JSON")
+  if [ -z "$KEY_ENV" ] && [ -n "$PKEY_REL" ]; then
+    # #2144 deploy lane: the key is a vault file in the fetch-vault checkout, never a CI secret
+    KEY_FILE=""
+    for c in "$VAULT_DIR/$PKEY_REL" "$VAULT_DIR/Shared/Providers/$PKEY_REL"; do
+      [ -f "$c" ] && { KEY_FILE="$c"; break; }
+    done
+    [ -n "$KEY_FILE" ] || { echo "::error::[mesh-bridge] private key of profile '$PROFILE' (client $CLIENT) not in the vault checkout ($PKEY_REL). Run the fetch-vault action first; a lane never falls back to another identity."; exit 1; }
+    PRIVATE_KEY=$(tr -d '[:space:]' < "$KEY_FILE")
+    echo "[mesh-bridge] deploy lane profile $PROFILE: identity $CLIENT${TARGET_VM:+, target $TARGET_VM only}"
+  else
+    [ -n "$KEY_ENV" ] && [ -n "${!KEY_ENV:-}" ] \
+      || { echo "::error::[mesh-bridge] profile '$PROFILE' (client $CLIENT) needs the CI secret in env var '${KEY_ENV:-<key_env undeclared>}' and it is empty. Mirror vault Shared/Providers/C_TOOLS-INFRA/c0-wireguard/$CLIENT-public/privatekey into that repo secret."; exit 1; }
+    PRIVATE_KEY=$(printf '%s' "${!KEY_ENV}" | tr -d '[:space:]')
+  fi
 else
   CLIENT=$(jq -r '.native.ci_transport.client' "$CONFIG_JSON")
   KEY_REL=$(jq -r '.native.ci_transport.key' "$CONFIG_JSON")
@@ -119,10 +143,33 @@ if [ -n "$HUB_ADDR" ] && [ -n "$HUB0_NAME" ]; then
   HUB0_WGP=$(jq -r --arg n "$HUB0_NAME" '.native.wireguard_public.peers[] | select(.name==$n) | .wg_ip' "$CONS")
   [ -n "$HUB0_WGP" ] && PAIRS=$(printf '%s\n%s-hub %s %s\n' "$PAIRS" "$HUB0_NAME" "$HUB_ADDR" "$HUB0_WGP")
 fi
+ALLOWED="$WGP_SUBNET"
+if [ -n "$TARGET_VM" ]; then
+  # A lane reaches its target VM only: keep that VM's pair only (a hub target keeps every pair, the forward needs a spoke),
+  # and narrow the client's AllowedIPs to the hub plus the target. The hub VM does not accept a client's own
+  # connections, so a lane that targets the hub also lists the spokes it may forward through.
+  TARGET_WGP=$(jq -r --arg n "$TARGET_VM" "$WGP.peers[] | select(.name==\$n) | .wg_ip // empty" "$CONS")
+  [ -n "$TARGET_WGP" ] || { echo "::error::[mesh-bridge] target VM '$TARGET_VM' is not a wg-public peer in $CONS"; exit 1; }
+  TARGET_ROLE=$(jq -r --arg n "$TARGET_VM" "$WGP.peers[] | select(.name==\$n) | .role // \"spoke\"" "$CONS")
+  ALLOWED="$HUB_IP/32"
+  if [ "$TARGET_WGP" != "$HUB_IP" ]; then
+    PAIRS=$(printf '%s\n' "$PAIRS" | awk -v t="$TARGET_VM" '$1 == t')
+    ALLOWED="$ALLOWED,$TARGET_WGP/32"
+  else
+    # hub target: the pairs stay (the ssh forward needs a spoke pair to jump through); only AllowedIPs bounds reach
+    for sp in $(jq -r "$WGP.peers[] | select(.role!=\"hub\") | select((.role // \"spoke\") != \"standby\") | .wg_ip" "$CONS"); do
+      ALLOWED="$ALLOWED,$sp/32"
+    done
+  fi
+  [ -n "$PAIRS" ] || { echo "::error::[mesh-bridge] target VM '$TARGET_VM' has no wg0 address pair in $CONS"; exit 1; }
+  echo "[mesh-bridge] lane AllowedIPs: $ALLOWED (target role: $TARGET_ROLE)"
+fi
 echo "[mesh-bridge] wg0 → wg-public pairs:"; echo "$PAIRS" | sed 's/^/  /'
 
 SUDO=""; [ "$(id -u)" = 0 ] || SUDO=sudo
-if ! command -v wg-quick >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then
+CONF_OUT=/tmp/mesh-bridge.conf
+[ -z "${MESH_BRIDGE_RENDER_ONLY:-}" ] || CONF_OUT="$MESH_BRIDGE_RENDER_ONLY"
+if [ -z "${MESH_BRIDGE_RENDER_ONLY:-}" ] && ! command -v wg-quick >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then
   $SUDO apt-get update -qq && $SUDO apt-get install -y -qq wireguard-tools iproute2 >/dev/null
 fi
 
@@ -146,9 +193,10 @@ done <<< "$PAIRS"
     echo "[Peer]"
     echo "PublicKey = $HUB_PUB"
     echo "Endpoint = $HUB_EP"
-    echo "AllowedIPs = $WGP_SUBNET"
+    echo "AllowedIPs = $ALLOWED"
     echo "PersistentKeepalive = 25"
-  } > /tmp/mesh-bridge.conf )
+  } > "$CONF_OUT" )
+if [ -n "${MESH_BRIDGE_RENDER_ONLY:-}" ]; then echo "[mesh-bridge] rendered $CONF_OUT (render only)"; exit 0; fi
 $SUDO mkdir -p /etc/wireguard
 $SUDO cp /tmp/mesh-bridge.conf /etc/wireguard/$IFACE.conf
 rm -f /tmp/mesh-bridge.conf

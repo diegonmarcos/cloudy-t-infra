@@ -69,7 +69,20 @@ def jq(f, data, **env):
 def model(hm, rec, sc):
     assert hm["name"] == HM
     hm_group = (hm.get("concurrency") or {}).get("group")
-    hm_g = "wg" if hm_group == "ship-wg-runner" else "hm"
+    WG = "ship-wg-runner"
+    def gname(r):
+        """The concurrency group a run enters: Ship runs the shared lock; a home-manager run its
+        declared group, evaluated for its event (#2144: a dispatch gets a group of its own)."""
+        if r["kind"] != "hm": return WG
+        g = str(hm_group)
+        if "${{" not in g: return g
+        def sub(m):
+            e = m.group(1)
+            e = re.sub(r"format\('([^']*)',\s*github\.run_id\)", lambda f: repr(f.group(1).replace("{0}", str(r["id"]))), e)
+            e = e.replace("github.event_name", repr("workflow_dispatch" if r.get("dispatch") else "push"))
+            e = e.replace("&&", " and ").replace("||", " or ")
+            return str(eval(e, {}, {}))
+        return re.sub(r"\$\{\{(.*?)\}\}", sub, g)
     wr = (rec.get("on") or {}).get("workflow_run") or {}
     on_hm = HM in (wr.get("workflows") or [])
     rjob = rec["jobs"].get("requeue-evicted-run")
@@ -82,9 +95,10 @@ def model(hm, rec, sc):
         api_dispatch = "dispatches" in run_txt
     if not rjob: MAX = 1
     runs = {}   # id -> run
-    st = {"fleet": 0, "hist": [0], "rollback": False, "overlap": False,
+    st = {"fleet": 0, "hist": [0], "rollback": False, "overlap": False, "dispatch_evicted": 0,
           "reconcile_on_hm": 0, "ship_reruns": 0, "red": [], "reruns": 0, "bad": []}
-    G = {"wg": {"running": None, "pending": None}, "hm": {"running": None, "pending": None}}
+    import collections
+    G = collections.defaultdict(lambda: {"running": None, "pending": None})
     live = set()   # home-manager runs in progress (any group): must never exceed 1
     q = []; seq = [0]
     def at(t, k, p): seq[0] += 1; q.append((t, seq[0], k, p))
@@ -100,7 +114,9 @@ def model(hm, rec, sc):
         r["status"] = "in_progress"; r["started"] = True
         if r["kind"] == "hm":
             live.add(r["id"])
-            if len(live) > 1: st["overlap"] = True
+            # runs that share a group never overlap; runs in different groups (a dispatch has its own) are
+            # ordered by the per-VM jobs' fleet-wide FIFO lock, asserted statically below
+            if len([i for i in live if runs[i].get("g") == r.get("g")]) > 1: st["overlap"] = True
         at(t + r.get("dur", 3), "done", r["id"])
         if r.get("human_cancel_at") is not None: at(t + r["human_cancel_at"], "hcancel", r["id"])
     def start(t, g):
@@ -110,14 +126,16 @@ def model(hm, rec, sc):
             begin(r, t)
     def enqueue(r, t, g):
         r["g"] = g; old = G[g]["pending"]; G[g]["pending"] = r
-        if old is not None: complete(old, "cancelled", t)   # evicted before start
+        if old is not None:
+            if old.get("dispatch"): st["dispatch_evicted"] += 1
+            complete(old, "cancelled", t)   # evicted before start
         start(t, g)
     def release(r, t):
         live.discard(r["id"])
         g = r.get("g")
         if g and G[g]["running"] is r: G[g]["running"] = None; start(t, g)
     for p in sc["hm"]:
-        r = new_run("hm", ver=p["ver"], consent=p.get("consent", True), fail=p.get("fail", False),
+        r = new_run("hm", ver=p["ver"], consent=p.get("consent", True), fail=p.get("fail", False), dispatch=p.get("dispatch", False), dur=p.get("dur", 3),
                     human_cancel_at=p.get("human_cancel_at"), skipped=p.get("skipped", False))
         at(p["t"], "hm", r["id"])
     for t in sc.get("churn", []):
@@ -129,10 +147,10 @@ def model(hm, rec, sc):
             r = runs[p]
             if r["skipped"]:     # job `if:` false (upstream gen-configs failed): no step ever runs
                 r["started"] = False; complete(r, "skipped", t); continue
-            if hm_group: enqueue(r, t, hm_g)
+            if hm_group: enqueue(r, t, gname(r))
             else: begin(r, t)
         elif k == "ship":
-            enqueue(new_run("ship", dur=2), t, "wg")
+            enqueue(new_run("ship", dur=2), t, WG)
         elif k == "hcancel":
             r = runs[p]
             if r["status"] == "in_progress":
@@ -167,12 +185,13 @@ def model(hm, rec, sc):
                 st["bad"].append("run %d re-queued although it was not evicted before start (%s)" % (r["id"], r["conclusion"]))
             if api_rerun:          # same run, same commit, same consent
                 r.update(status="queued", conclusion=None, attempt=r["attempt"] + 1, started=False)
-                st["reruns"] += 1; enqueue(r, t, hm_g if r["kind"] == "hm" else "wg")
+                st["reruns"] += 1; enqueue(r, t, gname(r))
             elif api_dispatch:     # a fresh dispatch carries its own confirm input: authorises
                 n = new_run(r["kind"], ver=r.get("ver", 0), consent=True, fail=r.get("fail", False),
                             human_cancel_at=None, skipped=False)
-                enqueue(n, t, hm_g if n["kind"] == "hm" else "wg")
+                enqueue(n, t, gname(n))
     hmruns = [r for r in runs.values() if r["kind"] == "hm"]
+    if st["dispatch_evicted"]: return False, "%d consented workflow_dispatch run(s) evicted from the pending slot by a newer run" % st["dispatch_evicted"]
     if st["overlap"]: return False, "two home-manager runs in progress at once (same VM deployed twice concurrently / order lost)"
     if st["rollback"]: return False, "fleet rolled back to an older generation: %s" % st["hist"]
     if st["reconcile_on_hm"]: return False, "home-manager completion chained a ship.yml reconcile"
@@ -219,6 +238,11 @@ SCEN_OWN = {
   "own-group-skipped": SCEN["skipped-not-requeued"],
   "own-group-churn-never-evicts-hm": {"hm": [{"t": 0.5, "ver": 1}], "churn": [0.2 + 0.4 * i for i in range(400)], "must_reach": 1, "no_red": True, "max_reruns": 0},
 }
+# #2144: a consented workflow_dispatch waits behind a running run while newer automatic runs arrive; none may evict it.
+# (Runs in different groups are ordered by the per-VM jobs' FIFO lock and the content gate, asserted statically.)
+SCEN_OWN["own-group-dispatch-not-evicted"] = {"hm": [{"t": 0.0, "ver": 1, "dur": 1.2}, {"t": 0.5, "ver": 2, "dispatch": True},
+                                                    {"t": 0.7, "ver": 3, "dispatch": True}, {"t": 0.8, "ver": 4},
+                                                    {"t": 0.9, "ver": 5, "dispatch": True}, {"t": 1.0, "ver": 6}], "churn": [], "must_reach": 6}
 def legacy(hm):
     """The same workflow under the OLD premise (workflow-level ship-wg-runner,
     one pending slot) — keeps the #842 requeue net verified as a safety net."""
@@ -242,9 +266,12 @@ def mut_dispatch_not_rerun(h, r):
     s = r["jobs"][RJ]["steps"][0]; s["run"] = s["run"].replace("/actions/runs/$RUN_ID/rerun", "/actions/workflows/$wf/dispatches")
 def mut_hm_back_on_wg_lock(h, r): h["concurrency"] = {"group": "ship-wg-runner", "cancel-in-progress": False}
 def mut_hm_no_own_group(h, r): h.pop("concurrency", None)
+def mut_hm_dispatch_shares_group(h, r): h["concurrency"] = {"group": "ship-home-manager", "cancel-in-progress": False}
+def mut_hm_dispatch_group_not_unique(h, r):
+    h["concurrency"]["group"] = "ship-home-manager${{ github.event_name == 'workflow_dispatch' && '-dispatch' || '' }}"
 MUTANTS = [mut_no_trigger, mut_no_job, mut_no_name_guard, mut_no_cancelled_guard, mut_reconcile_on_hm,
            mut_no_started_check, mut_no_newer_check, mut_no_attempt_bound, mut_dispatch_not_rerun,
-           mut_hm_back_on_wg_lock, mut_hm_no_own_group]
+           mut_hm_back_on_wg_lock, mut_hm_no_own_group, mut_hm_dispatch_shares_group, mut_hm_dispatch_group_not_unique]
 
 def static(hm, rec):
     out = []
@@ -252,7 +279,10 @@ def static(hm, rec):
     out.append(("requeue job is outside ship-wg-runner", "concurrency" not in s))
     wc = hm.get("concurrency") or {}
     dj = hm["jobs"]["deploy"]; jc = dj.get("concurrency") or {}
-    out.append(("home-manager run sits in its OWN group, not ship-wg-runner", wc.get("group") == "ship-home-manager"))
+    g = str(wc.get("group"))
+    out.append(("home-manager run sits in its OWN group, not ship-wg-runner", g.startswith("ship-home-manager") and "ship-wg-runner" not in g))
+    out.append(("automatic runs share ONE group (the supersede rule), a dispatch gets a group unique to its run id",
+                "workflow_dispatch" in g and "github.run_id" in g and "${{" in g))
     out.append(("own group keeps only the newest pending run (no queue, no cancel-in-progress)",
                 "queue" not in wc and wc.get("cancel-in-progress") is False))
     out.append(("each per-VM deploy job takes ship-wg-runner (FIFO, never cancels)",

@@ -78,8 +78,17 @@ env:
 #
 # Test: 9_others/test/test_hm_supersede_range.sh (plus the #842/#844 models in
 # test_ship_hm_eviction_requeue.sh / test_ship_burst_no_dropped_deploy.sh).
+#
+#    #2144: a manual workflow_dispatch is NOT in the shared group. It takes a group of its own
+#    (ship-home-manager-dispatch-<run id>), so a newer automatic run can never evict a pending
+#    consented dispatch (a consented hub-change dispatch was bumped repeatedly by the
+#    one-pending-slot rule), and a dispatch never evicts an automatic run either. Nothing is
+#    lost on the per-VM side: every deploy job below still queues FIFO in the fleet-wide lock, so
+#    two home-manager runs still never touch one VM at the same time. Automatic runs keep the
+#    supersede behaviour above. Test: 9_others/test/test_ship_hm_eviction_requeue.sh (model) and
+#    9_others/test/test_ship_deploy_lanes.sh (declaration).
 concurrency:
-  group: ship-home-manager
+  group: ship-home-manager${{ github.event_name == 'workflow_dispatch' && format('-dispatch-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 jobs:
