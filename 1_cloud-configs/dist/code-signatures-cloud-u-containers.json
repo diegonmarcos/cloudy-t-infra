@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3056,
+    "files": 3068,
     "by_lang": {
       "sh": 259,
       "js": 171,
       "nix": 238,
       "py": 557,
-      "ts": 1451,
+      "ts": 1463,
       "rust": 380
     },
     "by_role": {
@@ -21,12 +21,12 @@
       "hook": 77,
       "nix-module": 20,
       "python": 533,
-      "module": 940,
+      "module": 950,
       "script": 12,
       "flake": 110,
       "compose": 108,
       "entrypoint": 73,
-      "mcp-tool": 177,
+      "mcp-tool": 179,
       "workflow-dag": 15,
       "rust-module": 376
     }
@@ -7356,6 +7356,42 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/host-factory.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "vmCatalog",
+        "phoneCatalog",
+        "vmInstalled",
+        "phoneInstalled",
+        "vmRegistry",
+        "phoneRegistry",
+        "vmHistory",
+        "phoneHistory",
+        "DeclaredService",
+        "DeployRow",
+        "DeclaredApk",
+        "HOST_VIEWS",
+        "HostView"
+      ],
+      "imports": [
+        "./fleet-resources.ts",
+        "./stores.ts",
+        "./phone-store.ts"
+      ],
+      "symbols": [
+        "vmCatalog(vm: string, services: DeclaredService[])",
+        "phoneCatalog(host: string, apks: DeclaredApk[])",
+        "vmInstalled(vm: string, services: DeclaredService[], res: VmRes | null, store: StoreReport | null, resError?: string)",
+        "row(name: string, service: string | null, declared: boolean, c: ContainerRes | undefined, si: StoreReport[\"items\"][number] | undefined, read: boolean)",
+        "phoneInstalled(host: string, rep: PhoneReport | null, receivedAt: number | null, stale: boolean)",
+        "vmRegistry(vm: string, services: DeclaredService[], store: StoreReport | null)",
+        "phoneRegistry(host: string, apks: DeclaredApk[], rep: PhoneReport | null)",
+        "vmHistory(vm: string, services: DeclaredService[], deploys: DeployRow[], feed: { ts: number; item: string; from: string | null; to: string; detail: string }[], limit = 100)",
+        "phoneHistory(host: string, rep: PhoneReport | null, limit = 100)"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/http.ts",
       "lang": "ts",
       "role": "module",
@@ -7604,6 +7640,39 @@
         "getContainersRoot()",
         "getRepoDir(localName: string)",
         "syncRepos(force = false)"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/phone-store.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parsePhoneReport",
+        "deriveVerify",
+        "phoneStages",
+        "phoneWriteAllowed",
+        "FETCH_STATES",
+        "DOWNLOAD_STATES",
+        "INSTALL_STATES",
+        "VERIFY_STATES",
+        "PHONE_STALE_S",
+        "PhoneReportSchema",
+        "PhoneApp",
+        "PhoneReport",
+        "etagOf",
+        "PhoneStores"
+      ],
+      "imports": [
+        "node:crypto",
+        "./stores-schema.ts",
+        "./stores.ts"
+      ],
+      "symbols": [
+        "parsePhoneReport(body: unknown)",
+        "deriveVerify(a: Pick<PhoneApp, \"built\" | \"installed\">)",
+        "phoneStages(a: PhoneApp)",
+        "phoneWriteAllowed(c: Caller)",
+        "class PhoneStores"
       ]
     },
     {
@@ -14761,6 +14830,8 @@
         "./routes/probes.js",
         "./routes/shipProgress.js",
         "./routes/stores.js",
+        "./routes/phoneStore.js",
+        "./routes/hostFactory.js",
         "./routes/fleetResources.js",
         "./hierarchy.js",
         "../shared/libs/poller.js"
@@ -15117,6 +15188,34 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/api/routes/hostFactory.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "registerHostFactoryRoutes"
+      ],
+      "imports": [
+        "node:fs",
+        "fastify",
+        "../../shared/libs/config.js",
+        "../../shared/libs/async-ssh.js",
+        "../../shared/libs/db.js",
+        "../../shared/libs/health-match.js",
+        "../../shared/libs/fleet-resources.js",
+        "../../shared/libs/phone-store.ts",
+        "../../shared/libs/host-factory.ts",
+        "./stores.js",
+        "./phoneStore.js"
+      ],
+      "symbols": [
+        "declaredApks()",
+        "phoneHosts()",
+        "servicesOf(vm: string)",
+        "probeVm(vm: string, fresh: boolean)",
+        "registerHostFactoryRoutes(app: FastifyInstance)"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/api/routes/inventory.ts",
       "lang": "ts",
       "role": "module",
@@ -15243,6 +15342,21 @@
       "symbols": [
         "registerOperationsRoutes(app: FastifyInstance)"
       ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/api/routes/phoneStore.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "phoneStores",
+        "registerPhoneStoreRoutes"
+      ],
+      "imports": [
+        "fastify",
+        "../../shared/libs/stores.ts",
+        "../../shared/libs/phone-store.ts"
+      ],
+      "symbols": []
     },
     {
       "path": "infra-api_cloudy-c3-api/src/code/api/routes/probes.ts",
@@ -16633,6 +16747,42 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/host-factory.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "vmCatalog",
+        "phoneCatalog",
+        "vmInstalled",
+        "phoneInstalled",
+        "vmRegistry",
+        "phoneRegistry",
+        "vmHistory",
+        "phoneHistory",
+        "DeclaredService",
+        "DeployRow",
+        "DeclaredApk",
+        "HOST_VIEWS",
+        "HostView"
+      ],
+      "imports": [
+        "./fleet-resources.ts",
+        "./stores.ts",
+        "./phone-store.ts"
+      ],
+      "symbols": [
+        "vmCatalog(vm: string, services: DeclaredService[])",
+        "phoneCatalog(host: string, apks: DeclaredApk[])",
+        "vmInstalled(vm: string, services: DeclaredService[], res: VmRes | null, store: StoreReport | null, resError?: string)",
+        "row(name: string, service: string | null, declared: boolean, c: ContainerRes | undefined, si: StoreReport[\"items\"][number] | undefined, read: boolean)",
+        "phoneInstalled(host: string, rep: PhoneReport | null, receivedAt: number | null, stale: boolean)",
+        "vmRegistry(vm: string, services: DeclaredService[], store: StoreReport | null)",
+        "phoneRegistry(host: string, apks: DeclaredApk[], rep: PhoneReport | null)",
+        "vmHistory(vm: string, services: DeclaredService[], deploys: DeployRow[], feed: { ts: number; item: string; from: string | null; to: string; detail: string }[], limit = 100)",
+        "phoneHistory(host: string, rep: PhoneReport | null, limit = 100)"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/http.ts",
       "lang": "ts",
       "role": "module",
@@ -16881,6 +17031,39 @@
         "getContainersRoot()",
         "getRepoDir(localName: string)",
         "syncRepos(force = false)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/phone-store.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parsePhoneReport",
+        "deriveVerify",
+        "phoneStages",
+        "phoneWriteAllowed",
+        "FETCH_STATES",
+        "DOWNLOAD_STATES",
+        "INSTALL_STATES",
+        "VERIFY_STATES",
+        "PHONE_STALE_S",
+        "PhoneReportSchema",
+        "PhoneApp",
+        "PhoneReport",
+        "etagOf",
+        "PhoneStores"
+      ],
+      "imports": [
+        "node:crypto",
+        "./stores-schema.ts",
+        "./stores.ts"
+      ],
+      "symbols": [
+        "parsePhoneReport(body: unknown)",
+        "deriveVerify(a: Pick<PhoneApp, \"built\" | \"installed\">)",
+        "phoneStages(a: PhoneApp)",
+        "phoneWriteAllowed(c: Caller)",
+        "class PhoneStores"
       ]
     },
     {
@@ -17861,6 +18044,24 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/test-host-factory.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:url",
+        "node:path",
+        "./code/shared/libs/fleet-resources.ts",
+        "./code/shared/libs/host-factory.ts",
+        "./code/shared/libs/phone-store.ts"
+      ],
+      "symbols": [
+        "mutant(name: string, mutate: (s: string)"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/test-incidents.ts",
       "lang": "ts",
       "role": "module",
@@ -17915,6 +18116,23 @@
         "./code/shared/libs/health-match.ts"
       ],
       "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-phone-store.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:url",
+        "node:path",
+        "./code/shared/libs/phone-store.ts",
+        "./code/shared/libs/stores.ts"
+      ],
+      "symbols": [
+        "mutant(name: string, mutate: (src: string)"
+      ]
     },
     {
       "path": "infra-api_cloudy-c3-api/src/test-probes.ts",
@@ -34255,6 +34473,42 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/host-factory.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "vmCatalog",
+        "phoneCatalog",
+        "vmInstalled",
+        "phoneInstalled",
+        "vmRegistry",
+        "phoneRegistry",
+        "vmHistory",
+        "phoneHistory",
+        "DeclaredService",
+        "DeployRow",
+        "DeclaredApk",
+        "HOST_VIEWS",
+        "HostView"
+      ],
+      "imports": [
+        "./fleet-resources.ts",
+        "./stores.ts",
+        "./phone-store.ts"
+      ],
+      "symbols": [
+        "vmCatalog(vm: string, services: DeclaredService[])",
+        "phoneCatalog(host: string, apks: DeclaredApk[])",
+        "vmInstalled(vm: string, services: DeclaredService[], res: VmRes | null, store: StoreReport | null, resError?: string)",
+        "row(name: string, service: string | null, declared: boolean, c: ContainerRes | undefined, si: StoreReport[\"items\"][number] | undefined, read: boolean)",
+        "phoneInstalled(host: string, rep: PhoneReport | null, receivedAt: number | null, stale: boolean)",
+        "vmRegistry(vm: string, services: DeclaredService[], store: StoreReport | null)",
+        "phoneRegistry(host: string, apks: DeclaredApk[], rep: PhoneReport | null)",
+        "vmHistory(vm: string, services: DeclaredService[], deploys: DeployRow[], feed: { ts: number; item: string; from: string | null; to: string; detail: string }[], limit = 100)",
+        "phoneHistory(host: string, rep: PhoneReport | null, limit = 100)"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/http.ts",
       "lang": "ts",
       "role": "module",
@@ -34503,6 +34757,39 @@
         "getContainersRoot()",
         "getRepoDir(localName: string)",
         "syncRepos(force = false)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/phone-store.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parsePhoneReport",
+        "deriveVerify",
+        "phoneStages",
+        "phoneWriteAllowed",
+        "FETCH_STATES",
+        "DOWNLOAD_STATES",
+        "INSTALL_STATES",
+        "VERIFY_STATES",
+        "PHONE_STALE_S",
+        "PhoneReportSchema",
+        "PhoneApp",
+        "PhoneReport",
+        "etagOf",
+        "PhoneStores"
+      ],
+      "imports": [
+        "node:crypto",
+        "./stores-schema.ts",
+        "./stores.ts"
+      ],
+      "symbols": [
+        "parsePhoneReport(body: unknown)",
+        "deriveVerify(a: Pick<PhoneApp, \"built\" | \"installed\">)",
+        "phoneStages(a: PhoneApp)",
+        "phoneWriteAllowed(c: Caller)",
+        "class PhoneStores"
       ]
     },
     {
@@ -36596,6 +36883,42 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/host-factory.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "vmCatalog",
+        "phoneCatalog",
+        "vmInstalled",
+        "phoneInstalled",
+        "vmRegistry",
+        "phoneRegistry",
+        "vmHistory",
+        "phoneHistory",
+        "DeclaredService",
+        "DeployRow",
+        "DeclaredApk",
+        "HOST_VIEWS",
+        "HostView"
+      ],
+      "imports": [
+        "./fleet-resources.ts",
+        "./stores.ts",
+        "./phone-store.ts"
+      ],
+      "symbols": [
+        "vmCatalog(vm: string, services: DeclaredService[])",
+        "phoneCatalog(host: string, apks: DeclaredApk[])",
+        "vmInstalled(vm: string, services: DeclaredService[], res: VmRes | null, store: StoreReport | null, resError?: string)",
+        "row(name: string, service: string | null, declared: boolean, c: ContainerRes | undefined, si: StoreReport[\"items\"][number] | undefined, read: boolean)",
+        "phoneInstalled(host: string, rep: PhoneReport | null, receivedAt: number | null, stale: boolean)",
+        "vmRegistry(vm: string, services: DeclaredService[], store: StoreReport | null)",
+        "phoneRegistry(host: string, apks: DeclaredApk[], rep: PhoneReport | null)",
+        "vmHistory(vm: string, services: DeclaredService[], deploys: DeployRow[], feed: { ts: number; item: string; from: string | null; to: string; detail: string }[], limit = 100)",
+        "phoneHistory(host: string, rep: PhoneReport | null, limit = 100)"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/http.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -36844,6 +37167,39 @@
         "getContainersRoot()",
         "getRepoDir(localName: string)",
         "syncRepos(force = false)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/phone-store.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "parsePhoneReport",
+        "deriveVerify",
+        "phoneStages",
+        "phoneWriteAllowed",
+        "FETCH_STATES",
+        "DOWNLOAD_STATES",
+        "INSTALL_STATES",
+        "VERIFY_STATES",
+        "PHONE_STALE_S",
+        "PhoneReportSchema",
+        "PhoneApp",
+        "PhoneReport",
+        "etagOf",
+        "PhoneStores"
+      ],
+      "imports": [
+        "node:crypto",
+        "./stores-schema.ts",
+        "./stores.ts"
+      ],
+      "symbols": [
+        "parsePhoneReport(body: unknown)",
+        "deriveVerify(a: Pick<PhoneApp, \"built\" | \"installed\">)",
+        "phoneStages(a: PhoneApp)",
+        "phoneWriteAllowed(c: Caller)",
+        "class PhoneStores"
       ]
     },
     {

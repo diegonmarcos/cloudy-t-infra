@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26121,
+    "files": 26136,
     "by_lang": {
       "js": 604,
-      "sh": 1000,
-      "py": 324,
-      "kotlin": 14925,
+      "sh": 1001,
+      "py": 327,
+      "kotlin": 14936,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -21,11 +21,11 @@
       "file": 2281,
       "shell": 807,
       "hook": 174,
-      "script": 399,
+      "script": 403,
       "python": 125,
       "module": 6488,
       "java": 662,
-      "kotlin": 14922,
+      "kotlin": 14933,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -1082,6 +1082,22 @@
         "strip(src)",
         "check(rel, src)",
         "main(argv)"
+      ]
+    },
+    {
+      "path": ".github/workflows/scripts/cloud-android-app-profile-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "fail(rule, msg)",
+        "read(rel)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "fail(rule, msg)",
+        "read(rel)"
       ]
     },
     {
@@ -2474,6 +2490,7 @@
         "check_backgrounds(app, sections, spec, code, rel, bad)",
         "kotlin_strings(text, enum)",
         "check_nav_ui(root, apps, uis, exempt, spec, bad)",
+        "check_store_pages(root, spec, bad)",
         "main(argv)"
       ],
       "imports": [
@@ -2506,6 +2523,7 @@
         "check_backgrounds(app, sections, spec, code, rel, bad)",
         "kotlin_strings(text, enum)",
         "check_nav_ui(root, apps, uis, exempt, spec, bad)",
+        "check_store_pages(root, spec, bad)",
         "main(argv)"
       ]
     },
@@ -3641,6 +3659,19 @@
         "class DistError",
         "class DeriveError"
       ]
+    },
+    {
+      "path": ".github/workflows/scripts/cloud-android-workflow-source-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [],
+      "imports": [
+        "glob",
+        "json",
+        "os",
+        "sys"
+      ],
+      "symbols": []
     },
     {
       "path": ".github/workflows/scripts/cloud-chat-fork-engine.sh",
@@ -7462,6 +7493,19 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/cloud-android-workflow-source-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [],
+      "imports": [
+        "glob",
+        "json",
+        "os",
+        "sys"
+      ],
+      "symbols": []
+    },
+    {
       "path": "1_cicd/src/scripts/cloud-chat-fork-engine.sh",
       "lang": "sh",
       "role": "script",
@@ -10389,6 +10433,26 @@
         "run_guard()",
         "expect_caught()",
         "expect_clean()"
+      ]
+    },
+    {
+      "path": "1_cicd/src/scripts/test/workflow-source-guard.test.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "ok()",
+        "fail()",
+        "mk()",
+        "green()",
+        "red()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "fail()",
+        "mk()",
+        "green()",
+        "red()"
       ]
     },
     {
@@ -25243,6 +25307,7 @@
         "com.diegonmarcos.superapp.R",
         "com.diegonmarcos.superapp.network.NetworkBadgeModel",
         "com.diegonmarcos.superapp.network.MeshTransport",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
         "com.diegonmarcos.superapp.network.NetworkBadgeModel.Act",
         "com.diegonmarcos.superapp.network.FleetDns",
         "com.diegonmarcos.superapp.network.WgState",
@@ -54160,6 +54225,8 @@
       ],
       "symbols": [
         "peek(key: K)",
+        "stamp(key: K)",
+        "running(key: K)",
         "invalidate(key: K)",
         "get(key: K, force: Boolean = false, compute: ()",
         "tryAcquire()",
@@ -54383,10 +54450,14 @@
         "decl(ctx: Context)",
         "cached()",
         "live(ctx: Context, clock: ()",
+        "terminalCommand(d: Decl)",
+        "terminalOutput(reply: String)",
+        "viaTerminal(ctx: Context, clock: ()",
         "hostOf(url: String)",
         "get(url: String, bearer: String, etag: String?, connectMs: Int, readMs: Int)",
         "class DriveCloud",
         "class Base",
+        "class Fallback",
         "class Decl"
       ]
     },
@@ -54410,11 +54481,10 @@
         "headline()",
         "figures()",
         "tile(id: String, title: String, scope: Kind, used: Long?, total: Long?, detail: String = \"\")",
-        "parseMeminfo(text: String)",
-        "parsePs(text: String)",
-        "parseTop(text: String)",
-        "resBytes(s: String)",
+        "parseReport(body: String)",
         "l(k: String)",
+        "applyReports(rows: List<Row>, reports: Map<String, Report>)",
+        "phoneCpuTile(reports: Collection<Report>, fleetCount: Int, cores: Int)",
         "d(k: String)",
         "parseCloud(body: String)",
         "cell(x: Long?)",
@@ -54429,7 +54499,7 @@
         "class RunFilter",
         "class KindFilter",
         "class Tile",
-        "class Top",
+        "class Report",
         "class Vm",
         "class Cloud"
       ]
@@ -54475,6 +54545,8 @@
         "Chip(label: String, on: Boolean, tag: String, onTap: ()",
         "Segment(title: String, options: List<T>, selected: T, label: (T)",
         "Content(st: DriveState, fleetPkgs: Set<String>)",
+        "CloudStatus(ctx: Context, st: DriveState, now: Long)",
+        "MeasureLine(st: DriveState, fleetPkgs: Set<String>)",
         "TileView(t: DriveModel.Tile, modifier: Modifier)",
         "Tiles(tiles: List<DriveModel.Tile>)",
         "Overview(ctx: Context, st: DriveState)",
@@ -54498,27 +54570,23 @@
         "android.content.Intent",
         "android.content.pm.ApplicationInfo",
         "android.content.pm.PackageManager",
-        "android.os.Build",
         "android.os.Environment",
         "android.os.Process",
         "android.os.StatFs",
         "android.os.storage.StorageManager",
         "com.diegonmarcos.superapp.appstore.DriveModel.Cell",
         "com.diegonmarcos.superapp.appstore.DriveModel.Kind",
-        "com.diegonmarcos.superapp.appstore.DriveModel.Run",
-        "com.diegonmarcos.superapp.shellclient.ShellClient",
-        "com.diegonmarcos.superapp.shellclient.ShellResult"
+        "com.diegonmarcos.superapp.appstore.DriveModel.Run"
       ],
       "symbols": [
         "hasUsageAccess(ctx: Context)",
         "usageAccessIntent(ctx: Context)",
-        "sh(ctx: Context, cmd: String)",
-        "shellStateOf(r: ShellResult)",
         "collect(ctx: Context, fleetPkgs: Set<String>, now: Long = System.currentTimeMillis()",
         "size(pick: (Triple<Long, Long, Long>)",
+        "measure(ctx: Context, pkgs: Collection<String>, timeoutMs: Long = 8_000L)",
         "class DrivePhone",
-        "class ShellState",
-        "class Snapshot"
+        "class Snapshot",
+        "class Measured"
       ]
     },
     {
@@ -54813,6 +54881,9 @@
         "queueOrder(queued: List<Run>)",
         "progress(job: Job)",
         "latestByWorkflow(runs: List<Run>)",
+        "buildStatusOf(r: Run)",
+        "filterBuilds(runs: List<Run>, status: BuildStatus, workflow: String?, sinceEpoch: Long)",
+        "lastSuccessByWorkflow(runs: List<Run>)",
         "errorLines(lines: Sequence<String>, max: Int = 12)",
         "failedStep(job: Job)",
         "str(k: String)",
@@ -54835,10 +54906,7 @@
         "get(url: String)",
         "failure(c: HttpURLConnection, code: Int, url: String)",
         "jobLogErrors(jobId: Long, max: Int = 12)",
-        "jobAnnotations(jobId: Long)",
-        "jobs(runId: Long)",
-        "runsByStatus(status: String)",
-        "recentRuns(page: Int = 1)"
+        "jobAnnotations(jobId: Long)"
       ]
     },
     {
@@ -56126,6 +56194,8 @@
         "tally(feed: FeedViewer.Feed, entries: List<FeedViewer.Entry>)",
         "summary(feed: FeedViewer.Feed, entries: List<FeedViewer.Entry>)",
         "read(feed: FeedViewer.Feed, force: Boolean)",
+        "store(id: String, l: Loaded)",
+        "stored(id: String)",
         "Buttons(onOpen: (String)",
         "Page(feedId: String, onBack: ()",
         "Panel(feed: FeedViewer.Feed, full: Boolean = false)",
@@ -56757,6 +56827,49 @@
         "toastLater(ctx: Context, msg: String)",
         "class StorePhoneFragment",
         "class AppRow"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/StorePhoneReporter.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StorePhoneReporter"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.os.Build",
+        "android.util.Log",
+        "com.diegonmarcos.superapp.updater.Fleet",
+        "com.diegonmarcos.superapp.updater.cache.ApkCache",
+        "com.diegonmarcos.superapp.updater.report.PhoneStoreReport",
+        "org.json.JSONObject",
+        "java.io.IOException",
+        "java.net.HttpURLConnection",
+        "java.net.URL",
+        "java.util.concurrent.Executors",
+        "java.util.concurrent.TimeUnit"
+      ],
+      "symbols": [
+        "parseDecl(text: String)",
+        "hostFor(model: String, hosts: Map<String, List<String>>)",
+        "due(key: String, lastKey: String, lastSentMs: Long, nowMs: Long, heartbeatS: Long)",
+        "start(ctx: Context)",
+        "afterPass(ctx: Context)",
+        "request(ctx: Context, refresh: Boolean = false)",
+        "decl(ctx: Context)",
+        "pkgs(app: Fleet.App)",
+        "installed(ctx: Context, app: Fleet.App)",
+        "phase(p: JobBoard.Phase)",
+        "inputs(ctx: Context, app: Fleet.App, refresh: Boolean)",
+        "build(ctx: Context, decl: Decl, refresh: Boolean)",
+        "send(ctx: Context, refresh: Boolean)",
+        "hostOf(url: String)",
+        "http(method: String, url: String, bearer: String, body: String?, connectMs: Int, readMs: Int)",
+        "json()",
+        "class StorePhoneReporter",
+        "class Base",
+        "class Decl"
       ]
     },
     {
@@ -57392,13 +57505,15 @@
         "ReposView()",
         "sizeText(b: Long)",
         "CommitsView()",
-        "ActionsView(apps: List<AppRef>)",
+        "ActionsView(apps: List<AppRef>, part: String)",
         "QueueSection(snap: Snap, clock: State<Long>, open: (String)",
         "RunningSection(snap: Snap, clock: State<Long>, open: (String)",
         "jobColor(j: GhActions.Job)",
         "runColor(r: GhActions.Run?)",
         "runWord(r: GhActions.Run)",
         "AppsSection(apps: List<AppRef>, snap: Snap, clock: State<Long>, open: (String)",
+        "BuildsSection(apps: List<AppRef>, snap: Snap, open: (String)",
+        "CommitTable()",
         "RunErrors(r: GhActions.Run, open: (String)",
         "class StoreSubRow",
         "class AppRef",
@@ -58219,13 +58334,15 @@
         "viewIsFilterThenSort()",
         "aMissingGrantReadsNeedsAndNeverZero()",
         "cellsPrintUnitsAndTheStateWord()",
-        "meminfoGivesPssPerPackageWithItsProcessesSummed()",
-        "topGivesThePhoneCpuAndEachPackagesCpuAndResidentSet()",
+        "aMembersOwnReportBecomesItsRowsStateMemoryAndCpu()",
+        "thePhoneCpuTileSumsTheReportsAndSaysItIsTheFleetOnly()",
         "theCloudAnswerBecomesRowsWithRealValuesOnly()",
         "cloudTilesSumTheReachableVmsAndSayHowManyAnswered()",
         "aTileWithoutNumbersSaysWhatItNeeds()",
         "theColumnsAreExactlyTheOrdersListAndLastUsed()",
         "theDeclarationIsServedNotBaked()",
+        "aTerminalAnswerIsReadFromItsStdoutOnly()",
+        "theDriveSourcesCallNoShellAndNoAdb()",
         "class DriveModelTest",
         "class DriveServedDatasetTest"
       ]
@@ -59159,6 +59276,10 @@
         "theCloudSubPagesAreDeclaredNotDrawn()",
         "kids(i: Int)",
         "aliasesResolveToTheirLeaf()",
+        "everyOldViewHasAHomeAndTheCommitsTableIsInCommit()",
+        "sort(\", \"fun group(\", \"fun filter(\", \"fun columns(\", \"fun categories(\", \"fun Table(\")",
+        "theBuildsFeedFiltersByStatusWorkflowAndDate()",
+        "run(id: Long, status: String, concl: String?, wf: String, created: Long)",
         "workflowKeepsEveryFeatureOfTheSecondRow()",
         "everyWorkflowViewReadsThroughTheStoredCopy()",
         "theFeedDeclarationsAreStillServedAndReadable()",
@@ -61963,6 +62084,7 @@
         "tab(id: String)",
         "label(id: String)",
         "icon(id: String)",
+        "carries(id: String)",
         "class TabSurface",
         "class PillPlan",
         "class PageTabsTags"
@@ -78402,6 +78524,30 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/devtools/src/main/java/com/diegonmarcos/superapp/devtools/ProcessSelf.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ProcessSelf"
+      ],
+      "imports": [
+        "android.app.ActivityManager",
+        "android.content.Context",
+        "android.os.Debug",
+        "android.os.Process",
+        "android.system.Os",
+        "android.system.OsConstants",
+        "java.io.File"
+      ],
+      "symbols": [
+        "rssKb(status: String)",
+        "cpuTicks(stat: String)",
+        "cpuPercent(ticks0: Long, ticks1: Long, wallMs: Long, ticksPerSec: Long)",
+        "json(ctx: Context)",
+        "class ProcessSelf"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/devtools/src/main/java/com/diegonmarcos/superapp/devtools/RetryBackoff.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -78610,6 +78756,25 @@
         "noDoor_fallsBackToTheHttpPort_overARealSocket()",
         "noDoorAndNoHttp_isUnreachable()",
         "class FleetIpcWireTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/devtools/src/test/java/com/diegonmarcos/superapp/devtools/ProcessSelfTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ProcessSelfTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "rssComesFromVmRss()",
+        "cpuTicksAreUtimePlusStimeEvenWithSpacesInTheName()",
+        "cpuPercentIsTicksOverWallTime()",
+        "class ProcessSelfTest"
       ]
     },
     {
@@ -131554,6 +131719,7 @@
         "shownIds()",
         "ReportShownPage(selectedId: String?)",
         "holds(id: String)",
+        "isOn(selectedId: String?)",
         "NavBarTopSecondRow( pages: List<NavPage>, selectedId: String?, onSelect: (NavPage)",
         "selectedFill(p: ThemeColors)",
         "selectedInk(p: ThemeColors)",
@@ -132802,6 +132968,27 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/test/kotlin/com/diegonmarcos/superapp/navbartop2/SelectionRuleTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SelectionRuleTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "aLeafSelectionMarksItsContainerAtTheLevelAbove()",
+        "theLeafIsMarkedAtItsOwnLevel()",
+        "aPlainPageAndAContainerSelectedByItsOwnIdAreOn()",
+        "theRuleHoldsAtAnyDepthAndNothingSelectedMarksNothing()",
+        "class SelectionRuleTest"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/test/kotlin/com/diegonmarcos/superapp/navbartop2/ShownOrderTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -133170,6 +133357,8 @@
         "clearNote(ctx: Context, pkg: String)",
         "installerStatus(ctx: Context, pkg: String, text: String)",
         "installerStatusOf(ctx: Context, pkg: String)",
+        "installerResult(ctx: Context, pkg: String, status: Int, message: String)",
+        "installerResultOf(ctx: Context, pkg: String)",
         "clearInstallerStatus(ctx: Context, pkg: String)",
         "record(apk: File)",
         "writeRecord(apk: File, rec: Record)",
@@ -133195,9 +133384,7 @@
         "purge(ctx: Context, now: Long = System.currentTimeMillis()",
         "plan(ctx: Context)",
         "clearRedundant(ctx: Context)",
-        "clear(ctx: Context)",
-        "installedInfo(ctx: Context, pkg: String)",
-        "versionCodeOf(pi: PackageInfo)"
+        "clear(ctx: Context)"
       ]
     },
     {
@@ -133732,6 +133919,63 @@
         "class State",
         "class UpdaterHost",
         "class PassLedgerStore"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/updater/src/main/java/com/diegonmarcos/superapp/updater/report/PhoneStoreReport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PhoneStoreReport"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.booleanOrNull",
+        "kotlinx.serialization.json.buildJsonArray",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.doubleOrNull",
+        "kotlinx.serialization.json.intOrNull",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.longOrNull",
+        "kotlinx.serialization.json.put"
+      ],
+      "symbols": [
+        "verifyOf(installed: Long?, built: Long?)",
+        "derive(i: Inputs)",
+        "checkOf(apps: List<App>, checking: Boolean)",
+        "toJson(r: Report)",
+        "appJson(a: App)",
+        "obj(k: String)",
+        "s(k: String)",
+        "l(k: String)",
+        "i(k: String)",
+        "b(k: String)",
+        "parse(text: String)",
+        "human(b: Long)",
+        "fetchText(f: Fetch)",
+        "downloadText(d: Download)",
+        "installText(i: Install)",
+        "verifyText(v: Verify)",
+        "parity(local: Report, remote: Report)",
+        "cmp(what: String, x: Any?, y: Any?)",
+        "hostOf(model: String, byPrefix: Map<String, List<String>>)",
+        "class PhoneStoreReport",
+        "class Fetch",
+        "class Download",
+        "class Install",
+        "class Verify",
+        "class App",
+        "class Check",
+        "class Report",
+        "class Remote",
+        "class Job",
+        "class InstallerResult",
+        "class Inputs"
       ]
     },
     {
@@ -152430,6 +152674,8 @@
         "runEngine(kind: String, bearer: String)",
         "dispatchCard(file: String, bearer: String)",
         "dispatchWorkflow(repo: String, workflow: String, ref: String, bearer: String)",
+        "postJson(path: String, json: String, bearer: String, what: String)",
+        "dispatchShip(body: String, what: String, bearer: String)",
         "post(path: String, bearer: String, what: String, json: String? = null)",
         "legs(publicBase: String, meshCsv: String)",
         "request(method: String, path: String, bearer: String, what: String, json: String?)",
@@ -155920,6 +156166,81 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/StoresActionClient.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoresActionClient"
+      ],
+      "imports": [
+        "android.content.Context",
+        "com.diegonmarcos.cloudc3.cloud.OpsClient",
+        "com.diegonmarcos.superapp.ops.dagu.DaguPrefs",
+        "com.diegonmarcos.superapp.updater.install.SilentReadiness",
+        "com.diegonmarcos.superapp.updater.install.StoreHandoff",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.withContext"
+      ],
+      "symbols": [
+        "bearer()",
+        "rpc(tool: String, host: String, item: String, dryRun: Boolean, key: String)",
+        "install(host: String, item: String, dryRun: Boolean, key: String)",
+        "rollback(host: String, item: String, dryRun: Boolean, key: String)",
+        "dispatch(host: String, item: String, dryRun: Boolean)",
+        "container(r: StoresActions.Request, dryRun: Boolean)",
+        "handOff(r: StoresActions.Request, dryRun: Boolean)",
+        "run(r: StoresActions.Request, dryRun: Boolean)",
+        "class StoresActionClient"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/StoresActions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoresActions"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.booleanOrNull",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.longOrNull",
+        "kotlinx.serialization.json.put"
+      ],
+      "symbols": [
+        "available(host: StoresFactory.HostKind, itemKind: String)",
+        "plan(r: Request)",
+        "lines()",
+        "unavailable(why: String = \"no action backend in this screen\")",
+        "install(host: String, item: String, dryRun: Boolean, key: String)",
+        "rollback(host: String, item: String, dryRun: Boolean, key: String)",
+        "dispatch(host: String, item: String, dryRun: Boolean)",
+        "rpcBody(tool: String, host: String, item: String, dryRun: Boolean, key: String)",
+        "dispatchBody(host: String, item: String)",
+        "s(k: String)",
+        "l(k: String)",
+        "b(k: String)",
+        "gateLines(g: JsonObject?)",
+        "parseRpc(body: String, dryRun: Boolean, via: String)",
+        "fallsThrough(kind: Kind, code: String?)",
+        "run(r: Request, dryRun: Boolean, b: Backend, key: String)",
+        "class StoresActions",
+        "class Kind",
+        "class Request",
+        "class Plan",
+        "class Outcome",
+        "class for",
+        "class Backend",
+        "class c3"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/StoresFactory.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -155927,7 +156248,8 @@
         "StoresFactory"
       ],
       "imports": [
-        "com.diegonmarcos.cloudc3.pages.TopologyModel.Health"
+        "com.diegonmarcos.cloudc3.pages.TopologyModel.Health",
+        "com.diegonmarcos.superapp.updater.report.PhoneStoreReport"
       ],
       "symbols": [
         "stageLabel(stage: Stage, kind: HostKind)",
@@ -155939,10 +156261,14 @@
         "registryCell(b: ShipProgress.BuildRow)",
         "vmRollout(name: String, host: Host, feed: ShipProgress.Feed, running: List<Running>?)",
         "phoneRollout(host: Host)",
-        "floor(feed: ShipProgress.Feed, hosts: List<Host>, decls: List<Decl>, running: Map<String, List<Running>?>)",
-        "matrix(hosts: List<Host>, decls: List<Decl>, floor: List<Artifact>, running: Map<String, List<Running>?>, feed: ShipProgress.Feed?)",
+        "phoneRollout(host: Host, report: PR.Report?, appId: String)",
+        "apkArtifacts(phones: Map<String, PR.Report>, hosts: List<Host>)",
+        "floor(feed: ShipProgress.Feed, hosts: List<Host>, decls: List<Decl>, running: Map<String, List<Running>?>, phones: Map<String, PR.Report> = emptyMap()",
+        "matrix(hosts: List<Host>, decls: List<Decl>, floor: List<Artifact>, running: Map<String, List<Running>?>, feed: ShipProgress.Feed?, phones: Map<String, PR.Report> = emptyMap()",
+        "apkMatrix(hosts: List<Host>, floor: List<Artifact>, phones: Map<String, PR.Report>)",
+        "matrixRow(svc: String, hosts: List<Host>, byName: Map<String, List<Decl>>, floor: List<Artifact>, running: Map<String, List<Running>?>, feed: ShipProgress.Feed?)",
         "badge()",
-        "hostBar(hosts: List<Host>, cells: List<MatrixCell>, feed: ShipProgress.Feed?, running: Map<String, List<Running>?>)",
+        "hostBar(hosts: List<Host>, cells: List<MatrixCell>, feed: ShipProgress.Feed?, running: Map<String, List<Running>?>, phones: Map<String, PR.Report> = emptyMap()",
         "class StoresFactory",
         "class Stage",
         "class HostKind",
@@ -155985,7 +156311,9 @@
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.AlertDialog",
         "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
@@ -156008,8 +156336,7 @@
         "com.diegonmarcos.superapp.uikit.KitDensity",
         "com.diegonmarcos.superapp.uikit.KitPalette",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette",
-        "kotlinx.coroutines.delay",
-        "kotlinx.coroutines.launch"
+        "com.diegonmarcos.superapp.updater.report.PhoneStoreReport"
       ],
       "symbols": [
         "host(id: String)",
@@ -156021,13 +156348,21 @@
         "registry(name: String)",
         "hostTab(id: String)",
         "legacy(page: String)",
+        "action(item: String, host: String, kind: String)",
+        "installed(name: String)",
+        "mem(name: String)",
+        "phoneApp(host: String, app: String)",
         "fColor(h: H)",
         "colourOf(c: Colour)",
         "stGlyph(s: StoresFactory.St)",
         "fClock(ms: Long)",
         "StoresFactoryScreen(d: FactoryData, decl: OrchFlow.Decl?, view: String, ui: FactoryUi, onOpen: (String)",
+        "memOf(name: String)",
+        "ActionRow(itemKind: String, host: StoresFactory.Host, item: String, pkg: String, ui: FactoryUi)",
+        "ActionDialog(req: StoresActions.Request, ui: FactoryUi)",
+        "go(dry: Boolean)",
         "ArtifactCard(a: StoresFactory.Artifact, hostIds: Set<String>, open: MutableMap<String, Boolean>, onUrl: (String)",
-        "hosts()",
+        "hosts(reporting: Set<String> = emptySet()",
         "decls()",
         "running()",
         "palette()",
@@ -156041,6 +156376,47 @@
         "class FactoryUi",
         "class FactoryLive",
         "class StoresFactoryFragment"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/StoresHostApi.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoresHostApi",
+        "HostLiveState"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateMapOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "com.diegonmarcos.superapp.updater.report.PhoneStoreReport",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.booleanOrNull",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.doubleOrNull",
+        "kotlinx.serialization.json.longOrNull"
+      ],
+      "symbols": [
+        "s(k: String)",
+        "l(k: String)",
+        "d(k: String)",
+        "b(k: String)",
+        "parseInstalled(text: String)",
+        "memText(i: Item)",
+        "hostMemText(h: Installed)",
+        "refreshPhones(ctx: Context)",
+        "refreshInstalled(ctx: Context, host: String)",
+        "class StoresHostApi",
+        "class Item",
+        "class Installed",
+        "class HostLiveState"
       ]
     },
     {
@@ -158391,6 +158767,30 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/PhoneStoreReportTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PhoneStoreReportTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.updater.report.PhoneStoreReport",
+        "com.diegonmarcos.superapp.updater.report.PhoneStoreReport.Job",
+        "com.diegonmarcos.superapp.updater.report.PhoneStoreReport.Remote",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "inp(over: R.Inputs.()",
+        "report(vararg apps: R.App)",
+        "class PhoneStoreReportTest"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/PrivateDataTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -158742,6 +159142,43 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/StoresActionsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoresActionsTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.StoresActions",
+        "com.diegonmarcos.cloudc3.pages.StoresActions.Kind",
+        "com.diegonmarcos.cloudc3.pages.StoresActions.Outcome",
+        "com.diegonmarcos.cloudc3.pages.StoresFactory",
+        "java.io.File",
+        "kotlinx.coroutines.runBlocking",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "refused(code: String, msg: String)",
+        "install(host: String, item: String, dryRun: Boolean, key: String)",
+        "rollback(host: String, item: String, dryRun: Boolean, key: String)",
+        "dispatch(host: String, item: String, dryRun: Boolean)",
+        "req(k: Kind)",
+        "refusal(code: String)",
+        "source(name: String)",
+        "check(text: String)",
+        "class StoresActionsTest",
+        "class Fake"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/StoresFactoryComposeTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -158757,6 +159194,7 @@
         "androidx.compose.ui.test.onAllNodesWithText",
         "androidx.compose.ui.test.onNodeWithTag",
         "androidx.compose.ui.test.onNodeWithText",
+        "androidx.compose.ui.test.assertTextContains",
         "androidx.compose.ui.test.performClick",
         "com.diegonmarcos.cloudc3.pages.FactoryData",
         "com.diegonmarcos.cloudc3.pages.FactoryTags",
@@ -158764,7 +159202,10 @@
         "com.diegonmarcos.cloudc3.pages.FactoryViews",
         "com.diegonmarcos.cloudc3.pages.ShipProgress",
         "com.diegonmarcos.cloudc3.pages.StoresFactory",
+        "com.diegonmarcos.cloudc3.pages.StoresActions",
         "com.diegonmarcos.cloudc3.pages.StoresFactoryScreen",
+        "com.diegonmarcos.cloudc3.pages.StoresHostApi",
+        "com.diegonmarcos.superapp.updater.report.PhoneStoreReport",
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
         "com.diegonmarcos.superapp.uikit.KitPalette",
         "java.io.File",
@@ -158784,8 +159225,9 @@
       ],
       "symbols": [
         "evaluate()",
-        "data(error: String = \"\")",
+        "data(error: String = \"\", phones: Map<String, PR.Report> = emptyMap()",
         "show(view: String, ui: FactoryUi = FactoryUi()",
+        "phoneReport()",
         "class StoresFactoryComposeTest"
       ]
     },
@@ -158805,6 +159247,7 @@
         "com.diegonmarcos.cloudc3.pages.StoresFactory.Stage",
         "com.diegonmarcos.cloudc3.pages.StoresFactory.St",
         "com.diegonmarcos.cloudc3.pages.TopologyModel.Health",
+        "com.diegonmarcos.superapp.updater.report.PhoneStoreReport",
         "java.io.File",
         "kotlinx.serialization.json.Json",
         "kotlinx.serialization.json.jsonArray",
@@ -158817,6 +159260,8 @@
       ],
       "symbols": [
         "appDir()",
+        "report(stale: Boolean = false, vararg apps: PR.App)",
+        "app(id: String = \"cloud-chat\", over: PR.Inputs.()",
         "class StoresFactoryTest"
       ]
     },
@@ -592980,6 +593425,7 @@
         "androidx.fragment.compose.AndroidFragment",
         "com.diegonmarcos.superapp.appstore.StoreCloudFragment",
         "com.diegonmarcos.superapp.appstore.StorePages",
+        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRow",
         "com.diegonmarcos.superapp.appstore.StoreImport",
         "com.diegonmarcos.superapp.appstore.StorePhoneFragment",
         "com.diegonmarcos.superapp.updater.Updater"
@@ -593858,6 +594304,28 @@
         "lastCard()",
         "class StoreKeepAliveBadgeTest",
         "class in"
+      ]
+    },
+    {
+      "path": "ac_cloud-store/app/src/test/java/com/diegonmarcos/cloudstore/StorePhoneReporterTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StorePhoneReporterTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.appstore.StorePhoneReporter",
+        "java.io.File",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "class StorePhoneReporterTest"
       ]
     },
     {
