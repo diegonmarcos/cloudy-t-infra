@@ -26,12 +26,18 @@ on:
         description: "Space-separated VM aliases (default: every wg0 peer that is not standby)"
         required: false
         default: ""
+      profile:
+        description: "#2144: a deploy-lane identity to probe with (native.ci_transport.profiles, e.g. deploy-oci-apps). The probe then takes that lane's own queue group (ship-<profile>, the Ship lane group), so two lane probes run side by side. Empty = the shared identity."
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: ship-wg-runner
+  # #2144: a lane probe queues in the group of the lane it proves (profile deploy-<vm> -> ship-deploy-<vm>, exactly Ship's lane
+  # group), so it never shares an identity with a running deploy of that lane and two lane probes run at the same time.
+  group: ${{ inputs.profile != '' && format('ship-{0}', inputs.profile) || 'ship-wg-runner' }}
   cancel-in-progress: false
   # #844: FIFO queue instead of GitHub's one-pending-slot eviction, like every other entrant of this group (a probe in the group
   # without it evicted a queued cgc-db restore-all, #352; test_ship_burst_no_dropped_deploy.sh holds the group to one behaviour).
@@ -57,6 +63,8 @@ jobs:
         env:
           # the hub VM is reached through a spoke (ssh local-forward); same fleet deploy key as the deploy itself
           TUNNEL_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+          # #2144: empty = the shared identity; deploy-<vm> = that lane's own wg-public identity
+          CI_TRANSPORT_PROFILE: ${{ inputs.profile }}
         run: bash 1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh
 
       - name: Read-only VM survey over the mesh

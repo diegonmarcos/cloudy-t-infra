@@ -158,6 +158,33 @@ if os.path.exists(gh):
     print("── ship.yml (deployed .github copy)")
     for n, ok in ship_checks(gh): ck(n, ok)
 
+# ── 2b. lane probe (mesh-bridge-probe.yml) ─────────────────────────────────────────────────────────────
+def probe_checks(text):
+    out = []; y = yaml.safe_load(text)
+    on_ = y.get("on") or y.get(True) or {}
+    c = y.get("concurrency") or {}
+    out.append(("probe takes a profile input", "profile" in ((on_.get("workflow_dispatch") or {}).get("inputs") or {})))
+    out.append(("probe group: ship-<profile> for a lane, else the shared group; FIFO, never cancels",
+                c.get("group") == "${{ inputs.profile != '' && format('ship-{0}', inputs.profile) || 'ship-wg-runner' }}"
+                and c.get("queue") == "max" and c.get("cancel-in-progress") is False))
+    st = next(s_ for s_ in y["jobs"]["probe"]["steps"] if s_.get("id") == "mesh")
+    out.append(("probe passes the profile to the bridge", st["env"].get("CI_TRANSPORT_PROFILE") == "${{ inputs.profile }}"))
+    # the probe's lane group must be the SAME name Ship gives that lane (ship-<profile> == ship-deploy-<vm>)
+    lg = lane(on(cfg_real), "oci-apps")[0]
+    out.append(("probe lane group name equals the Ship lane group", lg is not None and lg["group"] == "ship-" + lg["profile"]))
+    return out
+print("── lane probe")
+PT = read(f"{root}/1_cicd/src/cicd/mesh-bridge-probe.yml")
+for n, ok in probe_checks(PT): ck(n, ok)
+for name, pat, rep in [
+    ("group-shared", "${{ inputs.profile != '' && format('ship-{0}', inputs.profile) || 'ship-wg-runner' }}", "ship-wg-runner"),
+    ("group-name", "format('ship-{0}', inputs.profile)", "format('probe-{0}', inputs.profile)"),
+    ("no-profile-env", "CI_TRANSPORT_PROFILE: ${{ inputs.profile }}", "CI_TRANSPORT_X: ${{ inputs.profile }}"),
+]:
+    assert pat in PT, name
+    bad = [n for n, ok in probe_checks(PT.replace(pat, rep)) if not ok]
+    ck(f"mutant probe:{name} killed", bool(bad), "SURVIVED")
+
 # ── 3. bridge (render-only seam) ──────────────────────────────────────────────────────────────────────
 def mk_world():
     w = tempfile.mkdtemp(dir=tmp)
