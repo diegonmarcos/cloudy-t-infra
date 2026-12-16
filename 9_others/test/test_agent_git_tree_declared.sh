@@ -5,7 +5,7 @@
 # ║ Guards #416 (repeat of #345).                                    ║
 # ║                                                                  ║
 # ║ #345 mounted the one shared checkout (external docker volume     ║
-# ║ cloud-git-gh, the tree Gitea serves at /data/git-gh) into        ║
+# ║ cloud-git-tree, formerly cloud-git-gh) into                      ║
 # ║ my-ai_claude-api by hand-copying a PAIR of lines into its        ║
 # ║ compose.nix. Three agent containers needed that pair. One got    ║
 # ║ it. Nobody noticed for weeks, because a container with no mount  ║
@@ -48,7 +48,7 @@ else CONTAINERS=""
 fi
 
 ENGINE="$CONTAINERS/_shared/engine.nix"
-VOLUME_NAME="cloud-git-gh"
+VOLUME_NAME="cloud-git-tree"
 
 FAIL=0
 pass() { printf "  ✓ %s\n" "$1"; }
@@ -103,18 +103,18 @@ for bj in "${AGENTS[@]}"; do
     legacy_mount=0
     legacy_pin=0
     if [ -f "$compose" ]; then
-        grep -E "\"git_gh:[^\"]+\"" "$compose" >/dev/null 2>&1 && legacy_mount=1
+        grep -E "\"git_tree:[^\"]+\"" "$compose" >/dev/null 2>&1 && legacy_mount=1
         grep -E "name[[:space:]]*=[[:space:]]*\"$VOLUME_NAME\"" "$compose" >/dev/null 2>&1 && legacy_pin=1
     fi
 
     if [ "$declared" = "unset" ]; then
         if [ "$legacy_mount" -eq 1 ]; then
-            if grep -E "\"git_gh:[^\"]+:ro\"" "$compose" >/dev/null 2>&1; then
-                fail "$svc: compose.nix mounts git_gh with :ro — the shared tree is this agent's own working directory and must be read-write. Drop the :ro suffix."
+            if grep -E "\"git_tree:[^\"]+:ro\"" "$compose" >/dev/null 2>&1; then
+                fail "$svc: compose.nix mounts git_tree with :ro — the shared tree is this agent's own working directory and must be read-write. Drop the :ro suffix."
             elif [ "$legacy_pin" -eq 1 ]; then
                 pass "$svc: mounts the tree explicitly in compose.nix, read-write, external name pinned"
             else
-                fail "$svc: compose.nix mounts git_gh but never pins name = \"$VOLUME_NAME\" — compose will create a project-scoped EMPTY volume"
+                fail "$svc: compose.nix mounts git_tree but never pins name = \"$VOLUME_NAME\" — compose will create a project-scoped EMPTY volume"
             fi
         else
             fail "$svc: category \"agi\" but build.json has no agent.git_tree. This is exactly the #345/#416 defect: a new agent container added without a decision gets NO shared tree and reports the repositories as missing. Set agent.git_tree true or false."
