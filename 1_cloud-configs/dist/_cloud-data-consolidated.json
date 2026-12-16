@@ -261,7 +261,7 @@
         "send",
         "vaultwarden"
       ],
-      "container_count": 121
+      "container_count": 122
     },
     "gcp-E2-f_0": {
       "ip": "35.226.147.64",
@@ -1166,14 +1166,34 @@
       "category": "agi",
       "vm": "oci-A1-f_0",
       "folder": "infra-ai_cloudy-ai-embeddings-api",
-      "description": "Fleet embeddings + rerank + PDF text server, CPU, mesh-only on oci-apps. OpenAI-compatible POST /embeddings (BAAI/bge-m3) and POST /rerank (BAAI/bge-reranker-v2-m3) served by Infinity, plus POST /pdf (raw application/pdf body to plain text, pypdf), GET /models and GET /health. Consumers: Cloud SuperIntel Notebook retrieval and Cloud Tools Retrieval steps. Mesh address http://embeddings-api.mesh.diegonmarcos.com:7997 (direct, plain HTTP inside WireGuard); no public route.",
+      "description": "Fleet embeddings + rerank + PDF text server, CPU, mesh-only on oci-apps. OpenAI-compatible POST /embeddings (BAAI/bge-m3) and POST /rerank (BAAI/bge-reranker-v2-m3) served by Infinity, plus POST /pdf (raw application/pdf body to plain text, pypdf), GET /models and GET /health. Consumers: Cloud SuperIntel Notebook retrieval and Cloud Tools Retrieval steps. Mesh address http://embeddings-api.mesh.diegonmarcos.com:7997 (direct, plain HTTP inside WireGuard); no public route. ON DEMAND (#2133): the model container is stopped by default; the always-on front on :7997 (cloudy-ai-embeddings-front, code/front.py) starts it on the first request that needs the models, holds that request until /ready, proxies it, and stops the container again after an idle period; the model volume is kept.",
       "enabled": true,
       "flake": "infra-ai_cloudy-ai-embeddings-api",
       "port": 7997,
       "dns": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
       "upstream": "10.0.0.6:7997",
       "containers": {
+        "front": {
+          "container_name": "cloudy-ai-embeddings-front",
+          "image": "ghcr.io/diegonmarcos/cloudy-ai-embeddings-api-binaries:latest",
+          "port": 7997,
+          "port_env": null,
+          "dns": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
+          "public": false,
+          "healthcheck": "/health",
+          "monitoring": null,
+          "volumes": [
+            "/var/run/docker.sock:/var/run/docker.sock"
+          ],
+          "env_file": false,
+          "depends_on": [],
+          "resources": null,
+          "read_only": false,
+          "protocol": "http",
+          "_doc": "#2133 the always-on on-demand front: same image as the backend (no second image), command python3 front.py; the docker socket is mounted only so it can inspect/start/stop the one backend container."
+        },
         "app": {
+          "on_demand": true,
           "container_name": "cloudy-ai-embeddings-api",
           "image": "ghcr.io/diegonmarcos/embeddings-api-binaries:latest",
           "port": 7997,
@@ -1197,12 +1217,15 @@
         }
       },
       "container_names": [
+        "cloudy-ai-embeddings-front",
         "cloudy-ai-embeddings-api"
       ],
       "all_ports": [
+        "7997",
         "7997"
       ],
       "all_dns": [
+        "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
         "cloudy-ai-embeddings-api.mesh.diegonmarcos.com"
       ],
       "compose": {
@@ -1220,12 +1243,13 @@
         "tls_check": false,
         "dns_check": true,
         "endpoint_check": false,
-        "_doc": "Mesh-only plain HTTP on a direct-dial port, like c3-infra-api: no TLS and no hub route to probe."
+        "_doc": "Mesh-only plain HTTP on a direct-dial port, like c3-infra-api: no TLS and no hub route to probe. On demand (#2133): the backend container is expected to be stopped when idle; the probe is the front's GET /health, which is 200 with state 'stopped (on-demand)' and never wakes the backend."
       },
       "taxonomy": {
         "group": "Cloud Apps",
         "category": "AGI"
       },
+      "on_demand": true,
       "timezone": "Europe/Madrid",
       "agent": {
         "_comment": "Explicit opt-OUT, required by 9_others/test/test_agent_git_tree_declared.sh in cloud-infra. embeddings-api is a stateless model server (embeddings, rerank, pdf-to-text over HTTP); it never reads or commits a repository, so the shared tree would widen its blast radius for nothing.",
@@ -1235,13 +1259,36 @@
         "oom_score_adj": 600,
         "_why_oom_score_adj": "#2128 sacrificial tier (killed before the c3 control plane): CPU embeddings/rerank (6G cap, about 5 GB resident): biggest neighbour on the VM, the first of this group to be reaped; callers fall back. Ordering: _shared/oom-priority.json.",
         "wg_bind": "10.0.0.6",
-        "_doc": "The container (host network) listens on 7997 on oci-apps' WireGuard address only (never 0.0.0.0): the mesh direct-dial rule (#1104), Hickory row embeddings-api -> 10.0.0.6 in infra-net_hickory-dns/build.json."
+        "_doc": "The front (host network) listens on 7997 on oci-apps' WireGuard address only (never 0.0.0.0): the mesh direct-dial rule (#1104), Hickory row embeddings-api -> 10.0.0.6 in infra-net_hickory-dns/build.json. The model container listens on loopback only (on_demand.backend_port).",
+        "on_demand": {
+          "_doc": "#2133 ONE declaration, read by compose.nix (front env, backend port) and by the guard src/code/test/test_on_demand_guard.py. mode wake_on_request: a request that needs the models starts the stopped backend container through the Docker socket (inspect/start/stop of that one container only), waits for its /ready, proxies. idle_timeout_s: no request for this long and none in flight -> docker stop (the volume stays, so the next start loads from disk, no download). wake_timeout_s: how long a held request waits for the load before the front answers 503 + Retry-After (callers retry). state_label is what /health and the health/alert channels read: a stopped on-demand backend is a state, not an outage.",
+          "mode": "wake_on_request",
+          "idle_timeout_s": 900,
+          "wake_timeout_s": 420,
+          "backend_container": "cloudy-ai-embeddings-api",
+          "backend_bind": "127.0.0.1",
+          "backend_port": 7998,
+          "front_container": "cloudy-ai-embeddings-front",
+          "front_mem_limit": "64M",
+          "front_endpoints": [
+            "GET /health",
+            "GET /ready",
+            "POST /wake"
+          ],
+          "proxied_endpoints": [
+            "POST /embeddings",
+            "POST /rerank",
+            "POST /pdf",
+            "GET /models"
+          ],
+          "state_label": "stopped (on-demand)"
+        }
       },
       "models": {
         "embed": "BAAI/bge-m3",
         "rerank": "BAAI/bge-reranker-v2-m3",
         "batch_size": 8,
-        "_doc": "Downloaded from Hugging Face on first start into the embeddings_api_hf volume (about 4.6 GB for both, fp32 on CPU; resident about 5 GB, hence mem_limit 6G). gate.py answers /health at once (liveness) and /ready only once both are loaded; until then every other path is 503."
+        "_doc": "Downloaded from Hugging Face on first start into the embeddings_api_hf volume (6.9 GB on disk, kept across stops: an on-demand start loads from disk; about 1.7 GB resident measured 2026-12, mem_limit 6G stays as the ceiling). gate.py answers /health at once (liveness) and /ready only once both are loaded; until then every other path is 503."
       },
       "resources": {
         "mem_reservation": "3G",
@@ -1273,6 +1320,7 @@
         "api_path": "/",
         "api_url": null,
         "healthcheck_paths": [
+          "/health",
           "/health"
         ],
         "type": "custom-rest",
@@ -2466,6 +2514,10 @@
         },
         "phone-route": {
           "cmd": "node --experimental-strip-types test-phone-route.mts",
+          "cwd": "src/code"
+        },
+        "phone-budget": {
+          "cmd": "node --experimental-strip-types --no-warnings test-phone-budget.mts",
           "cwd": "src/code"
         },
         "oom-priority": {
@@ -4692,6 +4744,11 @@
         "drift-multi-container": {
           "cmd": "node test-drift-multi-container.ts",
           "cwd": "src"
+        },
+        "on-demand-health": {
+          "cmd": "node test-on-demand-health.ts",
+          "cwd": "src",
+          "_doc": "#2133 a stopped declared on-demand container is the state 'stopped (on-demand)', never missing; its wake restart raises no alert; the always-on front missing stays missing."
         },
         "jev-alert-priority": {
           "cmd": "node test-jev-alert-priority.ts",
@@ -8915,7 +8972,7 @@
         "category": "Ops-Infra"
       },
       "git_tree_maintenance": {
-        "_comment": "The janitor `git gc`s the fleet's shared checkout (cloud-git-gh) and never deletes from it. It is NOT an agent (no toolbelt, no GH_TOKEN, no owner-repair), so it must not use agent.git_tree; but the volume mount and its pinned name still have ONE declaration, _shared/engine.nix, which supplies both from this key (test-git-tree-one-mount-pattern S1 forbids a hand-written pair in compose.nix). Writable because git gc rewrites packs.",
+        "_comment": "The janitor `git gc`s the fleet's shared checkout (cloud-git-tree) and never deletes from it. It is NOT an agent (no toolbelt, no GH_TOKEN, no owner-repair), so it must not use agent.git_tree; but the volume mount and its pinned name still have ONE declaration, _shared/engine.nix, which supplies both from this key (test-git-tree-one-mount-pattern S1 forbids a hand-written pair in compose.nix). Writable because git gc rewrites packs.",
         "mount": "/vol/shared-git-tree"
       },
       "timezone": "Europe/Berlin",
@@ -12174,7 +12231,7 @@
         "category": "AGI"
       },
       "agent": {
-        "_comment": "The shared checkout (docker volume cloud-git-gh) mounts at ONE canonical path in EVERY agent container — /home/appuser/git — declared once in _shared/engine.nix and published to the container as AGENT_GIT_TREE. The per-container git_tree_mount field is GONE and setting it is now a build error. It used to claim to be 'this container's own $HOME/git' with nothing checking, and the three agent containers drifted to three different answers; hermes ended up with the tree at /opt/data/git while its running HOME was /root, so `ls $HOME/git` found nothing and the agent reported the repositories as missing. Read-write: an agent that can read the code but not commit it cannot do the job it exists for. #359: only the goose agent pushes. cloud-agi-bots (the Telegram gateway, #542) is in this compose project too and was getting the writable tree AND GH_TOKEN, a classic PAT with admin:org/delete_repo/admin:enterprise, while it only makes HTTP calls. Services not listed here get neither (see _shared/agent-credential.nix).",
+        "_comment": "The shared checkout (docker volume cloud-git-tree) mounts at ONE canonical path in EVERY agent container — /home/appuser/git — declared once in _shared/engine.nix and published to the container as AGENT_GIT_TREE. The per-container git_tree_mount field is GONE and setting it is now a build error. It used to claim to be 'this container's own $HOME/git' with nothing checking, and the three agent containers drifted to three different answers; hermes ended up with the tree at /opt/data/git while its running HOME was /root, so `ls $HOME/git` found nothing and the agent reported the repositories as missing. Read-write: an agent that can read the code but not commit it cannot do the job it exists for. #359: only the goose agent pushes. cloud-agi-bots (the Telegram gateway, #542) is in this compose project too and was getting the writable tree AND GH_TOKEN, a classic PAT with admin:org/delete_repo/admin:enterprise, while it only makes HTTP calls. Services not listed here get neither (see _shared/agent-credential.nix).",
         "git_tree": true,
         "git_tree_writable": true,
         "services": [
@@ -12422,7 +12479,7 @@
             "claude-haiku-4-5"
           ]
         },
-        "_repos_comment": "The ONE declaration of what lands in the shared agent tree (docker volume cloud-git-gh, mounted at $HOME/git in EVERY agi container by _shared/engine.nix). bootstrap_repos() in src/code/start.sh iterates THIS list; it used to carry a hardcoded four-repo shell loop, which is why the tree had drifted to seven — cloud-data, cloud-me-my-ai and cloud-vault were cloned by hand and would have vanished on the next volume recreate. They are declared here now. Clones run as appuser (uid 10001), NOT as root: gitea used to hold a rw mount on this same tree and its root-owned writes left 260 unwritable paths (#558). `dir` overrides the checkout directory when it differs from the repo name — the front family names its members front-<thing>, so diegonmarcos.github.io is checked out as front-diegonmarcos exactly as front/repos.json (the front registry index, the repo formerly named ffront) declares. `renamed_from` lists the names a repo was checked out under before an upstream rename: bootstrap_repos MOVES such a checkout to the declared dir and repoints its remotes, so the tree never keeps a stale old-name clone beside a fresh one. `submodules` is only for cloud-infra, whose a_solutions is empty without it.",
+        "_repos_comment": "The ONE declaration of what lands in the shared agent tree (docker volume cloud-git-tree, mounted at $HOME/git in EVERY agi container by _shared/engine.nix). bootstrap_repos() in src/code/start.sh iterates THIS list; it used to carry a hardcoded four-repo shell loop, which is why the tree had drifted to seven — cloud-data, cloud-me-my-ai and cloud-vault were cloned by hand and would have vanished on the next volume recreate. They are declared here now. Clones run as appuser (uid 10001), NOT as root: gitea used to hold a rw mount on this same tree and its root-owned writes left 260 unwritable paths (#558). `dir` overrides the checkout directory when it differs from the repo name — the front family names its members front-<thing>, so diegonmarcos.github.io is checked out as front-diegonmarcos exactly as front/repos.json (the front registry index, the repo formerly named ffront) declares. `renamed_from` lists the names a repo was checked out under before an upstream rename: bootstrap_repos MOVES such a checkout to the declared dir and repoints its remotes, so the tree never keeps a stale old-name clone beside a fresh one. `submodules` is only for cloud-infra, whose a_solutions is empty without it. #2134: every repo here is cloned and fetched from its Gitea pull-mirror over the mesh (engine.nix routes github.com/diegonmarcos URLs to Gitea and a push back upstream); a repo with no Gitea mirror fails loudly, it is never fetched from GitHub. The vault (cloud-me-pvt-vault, dir cloud-vault) was REMOVED from this list: the key audit (#2122) recommended that this container stop cloning the plaintext-heavy vault, and the Gitea mirror policy excludes it on purpose, so it has no Gitea source.",
         "_repos_size_warning": "front-assets-cdn is ~1.4GB and front-diegonmarcos ~460MB. oci-apps root was at 94% after #492 reclaimed 5.3GB. If the volume runs out, DROP A LINE HERE rather than hand-deleting a checkout — a hand-deleted repo is re-cloned on the next boot.",
         "repos": [
           {
@@ -12449,10 +12506,6 @@
             "renamed_from": [
               "cloud-me-my-ai"
             ]
-          },
-          {
-            "repo": "cloud-me-pvt-vault",
-            "dir": "cloud-vault"
           },
           {
             "repo": "front",
@@ -12519,6 +12572,9 @@
           "cmd": "node test-git-tree-one-mount-pattern.mjs",
           "cwd": "src/code"
         },
+        "agent-git-from-gitea": {
+          "cmd": "node ../_shared/test-agent-git-from-gitea.mjs"
+        },
         "claude-cli-autoupdate": {
           "cmd": "node test-claude-cli-autoupdate.mjs",
           "cwd": "src/code"
@@ -12529,7 +12585,7 @@
         }
       },
       "agent": {
-        "_comment": "The shared checkout (docker volume cloud-git-gh) mounts at ONE canonical path in EVERY agent container — /home/appuser/git — declared once in _shared/engine.nix and published to the container as AGENT_GIT_TREE. The per-container git_tree_mount field is GONE and setting it is now a build error. It used to claim to be 'this container's own $HOME/git' with nothing checking, and the three agent containers drifted to three different answers; hermes ended up with the tree at /opt/data/git while its running HOME was /root, so `ls $HOME/git` found nothing and the agent reported the repositories as missing. Read-write: an agent that can read the code but not commit it cannot do the job it exists for.",
+        "_comment": "The shared checkout (docker volume cloud-git-tree) mounts at ONE canonical path in EVERY agent container — /home/appuser/git — declared once in _shared/engine.nix and published to the container as AGENT_GIT_TREE. The per-container git_tree_mount field is GONE and setting it is now a build error. It used to claim to be 'this container's own $HOME/git' with nothing checking, and the three agent containers drifted to three different answers; hermes ended up with the tree at /opt/data/git while its running HOME was /root, so `ls $HOME/git` found nothing and the agent reported the repositories as missing. Read-write: an agent that can read the code but not commit it cannot do the job it exists for.",
         "git_tree": true,
         "git_tree_writable": true,
         "git_tree_is_working_directory": false
@@ -12928,7 +12984,7 @@
         "category": "AGI"
       },
       "agent": {
-        "_comment": "The shared checkout (docker volume cloud-git-gh) mounts at ONE canonical path in EVERY agent container — /home/appuser/git — declared once in _shared/engine.nix and published to the container as AGENT_GIT_TREE. The per-container git_tree_mount field is GONE and setting it is now a build error. It used to claim to be 'this container's own $HOME/git' with nothing checking, and the three agent containers drifted to three different answers; hermes ended up with the tree at /opt/data/git while its running HOME was /root, so `ls $HOME/git` found nothing and the agent reported the repositories as missing. Read-write: an agent that can read the code but not commit it cannot do the job it exists for.",
+        "_comment": "The shared checkout (docker volume cloud-git-tree) mounts at ONE canonical path in EVERY agent container — /home/appuser/git — declared once in _shared/engine.nix and published to the container as AGENT_GIT_TREE. The per-container git_tree_mount field is GONE and setting it is now a build error. It used to claim to be 'this container's own $HOME/git' with nothing checking, and the three agent containers drifted to three different answers; hermes ended up with the tree at /opt/data/git while its running HOME was /root, so `ls $HOME/git` found nothing and the agent reported the repositories as missing. Read-write: an agent that can read the code but not commit it cannot do the job it exists for.",
         "git_tree": true,
         "git_tree_writable": true,
         "_comment_working_directory": "Hermes' main process is an s6-supervised idle holder; the real work arrives as `docker exec`, which starts at the image WorkingDir (/opt/hermes) — outside the checkout. The agent then sees zero repositories and answers as if the code did not exist. Starting it in the tree is the point of mounting the tree.",
@@ -19313,6 +19369,12 @@
         "type": "A",
         "value": "10.0.0.6",
         "service": "cloudy-ai-api"
+      },
+      {
+        "name": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
+        "type": "A",
+        "value": "10.0.0.6",
+        "service": "cloudy-ai-embeddings-api"
       },
       {
         "name": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
