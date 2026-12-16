@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3038,
+    "files": 3056,
     "by_lang": {
       "sh": 259,
       "js": 171,
       "nix": 238,
       "py": 557,
-      "ts": 1433,
+      "ts": 1451,
       "rust": 380
     },
     "by_role": {
@@ -21,12 +21,12 @@
       "hook": 77,
       "nix-module": 20,
       "python": 533,
-      "module": 926,
+      "module": 940,
       "script": 12,
       "flake": 110,
       "compose": 108,
       "entrypoint": 73,
-      "mcp-tool": 173,
+      "mcp-tool": 177,
       "workflow-dag": 15,
       "rust-module": 376
     }
@@ -8033,6 +8033,112 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/stores-mcp.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "stages",
+        "validateChanges",
+        "callTool",
+        "toolList",
+        "patchProtectionText",
+        "INFRA_REPO",
+        "SHIP_WORKFLOW",
+        "HM_WORKFLOW",
+        "WRITE_LIMIT",
+        "Fail",
+        "Result",
+        "Deps",
+        "TOOLS",
+        "CallOut"
+      ],
+      "imports": [
+        "./stores.ts",
+        "./stores-schema.ts"
+      ],
+      "symbols": [
+        "item(r: Report | undefined, id: string)",
+        "needReport(d: Deps, h: string)",
+        "stages(i: Report[\"items\"][number])",
+        "gateFor(i: Report[\"items\"][number], h: string, consent: boolean | undefined)",
+        "deploy(kind: \"install\" | \"rollback\", a: { host: string; item: string; dry_run: boolean; consent?: boolean; idempotency_key?: string }, c: Caller, d: Deps)",
+        "validateChanges(ch: Record<string, unknown>)",
+        "queue(kind: \"fetch.now\" | \"download.prefetch\", a: { host: string; items?: string[]; dry_run: boolean; idempotency_key?: string }, c: Caller, d: Deps)",
+        "guarded(kind: \"install\" | \"rollback\", a: any, c: Caller, d: Deps)",
+        "callTool(name: string, rawArgs: unknown, c: Caller, d: Deps)",
+        "toolList()",
+        "patchProtectionText(text: string, changes: Record<string, boolean | number>)"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/stores-rpc.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "handleRpc",
+        "PROTOCOL"
+      ],
+      "imports": [
+        "./stores.ts",
+        "./stores-mcp.ts"
+      ],
+      "symbols": [
+        "handleRpc(body: unknown, caller: Caller, d: Deps, tools: unknown[])"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/stores-schema.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "validate",
+        "Schema",
+        "str",
+        "bool",
+        "int",
+        "obj"
+      ],
+      "imports": [],
+      "symbols": [
+        "validate(s: Schema, v: unknown, path = \"args\")",
+        "walk(s: Schema, v: unknown, p: string, e: string[])"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/stores.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseReport",
+        "callerOf",
+        "isMeshWrite",
+        "redact",
+        "short",
+        "STATES",
+        "ItemState",
+        "ReportSchema",
+        "Item",
+        "Report",
+        "Caller",
+        "Command",
+        "Audit",
+        "FeedEvent",
+        "Stores"
+      ],
+      "imports": [
+        "./auth-decision.ts",
+        "./stores-schema.ts"
+      ],
+      "symbols": [
+        "parseReport(body: unknown)",
+        "callerOf(ip: string, headers: Record<string, unknown>)",
+        "isMeshWrite(ip: string, headers: Record<string, unknown>)",
+        "redact(v: unknown)",
+        "short(d: string | null | undefined)",
+        "class Stores"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/tests.ts",
       "lang": "ts",
       "role": "module",
@@ -14654,6 +14760,7 @@
         "./routes/alertChannels.js",
         "./routes/probes.js",
         "./routes/shipProgress.js",
+        "./routes/stores.js",
         "./routes/fleetResources.js",
         "./hierarchy.js",
         "../shared/libs/poller.js"
@@ -15236,6 +15343,30 @@
       "symbols": [
         "ghHeaders(token: string | undefined)",
         "readers(token: string | undefined)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/api/routes/stores.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "stores",
+        "registerStoresRoutes"
+      ],
+      "imports": [
+        "fastify",
+        "node:fs",
+        "../../shared/libs/stores.ts",
+        "../../shared/libs/stores-mcp.ts",
+        "../../shared/libs/stores-rpc.ts",
+        "../../shared/libs/paths.js",
+        "./shipProgress.js"
+      ],
+      "symbols": [
+        "consolidated()",
+        "declaredHosts()",
+        "readDeclared(vm: string)",
+        "deps()"
       ]
     },
     {
@@ -17179,6 +17310,112 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/stores-mcp.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "stages",
+        "validateChanges",
+        "callTool",
+        "toolList",
+        "patchProtectionText",
+        "INFRA_REPO",
+        "SHIP_WORKFLOW",
+        "HM_WORKFLOW",
+        "WRITE_LIMIT",
+        "Fail",
+        "Result",
+        "Deps",
+        "TOOLS",
+        "CallOut"
+      ],
+      "imports": [
+        "./stores.ts",
+        "./stores-schema.ts"
+      ],
+      "symbols": [
+        "item(r: Report | undefined, id: string)",
+        "needReport(d: Deps, h: string)",
+        "stages(i: Report[\"items\"][number])",
+        "gateFor(i: Report[\"items\"][number], h: string, consent: boolean | undefined)",
+        "deploy(kind: \"install\" | \"rollback\", a: { host: string; item: string; dry_run: boolean; consent?: boolean; idempotency_key?: string }, c: Caller, d: Deps)",
+        "validateChanges(ch: Record<string, unknown>)",
+        "queue(kind: \"fetch.now\" | \"download.prefetch\", a: { host: string; items?: string[]; dry_run: boolean; idempotency_key?: string }, c: Caller, d: Deps)",
+        "guarded(kind: \"install\" | \"rollback\", a: any, c: Caller, d: Deps)",
+        "callTool(name: string, rawArgs: unknown, c: Caller, d: Deps)",
+        "toolList()",
+        "patchProtectionText(text: string, changes: Record<string, boolean | number>)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/stores-rpc.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "handleRpc",
+        "PROTOCOL"
+      ],
+      "imports": [
+        "./stores.ts",
+        "./stores-mcp.ts"
+      ],
+      "symbols": [
+        "handleRpc(body: unknown, caller: Caller, d: Deps, tools: unknown[])"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/stores-schema.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "validate",
+        "Schema",
+        "str",
+        "bool",
+        "int",
+        "obj"
+      ],
+      "imports": [],
+      "symbols": [
+        "validate(s: Schema, v: unknown, path = \"args\")",
+        "walk(s: Schema, v: unknown, p: string, e: string[])"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/stores.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseReport",
+        "callerOf",
+        "isMeshWrite",
+        "redact",
+        "short",
+        "STATES",
+        "ItemState",
+        "ReportSchema",
+        "Item",
+        "Report",
+        "Caller",
+        "Command",
+        "Audit",
+        "FeedEvent",
+        "Stores"
+      ],
+      "imports": [
+        "./auth-decision.ts",
+        "./stores-schema.ts"
+      ],
+      "symbols": [
+        "parseReport(body: unknown)",
+        "callerOf(ip: string, headers: Record<string, unknown>)",
+        "isMeshWrite(ip: string, headers: Record<string, unknown>)",
+        "redact(v: unknown)",
+        "short(d: string | null | undefined)",
+        "class Stores"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/tests.ts",
       "lang": "ts",
       "role": "module",
@@ -17748,6 +17985,21 @@
         "./code/shared/libs/ship-progress-feed.ts"
       ],
       "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-stores.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:url",
+        "node:path"
+      ],
+      "symbols": [
+        "suite(tag: string, mcpPath: string, storesPath: string)"
+      ]
     },
     {
       "path": "infra-api_cloudy-c3-api/src/test-tick-phases.ts",
@@ -34680,6 +34932,112 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/stores-mcp.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "stages",
+        "validateChanges",
+        "callTool",
+        "toolList",
+        "patchProtectionText",
+        "INFRA_REPO",
+        "SHIP_WORKFLOW",
+        "HM_WORKFLOW",
+        "WRITE_LIMIT",
+        "Fail",
+        "Result",
+        "Deps",
+        "TOOLS",
+        "CallOut"
+      ],
+      "imports": [
+        "./stores.ts",
+        "./stores-schema.ts"
+      ],
+      "symbols": [
+        "item(r: Report | undefined, id: string)",
+        "needReport(d: Deps, h: string)",
+        "stages(i: Report[\"items\"][number])",
+        "gateFor(i: Report[\"items\"][number], h: string, consent: boolean | undefined)",
+        "deploy(kind: \"install\" | \"rollback\", a: { host: string; item: string; dry_run: boolean; consent?: boolean; idempotency_key?: string }, c: Caller, d: Deps)",
+        "validateChanges(ch: Record<string, unknown>)",
+        "queue(kind: \"fetch.now\" | \"download.prefetch\", a: { host: string; items?: string[]; dry_run: boolean; idempotency_key?: string }, c: Caller, d: Deps)",
+        "guarded(kind: \"install\" | \"rollback\", a: any, c: Caller, d: Deps)",
+        "callTool(name: string, rawArgs: unknown, c: Caller, d: Deps)",
+        "toolList()",
+        "patchProtectionText(text: string, changes: Record<string, boolean | number>)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/stores-rpc.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "handleRpc",
+        "PROTOCOL"
+      ],
+      "imports": [
+        "./stores.ts",
+        "./stores-mcp.ts"
+      ],
+      "symbols": [
+        "handleRpc(body: unknown, caller: Caller, d: Deps, tools: unknown[])"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/stores-schema.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "validate",
+        "Schema",
+        "str",
+        "bool",
+        "int",
+        "obj"
+      ],
+      "imports": [],
+      "symbols": [
+        "validate(s: Schema, v: unknown, path = \"args\")",
+        "walk(s: Schema, v: unknown, p: string, e: string[])"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/stores.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseReport",
+        "callerOf",
+        "isMeshWrite",
+        "redact",
+        "short",
+        "STATES",
+        "ItemState",
+        "ReportSchema",
+        "Item",
+        "Report",
+        "Caller",
+        "Command",
+        "Audit",
+        "FeedEvent",
+        "Stores"
+      ],
+      "imports": [
+        "./auth-decision.ts",
+        "./stores-schema.ts"
+      ],
+      "symbols": [
+        "parseReport(body: unknown)",
+        "callerOf(ip: string, headers: Record<string, unknown>)",
+        "isMeshWrite(ip: string, headers: Record<string, unknown>)",
+        "redact(v: unknown)",
+        "short(d: string | null | undefined)",
+        "class Stores"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/tests.ts",
       "lang": "ts",
       "role": "module",
@@ -36912,6 +37270,112 @@
         "sshExec(\n  vmNameOrAlias: string,\n  command: string,\n  timeout?: number,\n  _noRetry = false,\n  connectTimeout = 10,\n)",
         "sshExecAsync(\n  vmNameOrAlias: string,\n  command: string,\n  timeout?: number,\n  _noRetry = false,\n  connectTimeout = 10,\n)",
         "checkVmReachable(vmNameOrAlias: string)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/stores-mcp.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "stages",
+        "validateChanges",
+        "callTool",
+        "toolList",
+        "patchProtectionText",
+        "INFRA_REPO",
+        "SHIP_WORKFLOW",
+        "HM_WORKFLOW",
+        "WRITE_LIMIT",
+        "Fail",
+        "Result",
+        "Deps",
+        "TOOLS",
+        "CallOut"
+      ],
+      "imports": [
+        "./stores.ts",
+        "./stores-schema.ts"
+      ],
+      "symbols": [
+        "item(r: Report | undefined, id: string)",
+        "needReport(d: Deps, h: string)",
+        "stages(i: Report[\"items\"][number])",
+        "gateFor(i: Report[\"items\"][number], h: string, consent: boolean | undefined)",
+        "deploy(kind: \"install\" | \"rollback\", a: { host: string; item: string; dry_run: boolean; consent?: boolean; idempotency_key?: string }, c: Caller, d: Deps)",
+        "validateChanges(ch: Record<string, unknown>)",
+        "queue(kind: \"fetch.now\" | \"download.prefetch\", a: { host: string; items?: string[]; dry_run: boolean; idempotency_key?: string }, c: Caller, d: Deps)",
+        "guarded(kind: \"install\" | \"rollback\", a: any, c: Caller, d: Deps)",
+        "callTool(name: string, rawArgs: unknown, c: Caller, d: Deps)",
+        "toolList()",
+        "patchProtectionText(text: string, changes: Record<string, boolean | number>)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/stores-rpc.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "handleRpc",
+        "PROTOCOL"
+      ],
+      "imports": [
+        "./stores.ts",
+        "./stores-mcp.ts"
+      ],
+      "symbols": [
+        "handleRpc(body: unknown, caller: Caller, d: Deps, tools: unknown[])"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/stores-schema.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "validate",
+        "Schema",
+        "str",
+        "bool",
+        "int",
+        "obj"
+      ],
+      "imports": [],
+      "symbols": [
+        "validate(s: Schema, v: unknown, path = \"args\")",
+        "walk(s: Schema, v: unknown, p: string, e: string[])"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/stores.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "parseReport",
+        "callerOf",
+        "isMeshWrite",
+        "redact",
+        "short",
+        "STATES",
+        "ItemState",
+        "ReportSchema",
+        "Item",
+        "Report",
+        "Caller",
+        "Command",
+        "Audit",
+        "FeedEvent",
+        "Stores"
+      ],
+      "imports": [
+        "./auth-decision.ts",
+        "./stores-schema.ts"
+      ],
+      "symbols": [
+        "parseReport(body: unknown)",
+        "callerOf(ip: string, headers: Record<string, unknown>)",
+        "isMeshWrite(ip: string, headers: Record<string, unknown>)",
+        "redact(v: unknown)",
+        "short(d: string | null | undefined)",
+        "class Stores"
       ]
     },
     {

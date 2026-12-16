@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26116,
+    "files": 26121,
     "by_lang": {
       "js": 604,
       "sh": 1000,
       "py": 324,
-      "kotlin": 14920,
+      "kotlin": 14925,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 125,
       "module": 6488,
       "java": 662,
-      "kotlin": 14917,
+      "kotlin": 14922,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -6291,6 +6291,7 @@
         "check_backgrounds(app, sections, spec, code, rel, bad)",
         "kotlin_strings(text, enum)",
         "check_nav_ui(root, apps, uis, exempt, spec, bad)",
+        "check_store_pages(root, spec, bad)",
         "main(argv)"
       ],
       "imports": [
@@ -6323,6 +6324,7 @@
         "check_backgrounds(app, sections, spec, code, rel, bad)",
         "kotlin_strings(text, enum)",
         "check_nav_ui(root, apps, uis, exempt, spec, bad)",
+        "check_store_pages(root, spec, bad)",
         "main(argv)"
       ]
     },
@@ -9367,7 +9369,10 @@
         "ext_case()",
         "variant_fleet()",
         "n8()",
-        "web_stage()"
+        "web_stage()",
+        "sp_stage()",
+        "sp_run()",
+        "sp_mutate()"
       ],
       "imports": [],
       "symbols": [
@@ -9381,7 +9386,10 @@
         "ext_case()",
         "variant_fleet()",
         "n8()",
-        "web_stage()"
+        "web_stage()",
+        "sp_stage()",
+        "sp_run()",
+        "sp_mutate()"
       ]
     },
     {
@@ -55900,28 +55908,21 @@
       "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/StoreCloudNav.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [],
+      "exports": [
+        "StoreCloudPages"
+      ],
       "imports": [
-        "androidx.compose.foundation.horizontalScroll",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.Role",
-        "androidx.compose.ui.semantics.role",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.unit.sp"
+        "androidx.compose.runtime.Composable"
       ],
       "symbols": [
-        "tabTag(id: String)",
-        "Bar(selected: String, onSelect: (String)",
-        "class StoreCloudNav"
+        "resolve(id: String?)",
+        "isWorkflow(id: String)",
+        "isDrive(id: String)",
+        "Fallback(page: String, onSelect: (String)",
+        "controls(l: List<Pair<String, String>>)",
+        "class only",
+        "class StoreCloudNav",
+        "class StoreCloudPages"
       ]
     },
     {
@@ -57362,9 +57363,6 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.Role",
-        "androidx.compose.ui.semantics.role",
-        "androidx.compose.ui.semantics.semantics",
         "androidx.compose.ui.text.font.FontFamily",
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.text.style.TextOverflow",
@@ -57378,8 +57376,6 @@
         "tabTag(id: String)",
         "pageTag(id: String)",
         "appRefs(fleet: List<Fleet.App>)",
-        "SecondRow(selected: String?, onSelect: (String?)",
-        "Workflow(selected: String?, onSelect: (String?)",
         "Page(id: String, apps: List<AppRef>)",
         "fetch(onValue: (T)",
         "rememberNow()",
@@ -59158,7 +59154,9 @@
         "everyPreviousAboutFieldIsStillThere()",
         "theFirstRowAndThePageBelowAreUntouched()",
         "releasesKeepsEveryBlockTheCloudPageHad()",
-        "theTopRowIsReleasesWorkflowDriveAndEachPageIsReachable()",
+        "theCloudSubPagesAreDeclaredNotDrawn()",
+        "kids(i: Int)",
+        "aliasesResolveToTheirLeaf()",
         "workflowKeepsEveryFeatureOfTheSecondRow()",
         "everyWorkflowViewReadsThroughTheStoredCopy()",
         "theFeedDeclarationsAreStillServedAndReadable()",
@@ -155920,6 +155918,130 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/StoresFactory.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoresFactory"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.TopologyModel.Health"
+      ],
+      "symbols": [
+        "stageLabel(stage: Stage, kind: HostKind)",
+        "cell(s: Stage)",
+        "line()",
+        "targetHosts(d: Decl, hosts: List<Host>)",
+        "hostOf(vm: String, hosts: List<Host>)",
+        "buildCell(b: ShipProgress.BuildRow)",
+        "registryCell(b: ShipProgress.BuildRow)",
+        "vmRollout(name: String, host: Host, feed: ShipProgress.Feed, running: List<Running>?)",
+        "phoneRollout(host: Host)",
+        "floor(feed: ShipProgress.Feed, hosts: List<Host>, decls: List<Decl>, running: Map<String, List<Running>?>)",
+        "matrix(hosts: List<Host>, decls: List<Decl>, floor: List<Artifact>, running: Map<String, List<Running>?>, feed: ShipProgress.Feed?)",
+        "badge()",
+        "hostBar(hosts: List<Host>, cells: List<MatrixCell>, feed: ShipProgress.Feed?, running: Map<String, List<Running>?>)",
+        "class StoresFactory",
+        "class Stage",
+        "class HostKind",
+        "class Host",
+        "class St",
+        "class Cell",
+        "class Rollout",
+        "class Artifact",
+        "class Decl",
+        "class Running",
+        "class Colour",
+        "class MatrixCell",
+        "class HostStatus"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/StoresFactoryScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FactoryTags",
+        "FactoryData",
+        "FactoryViews",
+        "FactoryUi",
+        "StoresFactoryScreen",
+        "StoresFactoryFragment"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateMapOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cloudc3.Declarations",
+        "com.diegonmarcos.cloudc3.cloud.C3HealthFragment",
+        "com.diegonmarcos.cloudc3.pages.StoresFactory.Colour",
+        "com.diegonmarcos.cloudc3.pages.StoresFactory.Stage",
+        "com.diegonmarcos.cloudc3.pages.TopologyModel.Health",
+        "com.diegonmarcos.superapp.uikit.KitComposeFragment",
+        "com.diegonmarcos.superapp.uikit.KitDensity",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.launch"
+      ],
+      "symbols": [
+        "host(id: String)",
+        "view(id: String)",
+        "artifact(name: String)",
+        "rollout(name: String, host: String)",
+        "cell(name: String, host: String, stage: String)",
+        "matrix(service: String, host: String)",
+        "registry(name: String)",
+        "hostTab(id: String)",
+        "legacy(page: String)",
+        "fColor(h: H)",
+        "colourOf(c: Colour)",
+        "stGlyph(s: StoresFactory.St)",
+        "fClock(ms: Long)",
+        "StoresFactoryScreen(d: FactoryData, decl: OrchFlow.Decl?, view: String, ui: FactoryUi, onOpen: (String)",
+        "ArtifactCard(a: StoresFactory.Artifact, hostIds: Set<String>, open: MutableMap<String, Boolean>, onUrl: (String)",
+        "hosts()",
+        "decls()",
+        "running()",
+        "palette()",
+        "onResume()",
+        "onPause()",
+        "Content()",
+        "newInstance(view: String = FactoryViews.FLOOR)",
+        "class FactoryTags",
+        "class FactoryData",
+        "class FactoryViews",
+        "class FactoryUi",
+        "class FactoryLive",
+        "class StoresFactoryFragment"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/TabFragments.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -158615,6 +158737,114 @@
       "symbols": [
         "appDir()",
         "class ShipProgressTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/StoresFactoryComposeTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoresFactoryComposeTest"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onAllNodesWithText",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onNodeWithText",
+        "androidx.compose.ui.test.performClick",
+        "com.diegonmarcos.cloudc3.pages.FactoryData",
+        "com.diegonmarcos.cloudc3.pages.FactoryTags",
+        "com.diegonmarcos.cloudc3.pages.FactoryUi",
+        "com.diegonmarcos.cloudc3.pages.FactoryViews",
+        "com.diegonmarcos.cloudc3.pages.ShipProgress",
+        "com.diegonmarcos.cloudc3.pages.StoresFactory",
+        "com.diegonmarcos.cloudc3.pages.StoresFactoryScreen",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "java.io.File",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode"
+      ],
+      "symbols": [
+        "evaluate()",
+        "data(error: String = \"\")",
+        "show(view: String, ui: FactoryUi = FactoryUi()",
+        "class StoresFactoryComposeTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/StoresFactoryTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoresFactoryTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.ShipProgress",
+        "com.diegonmarcos.cloudc3.pages.StoresFactory",
+        "com.diegonmarcos.cloudc3.pages.StoresFactory.Colour",
+        "com.diegonmarcos.cloudc3.pages.StoresFactory.Host",
+        "com.diegonmarcos.cloudc3.pages.StoresFactory.HostKind",
+        "com.diegonmarcos.cloudc3.pages.StoresFactory.Stage",
+        "com.diegonmarcos.cloudc3.pages.StoresFactory.St",
+        "com.diegonmarcos.cloudc3.pages.TopologyModel.Health",
+        "java.io.File",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "appDir()",
+        "class StoresFactoryTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/StoresNavShapeTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoresNavShapeTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.FactoryViews",
+        "java.io.File",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "appDir()",
+        "blank(src: String)",
+        "offenders(src: String)",
+        "ids(o: JsonObject)",
+        "ViewTab(label: String, onClick: ()",
+        "class StoresNavShapeTest",
+        "class StoresFragment"
       ]
     },
     {
@@ -592757,7 +592987,7 @@
         "onNewIntent(intent: Intent)",
         "StoreShell()",
         "pageOf(section: NavSection)",
-        "choose(section: String, page: String)",
+        "choose(section: String, requested: String)",
         "tabFrom(i: Intent?)",
         "class MainActivity"
       ]
@@ -592890,6 +593120,7 @@
       ],
       "symbols": [
         "StoreDrawer( nav: NavDecl, selected: String, currentPage: String?, onSection: (String)",
+        "items(pages: List<com.diegonmarcos.superapp.bottomnav.NavPage>, depth: Int)",
         "Eyebrow(text: String)"
       ]
     },
