@@ -109,6 +109,8 @@ in {
     ./agents/journal-ntfy.nix
     # Go host daemon, SHADOW stage (#1876): records decisions next to the shell units, acts on nothing
     (import ./agents/vm-pilotd.nix { inherit vmName; })
+    # c3-store pull agent (#2150): Fetch/Download/Report per host, never installs; per-VM override in build.json protection (c3_store_*)
+    (import ./agents/c3-store.nix { inherit vmName; })
     ./agents/data-publisher.nix
     ./agents/evidence-collector.nix
     (import ./agents/log-shipper.nix { lean = vmName == "gcp-proxy"; })
