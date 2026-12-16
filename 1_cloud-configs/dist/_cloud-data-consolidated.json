@@ -649,6 +649,27 @@
           "role": "client",
           "_doc": "#2132: DEDICATED wg-public identity of the cloud-me-pvt-data Security Recon sec-data job (CI mesh bridge, config.json native.ci_transport.profiles.sec-data). Its own keypair (vault dir sec-data-runner-public/) so it never shares health-runner's handshake with the URL-health prober or the deploy bridge: two concurrent jobs on one identity evict each other at the hub. It is a plain spoke: the hub accepts only its own 10.1.0.13/32 (and v6) and the host firewall on every VM admits wg-public, which is all sec-data probes need (SSH + journal/yara reads on the VMs); it carries no extra_allowed_ips, so it can never source wg0 addresses. The private key reaches the job through the cloud-me-pvt-data GHA secret WG_PUBLIC_SECDATA_PRIVATE_KEY (mirrored from the vault file, never printed). The public key is carried here because CI has no vault checkout when it derives.",
           "wg_public_key": "YSOXDp5EExlWnT19RxO4/0eDTCbxtxnS2/H4TkRsxUY="
+        },
+        "ci-deploy-oci-apps": {
+          "wg_ip": "10.1.0.14",
+          "wg_ipv6": "fd0c:1d01::14",
+          "role": "client",
+          "_doc": "#2144: DEDICATED wg-public identity of the Ship deploy lane to oci-apps (cloudy-t-infra config.json native.ci_transport.profiles.deploy-oci-apps). Its own keypair (vault dir ci-deploy-oci-apps-public/), so deploys to different VMs never share a WireGuard key and can run at the same time. A plain spoke without extra_allowed_ips: the hub accepts only its own /32 (and v6), and the lane's client config limits AllowedIPs to the hub and its target VM. The private key reaches the job through the fetch-vault checkout (no CI secret). The public key is carried here because CI has no vault checkout when it derives.",
+          "wg_public_key": "LdErjlXjgCevg/sBDlzg2CFyCFgEZnjoKwJC8OWFwn4="
+        },
+        "ci-deploy-oci-analytics": {
+          "wg_ip": "10.1.0.15",
+          "wg_ipv6": "fd0c:1d01::15",
+          "role": "client",
+          "_doc": "#2144: DEDICATED wg-public identity of the Ship deploy lane to oci-analytics (cloudy-t-infra config.json native.ci_transport.profiles.deploy-oci-analytics). Its own keypair (vault dir ci-deploy-oci-analytics-public/), so deploys to different VMs never share a WireGuard key and can run at the same time. A plain spoke without extra_allowed_ips: the hub accepts only its own /32 (and v6), and the lane's client config limits AllowedIPs to the hub and its target VM. The private key reaches the job through the fetch-vault checkout (no CI secret). The public key is carried here because CI has no vault checkout when it derives.",
+          "wg_public_key": "VPufF/sIG/twVgBTgSTtKK9AzfA9TglzeK04DEl8fWg="
+        },
+        "ci-deploy-oci-mail": {
+          "wg_ip": "10.1.0.16",
+          "wg_ipv6": "fd0c:1d01::16",
+          "role": "client",
+          "_doc": "#2144: DEDICATED wg-public identity of the Ship deploy lane to oci-mail (cloudy-t-infra config.json native.ci_transport.profiles.deploy-oci-mail). Its own keypair (vault dir ci-deploy-oci-mail-public/), so deploys to different VMs never share a WireGuard key and can run at the same time. A plain spoke without extra_allowed_ips: the hub accepts only its own /32 (and v6), and the lane's client config limits AllowedIPs to the hub and its target VM. The private key reaches the job through the fetch-vault checkout (no CI secret). The public key is carried here because CI has no vault checkout when it derives.",
+          "wg_public_key": "1C5knZvjdNKH3O9S+sestrMa9UO7atuFlYCwcvACVyA="
         }
       }
     },
@@ -782,6 +803,27 @@
         "role": "client",
         "_doc": "#2132: DEDICATED wg-public identity of the cloud-me-pvt-data Security Recon sec-data job (CI mesh bridge, config.json native.ci_transport.profiles.sec-data). Its own keypair (vault dir sec-data-runner-public/) so it never shares health-runner's handshake with the URL-health prober or the deploy bridge: two concurrent jobs on one identity evict each other at the hub. It is a plain spoke: the hub accepts only its own 10.1.0.13/32 (and v6) and the host firewall on every VM admits wg-public, which is all sec-data probes need (SSH + journal/yara reads on the VMs); it carries no extra_allowed_ips, so it can never source wg0 addresses. The private key reaches the job through the cloud-me-pvt-data GHA secret WG_PUBLIC_SECDATA_PRIVATE_KEY (mirrored from the vault file, never printed). The public key is carried here because CI has no vault checkout when it derives.",
         "wg_public_key": "YSOXDp5EExlWnT19RxO4/0eDTCbxtxnS2/H4TkRsxUY="
+      },
+      "ci-deploy-oci-apps": {
+        "wg_ip": "10.1.0.14",
+        "wg_ipv6": "fd0c:1d01::14",
+        "role": "client",
+        "_doc": "#2144: DEDICATED wg-public identity of the Ship deploy lane to oci-apps (cloudy-t-infra config.json native.ci_transport.profiles.deploy-oci-apps). Its own keypair (vault dir ci-deploy-oci-apps-public/), so deploys to different VMs never share a WireGuard key and can run at the same time. A plain spoke without extra_allowed_ips: the hub accepts only its own /32 (and v6), and the lane's client config limits AllowedIPs to the hub and its target VM. The private key reaches the job through the fetch-vault checkout (no CI secret). The public key is carried here because CI has no vault checkout when it derives.",
+        "wg_public_key": "LdErjlXjgCevg/sBDlzg2CFyCFgEZnjoKwJC8OWFwn4="
+      },
+      "ci-deploy-oci-analytics": {
+        "wg_ip": "10.1.0.15",
+        "wg_ipv6": "fd0c:1d01::15",
+        "role": "client",
+        "_doc": "#2144: DEDICATED wg-public identity of the Ship deploy lane to oci-analytics (cloudy-t-infra config.json native.ci_transport.profiles.deploy-oci-analytics). Its own keypair (vault dir ci-deploy-oci-analytics-public/), so deploys to different VMs never share a WireGuard key and can run at the same time. A plain spoke without extra_allowed_ips: the hub accepts only its own /32 (and v6), and the lane's client config limits AllowedIPs to the hub and its target VM. The private key reaches the job through the fetch-vault checkout (no CI secret). The public key is carried here because CI has no vault checkout when it derives.",
+        "wg_public_key": "VPufF/sIG/twVgBTgSTtKK9AzfA9TglzeK04DEl8fWg="
+      },
+      "ci-deploy-oci-mail": {
+        "wg_ip": "10.1.0.16",
+        "wg_ipv6": "fd0c:1d01::16",
+        "role": "client",
+        "_doc": "#2144: DEDICATED wg-public identity of the Ship deploy lane to oci-mail (cloudy-t-infra config.json native.ci_transport.profiles.deploy-oci-mail). Its own keypair (vault dir ci-deploy-oci-mail-public/), so deploys to different VMs never share a WireGuard key and can run at the same time. A plain spoke without extra_allowed_ips: the hub accepts only its own /32 (and v6), and the lane's client config limits AllowedIPs to the hub and its target VM. The private key reaches the job through the fetch-vault checkout (no CI secret). The public key is carried here because CI has no vault checkout when it derives.",
+        "wg_public_key": "1C5knZvjdNKH3O9S+sestrMa9UO7atuFlYCwcvACVyA="
       }
     }
   },
@@ -7119,6 +7161,27 @@
             "role": "client",
             "_doc": "#2132: DEDICATED wg-public identity of the cloud-me-pvt-data Security Recon sec-data job (CI mesh bridge, config.json native.ci_transport.profiles.sec-data). Its own keypair (vault dir sec-data-runner-public/) so it never shares health-runner's handshake with the URL-health prober or the deploy bridge: two concurrent jobs on one identity evict each other at the hub. It is a plain spoke: the hub accepts only its own 10.1.0.13/32 (and v6) and the host firewall on every VM admits wg-public, which is all sec-data probes need (SSH + journal/yara reads on the VMs); it carries no extra_allowed_ips, so it can never source wg0 addresses. The private key reaches the job through the cloud-me-pvt-data GHA secret WG_PUBLIC_SECDATA_PRIVATE_KEY (mirrored from the vault file, never printed). The public key is carried here because CI has no vault checkout when it derives.",
             "wg_public_key": "YSOXDp5EExlWnT19RxO4/0eDTCbxtxnS2/H4TkRsxUY="
+          },
+          "ci-deploy-oci-apps": {
+            "wg_ip": "10.1.0.14",
+            "wg_ipv6": "fd0c:1d01::14",
+            "role": "client",
+            "_doc": "#2144: DEDICATED wg-public identity of the Ship deploy lane to oci-apps (cloudy-t-infra config.json native.ci_transport.profiles.deploy-oci-apps). Its own keypair (vault dir ci-deploy-oci-apps-public/), so deploys to different VMs never share a WireGuard key and can run at the same time. A plain spoke without extra_allowed_ips: the hub accepts only its own /32 (and v6), and the lane's client config limits AllowedIPs to the hub and its target VM. The private key reaches the job through the fetch-vault checkout (no CI secret). The public key is carried here because CI has no vault checkout when it derives.",
+            "wg_public_key": "LdErjlXjgCevg/sBDlzg2CFyCFgEZnjoKwJC8OWFwn4="
+          },
+          "ci-deploy-oci-analytics": {
+            "wg_ip": "10.1.0.15",
+            "wg_ipv6": "fd0c:1d01::15",
+            "role": "client",
+            "_doc": "#2144: DEDICATED wg-public identity of the Ship deploy lane to oci-analytics (cloudy-t-infra config.json native.ci_transport.profiles.deploy-oci-analytics). Its own keypair (vault dir ci-deploy-oci-analytics-public/), so deploys to different VMs never share a WireGuard key and can run at the same time. A plain spoke without extra_allowed_ips: the hub accepts only its own /32 (and v6), and the lane's client config limits AllowedIPs to the hub and its target VM. The private key reaches the job through the fetch-vault checkout (no CI secret). The public key is carried here because CI has no vault checkout when it derives.",
+            "wg_public_key": "VPufF/sIG/twVgBTgSTtKK9AzfA9TglzeK04DEl8fWg="
+          },
+          "ci-deploy-oci-mail": {
+            "wg_ip": "10.1.0.16",
+            "wg_ipv6": "fd0c:1d01::16",
+            "role": "client",
+            "_doc": "#2144: DEDICATED wg-public identity of the Ship deploy lane to oci-mail (cloudy-t-infra config.json native.ci_transport.profiles.deploy-oci-mail). Its own keypair (vault dir ci-deploy-oci-mail-public/), so deploys to different VMs never share a WireGuard key and can run at the same time. A plain spoke without extra_allowed_ips: the hub accepts only its own /32 (and v6), and the lane's client config limits AllowedIPs to the hub and its target VM. The private key reaches the job through the fetch-vault checkout (no CI secret). The public key is carried here because CI has no vault checkout when it derives.",
+            "wg_public_key": "1C5knZvjdNKH3O9S+sestrMa9UO7atuFlYCwcvACVyA="
           }
         }
       },
@@ -14565,21 +14628,14 @@
           ]
         }
       ],
-      "_doc_tracers": "#2027 declared session tracer. At the info tracer neither IMAP sessions nor failed logins are logged (measured 2026-12-14: two failed IMAP logins through the public edge wrote no line), so a real client address (PROXY protocol, proxy_listeners) and a scan-ban could not be attributed. activate.sh Step H2 reconciles ONE extra Stdout x:Tracer (eventsPolicy include) next to the untouched info tracer through configs/apply-tracers.py, then one container restart on change. Event keys were validated against the live v0.16.5 registry (network.connection-start is not a valid key). Gate: src/test-apply-tracers.py.",
-      "tracers": {
-        "session": {
-          "level": "debug",
-          "eventsPolicy": "include",
-          "events": [
-            "imap.connection-start",
-            "smtp.connection-start",
-            "auth.failed"
-          ]
-        }
-      },
-      "_doc_security": "#2027. Declared x:Security registry singleton fields (stalwart v0.16.5 crates/registry/src/schema/structs.rs Security), applied by activate.sh Step F2 through configs/apply-security.py; only the keys listed here are compared and written. scanBanRate null turns the port-scan auto-ban off: every connection through a docker published port (public edge reverse proxy, the hub's layer4 SNI routes for imap./smtps., maddy relay, the admin API) arrives from the stalwart_default bridge gateway 172.16.100.1, and AllowedIp 172.16.100.0/24 (allowed_ips above) does not exempt that ban class in v0.16.5. On 2026-12-02 10:07-10:38 UTC nine invalid IMAP connections banned the gateway forever (ban period null) and took web mail, SMTP and IMAP down; scanBanRate null was set at runtime that day and verified (40 TLS connections sending HTTP to :2993, no BlockedIp). The previous value, for a deliberate rollback: {\"count\": 30, \"period\": 86400000}. The auth, abuse and loiter bans stay at their defaults. proxyTrustedNetworks is deliberately not declared: it makes Stalwart expect a PROXY header from those sources, and nothing in front of the published ports sends one yet. Gate: src/test-apply-security.py. Ban periods (#2027, 2026-12-09): every ban class declares a 1 h period (3600000 ms, the same Duration unit as Rate.period) instead of the default null (permanent). Every client Stalwart sees is the bridge gateway or a mesh address, so a ban that still lands on a shared address now lifts itself within an hour instead of keeping mail down until someone deletes the BlockedIp; the auth, abuse and loiter rates stay at their defaults. The allowed list (allowed_ips) exempts every ban class once loaded; Step F issues ReloadSettings after creating an AllowedIp, because the allowed list only takes effect after that action or a restart (Stalwart docs, Auto-ban). Verified 2026-12-09 on oci-apps: three scanBanPaths requests (/wp-login.php, /cgi-bin/test.cgi, /xmlrpc.php) from 172.16.100.4 on stalwart_default answered 404 and left BlockedIp empty.",
+      "_doc_tracers": "#2027 (2026-12-16, owner-approved): the declared SECOND Stdout tracer (debug, include imap.connection-start, smtp.connection-start, auth.failed) is REMOVED because it is inert. Reproduced on a throwaway Stalwart v0.16.5 in CI (stalwart-tracer-repro): the event level threshold follows the FIRST tracer, so a second debug tracer next to the info one never sees debug events; with the debug tracer first the info tracer prints every debug event; a Log file tracer produced no file. The real client address is proven from the info-level security.scan-ban / security.ip-blocked lines of a control ban instead, and activate Step H2 destroys any leftover include-policy tracer when tracers.session is not declared. History of the original design: At the info tracer neither IMAP sessions nor failed logins are logged. At the info tracer neither IMAP sessions nor failed logins are logged (measured 2026-12-14: two failed IMAP logins through the public edge wrote no line), so a real client address (PROXY protocol, proxy_listeners) and a scan-ban could not be attributed. activate.sh Step H2 reconciles ONE extra Stdout x:Tracer (eventsPolicy include) next to the untouched info tracer through configs/apply-tracers.py, then one container restart on change. Event keys were validated against the live v0.16.5 registry (network.connection-start is not a valid key). Gate: src/test-apply-tracers.py.",
+      "tracers": {},
+      "_doc_security": "2026-12-16 UPDATE (owner-approved): scanBanRate is declared again as {count 30, period 1 day} (the value before 2026-12-02), now that both ways in (the hub layer4 routes and the public edge) carry the real client address by PROXY protocol, with the 1 h ban periods below; a control ban from a known owned source proves the logged address and is lifted afterwards (ticket #2027). The text below describes the 2026-12-02..12-16 state (scanBanRate null). #2027. Declared x:Security registry singleton fields (stalwart v0.16.5 crates/registry/src/schema/structs.rs Security), applied by activate.sh Step F2 through configs/apply-security.py; only the keys listed here are compared and written. scanBanRate null turns the port-scan auto-ban off: every connection through a docker published port (public edge reverse proxy, the hub's layer4 SNI routes for imap./smtps., maddy relay, the admin API) arrives from the stalwart_default bridge gateway 172.16.100.1, and AllowedIp 172.16.100.0/24 (allowed_ips above) does not exempt that ban class in v0.16.5. On 2026-12-02 10:07-10:38 UTC nine invalid IMAP connections banned the gateway forever (ban period null) and took web mail, SMTP and IMAP down; scanBanRate null was set at runtime that day and verified (40 TLS connections sending HTTP to :2993, no BlockedIp). The previous value, for a deliberate rollback: {\"count\": 30, \"period\": 86400000}. The auth, abuse and loiter bans stay at their defaults. proxyTrustedNetworks is deliberately not declared: it makes Stalwart expect a PROXY header from those sources, and nothing in front of the published ports sends one yet. Gate: src/test-apply-security.py. Ban periods (#2027, 2026-12-09): every ban class declares a 1 h period (3600000 ms, the same Duration unit as Rate.period) instead of the default null (permanent). Every client Stalwart sees is the bridge gateway or a mesh address, so a ban that still lands on a shared address now lifts itself within an hour instead of keeping mail down until someone deletes the BlockedIp; the auth, abuse and loiter rates stay at their defaults. The allowed list (allowed_ips) exempts every ban class once loaded; Step F issues ReloadSettings after creating an AllowedIp, because the allowed list only takes effect after that action or a restart (Stalwart docs, Auto-ban). Verified 2026-12-09 on oci-apps: three scanBanPaths requests (/wp-login.php, /cgi-bin/test.cgi, /xmlrpc.php) from 172.16.100.4 on stalwart_default answered 404 and left BlockedIp empty.",
       "security": {
-        "scanBanRate": null,
+        "scanBanRate": {
+          "count": 30,
+          "period": 86400000
+        },
         "scanBanPeriod": 3600000,
         "authBanPeriod": 3600000,
         "abuseBanPeriod": 3600000,
