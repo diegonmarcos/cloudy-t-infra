@@ -167,6 +167,15 @@ jobs:
         with:
           vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
 
+      # The Worker's sops secrets (GOOGLE_SA_KEY, ...) live only in the private vault (#1064). Without this overlay
+      # step_secrets saw no src/secrets.yaml ("No secrets.yaml -- skipping") and `wrangler secret put` never ran, so a
+      # rotated key in the vault never reached the Worker (Gmail import dead 2026-12-14 .. 12-16).
+      - name: Overlay private secrets from cloud-me-pvt-vault
+        if: ${{ steps.discover.outputs.services != '' }}
+        uses: ./.github/actions/overlay-vault-files
+        with:
+          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+
       - name: Resolve builder image
         if: ${{ steps.discover.outputs.services != '' }}
         uses: ./.github/actions/resolve-builder-image
