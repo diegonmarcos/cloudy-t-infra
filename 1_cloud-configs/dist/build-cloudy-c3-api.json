@@ -129,19 +129,17 @@
     "cloudy-ai-embeddings-api": {
       "ip": "10.0.0.6",
       "ports": {
-        "app": 7997,
-        "front": 7997
+        "app": 7997
       },
       "vm": "oci-apps",
       "healthcheck": "/health",
-      "description": "Fleet embeddings + rerank + PDF text server, CPU, mesh-only on oci-apps. OpenAI-compatible POST /embeddings (BAAI/bge-m3) and POST /rerank (BAAI/bge-reranker-v2-m3) served by Infinity, plus POST /pdf (raw application/pdf body to plain text, pypdf), GET /models and GET /health. Consumers: Cloud SuperIntel Notebook retrieval and Cloud Tools Retrieval steps. Mesh address http://embeddings-api.mesh.diegonmarcos.com:7997 (direct, plain HTTP inside WireGuard); no public route. ON DEMAND (#2133): the model container is stopped by default; the always-on front on :7997 (cloudy-ai-embeddings-front, code/front.py) starts it on the first request that needs the models, holds that request until /ready, proxies it, and stops the container again after an idle period; the model volume is kept.",
+      "description": "Fleet embeddings + rerank + PDF text server, CPU, mesh-only on oci-apps. OpenAI-compatible POST /embeddings (BAAI/bge-m3) and POST /rerank (BAAI/bge-reranker-v2-m3) served by Infinity, plus POST /pdf (raw application/pdf body to plain text, pypdf), GET /models and GET /health. Consumers: Cloud SuperIntel Notebook retrieval and Cloud Tools Retrieval steps. Mesh address http://embeddings-api.mesh.diegonmarcos.com:7997 (direct, plain HTTP inside WireGuard); no public route.",
       "api": {
         "has_api": true,
         "has_web_ui": false,
         "api_path": "/",
         "api_url": null,
         "healthcheck_paths": [
-          "/health",
           "/health"
         ],
         "type": "custom-rest",
@@ -2713,11 +2711,6 @@
     "drift-multi-container": {
       "cmd": "node test-drift-multi-container.ts",
       "cwd": "src"
-    },
-    "on-demand-health": {
-      "cmd": "node test-on-demand-health.ts",
-      "cwd": "src",
-      "_doc": "#2133 a stopped declared on-demand container is the state 'stopped (on-demand)', never missing; its wake restart raises no alert; the always-on front missing stays missing."
     },
     "jev-alert-priority": {
       "cmd": "node test-jev-alert-priority.ts",

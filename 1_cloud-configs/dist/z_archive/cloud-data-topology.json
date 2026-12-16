@@ -82,7 +82,6 @@
       "containers": [
         "am-api",
         "cloudy-ai-api",
-        "cloudy-ai-embeddings-front",
         "cloudy-ai-embeddings-api",
         "jev-sidecar",
         "jev-sidecar-go",
@@ -672,12 +671,6 @@
         "type": "A",
         "value": "10.0.0.6",
         "service": "cloudy-ai-api"
-      },
-      {
-        "name": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
-        "type": "A",
-        "value": "10.0.0.6",
-        "service": "cloudy-ai-embeddings-api"
       },
       {
         "name": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
@@ -1324,32 +1317,12 @@
       "category": "agi",
       "vm": "oci-A1-f_0",
       "folder": "infra-ai_cloudy-ai-embeddings-api",
-      "description": "Fleet embeddings + rerank + PDF text server, CPU, mesh-only on oci-apps. OpenAI-compatible POST /embeddings (BAAI/bge-m3) and POST /rerank (BAAI/bge-reranker-v2-m3) served by Infinity, plus POST /pdf (raw application/pdf body to plain text, pypdf), GET /models and GET /health. Consumers: Cloud SuperIntel Notebook retrieval and Cloud Tools Retrieval steps. Mesh address http://embeddings-api.mesh.diegonmarcos.com:7997 (direct, plain HTTP inside WireGuard); no public route. ON DEMAND (#2133): the model container is stopped by default; the always-on front on :7997 (cloudy-ai-embeddings-front, code/front.py) starts it on the first request that needs the models, holds that request until /ready, proxies it, and stops the container again after an idle period; the model volume is kept.",
+      "description": "Fleet embeddings + rerank + PDF text server, CPU, mesh-only on oci-apps. OpenAI-compatible POST /embeddings (BAAI/bge-m3) and POST /rerank (BAAI/bge-reranker-v2-m3) served by Infinity, plus POST /pdf (raw application/pdf body to plain text, pypdf), GET /models and GET /health. Consumers: Cloud SuperIntel Notebook retrieval and Cloud Tools Retrieval steps. Mesh address http://embeddings-api.mesh.diegonmarcos.com:7997 (direct, plain HTTP inside WireGuard); no public route.",
       "port": 7997,
       "dns": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
       "upstream": "10.0.0.6:7997",
       "containers": {
-        "front": {
-          "container_name": "cloudy-ai-embeddings-front",
-          "image": "ghcr.io/diegonmarcos/cloudy-ai-embeddings-api-binaries:latest",
-          "port": 7997,
-          "port_env": null,
-          "dns": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
-          "public": false,
-          "healthcheck": "/health",
-          "monitoring": null,
-          "volumes": [
-            "/var/run/docker.sock:/var/run/docker.sock"
-          ],
-          "env_file": false,
-          "depends_on": [],
-          "resources": null,
-          "read_only": false,
-          "protocol": "http",
-          "_doc": "#2133 the always-on on-demand front: same image as the backend (no second image), command python3 front.py; the docker socket is mounted only so it can inspect/start/stop the one backend container."
-        },
         "app": {
-          "on_demand": true,
           "container_name": "cloudy-ai-embeddings-api",
           "image": "ghcr.io/diegonmarcos/embeddings-api-binaries:latest",
           "port": 7997,
@@ -1373,15 +1346,12 @@
         }
       },
       "container_names": [
-        "cloudy-ai-embeddings-front",
         "cloudy-ai-embeddings-api"
       ],
       "all_ports": [
-        "7997",
         "7997"
       ],
       "all_dns": [
-        "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
         "cloudy-ai-embeddings-api.mesh.diegonmarcos.com"
       ],
       "compose": {
@@ -1399,7 +1369,7 @@
         "tls_check": false,
         "dns_check": true,
         "endpoint_check": false,
-        "_doc": "Mesh-only plain HTTP on a direct-dial port, like c3-infra-api: no TLS and no hub route to probe. On demand (#2133): the backend container is expected to be stopped when idle; the probe is the front's GET /health, which is 200 with state 'stopped (on-demand)' and never wakes the backend."
+        "_doc": "Mesh-only plain HTTP on a direct-dial port, like c3-infra-api: no TLS and no hub route to probe."
       },
       "flake": "infra-ai_cloudy-ai-embeddings-api"
     },
