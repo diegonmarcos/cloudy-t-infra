@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3012,
+    "files": 3016,
     "by_lang": {
       "sh": 256,
       "js": 169,
       "nix": 238,
-      "py": 554,
-      "ts": 1415,
+      "py": 557,
+      "ts": 1416,
       "rust": 380
     },
     "by_role": {
@@ -20,8 +20,8 @@
       "file": 390,
       "hook": 75,
       "nix-module": 20,
-      "python": 530,
-      "module": 912,
+      "python": 533,
+      "module": 913,
       "script": 12,
       "flake": 110,
       "compose": 108,
@@ -2937,6 +2937,44 @@
       ]
     },
     {
+      "path": "infra-ai_cloudy-ai-embeddings-api/src/code/front.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "log(event, **kw)",
+        "should_stop(running, inflight, last_activity, now, idle_s)",
+        "classify(running, ready, waking, stopping)",
+        "parse_head(raw)",
+        "rewrite_head(method, target, version, headers)",
+        "needs_wake(method, path)",
+        "health_doc(ctl, state, running, ready)",
+        "config(env=os.environ)",
+        "class DockerSocket",
+        "class Controller"
+      ],
+      "imports": [
+        "asyncio",
+        "json",
+        "os",
+        "re",
+        "sys",
+        "time"
+      ],
+      "symbols": [
+        "log(event, **kw)",
+        "should_stop(running, inflight, last_activity, now, idle_s)",
+        "classify(running, ready, waking, stopping)",
+        "parse_head(raw)",
+        "rewrite_head(method, target, version, headers)",
+        "needs_wake(method, path)",
+        "_dechunk(body)",
+        "health_doc(ctl, state, running, ready)",
+        "config(env=os.environ)",
+        "class DockerSocket",
+        "class Controller"
+      ]
+    },
+    {
       "path": "infra-ai_cloudy-ai-embeddings-api/src/code/gate.py",
       "lang": "py",
       "role": "python",
@@ -2988,6 +3026,41 @@
       ]
     },
     {
+      "path": "infra-ai_cloudy-ai-embeddings-api/src/code/test/test_front.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "run(coro)",
+        "class FakeDocker",
+        "class Clock",
+        "class IdleRule",
+        "class State",
+        "class Wake",
+        "class Idle",
+        "class Wire",
+        "class RoundTrip"
+      ],
+      "imports": [
+        "asyncio",
+        "json",
+        "unittest",
+        "os",
+        "sys",
+        "front"
+      ],
+      "symbols": [
+        "run(coro)",
+        "class FakeDocker",
+        "class Clock",
+        "class IdleRule",
+        "class State",
+        "class Wake",
+        "class Idle",
+        "class Wire",
+        "class RoundTrip"
+      ]
+    },
+    {
       "path": "infra-ai_cloudy-ai-embeddings-api/src/code/test/test_gate.py",
       "lang": "py",
       "role": "python",
@@ -3004,6 +3077,32 @@
       ],
       "symbols": [
         "class Gate"
+      ]
+    },
+    {
+      "path": "infra-ai_cloudy-ai-embeddings-api/src/code/test/test_on_demand_guard.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "check(svc)",
+        "class Real",
+        "class Mutations"
+      ],
+      "imports": [
+        "json",
+        "os",
+        "re",
+        "shutil",
+        "sys",
+        "tempfile",
+        "unittest",
+        "front"
+      ],
+      "symbols": [
+        "_read(svc, rel)",
+        "check(svc)",
+        "class Real",
+        "class Mutations"
       ]
     },
     {
@@ -3038,6 +3137,9 @@
         "port",
         "bind",
         "m",
+        "od",
+        "backendBind",
+        "backendPort",
         "binariesImage",
         "services",
         "embeddings-api",
@@ -3061,6 +3163,15 @@
         "timeout",
         "retries",
         "start_period",
+        "embeddings-front",
+        "BIND_HOST",
+        "PORT",
+        "BACKEND_HOST",
+        "BACKEND_PORT",
+        "BACKEND_CONTAINER",
+        "IDLE_TIMEOUT_S",
+        "WAKE_TIMEOUT_S",
+        "oom_score_adj",
         "embeddings_api_hf"
       ]
     },
@@ -7049,7 +7160,14 @@
         "isDeployed",
         "isRunning",
         "runningNames",
-        "DriftContainer"
+        "onDemandNames",
+        "onDemandSet",
+        "classifyService",
+        "shouldAlertEvent",
+        "DriftContainer",
+        "STOPPED_ON_DEMAND",
+        "DriftStatus",
+        "OnDemandState"
       ],
       "imports": [],
       "symbols": [
@@ -7057,7 +7175,12 @@
         "globToRegex(pat: string)",
         "isDeployed(declared: string[], deployed: string[])",
         "isRunning(status: string | undefined)",
-        "runningNames(containers: DriftContainer[])"
+        "runningNames(containers: DriftContainer[])",
+        "onDemandNames(svc: unknown)",
+        "onDemandSet(services: Record<string, unknown>)",
+        "classifyService(declared: string[], onDemand: string[], running: string[])",
+        "shouldAlertEvent(kind: string, name: string, onDemand: ReadonlySet<string>)",
+        "class events"
       ]
     },
     {
@@ -7409,7 +7532,8 @@
         "./tick-phases.js",
         "./incidents.js",
         "./alert-engine.js",
-        "./service-events.js"
+        "./service-events.js",
+        "./health-match.js"
       ],
       "symbols": [
         "getTickTimings(limit?: number)",
@@ -16037,7 +16161,14 @@
         "isDeployed",
         "isRunning",
         "runningNames",
-        "DriftContainer"
+        "onDemandNames",
+        "onDemandSet",
+        "classifyService",
+        "shouldAlertEvent",
+        "DriftContainer",
+        "STOPPED_ON_DEMAND",
+        "DriftStatus",
+        "OnDemandState"
       ],
       "imports": [],
       "symbols": [
@@ -16045,7 +16176,12 @@
         "globToRegex(pat: string)",
         "isDeployed(declared: string[], deployed: string[])",
         "isRunning(status: string | undefined)",
-        "runningNames(containers: DriftContainer[])"
+        "runningNames(containers: DriftContainer[])",
+        "onDemandNames(svc: unknown)",
+        "onDemandSet(services: Record<string, unknown>)",
+        "classifyService(declared: string[], onDemand: string[], running: string[])",
+        "shouldAlertEvent(kind: string, name: string, onDemand: ReadonlySet<string>)",
+        "class events"
       ]
     },
     {
@@ -16397,7 +16533,8 @@
         "./tick-phases.js",
         "./incidents.js",
         "./alert-engine.js",
-        "./service-events.js"
+        "./service-events.js",
+        "./health-match.js"
       ],
       "symbols": [
         "getTickTimings(limit?: number)",
@@ -17207,6 +17344,19 @@
         "node:fs",
         "./code/api/mailLive.ts",
         "./code/api/mailStack.ts"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-on-demand-health.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:path",
+        "./code/shared/libs/health-match.ts"
       ],
       "symbols": []
     },
@@ -33387,7 +33537,14 @@
         "isDeployed",
         "isRunning",
         "runningNames",
-        "DriftContainer"
+        "onDemandNames",
+        "onDemandSet",
+        "classifyService",
+        "shouldAlertEvent",
+        "DriftContainer",
+        "STOPPED_ON_DEMAND",
+        "DriftStatus",
+        "OnDemandState"
       ],
       "imports": [],
       "symbols": [
@@ -33395,7 +33552,12 @@
         "globToRegex(pat: string)",
         "isDeployed(declared: string[], deployed: string[])",
         "isRunning(status: string | undefined)",
-        "runningNames(containers: DriftContainer[])"
+        "runningNames(containers: DriftContainer[])",
+        "onDemandNames(svc: unknown)",
+        "onDemandSet(services: Record<string, unknown>)",
+        "classifyService(declared: string[], onDemand: string[], running: string[])",
+        "shouldAlertEvent(kind: string, name: string, onDemand: ReadonlySet<string>)",
+        "class events"
       ]
     },
     {
@@ -33747,7 +33909,8 @@
         "./tick-phases.js",
         "./incidents.js",
         "./alert-engine.js",
-        "./service-events.js"
+        "./service-events.js",
+        "./health-match.js"
       ],
       "symbols": [
         "getTickTimings(limit?: number)",
@@ -35520,7 +35683,14 @@
         "isDeployed",
         "isRunning",
         "runningNames",
-        "DriftContainer"
+        "onDemandNames",
+        "onDemandSet",
+        "classifyService",
+        "shouldAlertEvent",
+        "DriftContainer",
+        "STOPPED_ON_DEMAND",
+        "DriftStatus",
+        "OnDemandState"
       ],
       "imports": [],
       "symbols": [
@@ -35528,7 +35698,12 @@
         "globToRegex(pat: string)",
         "isDeployed(declared: string[], deployed: string[])",
         "isRunning(status: string | undefined)",
-        "runningNames(containers: DriftContainer[])"
+        "runningNames(containers: DriftContainer[])",
+        "onDemandNames(svc: unknown)",
+        "onDemandSet(services: Record<string, unknown>)",
+        "classifyService(declared: string[], onDemand: string[], running: string[])",
+        "shouldAlertEvent(kind: string, name: string, onDemand: ReadonlySet<string>)",
+        "class events"
       ]
     },
     {
@@ -35880,7 +36055,8 @@
         "./tick-phases.js",
         "./incidents.js",
         "./alert-engine.js",
-        "./service-events.js"
+        "./service-events.js",
+        "./health-match.js"
       ],
       "symbols": [
         "getTickTimings(limit?: number)",

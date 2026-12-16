@@ -33,12 +33,12 @@
   "_generated": "",
   "_source": "_cloud-data-consolidated.json via cloud-data-config-derive.ts/kg-delta",
   "counts": {
-    "nodes": 444,
-    "edges": 608,
+    "nodes": 445,
+    "edges": 609,
     "by_table": {
       "vm": 4,
       "service": 112,
-      "container": 141,
+      "container": 142,
       "domain": 44,
       "repo": 3,
       "module": 112,
@@ -203,11 +203,23 @@
       "properties": {
         "name": "cloudy-ai-embeddings-api",
         "category": "agi",
-        "description": "Fleet embeddings + rerank + PDF text server, CPU, mesh-only on oci-apps. OpenAI-compatible POST /embeddings (BAAI/bge-m3) and POST /rerank (BAAI/bge-reranker-v2-m3) served by Infinity, plus POST /pdf (raw application/pdf body to plain text, pypdf), GET /models and GET /health. Consumers: Cloud SuperIntel Notebook retrieval and Cloud Tools Retrieval steps. Mesh address http://embeddings-api.mesh.diegonmarcos.com:7997 (direct, plain HTTP inside WireGuard); no public route.",
+        "description": "Fleet embeddings + rerank + PDF text server, CPU, mesh-only on oci-apps. OpenAI-compatible POST /embeddings (BAAI/bge-m3) and POST /rerank (BAAI/bge-reranker-v2-m3) served by Infinity, plus POST /pdf (raw application/pdf body to plain text, pypdf), GET /models and GET /health. Consumers: Cloud SuperIntel Notebook retrieval and Cloud Tools Retrieval steps. Mesh address http://embeddings-api.mesh.diegonmarcos.com:7997 (direct, plain HTTP inside WireGuard); no public route. ON DEMAND (#2133): the model container is stopped by default; the always-on front on :7997 (cloudy-ai-embeddings-front, code/front.py) starts it on the first request that needs the models, holds that request until /ready, proxies it, and stops the container again after an idle period; the model volume is kept.",
         "domain": null,
         "port": 7997,
         "vm": "oci-apps",
         "folder": "infra-ai_cloudy-ai-embeddings-api"
+      }
+    },
+    {
+      "table": "container",
+      "id": "cloudy_ai_embeddings_front",
+      "key": "container:cloudy_ai_embeddings_front",
+      "properties": {
+        "name": "cloudy-ai-embeddings-front",
+        "image": "ghcr.io/diegonmarcos/cloudy-ai-embeddings-api-binaries:latest",
+        "role": "front",
+        "port": 7997,
+        "public": false
       }
     },
     {
@@ -5379,6 +5391,15 @@
       "to": "vm:oci_apps",
       "key": "service:cloudy_ai_embeddings_api->hosted_on->vm:oci_apps",
       "properties": {}
+    },
+    {
+      "table": "runs_container",
+      "from": "service:cloudy_ai_embeddings_api",
+      "to": "container:cloudy_ai_embeddings_front",
+      "key": "service:cloudy_ai_embeddings_api->runs_container->container:cloudy_ai_embeddings_front",
+      "properties": {
+        "role": "front"
+      }
     },
     {
       "table": "runs_container",
