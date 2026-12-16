@@ -695,6 +695,14 @@
       ]
     },
     {
+      "domain": "c3-am-api.diegonmarcos.com",
+      "upstream": "10.0.0.6:3114",
+      "auth": "none",
+      "wg_only": true,
+      "container": "am-api",
+      "comment": "c3 container am-api (mesh-only; am-api-http-3114.mesh.diegonmarcos.com)"
+    },
+    {
       "domain": "c3-cloudy-ai-api.diegonmarcos.com",
       "upstream": "10.0.0.6:4185",
       "auth": "none",
@@ -2018,6 +2026,11 @@
   },
   "internal_routes": [
     {
+      "service": "am-api.mesh.diegonmarcos.com",
+      "upstream": "10.0.0.6:3114",
+      "private_name": "cloud.am-api.mesh.diegonmarcos.com"
+    },
+    {
       "service": "cloudy-ai-api.mesh.diegonmarcos.com",
       "upstream": "10.0.0.6:4185",
       "private_name": "cloud.cloudy-ai-api.mesh.diegonmarcos.com"
@@ -2419,6 +2432,12 @@
     }
   ],
   "private_mesh_routes": [
+    {
+      "service": "cloud.am-api.mesh.diegonmarcos.com",
+      "upstream": "10.0.0.6:3114",
+      "alias_of": "am-api.mesh.diegonmarcos.com",
+      "source": "internal_routes"
+    },
     {
       "service": "cloud.cloudy-ai-api.mesh.diegonmarcos.com",
       "upstream": "10.0.0.6:4185",
@@ -2948,6 +2967,12 @@
       "source": "all_app_urls"
     },
     {
+      "service": "c3-am-api.mesh.diegonmarcos.com",
+      "upstream": "10.0.0.6:3114",
+      "scheme": "c3",
+      "source": "url_scheme"
+    },
+    {
       "service": "c3-cloudy-ai-api.mesh.diegonmarcos.com",
       "upstream": "10.0.0.6:4185",
       "scheme": "c3",
@@ -3360,6 +3385,11 @@
       }
     },
     "container_hosts": [
+      {
+        "host": "c3-am-api.diegonmarcos.com",
+        "container": "am-api",
+        "private": "c3-am-api.mesh.diegonmarcos.com"
+      },
       {
         "host": "c3-cloudy-ai-api.diegonmarcos.com",
         "container": "cloudy-ai-api",
@@ -4070,6 +4100,27 @@
     "introspect_proxy": "10.0.0.6:4192"
   },
   "all_app_urls": [
+    {
+      "kind": "redirect",
+      "service": "am-api.mesh.diegonmarcos.com",
+      "redirect_to": "https://am-api-http-3114.mesh.diegonmarcos.com",
+      "container": "am-api",
+      "container_key": "app",
+      "svc": "am-api",
+      "vm": "oci-A1-f_0"
+    },
+    {
+      "kind": "canonical",
+      "service": "am-api-http-3114.mesh.diegonmarcos.com",
+      "container": "am-api",
+      "container_key": "app",
+      "svc": "am-api",
+      "vm": "oci-A1-f_0",
+      "port": 3114,
+      "protocol": "http",
+      "upstream": "10.0.0.6:3114",
+      "source": "containers.app.port"
+    },
     {
       "kind": "redirect",
       "service": "cloudy-ai-api.mesh.diegonmarcos.com",
@@ -6066,6 +6117,16 @@
       "notes": "Bitwarden password manager"
     },
     {
+      "host": "c3-am-api.diegonmarcos.com",
+      "path": null,
+      "upstream": "10.0.0.6:3114",
+      "kind": "reverse_proxy",
+      "tls": "public",
+      "zone": "com",
+      "service": null,
+      "notes": "c3 container am-api (mesh-only; am-api-http-3114.mesh.diegonmarcos.com)"
+    },
+    {
       "host": "c3-cloudy-ai-api.diegonmarcos.com",
       "path": null,
       "upstream": "10.0.0.6:4185",
@@ -7068,6 +7129,16 @@
   ],
   "private_A0_app_short": [
     {
+      "host": "am-api.mesh.diegonmarcos.com",
+      "path": null,
+      "upstream": "10.0.0.6:3114",
+      "kind": "reverse_proxy",
+      "tls": "internal",
+      "zone": "com",
+      "service": null,
+      "notes": null
+    },
+    {
       "host": "cloudy-ai-api.mesh.diegonmarcos.com",
       "path": null,
       "upstream": "10.0.0.6:4185",
@@ -7869,6 +7940,16 @@
     }
   ],
   "private_A1_app_canonical": [
+    {
+      "host": "am-api-http-3114.mesh.diegonmarcos.com",
+      "path": null,
+      "upstream": "10.0.0.6:3114",
+      "kind": "reverse_proxy",
+      "tls": "on_demand",
+      "zone": "com",
+      "service": "am-api",
+      "notes": null
+    },
     {
       "host": "cloudy-ai-api-http-4185.mesh.diegonmarcos.com",
       "path": null,
