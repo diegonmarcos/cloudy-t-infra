@@ -7,6 +7,12 @@ name: gcp-vm-project-audit
 
 on:
   workflow_dispatch:
+    inputs:
+      enable_core:
+        description: "WRITE (free, no cost): enable only cloudresourcemanager, serviceusage, iam, cloudbilling (the read APIs terraform and this audit need). Default off."
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,6 +60,13 @@ jobs:
           gcloud auth activate-service-account --key-file="$KF" --quiet 2>&1 | sed 's/^/gcloud: /'
           shred -u "$K" "$KF"; rm -rf vault
           gcloud config set project "$P" >/dev/null
+      - name: Enable the core read APIs (only when asked; free)
+        if: ${{ github.event.inputs.enable_core == 'true' }}
+        run: |
+          set +e
+          for a in cloudresourcemanager serviceusage iam cloudbilling; do
+            echo "enable $a.googleapis.com: $(gcloud services enable $a.googleapis.com --project="$P" --quiet 2>&1 | head -c 300 | tr '\n' ' ')"
+          done
       - name: Audit (read-only)
         run: |
           set +e
@@ -74,8 +87,9 @@ jobs:
           sec "enabled services";   run gcloud services list --enabled --format='value(config.name)'
           sec "AI / paid API state (enabled?)"
           EN="$(gcloud services list --enabled --format='value(config.name)' 2>/dev/null)"
+          [ -n "$EN" ] || echo "services list unavailable: states below are UNKNOWN, not off"
           for a in aiplatform generativelanguage vertexai notebooks ml automl dialogflow speech texttospeech translate vision videointelligence language documentai discoveryengine dataform bigquery bigquerystorage dataflow dataproc run cloudfunctions cloudbuild artifactregistry container secretmanager sqladmin pubsub storage; do
-            m="$(printf '%s\n' "$EN" | grep -E "^${a}[a-z0-9-]*\.googleapis\.com$" | tr '\n' ' ')"; printf '%-18s %s\n' "$a" "${m:-off}"
+            m="$(printf '%s\n' "$EN" | grep -E "^${a}[a-z0-9-]*\.googleapis\.com$" | tr '\n' ' ')"; printf '%-18s %s\n' "$a" "${m:-$([ -n "$EN" ] && echo off || echo unknown)}"
           done
           sec "organisation policies (project scope, effective restrictServiceUsage)"
           run gcloud org-policies list --project="$P"
@@ -91,6 +105,13 @@ jobs:
           sec "project metadata (keys only)"; run gcloud compute project-info describe --format='value(commonInstanceMetadata.items[].key)'
           sec "compute region quotas (free-tier regions)"
           for r in us-west1 us-central1 us-east1; do echo "-- $r"; run gcloud compute regions describe "$r" --format='table(quotas.filter(metric:(INSTANCES OR CPUS OR DISKS_TOTAL_GB OR STATIC_ADDRESSES OR IN_USE_ADDRESSES)).extract(metric,limit,usage).flatten())'; done
+          sec "service state by direct get (serviceusage.services.get)"
+          TOKEN="$(gcloud auth print-access-token 2>/dev/null)"
+          for a in serviceusage cloudresourcemanager iam cloudbilling compute aiplatform generativelanguage orgpolicy logging monitoring billingbudgets; do
+            r="$(curl -s -H "Authorization: Bearer $TOKEN" "https://serviceusage.googleapis.com/v1/projects/$P/services/$a.googleapis.com" | jq -r '.state // .error.status // "?"')"
+            printf '%-24s %s\n' "$a" "$r"
+          done
+          unset TOKEN
           sec "permissions held (testIamPermissions)"
           TOKEN="$(gcloud auth print-access-token 2>/dev/null)"
           for perm in resourcemanager.projects.setIamPolicy serviceusage.services.enable serviceusage.services.disable orgpolicy.policy.set compute.instances.create compute.disks.create compute.addresses.create compute.firewalls.create billing.budgets.create logging.sinks.create iam.serviceAccounts.create iam.serviceAccountKeys.create; do
