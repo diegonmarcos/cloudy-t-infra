@@ -1,0 +1,113 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/cicd/gcp-vm-project-audit.yml
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+# GCP VM project audit (#2135): READ-ONLY. Reads the free-tier VM project my-project-70624-517902 with its own service account
+# (key in the vault, Shared/others/gcp-vm-project/secrets.yaml, sops-decrypted in CI under /dev/shm, shredded on exit):
+# the service account's roles (projects.getIamPolicy, all members summarised), enabled services, ancestors and organisation
+# policies, billing link, service account keys, compute inventory and quotas. The log of this PUBLIC repo carries
+# project/service names and role names only: no key material, no billing account id. No writes to GCP.
+name: gcp-vm-project-audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      P: my-project-70624-517902
+      SA: admin-319@my-project-70624-517902.iam.gserviceaccount.com
+      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install sops
+        run: |
+          set -eu
+          curl -fsSL -o "$RUNNER_TEMP/sops" https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+          sudo install -m 0755 "$RUNNER_TEMP/sops" /usr/local/bin/sops && sops --version >/dev/null
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Activate the project service account from the vault (key never printed, shredded)
+        run: |
+          set -eu
+          umask 077
+          mkdir -p ~/.ssh && printf '%s\n' "$VAULT_DEPLOY_KEY" > ~/.ssh/id_vault && chmod 600 ~/.ssh/id_vault
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_vault -o IdentitiesOnly=yes"
+          git clone -q --depth 1 --filter=blob:none --no-checkout git@github.com:diegonmarcos/cloud-me-pvt-vault.git vault
+          git -C vault sparse-checkout set --no-cone Shared/others/gcp-vm-project/secrets.yaml
+          git -C vault checkout -q
+          rm -f ~/.ssh/id_vault
+          K="$(mktemp -p /dev/shm)"; KF="$(mktemp -p /dev/shm)"
+          printf '%s\n' "$SOPS_AGE_KEY" > "$K"
+          SOPS_AGE_KEY_FILE="$K" sops decrypt --extract '["GCP_VM_PROJECT_SA_KEY"]' vault/Shared/others/gcp-vm-project/secrets.yaml > "$KF"
+          python3 - "$KF" <<'PY'
+          import json,sys
+          raw=open(sys.argv[1]).read()
+          try: d=json.loads(raw)
+          except Exception: sys.exit("key file unreadable")
+          if isinstance(d,str): d=json.loads(d)
+          json.dump(d,open(sys.argv[1],"w"))
+          print("key shape ok:", d.get("type"), d.get("client_email"))
+          PY
+          gcloud auth activate-service-account --key-file="$KF" --quiet 2>&1 | sed 's/^/gcloud: /'
+          shred -u "$K" "$KF"; rm -rf vault
+          gcloud config set project "$P" >/dev/null
+      - name: Audit (read-only)
+        run: |
+          set +e
+          sec() { printf '\n==== %s ====\n' "$1"; }
+          run() { out="$("$@" 2>&1)"; rc=$?; if [ $rc -eq 0 ]; then printf '%s\n' "$out"; else echo "REFUSED/ERROR rc=$rc: $(printf '%s' "$out" | head -c 400 | tr '\n' ' ')"; fi; }
+          sec "project";            run gcloud projects describe "$P" --format='yaml(projectId,projectNumber,lifecycleState,parent,labels)'
+          sec "ancestors";          run gcloud projects get-ancestors "$P"
+          sec "IAM policy: roles of this service account"
+          POL="$(gcloud projects get-iam-policy "$P" --format=json 2>"$RUNNER_TEMP/e")"; rc=$?
+          if [ $rc -eq 0 ]; then
+            printf '%s' "$POL" | jq -r --arg m "serviceAccount:$SA" '[.bindings[]|select(.members|index($m))|.role]|sort[]'
+            sec "IAM policy: every binding (role -> member count and member kinds)"
+            printf '%s' "$POL" | jq -r '.bindings[]|"\(.role)\t\([.members[]|split(":")[0]]|group_by(.)|map("\(.[0])x\(length)")|join(","))"'
+            sec "IAM policy: members other than this service account (names)"
+            printf '%s' "$POL" | jq -r --arg m "serviceAccount:$SA" '.bindings[]|.role as $r|.members[]|select(.!=$m)|select(startswith("user:")|not)|"\($r)\t\(.)"'
+            printf '%s' "$POL" | jq -r '"auditConfigs: \((.auditConfigs//[])|length)"'
+          else echo "REFUSED/ERROR: $(head -c 400 "$RUNNER_TEMP/e" | tr '\n' ' ')"; fi
+          sec "enabled services";   run gcloud services list --enabled --format='value(config.name)'
+          sec "AI / paid API state (enabled?)"
+          EN="$(gcloud services list --enabled --format='value(config.name)' 2>/dev/null)"
+          for a in aiplatform generativelanguage vertexai notebooks ml automl dialogflow speech texttospeech translate vision videointelligence language documentai discoveryengine dataform bigquery bigquerystorage dataflow dataproc run cloudfunctions cloudbuild artifactregistry container secretmanager sqladmin pubsub storage; do
+            m="$(printf '%s\n' "$EN" | grep -E "^${a}[a-z0-9-]*\.googleapis\.com$" | tr '\n' ' ')"; printf '%-18s %s\n' "$a" "${m:-off}"
+          done
+          sec "organisation policies (project scope, effective restrictServiceUsage)"
+          run gcloud org-policies list --project="$P"
+          run gcloud org-policies describe gcp.restrictServiceUsage --project="$P" --effective
+          sec "billing link";       run gcloud billing projects describe "$P" --format='yaml(billingEnabled)'
+          sec "service accounts";   run gcloud iam service-accounts list --project="$P" --format='table(email,disabled)'
+          sec "service account keys (ids and dates only)"; run gcloud iam service-accounts keys list --iam-account="$SA" --format='table(name.basename(),validAfterTime,validBeforeTime,keyType,keyOrigin)'
+          sec "compute instances";  run gcloud compute instances list --format='table(name,zone.basename(),machineType.basename(),status,networkInterfaces[0].accessConfigs[0].natIP:label=EXT_IP)'
+          sec "compute disks";      run gcloud compute disks list --format='table(name,zone.basename(),sizeGb,type.basename(),status)'
+          sec "addresses";          run gcloud compute addresses list
+          sec "firewall rules";     run gcloud compute firewall-rules list --format='table(name,direction,sourceRanges.list(),allowed[].map().firewall_rule().list())'
+          sec "networks";           run gcloud compute networks list
+          sec "project metadata (keys only)"; run gcloud compute project-info describe --format='value(commonInstanceMetadata.items[].key)'
+          sec "compute region quotas (free-tier regions)"
+          for r in us-west1 us-central1 us-east1; do echo "-- $r"; run gcloud compute regions describe "$r" --format='table(quotas.filter(metric:(INSTANCES OR CPUS OR DISKS_TOTAL_GB OR STATIC_ADDRESSES OR IN_USE_ADDRESSES)).extract(metric,limit,usage).flatten())'; done
+          sec "permissions held (testIamPermissions)"
+          TOKEN="$(gcloud auth print-access-token 2>/dev/null)"
+          for perm in resourcemanager.projects.setIamPolicy serviceusage.services.enable serviceusage.services.disable orgpolicy.policy.set compute.instances.create compute.disks.create compute.addresses.create compute.firewalls.create billing.budgets.create logging.sinks.create iam.serviceAccounts.create iam.serviceAccountKeys.create; do
+            r="$(curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d "{\"permissions\":[\"$perm\"]}" "https://cloudresourcemanager.googleapis.com/v1/projects/$P:testIamPermissions" | jq -r '(.permissions // [])|length')"
+            printf '%-45s %s\n' "$perm" "$([ "$r" = 1 ] && echo held || echo not-held)"
+          done
+          unset TOKEN
+          echo; echo "audit done (read-only)"
