@@ -36,6 +36,11 @@
 #   client  wg-public client name whose wg_ip the runner takes (health-runner)
 #   key     vault-relative path of that client's private key (read from the
 #           fetch-vault checkout, never printed)
+#   profiles.<name> {client, key_env}: a job with its OWN wg-public identity (#2132, the
+#           cloud-me-pvt-data sec-data recon). CI_TRANSPORT_PROFILE=<name> selects it; the
+#           client is that profile's, and the private key comes from the environment
+#           variable named by key_env (a CI secret mirrored from the vault file, never
+#           printed, never an argument). Two concurrent jobs must never share one identity.
 # Topology (hub pubkey/endpoint, client ip, wg0 ↔ wg-public address pairs) comes
 # from 1_cloud-configs/dist/_cloud-data-consolidated.json.
 #
@@ -54,7 +59,15 @@ out() { [ -n "${GITHUB_OUTPUT:-}" ] && echo "$1" >> "$GITHUB_OUTPUT"; echo "[mes
 
 [ -f "$CONFIG_JSON" ] || { echo "::error::[mesh-bridge] config.json not found at $CONFIG_JSON"; exit 1; }
 MODE=$(jq -r '.native.ci_transport.mode // "wg0"' "$CONFIG_JSON")
-echo "[mesh-bridge] declared transport: $MODE"
+PROFILE="${CI_TRANSPORT_PROFILE:-}"
+KEY_ENV=""
+if [ -n "$PROFILE" ]; then
+  jq -e --arg p "$PROFILE" '.native.ci_transport.profiles[$p].client' "$CONFIG_JSON" >/dev/null 2>&1 \
+    || { echo "::error::[mesh-bridge] CI_TRANSPORT_PROFILE '$PROFILE' is not declared in native.ci_transport.profiles"; exit 1; }
+  MODE=wg-public-bridge   # a profile is a wg-public identity by definition
+  KEY_ENV=$(jq -r --arg p "$PROFILE" '.native.ci_transport.profiles[$p].key_env // empty' "$CONFIG_JSON")
+fi
+echo "[mesh-bridge] declared transport: $MODE${PROFILE:+ (profile $PROFILE)}"
 
 if [ "$MODE" = "wg0" ]; then
   out builder_wg=on
@@ -65,13 +78,21 @@ if [ "$MODE" != "wg-public-bridge" ]; then
 fi
 
 [ -f "$CONS" ] || { echo "::error::[mesh-bridge] consolidated not found at $CONS"; exit 1; }
-CLIENT=$(jq -r '.native.ci_transport.client' "$CONFIG_JSON")
-KEY_REL=$(jq -r '.native.ci_transport.key' "$CONFIG_JSON")
-KEY_FILE=""
-for c in "$VAULT_DIR/$KEY_REL" "$VAULT_DIR/Shared/Providers/$KEY_REL"; do
-  [ -f "$c" ] && { KEY_FILE="$c"; break; }
-done
-[ -n "$KEY_FILE" ] || { echo "::error::[mesh-bridge] private key for wg-public client '$CLIENT' not in the vault checkout ($KEY_REL). Run the fetch-vault action first."; exit 1; }
+if [ -n "$PROFILE" ]; then
+  CLIENT=$(jq -r --arg p "$PROFILE" '.native.ci_transport.profiles[$p].client' "$CONFIG_JSON")
+  [ -n "$KEY_ENV" ] && [ -n "${!KEY_ENV:-}" ] \
+    || { echo "::error::[mesh-bridge] profile '$PROFILE' (client $CLIENT) needs the CI secret in env var '${KEY_ENV:-<key_env undeclared>}' and it is empty. Mirror vault Shared/Providers/C_TOOLS-INFRA/c0-wireguard/$CLIENT-public/privatekey into that repo secret."; exit 1; }
+  PRIVATE_KEY=$(printf '%s' "${!KEY_ENV}" | tr -d '[:space:]')
+else
+  CLIENT=$(jq -r '.native.ci_transport.client' "$CONFIG_JSON")
+  KEY_REL=$(jq -r '.native.ci_transport.key' "$CONFIG_JSON")
+  KEY_FILE=""
+  for c in "$VAULT_DIR/$KEY_REL" "$VAULT_DIR/Shared/Providers/$KEY_REL"; do
+    [ -f "$c" ] && { KEY_FILE="$c"; break; }
+  done
+  [ -n "$KEY_FILE" ] || { echo "::error::[mesh-bridge] private key for wg-public client '$CLIENT' not in the vault checkout ($KEY_REL). Run the fetch-vault action first."; exit 1; }
+  PRIVATE_KEY=$(tr -d '[:space:]' < "$KEY_FILE")
+fi
 
 WGP='.native.wireguard_public'
 HUB_PUB=$(jq -r "$WGP.peers[] | select(.role==\"hub\") | .wg_public_key // empty" "$CONS")
@@ -116,7 +137,7 @@ done <<< "$PAIRS"
 ( umask 077
   {
     echo "[Interface]"
-    printf 'PrivateKey = %s\n' "$(tr -d '[:space:]' < "$KEY_FILE")"
+    printf 'PrivateKey = %s\n' "$PRIVATE_KEY"
     echo "Address = $CLIENT_IP/24"
     echo "MTU = 1380"
     echo "PostUp = $POSTUP"

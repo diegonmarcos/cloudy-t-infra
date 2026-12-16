@@ -235,7 +235,15 @@
       "_doc": "#2124: how CI jobs that SSH to a VM reach the fleet. 'wg0' = the runner joins wg0 through the wg0 hub (gha-runner identity, cloud-ship-ci-setup-wireguard.sh; the cloud-builder image also carries its own wg0 block). 'wg-public-bridge' = the runner joins wg-public through the wg-public hub (oci-analytics) as the declared client below and DNATs every VM's wg0 address to the same VM's wg-public address (1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh); the builder then gets an empty WG_PRIVATE_KEY. Set to wg-public-bridge on 2026-12-15 when the wg0 hub (gcp-proxy) was lost with its suspended GCP project: the wg0 path and the builder's hardcoded hub were dead, the wg-public hub was alive. The bridge does not depend on the wg0 hub at all, so it also carries the deploys that move the hub. Return to 'wg0' only once the cloud-builder image (cloudy-u-desktop cb_containers-builders entrypoint.sh / ship-hm.sh) reads the hub from data instead of the hardcoded 35.226.147.64 peer. The client identity is shared with the cloud-data URL-health prober: jobs here hold it under the ship-wg-runner concurrency group.",
       "mode": "wg-public-bridge",
       "client": "health-runner",
-      "key": "Shared/Providers/C_TOOLS-INFRA/c0-wireguard/health-runner-public/privatekey"
+      "key": "Shared/Providers/C_TOOLS-INFRA/c0-wireguard/health-runner-public/privatekey",
+      "profiles": {
+        "_doc": "#2132: jobs that hold their OWN wg-public identity instead of the shared one above. CI_TRANSPORT_PROFILE=<name> makes the bridge use that client; its private key comes from the env var key_env (a CI secret mirrored from the vault file <vault>/Shared/Providers/C_TOOLS-INFRA/c0-wireguard/<client>-public/privatekey, never printed). The client row lives in cloudy-u-containers infra-net_wireguard-public/build.json.",
+        "sec-data": {
+          "client": "sec-data-runner",
+          "key_env": "WG_PUBLIC_SECDATA_PRIVATE_KEY",
+          "used_by": "diegonmarcos/cloud-me-pvt-data .github/workflows/cloud-security.yml (Security Recon sec-data)"
+        }
+      }
     },
     "_wireguard_public_moved_doc": "wg-public mesh topology + client list MOVED OUT of config.json. New source of truth: a_solutions/infra-net_wireguard-public/build.json (top-level wireguard_public block). Adding/rotating/sharing a wg-public client is a single-file edit there — keeps the global root config focused on cross-cutting topology (vms, wg0, dns, docker, monitoring) and not on individual access-control rows. Consolidator engine: 1_cloud-configs/src/derive/cloud-data-config-consolidated.ts reads from the new build.json first, falls back to config.json::wireguard_public only if the build.json is missing (transitional). Once tested + verified, the fallback can be removed. Server-side peer pubkeys still come from vault/A0_keys/providers/wireguard/<name>-public/publickey.",
     "dns": {
