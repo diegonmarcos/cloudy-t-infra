@@ -1,0 +1,158 @@
+name: "Vault provision (copy one vault key to another service, or mint a read-only Gitea token; sops, CI only)"
+
+# #2110. Two declarative, secret-safe provisioning steps whose output is a NEW sops fragment/file in the private vault,
+# never a log line, an argument list or an artifact with plaintext:
+#   mode=copy        decrypt ONE key of a vault secrets file and re-encrypt it under another key name into
+#                    Linux-Containers/<dst_service>/src/<dst_file> (for example the Authelia client secret of the
+#                    c3-infra-mcp-api client into the MCP router, which mints its own c3-pvt bearer from it).
+#   mode=gitea-token mint a scoped READ token on the owner's Gitea with the admin credential held in the vault
+#                    (Linux-Containers/infra-dat_gitea/src/secrets.yaml), replacing any token of the same name, and
+#                    store it under <dst_key> in Linux-Containers/<dst_service>/src/<dst_file>.
+# The vault is read with VAULT_DEPLOY_KEY, decrypted with the fleet age key only CI holds, masked, re-encrypted to the
+# PUBLIC fleet recipient and published by vault-publish-encrypted.sh (push with VAULT_WRITE_DEPLOY_KEY when it exists,
+# else the ciphertext-only artifact vault-out for an operator commit).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "copy | gitea-token"
+        required: true
+        type: string
+      dst_service:
+        description: "consumer service dir, e.g. infra-api_cloudy-apps-drive-mcp"
+        required: true
+        type: string
+      dst_file:
+        description: "file name under Linux-Containers/<dst_service>/src, e.g. secrets.yaml or secrets.authelia.yaml"
+        required: true
+        type: string
+      dst_key:
+        description: "key name written in the new file, e.g. GITEA_TOKEN"
+        required: true
+        type: string
+      src_file:
+        description: "mode=copy: vault-relative source file, Linux-Containers/<svc>/src/secrets*.yaml"
+        required: false
+        default: ""
+        type: string
+      src_key:
+        description: "mode=copy: key inside the source file"
+        required: false
+        default: ""
+        type: string
+      token_name:
+        description: "mode=gitea-token: token name on Gitea (an existing one of the same name is replaced)"
+        required: false
+        default: ""
+        type: string
+      token_scopes:
+        description: "mode=gitea-token: comma separated Gitea scopes, read-only ones"
+        required: false
+        default: "read:repository,read:user,read:organization"
+        type: string
+      gitea_url:
+        description: "mode=gitea-token: Gitea base URL"
+        required: false
+        default: "https://git.diegonmarcos.com"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vault-provision
+  cancel-in-progress: false
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+      VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
+      AGE_RECIPIENT: age1u575hx8h4t5cgle2uznmyfy75e7cgd02h9t5dax506luz9e05vlqxtd7pq
+      T_MODE: ${{ inputs.mode }}
+      T_DST_SERVICE: ${{ inputs.dst_service }}
+      T_DST_FILE: ${{ inputs.dst_file }}
+      T_DST_KEY: ${{ inputs.dst_key }}
+      T_SRC_FILE: ${{ inputs.src_file }}
+      T_SRC_KEY: ${{ inputs.src_key }}
+      T_TOKEN_NAME: ${{ inputs.token_name }}
+      T_TOKEN_SCOPES: ${{ inputs.token_scopes }}
+      T_GITEA_URL: ${{ inputs.gitea_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: self
+          sparse-checkout: 1_cicd/src/scripts/vault-publish-encrypted.sh
+          sparse-checkout-cone-mode: false
+      - name: Install sops
+        run: |
+          set -eu
+          curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+          sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+          sops --version >/dev/null
+      - name: Provision and publish (encrypted only)
+        run: |
+          set -eu
+          umask 077
+          case "$T_MODE$T_DST_SERVICE$T_DST_FILE$T_DST_KEY$T_SRC_FILE$T_SRC_KEY$T_TOKEN_NAME$T_TOKEN_SCOPES" in *[!A-Za-z0-9_./,:-]*|*..*) echo "::error::refusing odd input"; exit 1;; esac
+          case "$T_DST_FILE" in secrets.yaml|secrets.[a-z0-9-]*.yaml) ;; *) echo "::error::dst_file must be secrets.yaml or secrets.<name>.yaml"; exit 1;; esac
+          VKEY="${VAULT_WRITE_DEPLOY_KEY:-$VAULT_DEPLOY_KEY}"
+          [ -n "$VKEY" ] && [ -n "$SOPS_AGE_KEY" ] || { echo "::error::vault deploy key or SOPS_AGE_KEY missing"; exit 1; }
+          W="$(mktemp -d -p /dev/shm)"; cd "$W"
+          trap 'find "$W" -type f -exec shred -u {} + 2>/dev/null || true; rm -rf "$W" ~/.ssh/id_deploy || true' EXIT
+          mkdir -p ~/.ssh ~/.config/sops/age && chmod 700 ~/.ssh
+          printf '%s\n' "$VKEY" > ~/.ssh/id_deploy; chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SOPS_AGE_KEY" > ~/.config/sops/age/keys.txt
+          export SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes"
+          git clone -q --depth 1 git@github.com:diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
+          dec() { sops -d --extract "[\"$2\"]" "$W/pvt/$1"; }
+          case "$T_MODE" in
+            copy)
+              case "$T_SRC_FILE" in Linux-Containers/*/src/secrets*.yaml) ;; *) echo "::error::src_file must be Linux-Containers/<svc>/src/secrets*.yaml"; exit 1;; esac
+              VAL="$(dec "$T_SRC_FILE" "$T_SRC_KEY")"
+              [ -n "$VAL" ] || { echo "::error::source key empty or missing"; exit 1; }
+              NOTE="copied in CI from $T_SRC_KEY of $T_SRC_FILE for $T_DST_SERVICE (#2110)"
+              ;;
+            gitea-token)
+              case "$T_TOKEN_SCOPES" in *write*|*admin*|*sudo*) echo "::error::read-only scopes only"; exit 1;; esac
+              GU="$(dec Linux-Containers/infra-dat_gitea/src/secrets.yaml GITEA_ADMIN_USER)"
+              GP="$(dec Linux-Containers/infra-dat_gitea/src/secrets.yaml GITEA_ADMIN_PASSWORD)"
+              [ -n "$GU" ] && [ -n "$GP" ] || { echo "::error::gitea admin credential missing in the vault"; exit 1; }
+              echo "::add-mask::$GP"
+              # credentials only on stdin config (-K -), never as arguments
+              gcurl() { printf 'user = "%s:%s"\n' "$GU" "$GP" | curl -sS -m 30 -K - "$@"; }
+              code="$(gcurl -o /dev/null -w '%{http_code}' -X DELETE "$T_GITEA_URL/api/v1/users/$GU/tokens/$T_TOKEN_NAME" || true)"
+              echo "gitea: old token delete -> HTTP $code (204 replaced, 404 none)"
+              body="$(gcurl -X POST -H 'Content-Type: application/json' \
+                --data "{\"name\":\"$T_TOKEN_NAME\",\"scopes\":[$(printf '%s' "$T_TOKEN_SCOPES" | sed 's/[^,]*/"&"/g')]}" \
+                "$T_GITEA_URL/api/v1/users/$GU/tokens")"
+              VAL="$(printf '%s' "$body" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("sha1",""))' 2>/dev/null || true)"
+              [ -n "$VAL" ] || { echo "::error::gitea did not return a token (answer withheld)"; exit 1; }
+              NOTE="read-only Gitea token '$T_TOKEN_NAME' (scopes $T_TOKEN_SCOPES) minted in CI with the admin credential for $T_DST_SERVICE (#2110)"
+              ;;
+            *) echo "::error::mode must be copy or gitea-token"; exit 1;;
+          esac
+          echo "::add-mask::$VAL"; export VAL
+          D="$W/pvt/Linux-Containers/$T_DST_SERVICE/src"; mkdir -p "$D"
+          python3 - "$T_DST_KEY" "$NOTE" > plain.json <<'PY'
+          import json, os, sys
+          print(json.dumps({sys.argv[1]: os.environ["VAL"], "_credentials": {sys.argv[1]: {"type": "token", "note": sys.argv[2]}}}))
+          PY
+          sops --encrypt --age "$AGE_RECIPIENT" --input-type json --output-type yaml plain.json > "$D/$T_DST_FILE"
+          grep -q '^sops:' "$D/$T_DST_FILE"
+          if grep -qF "$VAL" "$D/$T_DST_FILE"; then echo "::error::plaintext leaked into the encrypted file"; exit 1; fi
+          bash "$GITHUB_WORKSPACE/self/1_cicd/src/scripts/vault-publish-encrypted.sh" "$W/pvt" "vault-provision: $T_DST_KEY for $T_DST_SERVICE ($T_MODE, #2110)" "Linux-Containers/$T_DST_SERVICE/src/$T_DST_FILE"
+      - name: Hand back encrypted vault files (only when no write key exists)
+        if: ${{ success() && hashFiles('vault-out/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-out
+          path: vault-out
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: ignore
