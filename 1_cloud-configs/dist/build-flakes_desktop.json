@@ -544,6 +544,7 @@
         "mcp-oauth-go",
         "steel-browser",
         "zap",
+        "antigravity",
         "cloud-cgc-pub-mcp",
         "cloud-me-cgc-pvt-graph-api",
         "cloudy-ai-agents-api",
@@ -580,7 +581,7 @@
         "send",
         "vaultwarden"
       ],
-      "container_count": 120
+      "container_count": 121
     },
     "gcp-E2-f_0": {
       "ip": "35.226.147.64",
@@ -988,15 +989,15 @@
       "flake": "infra-ai_cloudy-ai-embeddings-api",
       "port": 7997,
       "dns": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:7997",
+      "upstream": "10.0.0.6:7997",
       "containers": {
         "app": {
           "container_name": "cloudy-ai-embeddings-api",
           "image": "ghcr.io/diegonmarcos/embeddings-api-binaries:latest",
           "port": 7997,
-          "cloud_run_bridge": {
-            "host": "10.0.0.1",
-            "_doc": "#1686: served from Cloud Run through the gcp-idtoken-bridge (listener 10.0.0.1:7997 on gcp-proxy); Hickory rows embeddings-api and cloudy-ai-embeddings-api point at 10.0.0.1. The oci-apps container is kept declared (profile cloud-run) for rollback."
+          "cloud_run_standby": {
+            "state": "retired",
+            "_doc": "#2128: the Cloud Run service (GCP project diegonmarcos-infra-prod, suspended) is retired/standby (declaration kept in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json). The service runs on oci-apps again, listener 10.0.0.6:7997; the former gcp-idtoken-bridge upstream 10.0.0.1:7997 is gone (#2124). Replaces the #1686 cloud_run_bridge key, which put the container in compose profile cloud-run (stopped)."
           },
           "port_env": null,
           "dns": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
@@ -1049,6 +1050,8 @@
         "git_tree": false
       },
       "runtime": {
+        "oom_score_adj": 600,
+        "_why_oom_score_adj": "#2128 sacrificial tier (killed before the c3 control plane): CPU embeddings/rerank (6G cap, about 5 GB resident): biggest neighbour on the VM, the first of this group to be reaped; callers fall back. Ordering: _shared/oom-priority.json.",
         "wg_bind": "10.0.0.6",
         "_doc": "The container (host network) listens on 7997 on oci-apps' WireGuard address only (never 0.0.0.0): the mesh direct-dial rule (#1104), Hickory row embeddings-api -> 10.0.0.6 in infra-net_hickory-dns/build.json."
       },
@@ -1277,15 +1280,15 @@
       "flake": "infra-ai_languagetool",
       "port": 8010,
       "dns": "languagetool.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:8010",
+      "upstream": "10.0.0.6:8010",
       "containers": {
         "app": {
           "container_name": "languagetool",
           "image": "erikvl87/languagetool:latest",
           "port": 8010,
-          "cloud_run_bridge": {
-            "host": "10.0.0.1",
-            "_doc": "#1686: served from Cloud Run through the gcp-idtoken-bridge (listener 10.0.0.1:8010 on gcp-proxy); the oci-apps container is stopped, its volume and this declaration stay (Rule 16)."
+          "cloud_run_standby": {
+            "state": "retired",
+            "_doc": "#2128: the Cloud Run service (GCP project diegonmarcos-infra-prod, suspended) is retired/standby (declaration kept in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json). The service runs on oci-apps again, listener 10.0.0.6:8010; the former gcp-idtoken-bridge upstream 10.0.0.1:8010 is gone (#2124). Replaces the #1686 cloud_run_bridge key, which put the container in compose profile cloud-run (stopped)."
           },
           "port_env": null,
           "dns": "languagetool.mesh.diegonmarcos.com",
@@ -11197,6 +11200,92 @@
         "healthcheck_paths": []
       }
     },
+    "antigravity": {
+      "category": "agi",
+      "vm": "oci-A1-f_0",
+      "folder": "user-ai_antigravity",
+      "description": "#2128 Google Antigravity (agy) as a browser terminal: ttyd behind oauth2-proxy (Google provider, one allowed email). Served from Cloud Run (us-central1) until the GCP project was suspended; it runs on oci-apps again, mesh 10.0.0.6:8450. The retired Cloud Run declaration stays as standby in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json cloud_run_services[agy].",
+      "enabled": true,
+      "flake": "user-ai_antigravity",
+      "port": 8450,
+      "dns": "antigravity.mesh.diegonmarcos.com",
+      "upstream": "10.0.0.6:8450",
+      "containers": {
+        "app": {
+          "container_name": "antigravity",
+          "image": "ghcr.io/diegonmarcos/antigravity-binaries:latest",
+          "port": 8450,
+          "port_env": "PORT",
+          "dns": "antigravity.mesh.diegonmarcos.com",
+          "public": false,
+          "healthcheck": "/ping",
+          "monitoring": null,
+          "volumes": [
+            "antigravity_persist:/persist"
+          ],
+          "env_file": true,
+          "depends_on": [],
+          "resources": {
+            "mem_limit": "2G",
+            "mem_reservation": "256m",
+            "pids_limit": 512
+          },
+          "read_only": false,
+          "protocol": "http",
+          "cloud_run_standby": {
+            "state": "retired",
+            "_doc": "#2128: the Cloud Run service agy (declaration kept in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json) is retired/standby while the GCP project is suspended."
+          }
+        }
+      },
+      "container_names": [
+        "antigravity"
+      ],
+      "all_ports": [
+        "8450"
+      ],
+      "all_dns": [
+        "antigravity.mesh.diegonmarcos.com"
+      ],
+      "compose": {
+        "containers": [],
+        "ports": [],
+        "networks": []
+      },
+      "declared_ports": {
+        "app": 8450,
+        "ttyd_loopback": 7690
+      },
+      "health": {
+        "path": "/ping"
+      },
+      "monitoring": {
+        "tls_check": false,
+        "dns_check": true,
+        "endpoint_check": true
+      },
+      "taxonomy": {
+        "group": "Cloud Apps",
+        "category": "AGI"
+      },
+      "timezone": "Europe/Paris",
+      "runtime": {
+        "oom_score_adj": 600,
+        "_why_oom_score_adj": "#2128 sacrificial tier (killed before the c3 control plane): interactive dev terminal (2G cap), the session is re-creatable and /persist survives. Ordering: _shared/oom-priority.json.",
+        "wg_bind": "10.0.0.6",
+        "persistence": "named volume antigravity_persist on /persist: dotfiles, agy/claude state, workspace, git clones. The Cloud Run copy lived on the GCS bucket diegonmarcos-infra-prod-antigravity-persist (gcsfuse), unreachable while the GCP project is suspended: the volume starts empty and re-clones the declared repos.",
+        "auth": "oauth2-proxy (Google provider, one allowed email): OAUTH_CLIENT_ID, OAUTH_CLIENT_SECRET, COOKIE_SECRET and ALLOWED_EMAIL come from the vault (secrets below). The Google OAuth client is registered in the suspended GCP project: its authorised redirect URI is the old Cloud Run callback, so sign-in works only once a redirect URI for the new host is added to that client (REDIRECT_URL, optional env)."
+      },
+      "api": {
+        "has_api": false,
+        "has_web_ui": false,
+        "api_path": null,
+        "api_url": null,
+        "healthcheck_paths": [
+          "/ping"
+        ]
+      }
+    },
     "cloud-cgc-pub-mcp": {
       "category": "obs",
       "vm": "oci-A1-f_0",
@@ -14283,15 +14372,15 @@
       "flake": "user-data_cloudy-browser-headless",
       "port": 3118,
       "dns": "cloudy-browser-headless.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:3118",
+      "upstream": "10.0.0.6:3118",
       "containers": {
         "app": {
           "container_name": "cloudy-browser-headless",
           "image": "ghcr.io/diegonmarcos/cloudy-browser-headless:latest",
           "port": 3118,
-          "cloud_run_bridge": {
-            "host": "10.0.0.1",
-            "_doc": "#1686: served from Cloud Run through the gcp-idtoken-bridge (listener 10.0.0.1:3118 on gcp-proxy); the oci-apps container is stopped, its volume and this declaration stay (Rule 16)."
+          "cloud_run_standby": {
+            "state": "retired",
+            "_doc": "#2128: the Cloud Run service (GCP project diegonmarcos-infra-prod, suspended) is retired/standby (declaration kept in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json). The service runs on oci-apps again, listener 10.0.0.6:3118; the former gcp-idtoken-bridge upstream 10.0.0.1:3118 is gone (#2124). Replaces the #1686 cloud_run_bridge key, which put the container in compose profile cloud-run (stopped)."
           },
           "port_env": "PORT",
           "protocol": "http",
@@ -14392,15 +14481,15 @@
       "flake": "user-data_cloudy-browser-scrapper-api",
       "port": 3020,
       "dns": "cloudy-browser-scrapper-api.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:3020",
+      "upstream": "10.0.0.6:3020",
       "containers": {
         "app": {
           "container_name": "cloudy-browser-scrapper-api",
           "image": "ghcr.io/diegonmarcos/cloudy-browser-scrapper-api:latest",
           "port": 3020,
-          "cloud_run_bridge": {
-            "host": "10.0.0.1",
-            "_doc": "#1686: served from Cloud Run through the gcp-idtoken-bridge (listener 10.0.0.1:3020 on gcp-proxy); the oci-apps container is stopped, its volume and this declaration stay (Rule 16)."
+          "cloud_run_standby": {
+            "state": "retired",
+            "_doc": "#2128: the Cloud Run service (GCP project diegonmarcos-infra-prod, suspended) is retired/standby (declaration kept in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json). The service runs on oci-apps again, listener 10.0.0.6:3020; the former gcp-idtoken-bridge upstream 10.0.0.1:3020 is gone (#2124). Replaces the #1686 cloud_run_bridge key, which put the container in compose profile cloud-run (stopped)."
           },
           "port_env": "PORT",
           "protocol": "http",
@@ -14455,6 +14544,10 @@
       },
       "backup": {
         "enabled": true
+      },
+      "runtime": {
+        "oom_score_adj": 600,
+        "_why_oom_score_adj": "#2128 sacrificial tier (killed before the c3 control plane): scraper API (ffmpeg/instaloader/yt-dlp jobs, 1G cap): restartable, scrape output is re-creatable. Ordering: _shared/oom-priority.json."
       },
       "taxonomy": {
         "group": "Project Apps",
@@ -14518,15 +14611,15 @@
       "flake": "user-fin_capital-stack-finterm-api",
       "port": 8340,
       "dns": "capital-stack-finterm-api.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:8340",
+      "upstream": "10.0.0.6:8340",
       "containers": {
         "app": {
           "container_name": "capital-stack-finterm-api",
           "image": "ghcr.io/diegonmarcos/capital-stack-finterm-api:latest",
           "port": 8340,
-          "cloud_run_bridge": {
-            "host": "10.0.0.1",
-            "_doc": "#1686: served from Cloud Run through the gcp-idtoken-bridge (listener 10.0.0.1:8340 on gcp-proxy); the oci-apps container is stopped, its volume and this declaration stay (Rule 16)."
+          "cloud_run_standby": {
+            "state": "retired",
+            "_doc": "#2128: the Cloud Run service (GCP project diegonmarcos-infra-prod, suspended) is retired/standby (declaration kept in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json). The service runs on oci-apps again, listener 10.0.0.6:8340; the former gcp-idtoken-bridge upstream 10.0.0.1:8340 is gone (#2124). Replaces the #1686 cloud_run_bridge key, which put the container in compose profile cloud-run (stopped)."
           },
           "port_env": "FIN_API_PORT",
           "dns": "capital-stack-finterm-api.mesh.diegonmarcos.com",
@@ -14595,6 +14688,10 @@
       "backup": {
         "enabled": false
       },
+      "runtime": {
+        "oom_score_adj": 600,
+        "_why_oom_score_adj": "#2128 sacrificial tier (killed before the c3 control plane): FinTerminal API (512M cap): SQLite cache table is rebuilt from upstream, restartable. Ordering: _shared/oom-priority.json."
+      },
       "taxonomy": {
         "group": "Project Apps",
         "category": "Finance"
@@ -14638,15 +14735,15 @@
       "flake": "user-fin_capital-stack-finterminal-web",
       "port": 8341,
       "dns": "capital-stack-finterminal-web.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:8341",
+      "upstream": "10.0.0.6:8341",
       "containers": {
         "app": {
           "container_name": "capital-stack-finterminal-web",
           "image": "ghcr.io/diegonmarcos/capital-stack-finterminal-web-binaries:latest",
           "port": 8341,
-          "cloud_run_bridge": {
-            "host": "10.0.0.1",
-            "_doc": "#1686: served from Cloud Run through the gcp-idtoken-bridge (listener 10.0.0.1:8341 on gcp-proxy); the oci-apps container is stopped, its volume and this declaration stay (Rule 16)."
+          "cloud_run_standby": {
+            "state": "retired",
+            "_doc": "#2128: the Cloud Run service (GCP project diegonmarcos-infra-prod, suspended) is retired/standby (declaration kept in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json). The service runs on oci-apps again, listener 10.0.0.6:8341; the former gcp-idtoken-bridge upstream 10.0.0.1:8341 is gone (#2124). Replaces the #1686 cloud_run_bridge key, which put the container in compose profile cloud-run (stopped)."
           },
           "port_env": null,
           "dns": "capital-stack-finterminal-web.mesh.diegonmarcos.com",
@@ -14689,6 +14786,10 @@
         "tls_check": true,
         "dns_check": true,
         "endpoint_check": true
+      },
+      "runtime": {
+        "oom_score_adj": 600,
+        "_why_oom_score_adj": "#2128 sacrificial tier (killed before the c3 control plane): static nginx bundle (64M cap): stateless. Ordering: _shared/oom-priority.json."
       },
       "taxonomy": {
         "group": "Project Apps",

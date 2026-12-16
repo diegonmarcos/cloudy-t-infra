@@ -33,15 +33,15 @@
   "_generated": "",
   "_source": "_cloud-data-consolidated.json via cloud-data-config-derive.ts/kg-delta",
   "counts": {
-    "nodes": 441,
-    "edges": 604,
+    "nodes": 444,
+    "edges": 608,
     "by_table": {
       "vm": 4,
-      "service": 111,
-      "container": 140,
+      "service": 112,
+      "container": 141,
       "domain": 44,
       "repo": 3,
-      "module": 111,
+      "module": 112,
       "package": 28
     }
   },
@@ -2253,6 +2253,32 @@
         "image": "ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af",
         "role": "app",
         "port": 8102,
+        "public": false
+      }
+    },
+    {
+      "table": "service",
+      "id": "antigravity",
+      "key": "service:antigravity",
+      "properties": {
+        "name": "antigravity",
+        "category": "agi",
+        "description": "#2128 Google Antigravity (agy) as a browser terminal: ttyd behind oauth2-proxy (Google provider, one allowed email). Served from Cloud Run (us-central1) until the GCP project was suspended; it runs on oci-apps again, mesh 10.0.0.6:8450. The retired Cloud Run declaration stays as standby in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json cloud_run_services[agy].",
+        "domain": null,
+        "port": 8450,
+        "vm": "oci-apps",
+        "folder": "user-ai_antigravity"
+      }
+    },
+    {
+      "table": "container",
+      "id": "antigravity",
+      "key": "container:antigravity",
+      "properties": {
+        "name": "antigravity",
+        "image": "ghcr.io/diegonmarcos/antigravity-binaries:latest",
+        "role": "app",
+        "port": 8450,
         "public": false
       }
     },
@@ -4518,6 +4544,17 @@
     },
     {
       "table": "module",
+      "id": "user_ai_antigravity",
+      "key": "module:user_ai_antigravity",
+      "properties": {
+        "name": "user-ai_antigravity",
+        "repo": "cloud",
+        "category": "agi",
+        "service": "antigravity"
+      }
+    },
+    {
+      "table": "module",
       "id": "user_ai_cloud_cgc_pub_mcp",
       "key": "module:user_ai_cloud_cgc_pub_mcp",
       "properties": {
@@ -6601,6 +6638,22 @@
       "from": "service:zap",
       "to": "container:zap",
       "key": "service:zap->runs_container->container:zap",
+      "properties": {
+        "role": "app"
+      }
+    },
+    {
+      "table": "hosted_on",
+      "from": "service:antigravity",
+      "to": "vm:oci_apps",
+      "key": "service:antigravity->hosted_on->vm:oci_apps",
+      "properties": {}
+    },
+    {
+      "table": "runs_container",
+      "from": "service:antigravity",
+      "to": "container:antigravity",
+      "key": "service:antigravity->runs_container->container:antigravity",
       "properties": {
         "role": "app"
       }
@@ -9148,6 +9201,20 @@
       "from": "module:infra_sec_zap",
       "to": "service:zap",
       "key": "module:infra_sec_zap->implements->service:zap",
+      "properties": {}
+    },
+    {
+      "table": "belongs_to_repo",
+      "from": "module:user_ai_antigravity",
+      "to": "repo:cloud",
+      "key": "module:user_ai_antigravity->belongs_to_repo->repo:cloud",
+      "properties": {}
+    },
+    {
+      "table": "implements",
+      "from": "module:user_ai_antigravity",
+      "to": "service:antigravity",
+      "key": "module:user_ai_antigravity->implements->service:antigravity",
       "properties": {}
     },
     {
