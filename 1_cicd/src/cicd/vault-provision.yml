@@ -51,17 +51,18 @@ on:
         default: "read:repository,read:user,read:organization"
         type: string
       gitea_url:
-        description: "mode=gitea-token: Gitea base URL"
+        description: "mode=gitea-token: Gitea base URL as seen from oci-apps (the gate on the mesh address)"
         required: false
-        default: "https://git.diegonmarcos.com"
+        default: "http://10.0.0.6:3002"
         type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: vault-provision
+  group: ship-wg-runner
   cancel-in-progress: false
+  queue: max
 
 jobs:
   provision:
@@ -81,12 +82,21 @@ jobs:
       T_TOKEN_NAME: ${{ inputs.token_name }}
       T_TOKEN_SCOPES: ${{ inputs.token_scopes }}
       T_GITEA_URL: ${{ inputs.gitea_url }}
+      OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
     steps:
       - uses: actions/checkout@v4
+      # mode=gitea-token: the public Gitea edge answers 403 to a GitHub runner, so the admin API is called over the fleet
+      # mesh (runner -> wg-public bridge -> ssh to oci-apps -> the Gitea gate on 10.0.0.6:3002), like alerts-synthetic-check.
+      - name: Fetch vault (mesh bridge key)
+        if: ${{ inputs.mode == 'gitea-token' }}
+        uses: ./.github/actions/fetch-vault
         with:
-          path: self
-          sparse-checkout: 1_cicd/src/scripts/vault-publish-encrypted.sh
-          sparse-checkout-cone-mode: false
+          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+      - name: Mesh transport (config.json native.ci_transport)
+        if: ${{ inputs.mode == 'gitea-token' }}
+        env:
+          TUNNEL_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh
       - name: Install sops
         run: |
           set -eu
@@ -124,14 +134,19 @@ jobs:
               GP="$(dec Linux-Containers/infra-dat_gitea/src/secrets.yaml GITEA_ADMIN_PASSWORD)"
               [ -n "$GU" ] && [ -n "$GP" ] || { echo "::error::gitea admin credential missing in the vault"; exit 1; }
               echo "::add-mask::$GP"
-              # credentials only on stdin config (-K -), never as arguments
-              gcurl() { printf 'user = "%s:%s"\n' "$GU" "$GP" | curl -sS -m 30 -K - "$@"; }
-              code="$(gcurl -o /dev/null -w '%{http_code}' -X DELETE "$T_GITEA_URL/api/v1/users/$GU/tokens/$T_TOKEN_NAME" || true)"
-              echo "gitea: old token delete -> HTTP $code (204 replaced, 404 none)"
-              body="$(gcurl -X POST -H 'Content-Type: application/json' \
-                --data "{\"name\":\"$T_TOKEN_NAME\",\"scopes\":[$(printf '%s' "$T_TOKEN_SCOPES" | sed 's/[^,]*/"&"/g')]}" \
-                "$T_GITEA_URL/api/v1/users/$GU/tokens")"
-              VAL="$(printf '%s' "$body" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("sha1",""))' 2>/dev/null || true)"
+              # the credential and the whole request ride the curl config on stdin (ssh stdin -> remote `curl -K -`): never an argument
+              printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/id_c3; chmod 600 ~/.ssh/id_c3
+              esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+              gapi() { # METHOD PATH [JSON body]
+                { printf 'user = "%s:%s"\nrequest = "%s"\nurl = "%s%s"\nsilent\nshow-error\nmax-time = 30\nwrite-out = "\\n%%{http_code}"\n' "$(esc "$GU")" "$(esc "$GP")" "$1" "$T_GITEA_URL" "$2"
+                  [ -n "${3:-}" ] && printf 'header = "Content-Type: application/json"\ndata = "%s"\n' "$(esc "$3")"; true; } \
+                | ssh -i ~/.ssh/id_c3 -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=15 ubuntu@10.0.0.6 curl -K -
+              }
+              r="$(gapi DELETE "/api/v1/users/$GU/tokens/$T_TOKEN_NAME" || true)"
+              echo "gitea: old token delete -> HTTP $(printf '%s' "$r" | tail -n1) (204 replaced, 404 none)"
+              body="$(gapi POST "/api/v1/users/$GU/tokens" "{\"name\":\"$T_TOKEN_NAME\",\"scopes\":[$(printf '%s' "$T_TOKEN_SCOPES" | sed 's/[^,]*/"&"/g')]}")"
+              echo "gitea: mint -> HTTP $(printf '%s' "$body" | tail -n1)"
+              VAL="$(printf '%s' "$body" | sed '$d' | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("sha1",""))' 2>/dev/null || true)"
               [ -n "$VAL" ] || { echo "::error::gitea did not return a token (answer withheld)"; exit 1; }
               NOTE="read-only Gitea token '$T_TOKEN_NAME' (scopes $T_TOKEN_SCOPES) minted in CI with the admin credential for $T_DST_SERVICE (#2110)"
               ;;
@@ -146,7 +161,7 @@ jobs:
           sops --encrypt --age "$AGE_RECIPIENT" --input-type json --output-type yaml plain.json > "$D/$T_DST_FILE"
           grep -q '^sops:' "$D/$T_DST_FILE"
           if grep -qF "$VAL" "$D/$T_DST_FILE"; then echo "::error::plaintext leaked into the encrypted file"; exit 1; fi
-          bash "$GITHUB_WORKSPACE/self/1_cicd/src/scripts/vault-publish-encrypted.sh" "$W/pvt" "vault-provision: $T_DST_KEY for $T_DST_SERVICE ($T_MODE, #2110)" "Linux-Containers/$T_DST_SERVICE/src/$T_DST_FILE"
+          bash "$GITHUB_WORKSPACE/1_cicd/src/scripts/vault-publish-encrypted.sh" "$W/pvt" "vault-provision: $T_DST_KEY for $T_DST_SERVICE ($T_MODE, #2110)" "Linux-Containers/$T_DST_SERVICE/src/$T_DST_FILE"
       - name: Hand back encrypted vault files (only when no write key exists)
         if: ${{ success() && hashFiles('vault-out/**') != '' }}
         uses: actions/upload-artifact@v4
