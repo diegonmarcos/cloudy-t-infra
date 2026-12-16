@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26060,
+    "files": 26063,
     "by_lang": {
       "js": 604,
-      "sh": 995,
+      "sh": 996,
       "py": 320,
-      "kotlin": 14873,
+      "kotlin": 14875,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2281,
-      "shell": 806,
+      "shell": 807,
       "hook": 172,
       "script": 394,
       "python": 124,
       "module": 6488,
       "java": 662,
-      "kotlin": 14870,
+      "kotlin": 14872,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -23874,6 +23874,19 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/notificationcenter/AiBadgeGraphic.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AiBadgeGraphic"
+      ],
+      "imports": [],
+      "symbols": [
+        "graphic(snap: AiUsageModel.Snapshot?, nowMs: Long, note: String, budgetUsd: Double)",
+        "class AiBadgeGraphic"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/notificationcenter/AiBadgeService.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -23920,7 +23933,8 @@
         "finish()",
         "refreshNow(app: Context)",
         "drawCached(ctx: Context, note: String)",
-        "build(ctx: Context, card: AiUsageModel.Card)",
+        "graphicCached(ctx: Context, note: String)",
+        "build(ctx: Context, card: AiUsageModel.Card, graphic: CardGraphic.Bar? = null)",
         "prefs(ctx: Context)",
         "bearer(ctx: Context)",
         "openIntent(ctx: Context)",
@@ -24335,9 +24349,14 @@
         "dataAllowance(usedBytes: Long, allowanceGb: Double)",
         "walk(km: Double, goalKm: Double)",
         "batteryTime(onBatteryMs: Long, leftMs: Long?, onText: String, leftText: String)",
+        "batteryCharge(levelPct: Int, full: Boolean, left: String, right: String)",
+        "unknown(left: String, right: String, tag: String)",
+        "aiQuota(usedFrac: Double, left: String, right: String)",
+        "budgetUsd(raw: String?)",
         "storeDownload(fieldValue: String?)",
         "mesh(onMesh: Boolean, peersFresh: List<Boolean>, left: String, right: String)",
         "forecast(days: List<Day>)",
+        "trimKm(v: Double)",
         "trim(v: Double)",
         "class CardGraphic",
         "class Seg",
@@ -38516,6 +38535,7 @@
       "symbols": [
         "leg(name: String, reply: ()",
         "fetch(bearer: String, fleet: AiUsageClient.Transport, plain: AiUsageClient.Transport)",
+        "meshFetch(bearer: String, mesh: AiUsageClient.Transport, fleet: AiUsageClient.Transport = leg(\"fleet\")",
         "class AiUsageClientTest"
       ]
     },
@@ -39262,6 +39282,37 @@
         "lookup(lat: Double, lon: Double)",
         "class NotifySectionsTest",
         "class Mem"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/notificationcenter/PersistentCardGraphic2129Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PersistentCardGraphic2129Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.battery.BatteryExtras",
+        "com.diegonmarcos.superapp.battery.BatteryMath",
+        "com.diegonmarcos.superapp.battery.BatteryMath.STATUS_CHARGING",
+        "com.diegonmarcos.superapp.battery.BatteryMath.STATUS_DISCHARGING",
+        "com.diegonmarcos.superapp.battery.BatteryMath.STATUS_FULL",
+        "com.diegonmarcos.superapp.battery.BatteryReading",
+        "com.diegonmarcos.superapp.battery.BatterySample",
+        "com.diegonmarcos.superapp.battery.BatteryTruth",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "code(path: String)",
+        "reading(level: Int, status: Int, plugged: Int, raw: Int? = -312_000, sys: Long = -1)",
+        "report(r: BatteryReading, samples: List<BatterySample> = listOf( BatterySample(now - 3 * hour, 40, STATUS_CHARGING, 2)",
+        "roundTrips(g: CardGraphic.G)",
+        "class PersistentCardGraphic2129Test"
       ]
     },
     {
@@ -44283,6 +44334,24 @@
         "ok()",
         "bad()",
         "check()",
+        "mut()"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/test/test-persistent-card-graphic-2129.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ok()",
+        "bad()",
+        "check_root()",
+        "mut()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "bad()",
+        "check_root()",
         "mut()"
       ]
     },
@@ -50944,7 +51013,9 @@
       "symbols": [
         "get(url: String, headers: Map<String, String>)",
         "fetchAny(bases: List<String>, bearer: String, fleet: Transport, plain: Transport)",
-        "fetch(baseUrl: String, bearer: String, fleet: Transport, plain: Transport)",
+        "fetch(baseUrl: String, bearer: String, fleet: Transport, plain: Transport, meshBases: List<String> = emptyList()",
+        "joinWhy(mesh: List<String>, last: String)",
+        "meshLabel(origin: String)",
         "class AiUsageClient",
         "class Reply",
         "class Transport",
