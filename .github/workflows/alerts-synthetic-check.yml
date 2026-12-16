@@ -41,6 +41,9 @@ permissions:
 concurrency:
   group: ship-wg-runner
   cancel-in-progress: false
+  # #844: FIFO queue instead of GitHub's one-pending-slot eviction, like every other entrant of this group (a probe in the group
+  # without it evicted a queued cgc-db restore-all, #352; test_ship_burst_no_dropped_deploy.sh holds the group to one behaviour).
+  queue: max
 
 jobs:
   synthetic:
