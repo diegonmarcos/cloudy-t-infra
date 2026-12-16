@@ -23,9 +23,9 @@
 #     2026-09-14 repair of 146 old messages as "gmail=32 maddy=178
 #     stalwart=181" for a day (details in count-since.ts). Reuses existing
 #     scripts, no new clients/credentials:
-#       - a_solutions/infra-api_google-workspace-mcp/src/code/gmail/count_recent.py --message-ids
-#         (Gmail REST API via the container's service account, run via
-#         `docker exec google-workspace-mcp`)
+#       - a_solutions/infra-api_google-personal-mcp/src/code/mcp/tools/others/count_recent.ts --message-ids
+#         (Gmail over IMAP with the me@diegonmarcos.com app password, run via
+#         `docker exec google-personal-mcp`; no OAuth, no service account, no GCP)
 #       - a_solutions/infra-api_cloudy-apps-communication-mcp/src/code/mcp/tools/others/count-since.ts
 #         (maddy IMAP + Stalwart JMAP, run via `docker exec cloudy-apps-communication-mcp`)
 #     Both containers run on oci-apps (see each service's build.json
@@ -219,7 +219,7 @@ echo "Window: since $SINCE"
 GMAIL_COUNT=-1
 MADDY_MISSING=-1
 STALWART_MISSING=-1
-GMAIL_SCRIPT="$REPO_ROOT/a_solutions/infra-api_google-workspace-mcp/src/code/gmail/count_recent.py"
+GMAIL_SCRIPT="$REPO_ROOT/a_solutions/infra-api_google-personal-mcp/src/code/mcp/tools/others/count_recent.ts"
 MAIL_SCRIPT="$REPO_ROOT/a_solutions/infra-api_cloudy-apps-communication-mcp/src/code/mcp/tools/others/count-since.ts"
 if [ -f "$GMAIL_SCRIPT" ] && [ -f "$MAIL_SCRIPT" ]; then
   # Both scripts travel in one tar stream (no local-file dependency on the
@@ -230,16 +230,17 @@ if [ -f "$GMAIL_SCRIPT" ] && [ -f "$MAIL_SCRIPT" ]; then
   # for `imapflow` resolve. The remote script prints GMAIL_UNAVAILABLE when
   # the Gmail read itself fails, so that stays distinguishable from a store or
   # transport failure below.
-  RECONCILE_OUTPUT=$(tar -cf - -C "$(dirname "$GMAIL_SCRIPT")" count_recent.py -C "$(dirname "$MAIL_SCRIPT")" count-since.ts \
+  RECONCILE_OUTPUT=$(tar -cf - -C "$(dirname "$GMAIL_SCRIPT")" count_recent.ts -C "$(dirname "$MAIL_SCRIPT")" count-since.ts \
     | ssh $SSH_OPTS oci-apps "mkdir -p /tmp/mail-health-reconcile && tar -xf - -C /tmp/mail-health-reconcile" 2>&1 \
     && ssh $SSH_OPTS oci-apps bash -s -- "$SINCE" <<'EOF' 2>&1
 set -uo pipefail
 since="$1"
 staging=/tmp/mail-health-reconcile
-docker cp "$staging/count_recent.py" google-workspace-mcp:/tmp/count_recent.py || exit 1
+docker exec google-personal-mcp mkdir -p /app/mcp/tools/others || exit 1
+docker cp "$staging/count_recent.ts" google-personal-mcp:/app/mcp/tools/others/count_recent.ts || exit 1
 docker exec cloudy-apps-communication-mcp mkdir -p /app/mcp/tools/others || exit 1
 docker cp "$staging/count-since.ts" cloudy-apps-communication-mcp:/app/mcp/tools/others/count-since.ts || exit 1
-if ! message_ids=$(docker exec google-workspace-mcp /app/.venv/bin/python /tmp/count_recent.py --since "$since" --message-ids); then
+if ! message_ids=$(docker exec google-personal-mcp node /app/node_modules/tsx/dist/cli.mjs /app/mcp/tools/others/count_recent.ts --since "$since" --message-ids); then
   echo "GMAIL_UNAVAILABLE"
   exit 0
 fi
@@ -277,7 +278,7 @@ EOF
     mail_health_record_failure "reconciliation did not run — inconclusive" "$RECONCILE_STATUS" "$RECONCILE_OUTPUT"
   fi
 else
-  echo "::error::count_recent.py or count-since.ts not found under $REPO_ROOT/a_solutions — reconciliation cannot run"
+  echo "::error::count_recent.ts or count-since.ts not found under $REPO_ROOT/a_solutions — reconciliation cannot run"
   FAIL_REASONS+=("reconciliation scripts missing from the checkout — reconciliation did not run")
 fi
 
