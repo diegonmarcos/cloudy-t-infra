@@ -6068,7 +6068,9 @@
         "networks": []
       },
       "declared_ports": {
-        "app": 3000
+        "app": 3000,
+        "app_host": 3010,
+        "auth_host": 3010
       },
       "health": {
         "path": "/health"
@@ -6085,20 +6087,20 @@
       "vm": "oci-A1-f_0",
       "folder": "infra-sec_zap",
       "description": "OWASP ZAP — owner-authorized ethical-hacking/security scanner (own services only), headless daemon. Private mesh (bound to wg0), native API-key auth from vault, declared allowlist enforced as ZAP context/scope and in the c3 MCP layer. Apache-2.0.",
-      "port": 8086,
+      "port": 8102,
       "dns": "zap.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.6:8086",
+      "upstream": "10.0.0.6:8102",
       "containers": {
         "app": {
           "container_name": "zap",
           "image": "ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af",
-          "port": 8086,
+          "port": 8102,
           "port_env": null,
           "protocol": "http",
           "dns": "zap.mesh.diegonmarcos.com",
           "public": false,
           "proxy": null,
-          "healthcheck": "curl -fsS http://10.0.0.6:8086/ >/dev/null 2>&1 || exit 1",
+          "healthcheck": "curl -fsS http://10.0.0.6:8102/ >/dev/null 2>&1 || exit 1",
           "volumes": [],
           "env_file": true,
           "depends_on": [],
@@ -6114,7 +6116,7 @@
         "zap"
       ],
       "all_ports": [
-        "8086"
+        "8102"
       ],
       "all_dns": [
         "zap.mesh.diegonmarcos.com"
@@ -6125,7 +6127,7 @@
         "networks": []
       },
       "declared_ports": {
-        "app": 8086
+        "app": 8102
       },
       "health": {
         "path": "/"
@@ -7973,14 +7975,14 @@
       "folder": "user-media_playlist-syncer",
       "description": "Spotube — bidirectional Spotify <-> YouTube Music playlist sync (playlist.diegonmarcos.com). Self-hosted Soundiiz alternative.",
       "domain": "playlist.diegonmarcos.com",
-      "port": 8090,
+      "port": 8101,
       "dns": "playlist-syncer.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.6:8090",
+      "upstream": "10.0.0.6:8101",
       "containers": {
         "app": {
           "container_name": "playlist-syncer",
           "image": "ghcr.io/diegonmarcos/playlist-syncer-binaries:latest",
-          "port": 8090,
+          "port": 8101,
           "port_env": "PORT",
           "dns": "playlist-syncer.mesh.diegonmarcos.com",
           "public": true,
@@ -8019,7 +8021,7 @@
         "playlist-syncer"
       ],
       "all_ports": [
-        "8090"
+        "8101"
       ],
       "all_dns": [
         "playlist-syncer.mesh.diegonmarcos.com"
@@ -8040,7 +8042,7 @@
         }
       },
       "declared_ports": {
-        "app": 8090
+        "app": 8101
       },
       "health": {
         "path": "/api/health"

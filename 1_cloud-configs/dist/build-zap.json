@@ -30,13 +30,13 @@
   "container": {
     "container_name": "zap",
     "image": "ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af",
-    "port": 8086,
+    "port": 8102,
     "port_env": null,
     "protocol": "http",
     "dns": "zap.mesh.diegonmarcos.com",
     "public": false,
     "proxy": null,
-    "healthcheck": "curl -fsS http://10.0.0.6:8086/ >/dev/null 2>&1 || exit 1",
+    "healthcheck": "curl -fsS http://10.0.0.6:8102/ >/dev/null 2>&1 || exit 1",
     "volumes": [],
     "env_file": true,
     "depends_on": [],
@@ -1667,6 +1667,8 @@
       "ip": "10.0.0.6",
       "ports": {
         "app": 3000,
+        "app_host": 3010,
+        "auth_host": 3010,
         "auth": 3000
       },
       "vm": "oci-apps",
@@ -1683,10 +1685,10 @@
     "zap": {
       "ip": "10.0.0.6",
       "ports": {
-        "app": 8086
+        "app": 8102
       },
       "vm": "oci-apps",
-      "healthcheck": "curl -fsS http://10.0.0.6:8086/ >/dev/null 2>&1 || exit 1",
+      "healthcheck": "curl -fsS http://10.0.0.6:8102/ >/dev/null 2>&1 || exit 1",
       "description": "OWASP ZAP — owner-authorized ethical-hacking/security scanner (own services only), headless daemon. Private mesh (bound to wg0), native API-key auth from vault, declared allowlist enforced as ZAP context/scope and in the c3 MCP layer. Apache-2.0.",
       "api": {
         "has_api": false,
@@ -2334,7 +2336,7 @@
     "playlist-syncer": {
       "ip": "10.0.0.6",
       "ports": {
-        "app": 8090
+        "app": 8101
       },
       "vm": "oci-apps",
       "healthcheck": "/api/health",
