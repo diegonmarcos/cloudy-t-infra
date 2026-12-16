@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26067,
+    "files": 26071,
     "by_lang": {
       "js": 604,
       "sh": 996,
       "py": 320,
-      "kotlin": 14879,
+      "kotlin": 14883,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 124,
       "module": 6488,
       "java": 662,
-      "kotlin": 14876,
+      "kotlin": 14880,
       "flake": 33,
       "rust-module": 170,
       "nix-module": 4,
@@ -18081,6 +18081,7 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
+        "androidx.compose.foundation.Canvas",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Box",
@@ -18090,6 +18091,7 @@
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.height",
         "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
         "androidx.compose.foundation.layout.width",
         "androidx.compose.foundation.shape.CircleShape",
         "androidx.compose.foundation.shape.RoundedCornerShape",
@@ -18097,6 +18099,8 @@
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.geometry.Size",
         "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.text.style.TextOverflow",
@@ -18104,7 +18108,8 @@
         "com.diegonmarcos.superapp.notificationcenter.CardGraphic"
       ],
       "symbols": [
-        "graphicRow(g: CardGraphic.G, tag: String?)"
+        "graphicRow(g: CardGraphic.G, tag: String?)",
+        "sparkline(spark: List<Float>, color: Color)"
       ]
     },
     {
@@ -21505,6 +21510,24 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/network/FleetPeers.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetPeers"
+      ],
+      "imports": [
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "parse(json: String)",
+        "hostOf(endpoint: String)",
+        "resolve(publicKey: String, endpoint: String, known: List<Known>)",
+        "class FleetPeers",
+        "class Known"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/network/GpsFix.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -23213,12 +23236,17 @@
         "NetworkBadgeModel"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.notificationcenter.CardGraphic",
         "java.util.Locale"
       ],
       "symbols": [
         "card(s: Snapshot)",
         "link(s: Snapshot)",
         "title(s: Snapshot)",
+        "seen(p: PeerRow)",
+        "dotColor(s: Snapshot, p: PeerRow)",
+        "ageText(s: Snapshot, p: PeerRow)",
+        "rowNames(peers: List<PeerRow>)",
         "graphic(s: Snapshot)",
         "alwaysOnLabel(s: Snapshot)",
         "toggleLabel(s: Snapshot)",
@@ -23510,6 +23538,24 @@
         "drawable(ctx: android.content.Context, name: String)",
         "newInstance()",
         "class NgFirewallHubFragment"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/network/PeerHistory.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PeerHistory"
+      ],
+      "imports": [
+        "java.util.ArrayDeque"
+      ],
+      "symbols": [
+        "record(key: String, nowMs: Long, rx: Long, tx: Long, handshakeMs: Long = 0L)",
+        "rates(key: String, nowMs: Long)",
+        "lastSeen(key: String)",
+        "class PeerHistory",
+        "class Sample"
       ]
     },
     {
@@ -24339,6 +24385,8 @@
         "java.util.Locale"
       ],
       "symbols": [
+        "shown(max: Int)",
+        "hidden(max: Int)",
         "allowanceGb(raw: String?)",
         "goalKm(raw: String?)",
         "clean(s: String)",
@@ -24355,6 +24403,7 @@
         "budgetUsd(raw: String?)",
         "storeDownload(fieldValue: String?)",
         "mesh(onMesh: Boolean, peersFresh: List<Boolean>, left: String, right: String)",
+        "spark(rates: List<Double>)",
         "forecast(days: List<Day>)",
         "trimKm(v: Double)",
         "trim(v: Double)",
@@ -24364,6 +24413,8 @@
         "class G",
         "class Bar",
         "class Columns",
+        "class PeerLine",
+        "class PeerRows",
         "class Day"
       ]
     },
@@ -24387,12 +24438,16 @@
         "androidx.core.app.NotificationCompat",
         "com.diegonmarcos.superapp.R",
         "com.diegonmarcos.superapp.notificationcenter.CardGraphic.Bar",
-        "com.diegonmarcos.superapp.notificationcenter.CardGraphic.Columns"
+        "com.diegonmarcos.superapp.notificationcenter.CardGraphic.Columns",
+        "com.diegonmarcos.superapp.notificationcenter.CardGraphic.PeerRows"
       ],
       "symbols": [
         "attach(ctx: Context, b: NotificationCompat.Builder, g: CardGraphic.G?, title: CharSequence, text: CharSequence, bigText: CharSequence? = null)",
-        "render(ctx: Context, g: CardGraphic.G, night: Boolean)",
-        "draw(c: Canvas, g: CardGraphic.G, w: Float, h: Float, d: Float, textColor: Int)",
+        "render(ctx: Context, g: CardGraphic.G, night: Boolean, collapsed: Boolean = false)",
+        "peerHeightDp(g: PeerRows, collapsed: Boolean)",
+        "draw(c: Canvas, g: CardGraphic.G, w: Float, h: Float, d: Float, textColor: Int, collapsed: Boolean)",
+        "drawPeers(c: Canvas, g: PeerRows, w: Float, d: Float, textColor: Int, collapsed: Boolean)",
+        "drawSpark(c: Canvas, spark: List<Float>, x0: Float, y0: Float, x1: Float, y1: Float, color: Int)",
         "fit(s: String, p: Paint, max: Float)",
         "class CardGraphicNotif"
       ]
@@ -38390,6 +38445,35 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/network/PeerRowsMesh2136Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PeerRowsMesh2136Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.network.NetworkBadgeModel.Act",
+        "com.diegonmarcos.superapp.network.NetworkBadgeModel.PeerRow",
+        "com.diegonmarcos.superapp.network.NetworkBadgeModel.Snapshot",
+        "com.diegonmarcos.superapp.notificationcenter.CardGraphic",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "peer(hs: Long = 0, name: String = \"p\", status: String = FleetPeers.ACTIVE, seen: Long = 0, rates: List<Double> = emptyList()",
+        "snap(connected: Boolean = true, vararg p: PeerRow)",
+        "rows(s: Snapshot)",
+        "check(o: JSONObject, where: String)",
+        "full()",
+        "class PeerRowsMesh2136Test"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/network/SignalLevelsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -39282,6 +39366,32 @@
         "lookup(lat: Double, lon: Double)",
         "class NotifySectionsTest",
         "class Mem"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/notificationcenter/PeerRowsNotif2136Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PeerRowsNotif2136Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.core.app.NotificationCompat",
+        "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.R",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode"
+      ],
+      "symbols": [
+        "line(i: Int, color: Int, spark: List<Float> = emptyList()",
+        "class PeerRowsNotif2136Test"
       ]
     },
     {
@@ -690859,7 +690969,7 @@
       ],
       "imports": [
         "xml.etree",
-        "datetime"
+        "csv"
       ],
       "symbols": [
         "out_path(decl)",
