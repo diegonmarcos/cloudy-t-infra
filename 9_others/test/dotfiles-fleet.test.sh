@@ -124,7 +124,16 @@ if [ -z "$POL" ] && git clone -q --depth 1 https://github.com/diegonmarcos/cloud
 # tiers.opt-in while tiers.opt_in_everywhere is true (owner decision 2026-11-04: every repo carries the whole
 # fleet). Compared byte-for-byte as JSON (sorted keys), never loosened to a key-name check.
 SHIPPED="$ROOT/_dotfiles/apps/dist/dotfiles/root/mcp.json"
-if [ -n "$POL" ] && [ -f "$POL" ]; then
+# #2110 router only: when the policy declares .router.only, the shipped registry is exactly the router entry the engine
+# renders from the policy (every other server is reached through it), not the deriver's tiers.
+ROUTER_ONLY=no; [ -n "$POL" ] && [ -f "$POL" ] && [ "$(jq -r '.router.only // false' "$POL")" = true ] && ROUTER_ONLY=yes
+if [ "$ROUTER_ONLY" = yes ]; then
+    if jq -S -e --slurpfile pol "$POL" '.mcpServers == {($pol[0].router.server): $pol[0].router.entry}' "$SHIPPED" >/dev/null; then
+        ok "R3 shipped .mcp.json IS the router entry mcp-policy.json .router declares (router only, #2110)"
+    else
+        bad "R3 $SHIPPED differs from the router entry in mcp-policy.json .router (router only) — run build.sh dotfiles"
+    fi
+elif [ -n "$POL" ] && [ -f "$POL" ]; then
     if jq -S -e --slurpfile o "$ROOT/1_cloud-configs/dist/mcp.optin.json" --slurpfile pol "$POL" --slurpfile sh "$SHIPPED" \
         '(if ($pol[0].tiers.opt_in_everywhere // false) then ($pol[0].tiers["opt-in"] // []) else [] end) as $names
          | (.mcpServers + ([$names[] | select($o[0].mcpServers[.] != null) | {key: ., value: $o[0].mcpServers[.]}] | from_entries)) as $want
@@ -137,7 +146,10 @@ if [ -n "$POL" ] && [ -f "$POL" ]; then
 else
     bad "R3 cannot read the claude config SoT mcp-policy.json (set CLAUDE_SOT_DIR or provide a cloud-u-linux sibling)"
 fi
-if [ -n "$POL" ] && [ -f "$POL" ]; then
+if [ "$ROUTER_ONLY" = yes ]; then
+    want=$(jq -r '.router.server' "$POL"); have=$(jq -r '.mcpServers|keys|sort|join(",")' "$SHIPPED")
+    [ -n "$want" ] && [ "$want" = "$have" ] && ok "R4 shipped .mcp.json == the single router server ($want, router only)" || bad "R4 shipped .mcp.json servers [$have] != the router server [$want] (mcp-policy.json .router.server)"
+elif [ -n "$POL" ] && [ -f "$POL" ]; then
     want=$(jq -r '(.tiers.default + (if (.tiers.opt_in_everywhere // false) then (.tiers["opt-in"] // []) else [] end))|unique|join(",")' "$POL"); have=$(jq -r '.mcpServers|keys|sort|join(",")' "$ROOT/_dotfiles/apps/dist/dotfiles/root/mcp.json")
     [ -n "$want" ] && [ "$want" = "$have" ] && ok "R4 shipped .mcp.json == declared default tier (+ opt-in tier when opt_in_everywhere) ($want)" || bad "R4 shipped .mcp.json servers [$have] != declared tiers [$want] (mcp-policy.json .tiers.default + .tiers.opt-in when opt_in_everywhere)"
 else
