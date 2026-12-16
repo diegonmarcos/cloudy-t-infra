@@ -55,6 +55,16 @@ let
   isWgHub = (thisPeer != null) && ((thisPeer.role or null) == "hub");
   wgFallbackPort = "443";  # UDP
   wgPort = toString (cloudData.wireguard.port or 51820);
+  # #2124: when the wg0 hub and the wg-public hub share a host (oci-analytics since gcp-proxy was
+  # lost), one public IP cannot REDIRECT udp/443 to both listen ports: the first PREROUTING rule
+  # would swallow the other. udp/443 stays the wg-public fallback there (the one the OCI security
+  # list exposes), and the wg0 fallback redirect is emitted only where udp/443 is free.
+  wgpFallbackOnThisHost =
+    let tp = lib.findFirst (p: p.name == vmName) null (cloudData.wireguardPublic.peers or []);
+    in tp != null && (tp.role or null) == "hub"
+       && toString (cloudData.wireguardPublic.port_fallback or "") == wgFallbackPort
+       && (cloudData.wireguardPublic.port_fallback_proto or "udp") == "udp";
+  emitWg0Fallback = isWgHub && !wgpFallbackOnThisHost;
 
   # ── Phase 6/7: wg-public mesh membership + DOCKER-USER chain ───────────
   # Data-driven from consolidated.native.wireguard_public.{subnet,port,hub,peers}.
@@ -259,6 +269,12 @@ ${lib.optionalString (isWgPublicPeer && wgPublicSubnet != null) ''
     else
       iptables -t nat -A POSTROUTING -s ${wgPublicSubnet} ! -d ${wgPublicSubnet} -j MASQUERADE
     fi
+''}${lib.optionalString (isWgPublicHub && wgPublicSubnet != null) ''
+    # wg-public hub: wg0-addressed phones are reached through wg-public (their route is a /32 on wg-public).
+    # A phone still on the old v4-split profile holds a dead wg0 hub peer and only answers sources in the
+    # wg-public subnet, so wg0 callers (the router on oci-apps, 10.0.0.6) are source-NATed to this hub's
+    # wg-public address on the way out. Harmless once a phone carries one peer for both meshes.
+    iptables -t nat -A POSTROUTING -s ${wgSubnet} -o wg-public -j MASQUERADE
 ''}
 
     # ══════════════════════════════════════════════════════════════
@@ -329,11 +345,13 @@ ${lib.optionalString isWgPublicPeer ''      ip6tables -A FORWARD -i wg-public -j
       # default route), so v6 NAT66 there is a no-op by physics, not by config.
 ${lib.optionalString (wgSubnetV6 != null) ''      if [ -n "''${EGRESS_IF:-}" ]; then ip6tables -t nat -A POSTROUTING -s ${wgSubnetV6} -o "$EGRESS_IF" -j MASQUERADE 2>/dev/null || true; else ip6tables -t nat -A POSTROUTING -s ${wgSubnetV6} ! -d ${wgSubnetV6} -j MASQUERADE 2>/dev/null || true; fi
 ''}${lib.optionalString (isWgPublicPeer && wgPublicSubnetV6 != null) ''      if [ -n "''${EGRESS_IF:-}" ]; then ip6tables -t nat -A POSTROUTING -s ${wgPublicSubnetV6} -o "$EGRESS_IF" -j MASQUERADE 2>/dev/null || true; else ip6tables -t nat -A POSTROUTING -s ${wgPublicSubnetV6} ! -d ${wgPublicSubnetV6} -j MASQUERADE 2>/dev/null || true; fi
+''}
+${lib.optionalString (isWgPublicHub && wgSubnetV6 != null) ''      ip6tables -t nat -A POSTROUTING -s ${wgSubnetV6} -o wg-public -j MASQUERADE 2>/dev/null || true
 ''}      echo "[firewall] IPv6 mirror applied: INPUT/FORWARD DROP + wg trust + v6 MASQUERADE (egress=''${EGRESS_IF:-none})"
     else
       echo "[firewall] ip6tables unavailable — IPv6 mirror skipped"
     fi
-${if isWgHub then ''
+${if emitWg0Fallback then ''
 
     # ══════════════════════════════════════════════════════════════
     # WG0 FALLBACK — redirect UDP/${wgFallbackPort} → UDP/${wgPort}

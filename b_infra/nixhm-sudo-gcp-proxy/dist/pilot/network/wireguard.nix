@@ -98,10 +98,20 @@ let
 
   # ── Config generators ────────────────────────────────────────────────
 
+  # #2124: extra hub addresses (native.<mesh>.hub_address / hub_address_v6). The hub role moved from
+  # gcp-proxy to oci-analytics with the address peers and the mesh DNS know as "the hub" (10.0.0.1 /
+  # fd0c:1d00::1); the hub keeps its own wg_ip as primary and carries these as /32 and /128 extras.
+  # Spokes need nothing for them: their hub peer already routes the whole subnet. null = none.
+  hubAddr   = cloudData.mesh.hub_address or null;
+  hubAddrV6 = cloudData.mesh.hub_address_v6 or null;
+  hubExtraAddrs = vm:
+    lib.optionalString (hubAddr != null && hubAddr != vm.address) ", ${hubAddr}/32"
+    + lib.optionalString (hubAddrV6 != null && hubAddrV6 != (vm.addressV6 or null)) ", ${hubAddrV6}/128";
+
   # Hub [Interface] with iptables forwarding + masquerade
   mkHubInterface = vm: ''
     [Interface]
-    Address = ${vm.address}/24${lib.optionalString (vm.addressV6 or null != null) ", ${vm.addressV6}/64"}
+    Address = ${vm.address}/24${lib.optionalString (vm.addressV6 or null != null) ", ${vm.addressV6}/64"}${hubExtraAddrs vm}
     ListenPort = ${toString vm.port}
     PrivateKey = __PRIVKEY__
     MTU = 1380
@@ -153,11 +163,13 @@ let
   # Derive hub name from topology (the peer with role == "hub")
   hubName = (lib.findFirst (p: p.role == "hub") { name = "gcp-proxy"; } (cloudData.mesh.peers or [])).name;
 
-  # Hub config: interface + ALL other peers (skip peers with null publicKey)
+  # Hub config: interface + ALL other peers (skip peers with null publicKey and standby VMs).
+  # #2124: role "standby" = a VM declared out of path (gcp-proxy after its GCP project was suspended);
+  # it is never a peer of anyone, so a stale copy of it coming back cannot claim an address in the mesh.
   mkHubConfig =
     let
       hub = topology.${hubName};
-      peers = lib.filterAttrs (n: v: n != hubName && v.publicKey != null) topology;
+      peers = lib.filterAttrs (n: v: n != hubName && v.publicKey != null && (v.role or null) != "standby") topology;
     in mkHubInterface hub
        + lib.concatStrings (lib.mapAttrsToList mkPeer peers);
 
@@ -200,6 +212,9 @@ let
        + mkPeer hubName hub
        + lib.concatStrings (lib.mapAttrsToList mkPeer (directSpokePeers name));
 
+  # A standby VM (#2124) gets no interface config at all from this module.
+  isStandby = (thisVm.role or null) == "standby";
+
   # Select the right config for this VM
   # Assert this VM's own public key is present (null means stale cloud-data)
   wgTemplate =
@@ -230,7 +245,9 @@ in {
     export WIREGUARD_IP="${thisVm.address}"
   '';
 
-  home.activation.${activationSlot} = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.${activationSlot} = if isStandby then lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    echo "[wireguard:${interfaceName}] ${vmName} is declared standby (#2124) - no ${interfaceName} config managed"
+  '' else lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     (
     trap 'echo "[wireguard:${interfaceName}] FAILED at line $LINENO (''${FUNCNAME[0]:-main}): $BASH_COMMAND" >&2' ERR
     WG_CONF="/etc/wireguard/${interfaceName}.conf"
@@ -300,7 +317,19 @@ in {
         echo "$NEW_CONF" | sed -n 's/^Address[[:space:]]*=[[:space:]]*//p' | tr ',' '\n' | while read -r _a; do
           _a=$(echo "$_a" | tr -d '[:space:]'); [ -n "$_a" ] && { $SUDO ip address add "$_a" dev ${interfaceName} 2>/dev/null || true; }
         done
-        echo "$WG_LOG_PREFIX ${interfaceName} live-synced (peers + addresses, no SSH-dropping restart)"
+        # Routes for peers' AllowedIPs (#2124). `wg syncconf` adds peers but never their routes (wg-quick
+        # only adds them at `up`), so an AllowedIP that arrives on a live interface (a new client, a new
+        # extra_allowed_ips row, the hub role moving here) had no route until the next reboot. Same rule as
+        # wg-quick's add_route: add `<prefix> dev ${interfaceName}` only when no route on this interface
+        # already covers it; /0 (default routes) are never touched here.
+        $SUDO "$WG_CMD" show ${interfaceName} allowed-ips 2>/dev/null | cut -f2- | tr ' ' '\n' | grep '/' | sort -u | while read -r _p; do
+          case "$_p" in */0) continue ;; esac
+          _fam=-4; case "$_p" in *:*) _fam=-6 ;; esac
+          if [ -z "$($SUDO ip $_fam route show dev ${interfaceName} match "$_p" 2>/dev/null)" ]; then
+            $SUDO ip $_fam route add "$_p" dev ${interfaceName} 2>/dev/null && echo "$WG_LOG_PREFIX route $_p dev ${interfaceName} added" || true
+          fi
+        done
+        echo "$WG_LOG_PREFIX ${interfaceName} live-synced (peers + addresses + routes, no SSH-dropping restart)"
       fi
     fi
 
