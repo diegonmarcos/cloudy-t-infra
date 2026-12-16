@@ -120,11 +120,27 @@ for s in sorted(p["name"] for p in w["peers"] if p["role"] == "spoke"): print("%
 PY
 )"
 NSPOKES="$(printf '%s\n' "$HUBONLY" | grep -c .)"
-ck "the declared mesh has the three OCI VM spokes" "$(printf '%s\n' "$HUBONLY" | cut -d: -f1 | paste -sd' ')" "oci-analytics oci-apps oci-mail"
+# Declared topology (#2124: oci-analytics is the wg0 hub, gcp-proxy standby): the spokes are the declared
+# non-hub, non-standby OCI VM peers; every peer is exactly one of hub (one), spoke or standby. Derived, not listed.
+ck "the declared mesh is one hub plus OCI VM spokes plus standby peers, and the spokes are the OCI VMs that are neither" "$(python3 -I - "$DATA" "$(printf '%s\n' "$HUBONLY" | cut -d: -f1 | paste -sd' ')" <<'PY'
+import sys, json
+peers = json.load(open(sys.argv[1]))["native"]["wireguard"]["peers"]
+roles = [p["role"] for p in peers]
+oci_spokes = sorted(p["name"] for p in peers if p["name"].startswith("oci-") and p["role"] not in ("hub", "standby"))
+ok = roles.count("hub") == 1 and set(roles) <= {"hub", "spoke", "standby"} and len(oci_spokes) >= 2 and " ".join(oci_spokes) == sys.argv[2]
+print("yes" if ok else "no roles=%r oci_spokes=%r module_spokes=%r" % (roles, oci_spokes, sys.argv[2]))
+PY
+)" yes
 DECLARED_ON="$(python3 -I -c 'import sys,json; print("yes" if json.load(open(sys.argv[1]))["native"]["wireguard"].get("direct_spoke_peers") is True else "no")' "$DATA")"
-ONPAIRS="oci-analytics: gcp-proxy=10.0.0.0/24 oci-apps=10.0.0.6/32 oci-mail=10.0.0.3/32
-oci-apps: gcp-proxy=10.0.0.0/24 oci-analytics=10.0.0.4/32 oci-mail=10.0.0.3/32
-oci-mail: gcp-proxy=10.0.0.0/24 oci-analytics=10.0.0.4/32 oci-apps=10.0.0.6/32"
+# Switch-on expectation, derived from the declared mesh: hub peer (whole subnet) plus a /32 per other spoke.
+ONPAIRS="$(python3 -I - "$DATA" <<'PY'
+import sys, json
+w = json.load(open(sys.argv[1]))["native"]["wireguard"]; by = {p["name"]: p for p in w["peers"]}
+hub = next(p["name"] for p in w["peers"] if p["role"] == "hub")
+sp = sorted(p["name"] for p in w["peers"] if p["role"] == "spoke")
+for s in sp: print("%s: %s=%s%s" % (s, hub, w["subnet"], "".join(" %s=%s/32" % (d, by[d]["wg_ip"]) for d in sp if d != s)))
+PY
+)"
 # Switch OFF or ABSENT (or anything that is not a literal true): every spoke has exactly the hub peer, no /32.
 for m in absent false string-true one; do
   ck "switch $m: every one of the $NSPOKES spokes has exactly the hub peer, no /32 spoke peer" "$(model "$m")" "$HUBONLY"
@@ -149,7 +165,8 @@ peers = w["peers"]; hub = next(p["name"] for p in peers if p["role"] == "hub")
 def direct(name):
     return sorted(p["name"] for p in peers if p["name"] != name and p["name"] != hub and p["role"] == "spoke"
                   and p.get("wg_public_key") and (p.get("public_ip") or p.get("endpoint")))
-want = {"oci-mail": ["oci-analytics", "oci-apps"], "oci-analytics": ["oci-apps", "oci-mail"], "oci-apps": ["oci-analytics", "oci-mail"]}
+sp = sorted(p["name"] for p in peers if p["role"] == "spoke")
+want = {n: [d for d in sp if d != n] for n in sp}
 got = {n: direct(n) for n in want}
 clients = set((w.get("clients") or {}).keys())
 ok = got == want and not (clients & {x for v in got.values() for x in v})

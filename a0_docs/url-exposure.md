@@ -55,8 +55,12 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 |---|---|---|---|
 | *.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | `:2020` | a (loopback / mesh-bound listener) | not reachable off-mesh | - |
+| am-api-http-3114.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| am-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | authelia-http-9091.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | authelia.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-am-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-am-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-authelia.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-authelia.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-c3bot-relay.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -226,6 +230,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud-tasks.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-webmail-http-3000.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-webmail.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.am-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.authelia.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.c3-infra-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.c3-infra-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -400,7 +405,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | photoprism.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | photoprism_app-http-3013.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | photos.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| playlist-syncer-http-8090.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| playlist-syncer-http-8101.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | playlist-syncer.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | proxy.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | rss.diegonmarcos.com | a | mesh only (403 off-mesh) | - |

@@ -111,6 +111,9 @@ R="${HM_XFER_ROOT:-}"
 STORE="$R/nix/store"
 renice -n 10 $$ >/dev/null 2>&1 || true
 ionice -c3 -p $$ >/dev/null 2>&1 || true
+# Store paths are staged read-only (mode a-w, like nix). A non-root owner cannot unlink entries of a
+# read-only directory, so restore u+w on the tree first (chmod -R does not follow symlinks).
+rmrf() { chmod -R u+w -- "$@" 2>/dev/null || true; rm -rf -- "$@"; }
 case "$1" in
   query)
     while IFS= read -r b; do
@@ -122,17 +125,22 @@ case "$1" in
     done ;;
   recv)
     STG="$R/nix/.hm-xfer-staging/$2"
-    rm -rf "$STG"; mkdir -p "$STG" "$STORE"
+    rmrf "$STG"; mkdir -p "$STG" "$STORE"
     case "$3" in zstd) dec="zstd -dc" ;; *) dec="gzip -dc" ;; esac
     $dec | tar -C "$STG" --numeric-owner -xf -
     n=0
     for p in "$STG"/*; do
       [ -e "$p" ] || [ -L "$p" ] || continue
       d="$STORE/$(basename "$p")"
-      if [ -d "$d" ] && [ ! -L "$d" ] && [ -z "$(ls -A "$d" 2>/dev/null)" ]; then rm -rf "$d"; fi
-      if [ -e "$d" ] || [ -L "$d" ]; then rm -rf "$p"; else mv "$p" "$d"; n=$((n + 1)); fi
+      if [ -d "$d" ] && [ ! -L "$d" ] && [ -z "$(ls -A "$d" 2>/dev/null)" ]; then rmrf "$d"; fi
+      if [ -e "$d" ] || [ -L "$d" ]; then rmrf "$p"; else
+        # renaming a directory into another parent needs write on the directory itself (its ".."), which
+        # a read-only store path lacks for a non-root owner: open it for the rename, put its mode back after.
+        m=""; if [ -d "$p" ] && [ ! -L "$p" ]; then m="$(stat -c %a "$p")"; chmod u+w "$p"; fi
+        mv "$p" "$d"; [ -z "$m" ] || chmod "$m" "$d"; n=$((n + 1))
+      fi
     done
-    rm -rf "$STG"
+    rmrf "$STG"
     echo "recv ok $n" ;;
   put)
     d="$R$2"; mkdir -p "$(dirname "$d")"
