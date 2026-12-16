@@ -257,6 +257,12 @@ ${lib.optionalString (isWgPublicPeer && wgPublicSubnet != null) ''
     else
       iptables -t nat -A POSTROUTING -s ${wgPublicSubnet} ! -d ${wgPublicSubnet} -j MASQUERADE
     fi
+''}${lib.optionalString (isWgPublicHub && wgPublicSubnet != null) ''
+    # wg-public hub: wg0-addressed phones are reached through wg-public (their route is a /32 on wg-public).
+    # A phone still on the old v4-split profile holds a dead wg0 hub peer and only answers sources in the
+    # wg-public subnet, so wg0 callers (the router on oci-apps, 10.0.0.6) are source-NATed to this hub's
+    # wg-public address on the way out. Harmless once a phone carries one peer for both meshes.
+    iptables -t nat -A POSTROUTING -s ${wgSubnet} -o wg-public -j MASQUERADE
 ''}
 
     # ══════════════════════════════════════════════════════════════
@@ -327,6 +333,8 @@ ${lib.optionalString isWgPublicPeer ''      ip6tables -A FORWARD -i wg-public -j
       # default route), so v6 NAT66 there is a no-op by physics, not by config.
 ${lib.optionalString (wgSubnetV6 != null) ''      if [ -n "''${EGRESS_IF:-}" ]; then ip6tables -t nat -A POSTROUTING -s ${wgSubnetV6} -o "$EGRESS_IF" -j MASQUERADE 2>/dev/null || true; else ip6tables -t nat -A POSTROUTING -s ${wgSubnetV6} ! -d ${wgSubnetV6} -j MASQUERADE 2>/dev/null || true; fi
 ''}${lib.optionalString (isWgPublicPeer && wgPublicSubnetV6 != null) ''      if [ -n "''${EGRESS_IF:-}" ]; then ip6tables -t nat -A POSTROUTING -s ${wgPublicSubnetV6} -o "$EGRESS_IF" -j MASQUERADE 2>/dev/null || true; else ip6tables -t nat -A POSTROUTING -s ${wgPublicSubnetV6} ! -d ${wgPublicSubnetV6} -j MASQUERADE 2>/dev/null || true; fi
+''}
+${lib.optionalString (isWgPublicHub && wgSubnetV6 != null) ''      ip6tables -t nat -A POSTROUTING -s ${wgSubnetV6} -o wg-public -j MASQUERADE 2>/dev/null || true
 ''}      echo "[firewall] IPv6 mirror applied: INPUT/FORWARD DROP + wg trust + v6 MASQUERADE (egress=''${EGRESS_IF:-none})"
     else
       echo "[firewall] ip6tables unavailable — IPv6 mirror skipped"
