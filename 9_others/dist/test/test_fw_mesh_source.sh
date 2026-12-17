@@ -39,7 +39,10 @@ let
   r = m { config = {}; inherit lib; pkgs = { iptables = "/iptables"; }; };
 in r.home.file.".local/share/firewall/firewall.sh".text
 N
-render() { nix-instantiate --eval --strict --raw --expr "import $W/eval.nix { root = \"$1\"; vm = \"$2\"; }" 2>&1; }
+unjson() { python3 -I -c 'import sys,json; t=sys.stdin.read()
+try: print(json.loads(t), end="")
+except Exception: print(t, end="")'; }
+render() { nix-instantiate --eval --strict --json --expr "import $W/eval.nix { root = \"$1\"; vm = \"$2\"; }" 2>&1 | unjson; }
 check() { # check <script file> -> prints "ok" or reasons
 python3 -I - "$1" <<'PY'
 import re, sys
@@ -90,7 +93,7 @@ let
   r = m { config = {}; inherit lib; pkgs = {}; };
 in r.home.activation.sshdHardening
 N
-rendssh() { nix-instantiate --eval --strict --raw --expr "import $W/evalssh.nix { root = \"$1\"; vm = \"$2\"; }" 2>&1 | sed -n '/^#!\/bin\/bash/,/^FWEOF/p'; }
+rendssh() { nix-instantiate --eval --strict --json --expr "import $W/evalssh.nix { root = \"$1\"; vm = \"$2\"; }" 2>&1 | unjson | sed -n '/^#!\/bin\/bash/,/^FWEOF/p'; }
 sshcheck() {
 python3 -I - "$1" <<'PY'
 import re, sys

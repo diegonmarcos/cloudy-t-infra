@@ -60,12 +60,15 @@ check "no hardcoded VMS= list" "$(printf '%s\n' "$CODE" | grep -cE '^VMS=')" "0"
 check "retired gcp-t4 not named in live code" "$(printf '%s\n' "$CODE" | grep -c 'gcp-t4')" "0"
 
 if [ -f "$REGISTRY" ]; then
-    # Permanent mesh members carry a wg_ip; the on-demand GPU boxes do not and
-    # must stay out, or a stopped rental turns the probe permanently red.
+    # Permanent mesh members carry a wg_ip; the on-demand GPU boxes and a VM declared standby (gcp-proxy, #2166: no mesh address
+    # while standby) do not and must stay out, or a stopped rental / a suspended project turns the probe permanently red.
+    # The expected set is the ACTIVE VM members of mesh.json, not a typed list.
+    MESH="$(dirname "$REGISTRY")/../../mesh.json"; [ -f "$MESH" ] || MESH="$ROOT/mesh.json"
+    want=$(jq -r '[.entries[]|select(.vm_id and .status=="active")|.id]|sort|map(.+" ")|join("")' "$MESH")
     derived=$(jq -r '.vms|to_entries[]|.value|select(.ssh_alias and .wg_ip)|.ssh_alias' "$REGISTRY" | sort | tr '\n' ' ')
-    check "derives exactly the permanent mesh VMs" "$derived" "gcp-proxy oci-analytics oci-apps oci-mail "
+    check "derives exactly the active mesh VMs of mesh.json" "$derived" "$want"
     excluded=$(jq -r '.vms|to_entries[]|.value|select(.ssh_alias and (.wg_ip|not))|.ssh_alias' "$REGISTRY" | sort | tr '\n' ' ')
-    check "on-demand GPU boxes excluded" "$excluded" "gcp-gpu-embed vast-ollama "
+    check "on-demand GPU boxes and the standby VM excluded" "$excluded" "gcp-gpu-embed gcp-proxy vast-ollama "
 else
     echo "  SKIP: registry not built"
 fi
@@ -97,7 +100,7 @@ STUB
     # The pre-fix bug in one assertion: it passed ONE arg, so the real script
     # died on `${2:?}` before doing any work.
     check "always passes alias AND ports" "$(sort -u "$ARGV_LOG" | tr -d '\n')" "2"
-    check "checks every VM, not just up to the first failure" "$(grep -c . "$ARGV_LOG")" "4"
+    check "checks every VM, not just up to the first failure" "$(grep -c . "$ARGV_LOG")" "$(printf '%s' "$want" | wc -w | tr -d ' ')"
 
     : > "$ARGV_LOG"
     FAIL_ALIAS=__none__; export FAIL_ALIAS
