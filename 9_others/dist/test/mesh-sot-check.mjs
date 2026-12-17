@@ -97,6 +97,7 @@ for (const k of sotKeys) if (!renderedKeys.has(k)) fail(`mesh.json key ${k.slice
 const want = JSON.stringify(derive(mesh, raw, cfg.vms), null, 1) + "\n";
 const haveDist = readFileSync(join(root, "1_cloud-configs/dist/mesh-peers.json"), "utf8");
 if (want !== haveDist) fail("dist/mesh-peers.json is not byte-equal to a fresh derive from mesh.json");
+if (!same(cons.native.mesh_peers, JSON.parse(want))) fail("consolidated native.mesh_peers differs from a fresh derive of mesh.json (regenerate dist)");
 // mirror byte-equal and stamped with the SoT sha
 if (c3Mirror) {
   if (!existsSync(c3Mirror)) fail(`mirror ${c3Mirror} missing`);

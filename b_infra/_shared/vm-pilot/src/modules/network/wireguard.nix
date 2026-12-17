@@ -277,11 +277,19 @@ in {
     #     one "<public key> <AllowedIPs>" line per [Peer], sorted, never a private key. The meta file carries its
     #     sha256 and line count, so the reconciler can tell a tampered or truncated list from a real one
     #     (an integrity check, not a removal cap). Written on every activation, changed config or not.
-    DECL_TXT=$(printf '%s\n' "$NEW_CONF" | awk '
-      /^\[Peer\]/ { if (k != "") print k " " a; k = ""; a = ""; next }
-      /^PublicKey/  { sub(/^PublicKey[ \t]*=[ \t]*/, ""); k = $0 }
-      /^AllowedIPs/ { sub(/^AllowedIPs[ \t]*=[ \t]*/, ""); gsub(/[ \t]/, ""); a = $0 }
-      END { if (k != "") print k " " a }' | sort)
+    # No awk here: the home-manager activation PATH carries coreutils only (a first version with awk wrote an EMPTY list).
+    DECL_TXT=$(printf '%s\n' "$NEW_CONF" | {
+      _k=""; _a=""
+      while IFS= read -r _l; do
+        case "$_l" in
+          "[Peer]") [ -n "$_k" ] && printf '%s %s\n' "$_k" "$_a"; _k=""; _a="" ;;
+          PublicKey*) _k=$(printf '%s' "''${_l#*=}" | tr -d ' \t') ;;
+          AllowedIPs*) _a=$(printf '%s' "''${_l#*=}" | tr -d ' \t') ;;
+        esac
+      done
+      [ -n "$_k" ] && printf '%s %s\n' "$_k" "$_a"
+      true
+    } | sort)
     printf '%s\n' "$DECL_TXT" | $SUDO tee "/etc/wireguard/${interfaceName}.declared" > /dev/null
     printf 'sha256=%s\ncount=%s\n' "$(printf '%s\n' "$DECL_TXT" | sha256sum | cut -d' ' -f1)" "$(printf '%s\n' "$DECL_TXT" | grep -c .)" \
       | $SUDO tee "/etc/wireguard/${interfaceName}.declared.meta" > /dev/null

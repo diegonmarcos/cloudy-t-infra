@@ -84,4 +84,19 @@ ck "declared but not configured live is not a finding" "$(printf '%s' "$o" | gre
 # 8 priority 5 in the real alert call
 ck "alert is posted at ntfy priority 5" "$(grep -c 'Priority: 5' "$S")" 1
 ck "no dedupe code left" "$(grep -c 'DEDUPE\|alert_once\|MAX_REMOVE' "$S")" 0
+# 9 the declared list wireguard.nix renders: run the REAL block from the nix source under a coreutils-only PATH, like the
+#   home-manager activation (a first version used awk, was not on that PATH, and wrote an EMPTY list on oci-mail)
+NIX="$ROOT/b_infra/_shared/vm-pilot/src/modules/network/wireguard.nix"
+mkdir -p "$W/bin9" "$W/etc9"
+for c in tr sort sha256sum cut grep cat tee chmod; do ln -sf "$(command -v $c)" "$W/bin9/$c"; done
+sed -n '/^    DECL_TXT=\$(/,/^    \$SUDO chmod 600 "\/etc\/wireguard\/\${interfaceName}.declared"/p' "$NIX" \
+  | sed "s/''\\\${/\${/g; s#/etc/wireguard#$W/etc9#g; s/\\\${interfaceName}/wg0/g" > "$W/block9.sh"
+NEWCONF="$(printf '[Interface]\nPrivateKey = SECRET\n\n[Peer]\n# hub\nPublicKey = %s\nAllowedIPs = 10.0.0.0/24, fd0c:1d00::/64\nPersistentKeepalive = 25\n\n[Peer]\nPublicKey = %s\nAllowedIPs = 10.0.0.2/32\n' "$A" "$B")"
+( PATH="$W/bin9"; SUDO=""; NEW_CONF="$NEWCONF"; export NEW_CONF SUDO; /bin/bash "$W/block9.sh" ) >/dev/null 2>&1 || true
+ck "nix block under a coreutils-only PATH renders both peers" "$(grep -c . "$W/etc9/wg0.declared")" 2
+ck "nix block: AllowedIPs without spaces" "$(grep -c "^$A 10.0.0.0/24,fd0c:1d00::/64\$" "$W/etc9/wg0.declared")" 1
+ck "nix block: meta count" "$(sed -n 's/^count=//p' "$W/etc9/wg0.declared.meta")" 2
+ck "nix block: meta sha256 matches the file (the reconciler's integrity check)" "$(sed -n 's/^sha256=//p' "$W/etc9/wg0.declared.meta")" "$(sha256sum "$W/etc9/wg0.declared" | cut -d' ' -f1)"
+ck "nix block: never writes the private key" "$(grep -c SECRET "$W/etc9/wg0.declared" "$W/etc9/wg0.declared.meta" | grep -vc ':0')" 0
+ck "nix block uses no awk" "$(sed -n '/^    DECL_TXT=\$(/,/} | sort)/p' "$NIX" | grep -c awk)" 0
 echo "wg-peer-reconcile: passed $pass, failed $fail"; [ "$fail" -eq 0 ]
