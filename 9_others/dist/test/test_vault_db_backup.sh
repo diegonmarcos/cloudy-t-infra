@@ -20,7 +20,9 @@ set -u
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 while [ ! -d "$ROOT/b_infra/_shared/vm-pilot" ] && [ "$ROOT" != "/" ]; do ROOT="$(dirname "$ROOT")"; done
 S="$ROOT/b_infra/_shared/vm-pilot/src/modules/scripts/vault-db-backup.sh"
-command -v age >/dev/null && command -v python3 >/dev/null || { echo "needs age and python3"; exit 1; }
+# CI's ubuntu runner has no age: install it (passwordless sudo there); anywhere else the test needs it already
+if ! command -v age >/dev/null; then (sudo -n apt-get install -y -qq age >/dev/null 2>&1 || apt-get install -y -qq age >/dev/null 2>&1) || true; fi
+command -v age >/dev/null && command -v age-keygen >/dev/null && command -v python3 >/dev/null || { echo "needs age (+age-keygen) and python3"; exit 1; }
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 pass=0; fail=0
 ck() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "  ok   $1"; else fail=$((fail+1)); echo "  FAIL $1 (want '$3', got '$2')"; fi; }
