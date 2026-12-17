@@ -121,6 +121,18 @@ if (existsSync(join(root, "b_infra/_shared/wireguard.nix"))) fail("b_infra/_shar
     for (const n of snap.nodes) if (n.wg_ip === mesh.meshes.wg0.hub_address) fail(`mesh-snapshot: node ${n.alias} carries the hub address ${n.wg_ip}`);
   } else fail("dist/mesh-snapshot.json is missing");
 }
+// the hub's floating address (10.0.0.1) is reachable only under the hub's own names: no ssh alias, VM row, peer or client may
+// point at it unless it names the hub; a standby member gets no ssh alias at all
+{
+  const hubAddr = mesh.meshes.wg0.hub_address; const hubNames = new Set([hubEntry?.id, ...(hubEntry?.aliases ?? []), hubEntry?.vm_id]);
+  for (const s of cons._home_manager?.ssh_config ?? []) {
+    const base = String(s.host).replace(/-dropbear$/, "");
+    if (s.hostname === hubAddr && !hubNames.has(base)) fail(`ssh alias ${s.host} points at the hub address ${hubAddr}`);
+    if (standby.includes(base)) fail(`ssh alias ${s.host}: a standby member (${base}) gets no ssh alias`);
+  }
+  for (const [id, v] of Object.entries(cons.vms ?? {})) if (v.wg_ip === hubAddr && !hubNames.has(v.ssh_alias) && !hubNames.has(id)) fail(`vm ${id} (${v.ssh_alias}) carries the hub address ${hubAddr}`);
+  for (const p of [...(cons.native.wireguard.peers ?? []), ...Object.values(cons.native.wireguard.clients ?? {})]) if (p.wg_ip === hubAddr && !hubNames.has(p.name)) fail(`native.wireguard ${p.name} carries the hub address ${hubAddr}`);
+}
 // rendered key set == SoT, and consolidated == fresh render (byte-level on the JSON value)
 const r0 = renderWg0(mesh, cfg.vms), rp = renderWgPublic(mesh, cfg.vms);
 const cw0 = cons.native.wireguard, cwp = cons.native.wireguard_public;

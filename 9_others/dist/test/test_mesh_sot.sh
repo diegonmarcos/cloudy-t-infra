@@ -56,6 +56,8 @@ mutant "snapshot lists a non-member as a spoke" 'd["nodes"].append({"name": "vas
 mutant "snapshot lists the standby as a spoke" 'd["nodes"].append({"name": "gcp-E2-f_0", "role": "spoke", "alias": "gcp-proxy", "wg_ip": "10.0.0.1"})' snap
 mutant "snapshot hub is the standby" '[n.__setitem__("role", "hub") for n in d["nodes"] if n["alias"] == "oci-mail"]' snap
 mutant "an entry takes the hub address" 'E["gcp-proxy"]["wg0"]["wg_ip"] = "10.0.0.1"'
+mutant "an ssh alias points at the hub address" 'd["_home_manager"]["ssh_config"].append({"host": "gcp-proxy", "hostname": "10.0.0.1"})' cons
+mutant "a standby member keeps an ssh alias" 'd["_home_manager"]["ssh_config"].append({"host": "gcp-proxy", "hostname": "35.226.147.64"})' cons
 mutant "duplicate public key"        'E["termux"]["wg0"]["wg_public_key"] = E["samsung-a37"]["wg0"]["wg_public_key"]'
 mutant "duplicate IP"                'E["termux"]["wg0"]["wg_ip"] = E["samsung-a37"]["wg0"]["wg_ip"]'
 mutant "class outside hub/vm/device" 'E["termux"]["class"] = "service"'

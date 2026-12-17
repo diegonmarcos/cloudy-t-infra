@@ -614,7 +614,9 @@ function main() {
     } catch { /* skip if unreadable */ }
   }
 
-  const sshEntries = Object.entries(homeManagerVms).flatMap(([alias, v]: [string, any]) => {
+  // #2166 a member declared standby (gcp-proxy) has no mesh address and is unreachable: it gets no ssh alias at all (it used to
+  // resolve to 10.0.0.1, which is the hub's floating address now, so `ssh gcp-proxy` landed on the hub).
+  const sshEntries = Object.entries(homeManagerVms).filter(([, v]: [string, any]) => v.wg_role !== "standby").flatMap(([alias, v]: [string, any]) => {
     const idFile = v.method === "gcloud" ? "~/.ssh/google_compute_engine" : "~/.ssh/vault_id_rsa";
     const hostname = v.wg_ip ?? v.ip;
     const entries = [{
