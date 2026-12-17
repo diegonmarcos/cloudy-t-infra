@@ -27,6 +27,16 @@ for (const e of mesh.entries) {
   if (!CLASSES.includes(e.class)) fail(`entry ${e.id}: class ${JSON.stringify(e.class)} not in ${CLASSES}`);
   if (!STATUSES.includes(e.status)) fail(`entry ${e.id}: status ${JSON.stringify(e.status)} not in ${STATUSES}`);
 }
+// per-VM reconcile mode: keys must be wg0 VM members, values report|enforce, the mesh-wide default is still declared
+{
+  const g0 = mesh.meshes.wg0;
+  if (!["report", "enforce"].includes(g0.peer_reconcile)) fail(`wg0.peer_reconcile must be report|enforce, got ${JSON.stringify(g0.peer_reconcile)}`);
+  for (const [vm, v] of Object.entries(g0.peer_reconcile_vms ?? {})) {
+    const en = mesh.entries.find((x) => x.id === vm);
+    if (!en || en.class !== "vm" || !g0.members.includes(vm)) fail(`wg0.peer_reconcile_vms: ${vm} is not a wg0 VM member`);
+    if (!["report", "enforce"].includes(v)) fail(`wg0.peer_reconcile_vms.${vm}: ${JSON.stringify(v)} is not report|enforce`);
+  }
+}
 // aliases unique across ids and aliases
 const names = new Map();
 for (const e of mesh.entries) for (const n of [e.id, ...(e.aliases ?? [])]) {

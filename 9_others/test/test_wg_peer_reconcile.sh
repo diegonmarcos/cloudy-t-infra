@@ -92,4 +92,35 @@ ck "nix block: meta count" "$(sed -n 's/^count=//p' "$W/etc9/wg0.declared.meta")
 ck "nix block: meta sha256 matches the file (the reconciler's integrity check)" "$(sed -n 's/^sha256=//p' "$W/etc9/wg0.declared.meta")" "$(sha256sum "$W/etc9/wg0.declared" | cut -d' ' -f1)"
 ck "nix block: never writes the private key" "$(grep -c SECRET "$W/etc9/wg0.declared" "$W/etc9/wg0.declared.meta" | grep -vc ':0')" 0
 ck "nix block uses no awk" "$(sed -n '/^    DECL_TXT=\$(/,/} | sort)/p' "$NIX" | grep -c awk)" 0
+# 10 per-VM mode (peer_reconcile_vms): the override beats the mesh default, only the literal enforce enforces, and every
+#   field the consolidated wireguard block carried before (peer_reconcile, peers, clients, hub_address...) is still there.
+NIXR="$ROOT/b_infra/_shared/vm-pilot/src/modules/network/wg-peer-reconcile.nix"
+CONS="$ROOT/1_cloud-configs/dist/_cloud-data-consolidated.json"
+ck "nix: the module reads peer_reconcile_vms" "$(grep -c 'wgDecl.peer_reconcile_vms or' "$NIXR")" 1
+ck "nix: the mesh-wide field is still read" "$(grep -c 'wgDecl.peer_reconcile or "report"' "$NIXR")" 1
+if command -v nix-instantiate >/dev/null 2>&1; then
+  MODEXPR="$(sed -n '/^  wgDecl = /,/^  mode = /p' "$NIXR")"
+  mode_of() { # mode_of <vm> <default> <vms-attrset>
+    nix-instantiate --eval --strict --json --expr "let consolidated = { native.wireguard = { peer_reconcile = \"$2\"; peer_reconcile_vms = $3; }; }; vmName = \"$1\"; $MODEXPR in mode" 2>/dev/null | tr -d '"'
+  }
+  ck "mode: default report, no override -> report" "$(mode_of oci-mail report '{}')" report
+  ck "mode: override enforce for this VM -> enforce" "$(mode_of oci-mail report '{ oci-mail = "enforce"; }')" enforce
+  ck "mode: override for another VM does not leak" "$(mode_of oci-apps report '{ oci-mail = "enforce"; }')" report
+  ck "mode: mesh default enforce applies to a VM without override" "$(mode_of oci-apps enforce '{}')" enforce
+  ck "mode: a junk value is report" "$(mode_of oci-mail report '{ oci-mail = "yes"; }')" report
+else
+  echo "  note nix-instantiate not found: per-VM mode evaluation skipped (the static checks above ran)"
+fi
+ck "consolidated keeps every wireguard field" "$(node -e '
+const w=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).native.wireguard;
+const need=["subnet","port","hub","hub_address","direct_spoke_peers","peer_reconcile","peer_reconcile_vms","peers","clients"];
+console.log(need.filter(k=>!(k in w)).join(",")||"none")' "$CONS")" none
+ck "consolidated peer_reconcile_vms only carries enforce" "$(node -e '
+const w=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).native.wireguard;
+console.log(Object.values(w.peer_reconcile_vms).every(v=>v==="enforce")?"ok":"bad")' "$CONS")" ok
+ck "consolidated peer_reconcile_vms equals mesh.json (enforce entries)" "$(node -e '
+const fs=require("fs");const m=JSON.parse(fs.readFileSync(process.argv[1]+"/mesh.json","utf8")).meshes.wg0.peer_reconcile_vms||{};
+const c=JSON.parse(fs.readFileSync(process.argv[2],"utf8")).native.wireguard.peer_reconcile_vms;
+const e=Object.fromEntries(Object.entries(m).filter(([,v])=>v==="enforce"));
+console.log(JSON.stringify(e)===JSON.stringify(c)?"ok":"bad")' "$ROOT" "$CONS")" ok
 echo "wg-peer-reconcile: passed $pass, failed $fail"; [ "$fail" -eq 0 ]

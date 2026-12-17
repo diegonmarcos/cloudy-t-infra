@@ -14,14 +14,17 @@
 # Only peers declared in mesh.json can be peers: the reconciler compares the live peers and their AllowedIPs with the
 # declared list wireguard.nix renders (<if>.declared + .declared.meta), writes /var/lib/wg-peer-reconcile/report.json
 # (read by the c3 API) and alerts at ntfy priority 5 on every run that has a finding.
-# Mode comes from the generated consolidated data (mesh.json meshes.wg0.peer_reconcile): only the literal "enforce"
+# Mode comes from the generated consolidated data (mesh.json meshes.wg0.peer_reconcile_vms for this VM, else meshes.wg0.peer_reconcile): only the literal "enforce"
 # removes undeclared peers; anything else is report-only. Report is the shipped default.
 { vmName }:
 
 { config, pkgs, lib, ... }:
 let
   consolidated = builtins.fromJSON (builtins.readFile ../_cloud-data-consolidated.json);
-  mode = if ((consolidated.native.wireguard.peer_reconcile or "report") == "enforce") then "enforce" else "report";
+  wgDecl = consolidated.native.wireguard;
+  # per-VM override first (mesh.json meshes.wg0.peer_reconcile_vms), then the mesh-wide default
+  vmMode = (wgDecl.peer_reconcile_vms or {}).${vmName} or (wgDecl.peer_reconcile or "report");
+  mode = if vmMode == "enforce" then "enforce" else "report";
 in {
   home.file.".local/share/vm-pilot/wg-peer-reconcile.sh" = {
     executable = true;

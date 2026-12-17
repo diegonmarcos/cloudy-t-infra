@@ -21,7 +21,7 @@ export function derive(mesh, meshRaw, vms) {
     const hubEntry = mesh.entries.find((e) => (name === "wg0" ? e.wg0 : e.wg_public)?.role === "hub");
     meshes[name] = { subnet: g.subnet, subnet_v6: g.subnet_v6 ?? null, port: g.port, hub: hubEntry?.id ?? null,
       hub_vm: g.hub ?? null, hub_address: g.hub_address ?? null, hub_address_v6: g.hub_address_v6 ?? null,
-      reconcile_mode: g.peer_reconcile ?? null, members: g.members };
+      reconcile_mode: g.peer_reconcile ?? null, reconcile_vms: g.peer_reconcile_vms ?? {}, members: g.members };
   }
   const peers = [];
   for (const e of mesh.entries) {

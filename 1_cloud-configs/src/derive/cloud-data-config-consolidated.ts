@@ -665,6 +665,13 @@ function main() {
     // #2166 per-VM peer reconciler mode (mesh.json meshes.wg0.peer_reconcile): only the literal "enforce" removes
     // undeclared live peers; anything else (absent, malformed) is report-only. Read by vm-pilot wg-peer-reconcile.nix.
     peer_reconcile: wg0Render.g.peer_reconcile === "enforce" ? "enforce" : "report",
+    // Per-VM override of the mode above (mesh.json meshes.wg0.peer_reconcile_vms, keyed by VM id as vm-pilot's vmName).
+    // Only the literal "enforce" is carried; a VM not listed follows peer_reconcile.
+    peer_reconcile_vms: Object.fromEntries(
+      Object.entries((wg0Render.g.peer_reconcile_vms ?? {}) as Record<string, string>)
+        .filter(([, v]) => v === "enforce")
+        .sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)),
+    ),
     peers: wg0Render.peers,
     clients: wg0Render.clients,
   };
