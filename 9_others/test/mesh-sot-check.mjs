@@ -33,7 +33,7 @@ for (const e of mesh.entries) {
   if (!["report", "enforce"].includes(g0.peer_reconcile)) fail(`wg0.peer_reconcile must be report|enforce, got ${JSON.stringify(g0.peer_reconcile)}`);
   for (const [vm, v] of Object.entries(g0.peer_reconcile_vms ?? {})) {
     const en = mesh.entries.find((x) => x.id === vm);
-    if (!en || en.class !== "vm" || !g0.members.includes(vm)) fail(`wg0.peer_reconcile_vms: ${vm} is not a wg0 VM member`);
+    if (!en || !["vm", "hub"].includes(en.class) || !g0.members.includes(vm)) fail(`wg0.peer_reconcile_vms: ${vm} is not a wg0 VM member`);
     if (!["report", "enforce"].includes(v)) fail(`wg0.peer_reconcile_vms.${vm}: ${JSON.stringify(v)} is not report|enforce`);
   }
 }
