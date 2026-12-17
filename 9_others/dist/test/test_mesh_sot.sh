@@ -49,6 +49,9 @@ PY
   if node "$CHK" "$W/m" >/dev/null 2>&1; then ko "mutation not caught: $name"; else ok "caught: $name"; fi
 }
 mutant "open enrollment wording"     'd["_doc_x"] = "wg-public is open-enrollment"'
+mutant "retired entry still a member"  'd["meshes"]["wg-public"]["members"].append("termux-share")'
+mutant "retired key still rendered"    'd["native"]["wireguard_public"]["clients"]["termux-share"] = {"wg_ip": "10.1.0.10", "wg_public_key": "A"*43 + "="}' cons
+mutant "lanes enabled with a retired profile client" 'd["native"]["ci_transport"]["lanes"]["enabled"] = True' cfg
 mutant "duplicate public key"        'E["termux"]["wg0"]["wg_public_key"] = E["samsung-a37"]["wg0"]["wg_public_key"]'
 mutant "duplicate IP"                'E["termux"]["wg0"]["wg_ip"] = E["samsung-a37"]["wg0"]["wg_ip"]'
 mutant "class outside hub/vm/device" 'E["termux"]["class"] = "service"'
@@ -64,4 +67,8 @@ mutant "dist/mesh-peers.json drift"  'd["groups"]["device"].append("x")' dist
 mutant "config.json declares peers again" 'd["native"]["wireguard"]["peers"] = ["x"]' cfg
 mutant "two active hubs"             'E["oci-apps"]["class"] = "hub"'
 mutant "vm without vm_id"            'del E["oci-apps"]["vm_id"]'
+rm -rf "$W/m"; cp -r "$W/base" "$W/m"; mkdir -p "$W/m/b_infra/_shared"; echo "{}" > "$W/m/b_infra/_shared/wireguard.nix"
+if node "$CHK" "$W/m" >/dev/null 2>&1; then ko "mutation not caught: second generator returns"; else ok "caught: second generator returns"; fi
+rm -rf "$W/m"; cp -r "$W/base" "$W/m"; mkdir -p "$W/m/b_infra/x"; echo "import ../_shared/wireguard.nix" > "$W/m/b_infra/x/a.nix"
+if node "$CHK" "$W/m" >/dev/null 2>&1; then ko "mutation not caught: import of the archived generator"; else ok "caught: import of the archived generator"; fi
 echo "mesh-sot: $pass ok, $fail failed"; [ "$fail" -eq 0 ]

@@ -40,7 +40,9 @@ for (const [mname, field] of [["wg0", "wg0"], ["wg-public", "wg_public"]]) {
   const g = mesh.meshes[mname];
   const have = mesh.entries.filter((e) => e[field]).map((e) => e.id);
   const mem = g.members;
-  for (const id of have) if (!mem.includes(id)) fail(`${mname}: entry ${id} has a ${field} block but is not in members (an entry outside members would never render)`);
+  const stat = (id) => mesh.entries.find((e) => e.id === id).status;
+  for (const id of have) { if (stat(id) !== "retired" && !mem.includes(id)) fail(`${mname}: entry ${id} (${stat(id)}) has a ${field} block but is not in members (an entry outside members would never render)`);
+    if (stat(id) === "retired" && mem.includes(id)) fail(`${mname}: retired entry ${id} is still a member (the hubs would keep its key)`); }
   for (const id of mem) if (!have.includes(id)) fail(`${mname}: members lists ${id} without a ${field} block`);
   if (new Set(mem).size !== mem.length) fail(`${mname}: duplicate members`);
   const keys = new Map(), ips = new Map(), ip6s = new Map();
@@ -67,6 +69,16 @@ for (const vmId of Object.keys(cfg.vms)) { const v = cfg.vms[vmId]; const e = me
   if (e && v.wg_ip && e.wg0 && v.wg_ip !== e.wg0.wg_ip) fail(`config.json vms.${vmId}.wg_ip ${v.wg_ip} != mesh.json ${e.wg0.wg_ip}`);
   if (e && v.wg_role && e.wg0 && v.wg_role !== e.wg0.role) fail(`config.json vms.${vmId}.wg_role ${v.wg_role} != mesh.json role ${e.wg0.role}`);
 }
+// CI lanes may be enabled only when every profile client is a live wg-public member
+{
+  const ct = cfg.native?.ci_transport ?? {};
+  for (const [pn, pv] of Object.entries(ct.profiles ?? {})) {
+    if (pn.startsWith("_") || !pv?.client) continue;
+    const e = mesh.entries.find((x) => x.id === pv.client);
+    if (!e) fail(`ci_transport profile ${pn}: client ${pv.client} is not declared in mesh.json`);
+    else if (e.status === "retired" && ct.lanes?.enabled === true) fail(`ci_transport lanes are enabled but profile ${pn} uses the RETIRED client ${pv.client}`);
+  }
+}
 // old declarations are pointers
 if (cfg.native?.wireguard?._pointer !== "mesh.json" || Object.keys(cfg.native.wireguard).some((k) => !k.startsWith("_"))) fail("config.json native.wireguard must be only a pointer to mesh.json");
 
@@ -79,14 +91,28 @@ if (cfg.native?.wireguard?._pointer !== "mesh.json" || Object.keys(cfg.native.wi
   walk("b_infra/_shared/vm-pilot/src");
   for (const f of files) if (existsSync(join(root, f)) && /open[\s_-]*enrol/i.test(readFileSync(join(root, f), "utf8"))) fail(`${f}: wording implies open enrollment (no peer enrolls itself; membership is declared in mesh.json)`);
 }
+// one generator only: the second, divergent one (b_infra/_shared/wireguard.nix) stays archived and nothing parses peers from nix
+if (existsSync(join(root, "b_infra/_shared/wireguard.nix"))) fail("b_infra/_shared/wireguard.nix is back: a second WireGuard generator is not allowed (archived in b_infra/z_archive)");
+{
+  const { readdirSync, statSync } = await import("node:fs");
+  const bad2 = [];
+  const scan = (rel) => { const d = join(root, rel); if (!existsSync(d)) return; for (const n of readdirSync(d)) {
+    if (["node_modules", "dist", "z_archive", ".git", "a_solutions", "test"].includes(n)) continue;
+    const r = `${rel}/${n}`; const st = statSync(join(root, r));
+    if (st.isDirectory()) scan(r); else if (/\.(nix|ts|mjs|sh|yml)$/.test(n) && /_shared\/wireguard\.nix|parseNixTopology|parseWireGuard\b/.test(readFileSync(join(root, r), "utf8"))) bad2.push(r); } };
+  scan("b_infra"); scan("1_cloud-configs/src"); scan("1_cicd/src");
+  for (const f of bad2) fail(`${f}: refers to the archived second generator or parses peers from nix`);
+}
 // rendered key set == SoT, and consolidated == fresh render (byte-level on the JSON value)
 const r0 = renderWg0(mesh, cfg.vms), rp = renderWgPublic(mesh, cfg.vms);
 const cw0 = cons.native.wireguard, cwp = cons.native.wireguard_public;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 if (!same(cw0.peers, r0.peers) || !same(cw0.clients, r0.clients)) fail("consolidated native.wireguard peers/clients differ from mesh.json (regenerate dist)");
 if (!same(cwp.peers, rp.peers) || !same(cwp.clients, rp.clients)) fail("consolidated native.wireguard_public peers/clients differ from mesh.json (regenerate dist)");
-const sotKeys = new Set(Object.values(keysFromMesh(mesh)));
+const retiredKeys = new Set(mesh.entries.filter((e) => e.status === "retired").flatMap((e) => [e.wg0?.wg_public_key, e.wg_public?.wg_public_key].filter(Boolean)));
+const sotKeys = new Set(mesh.entries.filter((e) => e.status !== "retired").flatMap((e) => [e.wg0?.wg_public_key, e.wg_public?.wg_public_key].filter(Boolean)));
 const renderedKeys = new Set([...cw0.peers, ...Object.values(cw0.clients), ...cwp.peers, ...Object.values(cwp.clients)].map((p) => p.wg_public_key));
+for (const k of renderedKeys) if (retiredKeys.has(k) && !sotKeys.has(k)) fail(`a RETIRED key ${String(k).slice(0, 8)}... is still rendered into the hub config`);
 for (const k of renderedKeys) if (!sotKeys.has(k)) fail(`rendered key ${String(k).slice(0, 8)}... is not in mesh.json`);
 for (const k of sotKeys) if (!renderedKeys.has(k)) fail(`mesh.json key ${k.slice(0, 8)}... is not rendered`);
 

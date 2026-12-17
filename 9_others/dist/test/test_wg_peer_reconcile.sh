@@ -81,6 +81,12 @@ ck "missing declared list: nothing removed" "$(grep -c "^$J1 " "$W/c6/live")" 1
 # 7 declared-but-not-live is informational, not undeclared
 mk c7; printf '%s 10.0.0.1/32\n' "$A" > "$W/c7/live"; o=$(run c7 report)
 ck "declared but not configured live is not a finding" "$(printf '%s' "$o" | grep -c '^ALERT')" 0
+# 7b config hash: conf on disk must equal what the last deploy wrote
+mk c8; printf 'Peer conf A\n' > "$W/c8/wg0.conf"; printf 'conf_sha256=%s\n' "$(sha256sum "$W/c8/wg0.conf" | cut -d' ' -f1)" >> "$W/c8/wg0.declared.meta"
+printf '%s 10.0.0.1/32\n' "$A" > "$W/c8/live"
+o=$(run c8 report); ck "unchanged conf: hash ok, no alert" "$(printf '%s' "$o" | grep -c '^ALERT')$(grep -c '"config_hash":"ok"' "$W/c8/state/report.json")" 01
+printf 'hand edit\n' >> "$W/c8/wg0.conf"
+o=$(run c8 report); ck "hand-edited conf: drift reported and alerted" "$(printf '%s' "$o" | grep -c '^ALERT')$(grep -c '"config_hash":"drift"' "$W/c8/state/report.json")" 11
 # 8 priority 5 in the real alert call
 ck "alert is posted at ntfy priority 5" "$(grep -c 'Priority: 5' "$S")" 1
 ck "no dedupe code left" "$(grep -c 'DEDUPE\|alert_once\|MAX_REMOVE' "$S")" 0

@@ -51,7 +51,12 @@ n=$(jq '.native.ci_transport.profiles | del(._doc) | length' "$CFG")
 while IFS=$'\t' read -r name client keyenv; do
   [ "$client" != "$sc" ] && ok "P4b profile $name has its own identity ($client != shared $sc)" || bad "P4b profile $name reuses the shared identity $sc"
   [ -n "$keyenv" ] && [[ "$keyenv" =~ ^[A-Z][A-Z0-9_]+$ ]] && ok "P5 profile $name key source $keyenv (key_env CI secret, or VAULT_FILE = a vault path, #2144 lanes)" || bad "P5 profile $name key_env missing/invalid"
-  if [ -f "$CONS" ]; then
+  # #2166: a profile whose client is RETIRED in mesh.json is not rendered into the hubs; that is only allowed while
+  # the lanes stay off (test_mesh_sot.sh fails if lanes.enabled is true with a retired profile client)
+  _ret=$(jq -r --arg c "$client" '[.entries[] | select((.id == $c) and .status == "retired")] | length' "$(dirname "$CFG")/mesh.json" 2>/dev/null || echo 0)
+  if [ "${_ret:-0}" -gt 0 ] && [ "$(jq -r '.native.ci_transport.lanes.enabled' "$CFG")" = "false" ]; then
+    ok "P4c profile client $client is retired in mesh.json and the lanes are off (not rendered, by design)"
+  elif [ -f "$CONS" ]; then
     jq -e --arg c "$client" '.native.wireguard_public.clients[$c].wg_ip' "$CONS" >/dev/null 2>&1 \
       && ok "P4c profile client $client is a declared wg-public client (consolidated)" || bad "P4c profile client $client not in the consolidated wg-public clients (gen-configs pending?)"
   fi

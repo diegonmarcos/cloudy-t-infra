@@ -85,7 +85,22 @@ let
     map (p: { name = p.name; value = toTopoEntry p; }) (cloudData.mesh.peers or [])
   );
   clientEntries = lib.mapAttrs toClientEntry (cloudData.mesh.clients or {});
-  topology = allPeerEntries // clientEntries;
+  topologyRaw = allPeerEntries // clientEntries;
+
+  # #2166 membership assertion. A key is rendered into a peer list ONLY if mesh.json declares the entry with class hub|vm|device
+  # and status active|standby (consolidated.native.mesh_peers, generated from mesh.json). The hub used to take any keyed entry.
+  # A retired or unknown entry, or a consolidated file without mesh_peers, fails the evaluation (the deploy), never a silent peer.
+  meshPeersList = (consolidated.native.mesh_peers or {}).peers or null;
+  meshByName =
+    if meshPeersList == null then throw "wireguard.nix: consolidated native.mesh_peers is missing (regenerate dist from mesh.json); refusing to render peers without the declaration"
+    else builtins.listToAttrs (map (p: { name = if (p.legacy_key or null) != null then p.legacy_key else p.id; value = p; }) meshPeersList);
+  memberCheck = name:
+    let p = meshByName.${name} or null; in
+    if p == null then throw "wireguard.nix: '${name}' (mesh ${meshKey}) is not declared in mesh.json; an undeclared entry is never rendered as a peer"
+    else if !(builtins.elem p.class [ "hub" "vm" "device" ]) then throw "wireguard.nix: '${name}' has class '${toString p.class}', only hub, vm or device may be peers"
+    else if !(builtins.elem p.status [ "active" "standby" ]) then throw "wireguard.nix: '${name}' has status '${p.status}' in mesh.json, only active or standby entries may be peers"
+    else true;
+  topology = builtins.deepSeq (map memberCheck (builtins.attrNames topologyRaw)) topologyRaw;
 
   thisVm =
     if topology ? ${vmName} then topology.${vmName}
@@ -248,6 +263,7 @@ in {
   home.activation.${activationSlot} = if isStandby then lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     echo "[wireguard:${interfaceName}] ${vmName} is declared standby (#2124) - no ${interfaceName} config managed"
   '' else lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    _wg_rc=0
     (
     trap 'echo "[wireguard:${interfaceName}] FAILED at line $LINENO (''${FUNCNAME[0]:-main}): $BASH_COMMAND" >&2' ERR
     WG_CONF="/etc/wireguard/${interfaceName}.conf"
@@ -303,7 +319,9 @@ in {
       true
     } | sort)
     printf '%s\n' "$DECL_TXT" | $SUDO tee "/etc/wireguard/${interfaceName}.declared" > /dev/null
-    printf 'sha256=%s\ncount=%s\n' "$(printf '%s\n' "$DECL_TXT" | sha256sum | cut -d' ' -f1)" "$(printf '%s\n' "$DECL_TXT" | grep -c .)" \
+    # conf_sha256: sha256 of the interface config exactly as this activation writes it. The reconciler compares it with the
+    # file on disk, so a hand edit of /etc/wireguard/${interfaceName}.conf is reported until the next deploy rewrites it.
+    printf 'sha256=%s\ncount=%s\nconf_sha256=%s\n' "$(printf '%s\n' "$DECL_TXT" | sha256sum | cut -d' ' -f1)" "$(printf '%s\n' "$DECL_TXT" | grep -c .)" "$(printf '%s\n' "$NEW_CONF" | sha256sum | cut -d' ' -f1)" \
       | $SUDO tee "/etc/wireguard/${interfaceName}.declared.meta" > /dev/null
     $SUDO chmod 600 "/etc/wireguard/${interfaceName}.declared" "/etc/wireguard/${interfaceName}.declared.meta"
 
@@ -314,45 +332,48 @@ in {
     fi
 
     if [ "$NEW_CONF" = "$CURRENT" ]; then
-      echo "$WG_LOG_PREFIX ${interfaceName}.conf unchanged — skipping"
+      echo "$WG_LOG_PREFIX ${interfaceName}.conf unchanged"
     else
-      echo "$WG_LOG_PREFIX ${interfaceName}.conf changed — deploying"
+      echo "$WG_LOG_PREFIX ${interfaceName}.conf changed - deploying"
       echo "$NEW_CONF" | $SUDO tee "$WG_CONF" > /dev/null
       $SUDO chmod 600 "$WG_CONF"
       $SUDO chown root:root "$WG_CONF"
-      if $SUDO systemctl is-active wg-quick@${interfaceName} >/dev/null 2>&1; then
-        # Live-apply WITHOUT downing wg0. A full `systemctl restart` (down+up)
-        # drops every mesh connection — including the deploy's own SSH, which
-        # rides wg0 — causing exit 255 + a rolled-back generation. Instead:
-        # `wg syncconf` updates peers/keys in place and `ip addr add` applies
-        # any new address (e.g. the IPv6 ULA). wg0 is NEVER downed, so this
-        # cannot brick the mesh — on any failure the interface simply stays up
-        # on its prior state.
-        WG_CMD="$HOME/.nix-profile/bin/wg"
-        WG_QUICK_BIN="$HOME/.nix-profile/bin/wg-quick"
-        if STRIPPED=$($SUDO "$WG_QUICK_BIN" strip ${interfaceName} 2>/dev/null) && [ -n "$STRIPPED" ]; then
-          echo "$STRIPPED" | $SUDO "$WG_CMD" syncconf ${interfaceName} /dev/stdin 2>/dev/null \
-            && echo "$WG_LOG_PREFIX ${interfaceName} peers synced live (no restart)" \
-            || echo "$WG_LOG_PREFIX ${interfaceName} syncconf failed — interface left up"
+    fi
+    if $SUDO systemctl is-active wg-quick@${interfaceName} >/dev/null 2>&1; then
+      # Live-apply WITHOUT downing the interface: a full restart drops every mesh connection, including the deploy's own SSH.
+      WG_CMD="$HOME/.nix-profile/bin/wg"
+      WG_QUICK_BIN="$HOME/.nix-profile/bin/wg-quick"
+      # #2166 syncconf runs on EVERY activation (not only when the config text changed), so a peer added at runtime with
+      # `wg set` cannot survive a deploy, and a failed sync fails the activation (exit 77, handled after the subshell) and alerts.
+      _sync_fail() {
+        echo "$WG_LOG_PREFIX ERROR: $1" >&2
+        for _b in "http://10.0.0.6:8090" "https://rss.diegonmarcos.com"; do
+          for _c in curl /usr/bin/curl; do
+            $_c -sf --max-time 5 -X POST "$_b/health_mesh" -H "Title: [${vmName}] wg syncconf failed (${interfaceName})" -H "Priority: 5" -H "Tags: wireguard,deploy" -d "$1; the deploy fails" >/dev/null 2>&1 && break 2
+          done
+        done
+        exit 77
+      }
+      STRIPPED=$($SUDO "$WG_QUICK_BIN" strip ${interfaceName} 2>/dev/null) && [ -n "$STRIPPED" ] || _sync_fail "wg-quick strip ${interfaceName} gave no config"
+      echo "$STRIPPED" | $SUDO "$WG_CMD" syncconf ${interfaceName} /dev/stdin || _sync_fail "wg syncconf ${interfaceName} failed"
+      echo "$WG_LOG_PREFIX ${interfaceName} peers synced live (no restart)"
+      # Apply [Interface] Address entries live (add-only; present → ignored).
+      echo "$NEW_CONF" | sed -n 's/^Address[[:space:]]*=[[:space:]]*//p' | tr ',' '\n' | while read -r _a; do
+        _a=$(echo "$_a" | tr -d '[:space:]'); [ -n "$_a" ] && { $SUDO ip address add "$_a" dev ${interfaceName} 2>/dev/null || true; }
+      done
+      # Routes for peers' AllowedIPs (#2124). `wg syncconf` adds peers but never their routes (wg-quick
+      # only adds them at `up`), so an AllowedIP that arrives on a live interface (a new client, a new
+      # extra_allowed_ips row, the hub role moving here) had no route until the next reboot. Same rule as
+      # wg-quick's add_route: add `<prefix> dev ${interfaceName}` only when no route on this interface
+      # already covers it; /0 (default routes) are never touched here.
+      $SUDO "$WG_CMD" show ${interfaceName} allowed-ips 2>/dev/null | cut -f2- | tr ' ' '\n' | grep '/' | sort -u | while read -r _p; do
+        case "$_p" in */0) continue ;; esac
+        _fam=-4; case "$_p" in *:*) _fam=-6 ;; esac
+        if [ -z "$($SUDO ip $_fam route show dev ${interfaceName} match "$_p" 2>/dev/null)" ]; then
+          $SUDO ip $_fam route add "$_p" dev ${interfaceName} 2>/dev/null && echo "$WG_LOG_PREFIX route $_p dev ${interfaceName} added" || true
         fi
-        # Apply [Interface] Address entries live (add-only; present → ignored).
-        echo "$NEW_CONF" | sed -n 's/^Address[[:space:]]*=[[:space:]]*//p' | tr ',' '\n' | while read -r _a; do
-          _a=$(echo "$_a" | tr -d '[:space:]'); [ -n "$_a" ] && { $SUDO ip address add "$_a" dev ${interfaceName} 2>/dev/null || true; }
-        done
-        # Routes for peers' AllowedIPs (#2124). `wg syncconf` adds peers but never their routes (wg-quick
-        # only adds them at `up`), so an AllowedIP that arrives on a live interface (a new client, a new
-        # extra_allowed_ips row, the hub role moving here) had no route until the next reboot. Same rule as
-        # wg-quick's add_route: add `<prefix> dev ${interfaceName}` only when no route on this interface
-        # already covers it; /0 (default routes) are never touched here.
-        $SUDO "$WG_CMD" show ${interfaceName} allowed-ips 2>/dev/null | cut -f2- | tr ' ' '\n' | grep '/' | sort -u | while read -r _p; do
-          case "$_p" in */0) continue ;; esac
-          _fam=-4; case "$_p" in *:*) _fam=-6 ;; esac
-          if [ -z "$($SUDO ip $_fam route show dev ${interfaceName} match "$_p" 2>/dev/null)" ]; then
-            $SUDO ip $_fam route add "$_p" dev ${interfaceName} 2>/dev/null && echo "$WG_LOG_PREFIX route $_p dev ${interfaceName} added" || true
-          fi
-        done
-        echo "$WG_LOG_PREFIX ${interfaceName} live-synced (peers + addresses + routes, no SSH-dropping restart)"
-      fi
+      done
+      echo "$WG_LOG_PREFIX ${interfaceName} live-synced (peers + addresses + routes, no SSH-dropping restart)"
     fi
 
     # 4. Ensure systemd unit + start wg-quick@${interfaceName} (Fedora/Debian don't ship
@@ -393,6 +414,12 @@ in {
       $SUDO systemctl start wg-quick@${interfaceName} 2>&1 \
         || $SUDO "$WG_BIN" up ${interfaceName} 2>&1 | sed "s/^/$WG_LOG_PREFIX wg-quick: /"
     fi
-    ) || echo "[wireguard:${interfaceName}] FAILED — see errors above, activation continues"
+    ) || _wg_rc=$?
+    if [ "''${_wg_rc:-0}" -eq 77 ]; then
+      echo "[wireguard:${interfaceName}] syncconf FAILED (#2166): failing the activation" >&2
+      exit 1
+    elif [ "''${_wg_rc:-0}" -ne 0 ]; then
+      echo "[wireguard:${interfaceName}] FAILED — see errors above, activation continues"
+    fi
   '';
 }

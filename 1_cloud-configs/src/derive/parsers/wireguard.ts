@@ -1,7 +1,6 @@
 // wireguard.ts — Parse WireGuard topology + OS firewall rules from home-manager nix configs
 //
 // Sources:
-//   b_infra/_shared/wireguard.nix   → mesh topology (peers, IPs, roles)
 //   b_infra/*/src/{vm}.nix          → firewall.nix import (per-VM public ports)
 
 import { readFileSync, readdirSync, existsSync } from "fs";
@@ -48,41 +47,7 @@ export interface OSFirewallGlobal {
 
 // --- Main ---
 
-export function parseWireGuard(gitBase: string): WGPeer[] {
-  const hmDir = join(gitBase, "cloud", "b_infra", "home-manager");
-
-  // Primary source: _shared/wireguard.nix has the canonical topology
-  const sharedWg = join(hmDir, "_shared", "wireguard.nix");
-  if (existsSync(sharedWg)) {
-    const content = readFileSync(sharedWg, "utf-8");
-    const peers = parseNixTopology(content);
-    if (peers.length > 0) return peers;
-  }
-
-  // Fallback: scan per-VM wireguard.nix files
-  const peers: WGPeer[] = [];
-  const seen = new Set<string>();
-  try {
-    const dirs = readdirSync(hmDir, { withFileTypes: true })
-      .filter(d => d.isDirectory() && !d.name.startsWith(".") && d.name !== "_shared")
-      .map(d => d.name);
-
-    for (const dir of dirs) {
-      const wgFile = join(hmDir, dir, "src", "wireguard.nix");
-      if (existsSync(wgFile)) {
-        const content = readFileSync(wgFile, "utf-8");
-        for (const peer of parseNixTopology(content)) {
-          if (!seen.has(peer.name)) {
-            seen.add(peer.name);
-            peers.push(peer);
-          }
-        }
-      }
-    }
-  } catch { /* ignore */ }
-
-  return peers;
-}
+// #2166 the nix-topology peer parser is gone: peers are never parsed from nix files. mesh.json is the only declaration.
 
 export function parseOSFirewalls(gitBase: string): OSFirewall[] {
   const hmDir = join(gitBase, "cloud", "b_infra", "home-manager");
@@ -174,53 +139,6 @@ export function parseOSFirewallGlobal(gitBase: string): OSFirewallGlobal {
 // --- Parsers ---
 
 /** Parse the nix topology attrset from wireguard.nix */
-function parseNixTopology(content: string): WGPeer[] {
-  const peers: WGPeer[] = [];
-
-  // Match: topology = { ... };
-  const topoMatch = content.match(/topology\s*=\s*\{/);
-  if (!topoMatch) return peers;
-
-  // Find the topology block
-  const startIdx = topoMatch.index! + topoMatch[0].length;
-  let depth = 1;
-  let i = startIdx;
-  while (i < content.length && depth > 0) {
-    if (content[i] === "{") depth++;
-    else if (content[i] === "}") depth--;
-    i++;
-  }
-  const topoBody = content.slice(startIdx, i - 1);
-
-  // Match each peer block: name = { address = "..."; endpoint = "..."; ... };
-  const peerRe = /(\w[\w-]*)\s*=\s*\{([^}]+)\}/g;
-  let m: RegExpExecArray | null;
-
-  while ((m = peerRe.exec(topoBody)) !== null) {
-    const name = m[1];
-    const body = m[2];
-
-    // Skip comments-only blocks
-    if (body.trim().startsWith("#")) continue;
-
-    const address = extractNixField(body, "address");
-    const endpoint = extractNixField(body, "endpoint");
-    const port = extractNixField(body, "port");
-    const role = extractNixField(body, "role") as "hub" | "spoke" | "client" | null;
-
-    if (!address) continue;
-
-    peers.push({
-      name,
-      wg_ip: address,
-      endpoint: endpoint === "null" || !endpoint ? "dynamic" : `${endpoint}:${port || "51820"}`,
-      role: role || "spoke",
-      ...(port && port !== "null" ? { port: parseInt(port) } : {}),
-    });
-  }
-
-  return peers;
-}
 
 /** Parse firewall.nix import from a VM's nix config to extract publicPorts */
 function parseFirewallImport(content: string): OSFirewallRule[] {

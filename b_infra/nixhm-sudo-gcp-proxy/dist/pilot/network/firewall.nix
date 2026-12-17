@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-gcp-proxy/src/pilot/network/firewall.nix
+# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-gcp-proxy/src/pilot/network/firewall.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -172,20 +172,24 @@ let
     iptables -A INPUT -i lo -j ACCEPT
     # Established/related
     iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-    # ICMP
-    iptables -A INPUT -p icmp -j ACCEPT
-    # WireGuard interface (all VPN traffic trusted)
+    # WireGuard interfaces (all VPN traffic trusted), then #2166: a mesh SOURCE address is valid only on a wg interface.
+    # Anything that claims a mesh source but arrives on eth0/ens3/docker0 is dropped here, before any port rule can accept it
+    # (the old rule `-s <wg-public subnet> -j ACCEPT` was bound to no interface, so a spoofed source passed).
     iptables -A INPUT -i wg0 -j ACCEPT
+${lib.optionalString isWgPublicPeer ''    iptables -A INPUT -i wg-public -j ACCEPT
+''}    iptables -A INPUT -s ${wgSubnet} -m comment --comment "mesh source off a wg interface" -j DROP
+${lib.optionalString (isWgPublicPeer && wgPublicSubnet != null) ''    iptables -A INPUT -s ${wgPublicSubnet} -m comment --comment "wg-public source off a wg interface" -j DROP
+''}    # ICMP
+    iptables -A INPUT -p icmp -j ACCEPT
     # SSH
     iptables -A INPUT -p tcp --dport 22 -m comment --comment "SSH" -j ACCEPT
     # WireGuard port
     iptables -A INPUT -p udp --dport ${toString cloudData.wireguard.port} -m comment --comment "WireGuard" -j ACCEPT
 ${lib.optionalString (isWgPublicPeer && wgPublicSubnet != null) ''
     # ── wg-public mesh (Phase 6) ──────────────────────────────────────
-    # Trust the wg-public interface AND its subnet (defence-in-depth: if
-    # the iface is renamed by wg-quick, the source-address rule still wins).
+    # Trust the wg-public INTERFACE only (#2166: the extra unbound `-s subnet ACCEPT` is gone; a mesh source address on any
+    # other interface is dropped near the top of INPUT).
     iptables -A INPUT -i wg-public -j ACCEPT
-    iptables -A INPUT -s ${wgPublicSubnet} -j ACCEPT
 ''}${lib.optionalString (isWgPublicHub && wgPublicPort != null) ''
     # wg-public hub: open the wg-public listen port to the world
     iptables -A INPUT -p udp --dport ${toString wgPublicPort} -m comment --comment "wg-public hub" -j ACCEPT
@@ -321,14 +325,15 @@ ${lib.optionalString (isWgPublicPeer && wgPublicSubnet != null) ''
       ip6tables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
       ip6tables -A INPUT -p ipv6-icmp -j ACCEPT
       ip6tables -A INPUT -i wg0 -j ACCEPT
-      ip6tables -A INPUT -p tcp --dport 22  -j ACCEPT
+      # #2166 mesh source addresses count only on the wg interfaces: accept the wg ifaces, then drop the subnets from anywhere else
+${lib.optionalString isWgPublicPeer ''      ip6tables -A INPUT -i wg-public -j ACCEPT
+''}${lib.optionalString (wgSubnetV6 != null) ''      ip6tables -A INPUT -s ${wgSubnetV6} -j DROP
+''}${lib.optionalString (isWgPublicPeer && wgPublicSubnetV6 != null) ''      ip6tables -A INPUT -s ${wgPublicSubnetV6} -j DROP
+''}      ip6tables -A INPUT -p tcp --dport 22  -j ACCEPT
       ip6tables -A INPUT -p tcp --dport 80  -j ACCEPT
       ip6tables -A INPUT -p tcp --dport 443 -j ACCEPT
       ip6tables -A INPUT -p udp --dport ${toString cloudData.wireguard.port} -j ACCEPT
-${lib.optionalString isWgPublicPeer ''      ip6tables -A INPUT -i wg-public -j ACCEPT
-''}${lib.optionalString (isWgPublicPeer && wgPublicSubnetV6 != null) ''      ip6tables -A INPUT -s ${wgPublicSubnetV6} -j ACCEPT
-''}${lib.optionalString (wgSubnetV6 != null) ''      ip6tables -A INPUT -s ${wgSubnetV6} -j ACCEPT
-''}${lib.optionalString (isWgPublicHub && wgPublicPort != null) ''      ip6tables -A INPUT -p udp --dport ${toString wgPublicPort} -j ACCEPT
+${lib.optionalString (isWgPublicHub && wgPublicPort != null) ''      ip6tables -A INPUT -p udp --dport ${toString wgPublicPort} -j ACCEPT
 ''}      ip6tables -P INPUT DROP 2>/dev/null || true
       # ── FORWARD ──
       ip6tables -A FORWARD -m state --state ESTABLISHED,RELATED -j ACCEPT

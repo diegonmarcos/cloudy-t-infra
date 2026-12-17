@@ -10,6 +10,7 @@
 #   undeclared  live key not in the declared file
 #   allowed_ips_mismatch  declared key whose live AllowedIPs differ from the declared ones
 #   missing     declared key that is not configured live (informational, never counted as undeclared)
+#   config_hash ok|drift|n/a: <if>.conf on disk vs conf_sha256 in the meta written by the last deploy (drift = hand edit)
 # Integrity, not a count cap: the declared file must match its meta (sha256 and line count) and be non-empty. If it
 # does not, NOTHING is touched or removed and a top-priority alert goes out, because the list itself is suspect.
 # Only enforce mode, with a verified declared file, removes undeclared peers (`wg set <if> peer <key> remove`);
@@ -65,6 +66,12 @@ for IF in $IFACES; do
     sections="${sections:+$sections,}\"$IF\":{\"integrity\":\"fail\",\"reason\":\"$why\",\"mode\":\"$MODE\"}"
     findings=$((findings+1)); body="$body $IF integrity failure ($why);"; rc=1; continue
   fi
+  # config hash: the interface config on disk must still be the one the last deploy wrote (a hand edit of
+  # /etc/wireguard/<if>.conf survives until the next deploy, so it is reported; nothing is rewritten here)
+  chash=n/a; want_conf=$(sed -n 's/^conf_sha256=//p' "$META")
+  if [ -n "$want_conf" ] && [ -f "$DIR/$IF.conf" ]; then
+    if [ "$(sha256sum "$DIR/$IF.conf" | cut -d' ' -f1)" = "$want_conf" ]; then chash=ok; else chash=drift; fi
+  fi
   LIVE=$($WG show "$IF" peers 2>/dev/null | sort -u)
   LIVEIPS=$($WG show "$IF" allowed-ips 2>/dev/null)
   und=""; mism=""; missing=""
@@ -88,8 +95,9 @@ for IF in $IFACES; do
       if $WG set "$IF" peer "$k" remove; then removed="$removed $k"; echo "[$IF] removed undeclared peer $(printf '%s' "$k" | cut -c1-8).."; else echo "[$IF] FAILED to remove $(printf '%s' "$k" | cut -c1-8).."; fi
     done
   fi
-  sections="${sections:+$sections,}\"$IF\":{\"integrity\":\"ok\",\"mode\":\"$MODE\",\"live\":$live_n,\"declared\":$decl_n,\"undeclared\":[$(jlist $und)],\"allowed_ips_mismatch\":[$(jlist $mism)],\"missing\":[$(jlist $missing)],\"removed\":[$(jlist $removed)]}"
+  sections="${sections:+$sections,}\"$IF\":{\"integrity\":\"ok\",\"config_hash\":\"$chash\",\"mode\":\"$MODE\",\"live\":$live_n,\"declared\":$decl_n,\"undeclared\":[$(jlist $und)],\"allowed_ips_mismatch\":[$(jlist $mism)],\"missing\":[$(jlist $missing)],\"removed\":[$(jlist $removed)]}"
   total_und=$((total_und+n_und))
+  if [ "$chash" = drift ]; then findings=$((findings+1)); rc=2; body="$body $IF: config file differs from the last deploy (hand edit?);"; fi
   if [ "$n_und" -gt 0 ] || [ "$n_mm" -gt 0 ]; then
     findings=$((findings+1)); rc=2
     short=""; for k in $und $mism; do short="$short $(printf '%s' "$k" | cut -c1-8).."; done
