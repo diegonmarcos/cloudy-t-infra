@@ -76,8 +76,8 @@
       "method": "key",
       "ssh_alias": "oci-apps",
       "rescue_port": 2200,
-      "runner_label": "oci-apps-ship",
-      "_runner_label_doc": "#2166 step 4: Deploy -> oci-apps runs on the ephemeral ship runners on oci-apps (label oci-apps-ship, toolchain image gha-runner-ship; the old label oci-apps of the persistent runners is NOT used: that image has no toolchain, see PLAN-ghcr-artifacts.md item 4). The runner mounts the host docker.sock, so the deploy still targets the service containers, never the runner containers (vm-images-pull-up excludes gha-runner unless it is the target). Fallback: set to an empty string (health-runner over the wg-public bridge).",
+      "runner_label": "",
+      "_runner_label_doc": "#2166 step 4: EMPTY on purpose, for now. Deploy -> oci-apps on the ship runners (label oci-apps-ship, on this same host) works (run 50097727249 reached the builder) but the deploy pulls the 4.5 GB cloud-builder image into the HOST docker and Ship's disk-headroom gate (5 GB) then fails: oci-apps is 95% full (51 GB images, 63 GB volumes, 7 GB free). Set oci-apps-ship once the disk is freed or grown. Until then this leg runs on ubuntu-latest over the wg-public bridge, as before.",
       "description": "Oracle Free - A1 Flex 0 (4 OCPUs / 24GB / 100GB) — Consolidated",
       "specs": {
         "cpu": 4,
