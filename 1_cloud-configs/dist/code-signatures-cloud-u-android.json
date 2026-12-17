@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26223,
+    "files": 26227,
     "by_lang": {
       "js": 604,
-      "sh": 1010,
-      "py": 336,
-      "kotlin": 15001,
+      "sh": 1011,
+      "py": 337,
+      "kotlin": 15003,
       "ts": 8400,
       "java": 663,
       "nix": 37,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2281,
-      "shell": 816,
+      "shell": 817,
       "hook": 174,
       "script": 403,
-      "python": 134,
+      "python": 135,
       "module": 6490,
       "java": 662,
-      "kotlin": 14998,
+      "kotlin": 15000,
       "flake": 33,
       "rust-module": 172,
       "nix-module": 4,
@@ -154589,7 +154589,7 @@
         "com.diegonmarcos.cloudc3.cloud.C3StackFragment",
         "com.diegonmarcos.cloudc3.pages.C3FragmentHost",
         "com.diegonmarcos.cloudc3.pages.ConfigsFragment",
-        "com.diegonmarcos.cloudc3.pages.ContainersFragment",
+        "com.diegonmarcos.cloudc3.pages.TopologyFragment",
         "com.diegonmarcos.cloudc3.pages.HomeFragment",
         "com.diegonmarcos.cloudc3.pages.InfraFragment",
         "com.diegonmarcos.cloudc3.pages.StoresFragment",
@@ -157214,6 +157214,11 @@
         "pageFragment(pageId: String)",
         "leafFragment(parentId: String, leafId: String)",
         "section()",
+        "ownBody()",
+        "OwnBody(modifier: Modifier)",
+        "groupSelectedIds()",
+        "onGroupPick(page: NavPage)",
+        "onSelected(id: String?)",
         "AboveStrip()",
         "selectLeaf(id: String)",
         "locate(id: String?)",
@@ -157363,6 +157368,7 @@
       "exports": [
         "ProjectsNav",
         "ProjectsFragment",
+        "ProjectsApps",
         "ProjectsHomeFragment",
         "ProjectDocsFragment"
       ],
@@ -157379,7 +157385,9 @@
         "androidx.compose.foundation.verticalScroll",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.res.stringResource",
@@ -157416,9 +157424,17 @@
         "names(o: JsonObject?, navNames: (String)",
         "navViewNames(id: String)",
         "pages()",
+        "section()",
         "pageFragment(pageId: String)",
         "leafFragment(parentId: String, leafId: String)",
-        "body(id: String)",
+        "ownBody()",
+        "onSelected(id: String?)",
+        "onGroupPick(page: NavPage)",
+        "groupSelectedIds()",
+        "OwnBody(modifier: Modifier)",
+        "projectsBody(id: String)",
+        "decode(decl: ContainerProjects.Decl, allId: String, catLabels: Map<String, String>, id: String)",
+        "categoryNow(decl: ContainerProjects.Decl, catSel: String, projSel: String, allLabel: String)",
         "mono(size: Float, c: androidx.compose.ui.graphics.Color, w: FontWeight = FontWeight.Normal)",
         "palette()",
         "Content()",
@@ -157428,6 +157444,8 @@
         "class ProjectsNav",
         "class of",
         "class ProjectsFragment",
+        "class ProjectsApps",
+        "class State",
         "class ProjectsHomeFragment",
         "class ProjectDocsFragment"
       ]
@@ -157970,6 +157988,8 @@
         "palette()",
         "Content()",
         "newInstance(kind: RoutingModel.Kind)",
+        "topology(kind: RoutingModel.Kind)",
+        "RoutingTopoOnly(kind: RoutingModel.Kind)",
         "RSheet(tag: String, onDismiss: ()",
         "SheetSections(sections: List<RoutingReport.Sec>)",
         "verdictTone(v: RoutingModel.Verdict, r: RoutingModel.Result?)",
@@ -158921,7 +158941,6 @@
       "role": "kotlin",
       "exports": [
         "InfraFragment",
-        "ContainersFragment",
         "StoresFragment",
         "OpsFragment",
         "NetworkFragment",
@@ -158959,15 +158978,13 @@
         "pages()",
         "section()",
         "pageFragment(pageId: String)",
-        "Content()",
-        "go(page: String)",
         "leafFragment(parentId: String, leafId: String)",
         "alertsPage(leafId: String)",
-        "topoLeaf(leafId: String)",
+        "networkTopoLeaf(leafId: String)",
         "palette()",
+        "Content()",
         "newInstance(pageId: String)",
         "class InfraFragment",
-        "class ContainersFragment",
         "class StoresFragment",
         "class OpsFragment",
         "class NetworkFragment",
@@ -159033,6 +159050,54 @@
         "class Decl",
         "class Health",
         "class Node"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/TopologyPages.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopologyFragment",
+        "TopologyPages",
+        "TopologyOverviewFragment"
+      ],
+      "imports": [
+        "android.os.Bundle",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "androidx.fragment.app.Fragment",
+        "com.diegonmarcos.cloudc3.Declarations",
+        "com.diegonmarcos.cloudc3.cloud.C3StackFragment",
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.bottomnav.NavSection",
+        "com.diegonmarcos.superapp.uikit.KitComposeFragment",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.superapp.uikit.KitStoreRow",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "pages()",
+        "section()",
+        "pageFragment(pageId: String)",
+        "fragment(id: String)",
+        "rowOf(allId: String)",
+        "palette()",
+        "Content()",
+        "newInstance(allId: String)",
+        "class TopologyFragment",
+        "class TopologyPages",
+        "class TopologyOverviewFragment"
       ]
     },
     {
@@ -160015,6 +160080,7 @@
         "org.junit.Test"
       ],
       "symbols": [
+        "applyApps(sections: kotlinx.serialization.json.JsonArray)",
         "containersPages()",
         "vmPageIds()",
         "navTopIds()",
@@ -160206,6 +160272,7 @@
         "org.junit.Test"
       ],
       "symbols": [
+        "applyApps(sections: kotlinx.serialization.json.JsonArray)",
         "names(scope: String?)",
         "class ContainersTwoRowsFilterTest"
       ]
@@ -161565,12 +161632,44 @@
       "symbols": [
         "appDir()",
         "read(f: File)",
+        "flat(p: com.diegonmarcos.superapp.bottomnav.NavPage)",
         "id(o: JsonObject)",
         "label(o: JsonObject)",
         "rows(pages: List<JsonObject>, map: (String)",
         "cloudMeRows()",
         "c3Rows(p: List<NavPage>)",
         "class ProjectsNavTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/ProjectsTopologyNavTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ProjectsTopologyNavTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.C3Nav.Target",
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.bottomnav.SecondRowMode",
+        "java.io.File",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "moduleDir()",
+        "flat(p: NavPage)",
+        "ids(a: kotlinx.serialization.json.JsonArray)",
+        "walk(o: JsonObject, what: String)",
+        "class ProjectsTopologyNavTest"
       ]
     },
     {
@@ -162485,6 +162584,7 @@
       "exports": [
         "load(p)",
         "strip(parent, cid)",
+        "split_sections(ui)",
         "tree(ui)",
         "leaves(nodes, prefix=\"\")",
         "build()",
@@ -162497,6 +162597,7 @@
       "symbols": [
         "load(p)",
         "strip(parent, cid)",
+        "split_sections(ui)",
         "tree(ui)",
         "leaves(nodes, prefix=\"\")",
         "build()",
@@ -162608,6 +162709,7 @@
         "source_pages(me_build, tpl)",
         "build(app=APP, me=None)",
         "emit(nodes, ind)",
+        "docs_group(text, i, pages)",
         "render(text, pages)",
         "main()"
       ],
@@ -162621,6 +162723,7 @@
         "source_pages(me_build, tpl)",
         "build(app=APP, me=None)",
         "emit(nodes, ind)",
+        "docs_group(text, i, pages)",
         "render(text, pages)",
         "main()"
       ]
@@ -162846,6 +162949,7 @@
       "imports": [
         "sys",
         "gen_vm_hosts",
+        "gen_c3_hierarchy",
         "json"
       ],
       "symbols": [
@@ -162854,6 +162958,32 @@
         "api_score(pat)",
         "api_match(pat, path)",
         "class Hierarchy"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/test/test_c3_nav_2171.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "J(p)",
+        "sections(app)",
+        "flat(pages)",
+        "apps_pages(sec)",
+        "source(app, f)",
+        "strip_comments(t)",
+        "check(app)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "J(p)",
+        "sections(app)",
+        "flat(pages)",
+        "apps_pages(sec)",
+        "source(app, f)",
+        "strip_comments(t)",
+        "check(app)"
       ]
     },
     {
@@ -163302,6 +163432,24 @@
         "pass()",
         "fail()",
         "mutate()"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/test/test-c3-nav-2171.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ok()",
+        "bad()",
+        "copy()",
+        "mutant()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "bad()",
+        "copy()",
+        "mutant()"
       ]
     },
     {
