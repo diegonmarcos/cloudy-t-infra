@@ -553,6 +553,8 @@ jobs:
           echo "deploy lanes: $LANE_MAP"
 
           # ── Build matrix JSON ──
+          # #2166 step 4: a VM leg that deploys infra-bld_gha-runner (or everything: changed == "") never runs on the self-hosted ship
+          # runners: the deploy would recreate the runner container that executes it. Those legs use ubuntu-latest.
           MATRIX_JSON=$(jq -c \
             --arg changed "$CHANGED_DIRS" --arg vm_filter "$VM_FILTER" \
             --argjson runner_map "$RUNNER_MAP" --argjson runner_label_map "$RUNNER_LABEL_MAP" --argjson lane_map "$LANE_MAP" '
@@ -564,7 +566,7 @@ jobs:
                   if ($cl | length) == 0 then "" else [$cl[] | select(. as $d | $a | any(. == $d))] | join(" ") end)
               })
             | map(select(($vm_filter == "" or .vm == $vm_filter) and (($cl | length) == 0 or (.changed | length) > 0)))
-            | map({vm: .vm, changed_dirs: .changed, runner: ($runner_map[.vm] // "ubuntu-latest"), runner_label: ($runner_label_map[.vm] // ""), deploy_group: ($lane_map[.vm].group // "ship-wg-runner"), deploy_profile: ($lane_map[.vm].profile // "")})
+            | map({vm: .vm, changed_dirs: .changed, runner: ($runner_map[.vm] // "ubuntu-latest"), runner_label: (if (.changed == "" or ((.changed | split(" ")) | index("infra-bld_gha-runner")) != null) then "" else ($runner_label_map[.vm] // "") end), deploy_group: ($lane_map[.vm].group // "ship-wg-runner"), deploy_profile: ($lane_map[.vm].profile // "")})
           ' "$GHA_CONFIG")
 
           echo "matrix={\"include\":$MATRIX_JSON}" >> "$GITHUB_OUTPUT"

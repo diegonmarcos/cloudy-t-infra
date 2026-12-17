@@ -35,7 +35,7 @@ ck "consolidator reads vm.runner_label (top-level, not under .gha)" \
 ck "detect builds a runner_label map from GHA_CONFIG" \
    "$(grep -c 'RUNNER_LABEL_MAP=\$(jq -c' "$SHIP_YML")" "1"
 ck "matrix entries carry runner_label (default empty string)" \
-   "$(grep -c 'runner_label: (\$runner_label_map\[.vm\] // "")' "$SHIP_YML")" "1"
+   "$(grep -c 'runner_label: (if .* else (\$runner_label_map\[.vm\] // "") end)' "$SHIP_YML")" "1"  # #2166: the label is dropped for a leg that deploys the runner itself (test_ship_runner_not_self.sh)
 
 # ── 3) deploy job: runs-on falls back to ubuntu-latest when label is empty ──
 ck "deploy runs-on uses matrix.runner_label with ubuntu-latest fallback" \
