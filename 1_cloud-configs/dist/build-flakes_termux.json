@@ -211,11 +211,11 @@
       },
       {
         "name": "gcp-proxy",
-        "wg_ip": "10.0.0.1",
+        "wg_ip": null,
         "wg_public_key": "vV/phXUwnCjxACQ5Df11Uw47BzJaK4r85jPYMu2HmDc=",
         "endpoint": "35.226.147.64:51820",
         "role": "standby",
-        "wg_ipv6": "fd0c:1d00::1"
+        "wg_ipv6": null
       }
     ],
     "clients": {
@@ -584,8 +584,8 @@
         "instance_id": "projects/diegonmarcos-infra-prod/zones/us-central1-a/instances/gcp-proxy"
       },
       "description": "GCloud E2 Small - Central Proxy + Control (resized from e2-micro 2026-11-30, #1989)",
-      "wg_ip": "10.0.0.1",
-      "wg_ipv6": "fd0c:1d00::1",
+      "wg_ip": null,
+      "wg_ipv6": null,
       "wg_public_key": "vV/phXUwnCjxACQ5Df11Uw47BzJaK4r85jPYMu2HmDc=",
       "wg_port": 51820,
       "wg_role": "standby",
@@ -1013,7 +1013,8 @@
             "_doc": "#2128: the Cloud Run service (GCP project diegonmarcos-infra-prod, suspended) is retired/standby (declaration kept in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json). The service runs on oci-apps again, listener 10.0.0.6:7997; the former gcp-idtoken-bridge upstream 10.0.0.1:7997 is gone (#2124). Replaces the #1686 cloud_run_bridge key, which put the container in compose profile cloud-run (stopped)."
           },
           "port_env": null,
-          "dns": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
+          "dns": null,
+          "_dns_doc": "#2166 the backend listens on loopback behind the front: the front (containers.front) owns cloudy-ai-embeddings-api.mesh.diegonmarcos.com, so the name is declared once and derived once.",
           "public": false,
           "healthcheck": "/health",
           "monitoring": null,
@@ -1036,7 +1037,6 @@
         "7997"
       ],
       "all_dns": [
-        "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
         "cloudy-ai-embeddings-api.mesh.diegonmarcos.com"
       ],
       "compose": {
@@ -5168,7 +5168,6 @@
       "flake": "infra-api_cloudy-mail-http-to-smtp-api",
       "port": 8090,
       "dns": "cloudy-mail-http-to-smtp-api.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.1:8090",
       "containers": {
         "app": {
           "container_name": "cloudy-mail-http-to-smtp-api",

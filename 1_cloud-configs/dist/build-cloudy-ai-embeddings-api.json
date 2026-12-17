@@ -37,7 +37,8 @@
       "_doc": "#2128: the Cloud Run service (GCP project diegonmarcos-infra-prod, suspended) is retired/standby (declaration kept in cloudy-t-infra c_vps/vps_gcloud/src/terraform.json). The service runs on oci-apps again, listener 10.0.0.6:7997; the former gcp-idtoken-bridge upstream 10.0.0.1:7997 is gone (#2124). Replaces the #1686 cloud_run_bridge key, which put the container in compose profile cloud-run (stopped)."
     },
     "port_env": null,
-    "dns": "cloudy-ai-embeddings-api.mesh.diegonmarcos.com",
+    "dns": null,
+    "_dns_doc": "#2166 the backend listens on loopback behind the front: the front (containers.front) owns cloudy-ai-embeddings-api.mesh.diegonmarcos.com, so the name is declared once and derived once.",
     "public": false,
     "healthcheck": "/health",
     "monitoring": null,
@@ -765,28 +766,6 @@
         "display_name": "Git Proxy API (Go, shadow)",
         "description": "Same contract as cloudy-drive-git-proxy-api (runtime block pinned by test).",
         "auth": "mixed"
-      }
-    },
-    "cloudy-mail-http-to-smtp-api": {
-      "ip": "10.0.0.1",
-      "ports": {
-        "app": 8090
-      },
-      "vm": "gcp-proxy",
-      "domain": "api.diegonmarcos.com/http-to-smtp-proxy-api",
-      "description": "HTTP-to-SMTP bridge sidecar of Caddy on gcp-proxy. CF Worker POSTs JSON email payloads to this container (because GCP blocks outbound TCP/25); container speaks SMTP over WG to maddy:25 + stalwart:2025 on oci-mail. Public path: api.diegonmarcos.com/http-to-smtp-proxy-api/ [DECOMMISSIONED 2026-05-21]",
-      "api": {
-        "has_api": true,
-        "has_web_ui": true,
-        "api_path": "/cloudy-mail-http-to-smtp-api",
-        "api_url": "https://api.diegonmarcos.com/http-to-smtp-proxy-api/cloudy-mail-http-to-smtp-api",
-        "healthcheck_paths": [],
-        "type": "custom-rest",
-        "base_path": "/cloudy-mail-http-to-smtp-api",
-        "endpoint_count": 1,
-        "display_name": "HTTP-to-SMTP Proxy API",
-        "description": "POST raw RFC 5322 email body. Translates to SMTP and dual-delivers to maddy:25 + Stalwart:2025 over WG. Used by CF email-forwarder Worker for inbound mail (because CF Workers cannot make outbound TCP/25 connections — port 25 is GCP-blocked end-to-end).",
-        "auth": "bearer"
       }
     },
     "google-personal-mcp": {
