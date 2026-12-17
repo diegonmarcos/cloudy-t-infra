@@ -72,6 +72,9 @@ ntfy_send() { echo "NTFY $2"; }
 logger() { for a; do m=$a; done; echo "${m%%%%[ :]*}"; }
 systemctl() { return 0; }
 shed_non_tier1() { [ "$CUR_NT" = 1 ]; }
+# c605a32: the loop calls snapshot (a diagnostic write to the journal, rate-limited). It has no effect on the
+# shed state or the tokens compared here, so the harness stubs it; the Go port has no counterpart.
+snapshot() { return 0; }
 sleep() { if [ "$1" = "$INTERVAL" ]; then echo TICK; load_step; fi; }
 load_step
 %s
