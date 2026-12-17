@@ -182,6 +182,46 @@ service_src_commit_epoch() {
 # image_iso_epoch <RFC3339> -> epoch seconds (empty when unparsable)
 image_iso_epoch() { date -d "$1" +%s 2>/dev/null || true; }
 
+# step_src_fresh — does the REGISTRY image already carry this source? (#2105)
+# The Build job has no route to the VM (no WireGuard, by design), so it cannot read the deployed-sha markers
+# the Deploy job uses to retry a failed deploy. It must decide what to build from the same truth the post-deploy
+# provenance check uses: the image's io.cloud.src-hash label against docker_src_hash, judged by the one
+# predicate image_stale_reason. Reads the config blob only (buildx imagetools), no layer pull, so it is cheap
+# enough to run for every service the diff calls unchanged.
+#   rc 0  fresh, or nothing to check (no docker.image)
+#   rc 1  stale or missing in the registry -> the caller must rebuild (reason on stdout)
+#   rc 2  could not ask the registry (auth/network) -> reason on stdout, the caller warns and does not rebuild
+step_src_fresh() {
+    case "${DOCKER_IMAGE:-}" in ""|null) echo "no docker.image"; return 0 ;; esac
+    local _arch="${DOCKER_ARCH:-amd64}" _want _full _ref _out _err _blob _label _created _why _seen=0 _bad=""
+    _want="$(docker_src_hash "$_arch")"
+    _full="${DOCKER_REGISTRY:+$DOCKER_REGISTRY/}$DOCKER_IMAGE"
+    for _ref in "${_full}:latest" "${_full}-binaries:latest"; do
+        _err="$(mktemp)"
+        if ! _blob="$(docker buildx imagetools inspect --format '{{json .Image}}' "$_ref" 2>"$_err")"; then
+            if grep -qiE 'not found|404|manifest unknown|no such manifest|name unknown' "$_err"; then
+                # -binaries is optional (only native_build services push it); the main image is not.
+                [ "$_ref" = "${_full}:latest" ] && _bad="$_ref is not in the registry"
+            else
+                echo "cannot read $_ref: $(head -c 200 "$_err" | tr '\n' ' ')"; rm -f "$_err"; return 2
+            fi
+            rm -f "$_err"; continue
+        fi
+        rm -f "$_err"; _seen=1
+        _out="$(printf '%s' "$_blob" | jq -r --arg a "$_arch" '
+            [.. | objects | select(has("config"))] as $c
+            | ([$c[] | select(.architecture == $a)] + $c)[0]
+            | "\(.config.Labels["'"$IMAGE_SRC_HASH_LABEL"'"] // "")|\(.created // "")"' 2>/dev/null || true)"
+        _label="${_out%%|*}"; _created="$(image_iso_epoch "${_out#*|}")"
+        if _why="$(image_stale_reason "$_label" "$_want" "$_created" "$(service_src_commit_epoch)")"; then
+            _bad="$_ref: $_why"; break
+        fi
+    done
+    if [ -n "$_bad" ]; then echo "$_bad"; return 1; fi
+    [ "$_seen" = 1 ] || { echo "no registry image found"; return 1; }
+    echo "registry image carries the source ($_want)"
+}
+
 step_docker() {
     # jq returns the literal "null" for missing paths; treat both as empty.
     case "${DOCKER_IMAGE:-}" in

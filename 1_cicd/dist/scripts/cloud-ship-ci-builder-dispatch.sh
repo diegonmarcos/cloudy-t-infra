@@ -404,9 +404,31 @@ _MARKERS=""
 # nobody had built (cloudy-ai-claude-api: provenance STALE, Ship 46145186814). step_docker still skips a
 # rebuild when the registry image carries the source hash, so a marker-retry that is already built is cheap.
 if [ -n "$_DEPLOY_HEAD" ]; then
-  _MARKERS="$(ssh $SSH_OPTS "$VM" 'cd ~/.ship-deployed 2>/dev/null && grep -r "" .' 2>/dev/null | sed 's|^\./||' || true)"
+  _MARKERS="$(bash "$_DS_HELPER" read "$VM")"
 fi
 export _DS_HELPER _DEPLOY_HEAD SSH_OPTS VM
+
+# #2105: the Build job runs WITHOUT WireGuard (no WG_PRIVATE_KEY, by design), so the read above cannot reach the VM
+# there and the markers are empty: the Build skipped as "unchanged" what the Deploy job (which does see the markers)
+# retried, and Deploy then pulled images nobody had built (am-api / c3-public-api / cloudy-all-api, provenance STALE).
+# Build must therefore decide from something it can see: the registry image's io.cloud.src-hash against the source
+# hash the provenance check computes (the engine's src-fresh verb). Probes run in parallel (config blob only).
+_REG_STALE="$RESULTS_DIR/.registry-stale"; : > "$_REG_STALE"
+if [ "$SHIP_VERB" = "ship-build" ] && [ -n "$CHANGED_DIRS" ]; then
+  _probe_list="$RESULTS_DIR/.probe-list"; : > "$_probe_list"
+  while IFS='|' read -r _pd _pn; do
+    [ -n "$_pd" ] || continue
+    if [ -n "$FILTER" ] && [ "$_pd" != "$FILTER" ] && [ "$_pn" != "$FILTER" ]; then continue; fi
+    case " $CHANGED_DIRS " in *" $_pd "*) continue ;; esac
+    [ -f "a_solutions/${_pd}/build.sh" ] && echo "$_pd" >> "$_probe_list"
+  done <<< "$SERVICES"
+  if [ -s "$_probe_list" ]; then
+    echo "registry provenance probe: $(grep -c . "$_probe_list") service(s) the diff calls unchanged"
+    export REG_PROBE_OUT="$_REG_STALE"
+    xargs -a "$_probe_list" -P "${SHIP_PROBE_PAR:-12}" -I{} bash -c '
+      r="$(bash "$_DS_HELPER" registry-stale "a_solutions/$1/build.sh")" && echo "$1|$r" >> "$REG_PROBE_OUT"; true' _ {}
+  fi
+fi
 
 ship_one() {
   local dir="$1" name="$2"
@@ -464,6 +486,13 @@ while IFS='|' read -r dir name; do
     _mk="$(bash "$_DS_HELPER" lookup "$_MARKERS" "$dir")"
     if bash "$_DS_HELPER" retry "$REPO_ROOT/a_solutions" "$dir" "$_mk" "$_DEPLOY_HEAD" >/dev/null; then
       echo "RETRY $name (changed since last deployed ${_mk:0:12}; last deploy did not succeed)"
+      _changed=1
+    fi
+  fi
+  if [ -n "$CHANGED_DIRS" ] && [ "$_changed" -eq 0 ] && [ "$SHIP_VERB" = "ship-build" ]; then
+    _rs="$(awk -F'|' -v d="$dir" '$1==d {print $2; exit}' "$_REG_STALE")"
+    if [ -n "$_rs" ]; then
+      echo "RETRY $name (diff says unchanged, but the registry image is $_rs)"
       _changed=1
     fi
   fi

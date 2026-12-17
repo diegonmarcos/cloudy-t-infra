@@ -169,67 +169,8 @@
   },
   "native": {
     "wireguard": {
-      "vm": "all",
-      "description": "WireGuard VPN mesh — managed via home-manager (not Docker)",
-      "subnet": "10.0.0.0/24",
-      "subnet_v6": "fd0c:1d00::/64",
-      "port": 51820,
-      "port_fallback": 443,
-      "port_fallback_proto": "udp",
-      "port_fallback_description": "Hub-side NAT redirect (deployed Phase 4 via firewall.nix): udp/443 → udp/51820 on gcp-proxy. Clients on networks blocking udp/51820 (airports, hotels) switch to this port. #2124: on oci-analytics the wg0 hub and the wg-public hub share one public IP; udp/443 there stays the wg-public fallback (firewall.nix emits the wg0 redirect only when the port is not already the wg-public hub's fallback), so wg0 has no udp/443 fallback while both hubs are co-located.",
-      "direct_spoke_peers": false,
-      "direct_spoke_peers_description": "Switch for direct spoke-to-spoke /32 peers on wg0 (#1989, wireguard.nix directSpokePeers). false or absent = hub-and-spoke: every VM spoke carries the hub peer only. Rollout precondition before setting true: a direct pair works only when BOTH ends carry the peer AND UDP 51820 is allowed between the two spokes' public addresses (OCI security lists and the host firewall). Enabling it one VM at a time blackholes the pair in BOTH directions, because the /32 wins cryptokey routing over the hub subnet on the side that has it and the handshake never completes. So it must be activated on ALL spokes in one watched window (oci-mail is an opt-in home-manager VM and does not ship with the others), or be made safe first. Incident 2026-12-01: only oci-apps received the peers and lost oci-mail and oci-analytics over the mesh for about 22 hours.",
-      "wg_hub": "oci-E2-f_1",
-      "hub_address": "10.0.0.1",
-      "hub_address_v6": "fd0c:1d00::1",
-      "_hub_doc": "#2124: wg_hub moved gcp-E2-f_0 (gcp-proxy, lost with its suspended GCP project) -> oci-E2-f_1 (oci-analytics) on 2026-12-15. hub_address/hub_address_v6 are extra interface addresses the hub carries besides its own wg_ip, so 10.0.0.1 (mesh DNS, the address clients know as 'the hub') moved with the role. The hub keeps its own key: every peer needs the new hub public key + endpoint (VMs get it from their home-manager deploy, phones and laptops from a re-imported profile).",
-      "peers": [
-        "oci-E2-f_0",
-        "oci-E2-f_1",
-        "oci-A1-f_0"
-      ],
-      "clients": {
-        "surface": {
-          "wg_ip": "10.0.0.5",
-          "wg_ipv6": "fd0c:1d00::5",
-          "role": "client",
-          "name": "desktop-nixos"
-        },
-        "termux": {
-          "wg_ip": "10.0.0.9",
-          "wg_ipv6": "fd0c:1d00::9",
-          "role": "client",
-          "name": "termux-galaxy"
-        },
-        "samsung-a37": {
-          "wg_ip": "10.0.0.10",
-          "wg_ipv6": "fd0c:1d00::10",
-          "role": "client",
-          "name": "samsung-a37",
-          "_doc": "#573 Diego's second phone (Samsung Galaxy A37), declared exactly like termux (the S21+): its own X25519 identity, keypair in cloud-vault A0_keys/providers/wireguard/samsung-a37/ (mirrored to samsung-a37-public/ for the wg-public mesh, same key). The public key is carried here as well because CI has no vault checkout when it derives, and a client whose key the consolidator cannot see is emitted with wg_public_key null and rejected by vm-pilot's wireguard.nix (see vault-backup).",
-          "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="
-        },
-        "gha-runner": {
-          "wg_ip": "10.0.0.200",
-          "wg_ipv6": "fd0c:1d00::200",
-          "role": "client",
-          "name": "gha-runner"
-        },
-        "health-runner": {
-          "wg_ip": "10.0.0.201",
-          "wg_ipv6": "fd0c:1d00::201",
-          "role": "client",
-          "name": "health-runner"
-        },
-        "vault-backup": {
-          "wg_ip": "10.0.0.202",
-          "wg_ipv6": "fd0c:1d00::202",
-          "role": "client",
-          "_doc": "Dedicated peer slot for the cloud-vault vault-db-backup workflow. Kept separate from gha-runner so a nightly backup never contends with a ship run for a peer slot. Private key lives in cloud-vault A0_keys/providers/wireguard/vault-backup/ and as the WG_PRIVATE_KEY secret on diegonmarcos/cloud-me_vault.",
-          "wg_public_key": "fHazadZ/yx10SiXGM258eBUssabuIz7hwXwBpv+FDE0=",
-          "name": "vault-backup"
-        }
-      }
+      "_pointer": "mesh.json",
+      "_doc": "#2166 The WireGuard mesh declaration (subnets, ports, hub, every peer and key) moved to /mesh.json (schema wg-mesh-decl/v2), the single source of truth. Nothing is declared here any more; the consolidated native.wireguard and native.wireguard_public are generated from mesh.json. Edit mesh.json, never this block."
     },
     "ci_transport": {
       "_doc": "#2124: how CI jobs that SSH to a VM reach the fleet. 'wg0' = the runner joins wg0 through the wg0 hub (gha-runner identity, cloud-ship-ci-setup-wireguard.sh; the cloud-builder image also carries its own wg0 block). 'wg-public-bridge' = the runner joins wg-public through the wg-public hub (oci-analytics) as the declared client below and DNATs every VM's wg0 address to the same VM's wg-public address (1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh); the builder then gets an empty WG_PRIVATE_KEY. Set to wg-public-bridge on 2026-12-15 when the wg0 hub (gcp-proxy) was lost with its suspended GCP project: the wg0 path and the builder's hardcoded hub were dead, the wg-public hub was alive. The bridge does not depend on the wg0 hub at all, so it also carries the deploys that move the hub. Return to 'wg0' only once the cloud-builder image (cloudy-u-desktop cb_containers-builders entrypoint.sh / ship-hm.sh) reads the hub from data instead of the hardcoded 35.226.147.64 peer. The client identity is shared with the cloud-data URL-health prober: jobs here hold it under the ship-wg-runner concurrency group.",
@@ -267,7 +208,7 @@
         }
       }
     },
-    "_wireguard_public_moved_doc": "wg-public mesh topology + client list MOVED OUT of config.json. New source of truth: a_solutions/infra-net_wireguard-public/build.json (top-level wireguard_public block). Adding/rotating/sharing a wg-public client is a single-file edit there — keeps the global root config focused on cross-cutting topology (vms, wg0, dns, docker, monitoring) and not on individual access-control rows. Consolidator engine: 1_cloud-configs/src/derive/cloud-data-config-consolidated.ts reads from the new build.json first, falls back to config.json::wireguard_public only if the build.json is missing (transitional). Once tested + verified, the fallback can be removed. Server-side peer pubkeys still come from vault/A0_keys/providers/wireguard/<name>-public/publickey.",
+    "_wireguard_public_moved_doc": "#2166 wg-public membership is declared in /mesh.json (schema wg-mesh-decl/v2), the single source of truth for both meshes. The containers infra-net_wireguard-public build.json carries only a pointer. Edit mesh.json, never a copy.",
     "dns": {
       "primary": "10.0.0.1",
       "fallback": "1.1.1.1",

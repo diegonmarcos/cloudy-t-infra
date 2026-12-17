@@ -14,7 +14,7 @@
 
 # #1989: the OCI VM spokes CAN peer directly with each other on wg0 (VM-to-VM traffic, caddy-public -> Stalwart
 # JMAP, no longer hairpins through the hub), while clients stay hub-only and the hub peer keeps the whole subnet.
-# That rule sits behind ONE declared switch, default OFF: config.json native.wireguard.direct_spoke_peers ->
+# That rule sits behind ONE declared switch, default OFF: mesh.json meshes.wg0.direct_spoke_peers (#2166) ->
 # consolidated native.wireguard.direct_spoke_peers -> wireguard.nix directSpokePeersEnabled. Off or absent =
 # hub-and-spoke: every spoke's wg0 config has exactly the hub peer. Why a switch: a direct pair works only when
 # BOTH ends carry the peer and UDP 51820 is open between the spokes; on 2026-12-01 only oci-apps received the
@@ -30,7 +30,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 while [ ! -d "$ROOT/b_infra/_shared/vm-pilot/src/modules/network" ] && [ "$ROOT" != "/" ]; do ROOT="$(dirname "$ROOT")"; done
 NIX="$ROOT/b_infra/_shared/vm-pilot/src/modules/network/wireguard.nix"
 DATA="$ROOT/b_infra/_shared/vm-pilot/src/modules/_cloud-data-consolidated.json"
-CONFIG="$ROOT/config.json"
+CONFIG="$ROOT/mesh.json"
 DERIVE="$ROOT/1_cloud-configs/src/derive/cloud-data-config-consolidated.ts"
 pass=0; fail=0
 ck() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "  ok   $1"; else fail=$((fail+1)); echo "  FAIL $1 (want '$3', got '$2')"; fi; }
@@ -75,12 +75,12 @@ PY
 
 # The switch is declared in config.json, carried through the deriver, and config and artifact never disagree.
 ck "deriver carries the switch and only a literal true turns it on" \
-  "$(grep -c 'direct_spoke_peers: native.wireguard?.direct_spoke_peers === true,' "$DERIVE")" 1
+  "$(grep -c 'direct_spoke_peers: wg0Render.g.direct_spoke_peers === true,' "$DERIVE")" 1
 ck "config.json declares the switch as a boolean with the precondition next to it; the artifact agrees" "$(python3 -I - "$CONFIG" "$DATA" <<'PY'
 import sys, json
-c = json.load(open(sys.argv[1]))["native"]["wireguard"]; w = json.load(open(sys.argv[2]))["native"]["wireguard"]
+c = json.load(open(sys.argv[1]))["meshes"]["wg0"]; w = json.load(open(sys.argv[2]))["native"]["wireguard"]
 p = []
-if not isinstance(c.get("direct_spoke_peers"), bool): p.append("config.json native.wireguard.direct_spoke_peers is not a declared boolean")
+if not isinstance(c.get("direct_spoke_peers"), bool): p.append("mesh.json meshes.wg0.direct_spoke_peers is not a declared boolean")
 d = c.get("direct_spoke_peers_description") or ""
 for n in ("BOTH ends carry the peer", "UDP 51820", "one VM at a time blackholes the pair", "ALL spokes in one watched window"):
     if n not in d: p.append("description lacks %r" % n)

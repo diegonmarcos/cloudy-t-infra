@@ -27,7 +27,8 @@ import { parseCompose } from "./parsers/compose.js";
 import { parseCaddyfile } from "./parsers/caddyfile.js";
 import { parseAuthelia } from "./parsers/authelia.js";
 import { parseDNSZones } from "./parsers/dns.js";
-import { parseWireGuard, parseOSFirewalls, parseOSFirewallGlobal } from "./parsers/wireguard.js";
+import { parseOSFirewalls, parseOSFirewallGlobal } from "./parsers/wireguard.js";
+import { loadMesh, keysFromMesh, checkVaultAgainstMesh, renderWg0, renderWgPublic } from "./mesh-decl.mjs";
 import { parseTerraform } from "./parsers/terraform.js";
 import { parseCloudflareRecords } from "./parsers/cloudflare.js";
 import { parseNtfy } from "./parsers/ntfy.js";
@@ -49,6 +50,7 @@ const CONFIG_JSON = join(CLOUD_ROOT, "config.json");
 const CLOUD_DATA_DIR = join(CONFIGS_DIR, "dist");             // sole write target (cloud/1_cloud-configs/dist)
 const OUTPUT_JSON = join(CLOUD_DATA_DIR, "_cloud-data-consolidated.json");
 const VAULT_WG_DIR = join(GIT_BASE, "vault", "A0_keys", "providers", "wireguard");
+const MESH_JSON = join(CLOUD_ROOT, "mesh.json");
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Types
@@ -183,112 +185,14 @@ function main() {
   const aliasMap = buildAliasMap(configVms);
   console.log(`  config.json: ${Object.keys(configVms).length} VMs, owner=${config.owner?.name}`);
 
-  // ── 1b. Load WG public keys from vault (source of truth) ──────────────
-  const vaultWgKeys: Record<string, string> = {};
-  if (existsSync(VAULT_WG_DIR)) {
-    for (const entry of readdirSync(VAULT_WG_DIR, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue;
-      const pubFile = join(VAULT_WG_DIR, entry.name, "publickey");
-      if (existsSync(pubFile)) {
-        vaultWgKeys[entry.name] = readFileSync(pubFile, "utf8").trim();
-      }
-    }
-    console.log(`  vault/wireguard: ${Object.keys(vaultWgKeys).length} public keys`);
-  } else {
-    console.log("  vault/wireguard: NOT FOUND — falling back to previously derived keys");
-  }
-
-  // Carry forward the keys already in the last derived output when the vault is
-  // absent. The vault lives in a SEPARATE repo (~/git/cloud-vault) that GHA runners
-  // never check out, so every CI derive re-emitted `wg_public_key: null` and
-  // committed those nulls over good values. Downstream that is fatal, not
-  // cosmetic: vm-pilot's wireguard.nix throws `VM "<x>" has null wg_public_key`
-  // and the whole home-manager deploy dies (2026-08-11, all 4 VMs).
-  //
-  // A public key is not a secret and never rotates silently, so the last known
-  // value is always a better answer than null. The vault still wins whenever it
-  // is present, so a real rotation propagates on the next local derive.
-  if (existsSync(OUTPUT_JSON)) {
-    try {
-      const prev = JSON.parse(readFileSync(OUTPUT_JSON, "utf8"));
-      let carried = 0;
-      const harvest = (name?: string | null, key?: string | null) => {
-        if (!name || !key) return;
-        if (vaultWgKeys[name]) return;   // vault wins
-        vaultWgKeys[name] = key;
-        carried++;
-      };
-      for (const p of prev?.native?.wireguard?.peers ?? []) harvest(p?.name, p?.wg_public_key);
-      for (const p of prev?.native?.wireguard_public?.peers ?? []) {
-        harvest(p?.name ? `${p.name}-public` : null, p?.wg_public_key);
-      }
-      for (const [name, vm] of Object.entries<any>(prev?.vms ?? {})) harvest(name, vm?.wg_public_key);
-      // CLIENTS TOO — they were missing here, and it broke the mesh silently.
-      //
-      // `clients` (surface, termux, gha-runner, health-runner) is a DICT, not a
-      // list, so it was skipped when the carry-forward above was written for
-      // the 2026-08-11 VM incident. The consequence is worse for clients than
-      // for VMs: wireguard.nix's hub config does
-      //     peers = lib.filterAttrs (n: v: ... && v.publicKey != null) topology
-      // so a null key does not throw like it does for a VM — the peer is
-      // silently DROPPED from the hub's wg0 config. No error, no warning, the
-      // deploy goes green, and the client simply can never handshake again.
-      //
-      // That is what took the fleet out on 2026-08-12. gha-runner (10.0.0.200)
-      // is the identity CI uses to reach every VM, so with its key nulled the
-      // runner could not join the mesh at all and EVERY home-manager deploy
-      // failed with "ssh: connect to host 10.0.0.1 port 22: Connection timed
-      // out". That looked like a dead hub — it was a missing peer. The Surface
-      // (10.0.0.5) went the same way and lost mesh access on the hub's next
-      // reboot, which is when the runtime-only peer entry disappeared.
-      //
-      // Public keys are not secrets and do not rotate silently, so the last
-      // known value always beats null; the vault still wins when present.
-      for (const [name, c] of Object.entries<any>(prev?.native?.wireguard?.clients ?? {})) {
-        harvest(name, c?.wg_public_key ?? c?.public_key);
-      }
-      for (const [name, c] of Object.entries<any>(prev?.native?.wireguard_public?.clients ?? {})) {
-        harvest(name ? `${name}-public` : null, c?.wg_public_key ?? c?.public_key);
-      }
-      if (carried > 0) console.log(`  carried forward ${carried} WG public keys from previous output`);
-    } catch (e) {
-      console.log(`  WARN: could not read previous output for WG key carry-forward: ${e}`);
-    }
-  }
-
-  // THE PREVIOUS OUTPUT IS NOT ALWAYS A GOOD SOURCE.
-  //
-  // Carry-forward above reads the last derived file — which is exactly the
-  // file a bad derive already filled with nulls. Once nulls land there they
-  // are self-sustaining: every later derive carries nothing, re-emits null,
-  // and every home-manager deploy dies on `null wg_public_key` (2026-09-02,
-  // all 4 VMs, twice). So the SHIPPED per-VM copies are read too. They are
-  // committed alongside each VM's pilot bundle, they are what actually
-  // deployed the last time the mesh worked, and a public key is not a secret.
+  // ── 1b. WireGuard membership: mesh.json is the ONLY declaration (#2166) ─
+  // Keys come from the entries. The vault publickey files are only CHECKED against them (a mismatch fails the
+  // build); nothing is carried forward from earlier output or shipped bundles, and nothing is parsed from nix.
+  const meshDecl = loadMesh(MESH_JSON);
+  const vaultWgKeys: Record<string, string> = keysFromMesh(meshDecl);
   {
-    let carried = 0;
-    const harvest = (name?: string | null, key?: string | null) => {
-      if (!name || !key || vaultWgKeys[name]) return;
-      vaultWgKeys[name] = key;
-      carried++;
-    };
-    const pilots = join(CLOUD_ROOT, "b_infra");
-    for (const dir of existsSync(pilots) ? readdirSync(pilots) : []) {
-      const f = join(pilots, dir, "dist", "pilot", "_cloud-data-consolidated.json");
-      if (!existsSync(f)) continue;
-      try {
-        const prev = JSON.parse(readFileSync(f, "utf8"));
-        for (const p of prev?.native?.wireguard?.peers ?? []) harvest(p?.name, p?.wg_public_key);
-        for (const p of prev?.native?.wireguard_public?.peers ?? []) {
-          harvest(p?.name ? `${p.name}-public` : null, p?.wg_public_key);
-        }
-        for (const [name, vm] of Object.entries<any>(prev?.vms ?? {})) harvest(name, vm?.wg_public_key);
-        for (const [name, c] of Object.entries<any>(prev?.native?.wireguard?.clients ?? {})) {
-          harvest(name, c?.wg_public_key ?? c?.public_key);
-        }
-      } catch { /* a bundle that will not parse is simply not a source */ }
-    }
-    if (carried > 0) console.log(`  carried forward ${carried} WG public keys from shipped pilot bundles`);
+    const chk = checkVaultAgainstMesh(meshDecl, VAULT_WG_DIR);
+    console.log(`  mesh.json: ${meshDecl.entries.length} entries, ${Object.keys(vaultWgKeys).length} public keys; vault check: ${chk.skipped ? "vault absent, skipped" : chk.checked + " keys equal"}`);
   }
 
   // ── 2. Parse Terraform for VM specs, storage, firewalls ────────────────
@@ -658,25 +562,7 @@ function main() {
   }
 
   // ── 13. WireGuard ─────────────────────────────────────────────────────
-  const wgPeers = parseWireGuard(GIT_BASE);
-  // Fallback: derive peers from VMs if parser found nothing
-  if (wgPeers.length === 0) {
-    for (const vm of Object.values(vms)) {
-      if (vm.wg_ip) {
-        wgPeers.push({
-          name: vm.ssh_alias,
-          wg_ip: vm.wg_ip,
-          wg_public_key: vaultWgKeys[vm.ssh_alias] ?? null,
-          endpoint: vm.ip ? `${vm.ip}:51820` : "dynamic",
-          role: vm.wg_role || "spoke",
-        });
-      }
-    }
-  }
-  // Enrich peers with wg_public_key from vault (source of truth)
-  for (const peer of wgPeers) {
-    peer.wg_public_key = vaultWgKeys[peer.name] ?? null;
-  }
+  // peers/clients are rendered from mesh.json further down (renderWg0 / renderWgPublic); no nix parse, no VM-list fallback.
 
   // ── 14. Native section from config.json ────────────────────────────────
   const native = config.native ?? {};
@@ -748,32 +634,21 @@ function main() {
     return entries;
   });
 
-  // Enrich mesh peers with wg_ipv6 (ULA) from config.json vms + clients (by name).
-  const wgIpv6ByName: Record<string, string> = {};
-  for (const vm of Object.values(vms) as any[]) {
-    if (vm.ssh_alias && vm.wg_ipv6) wgIpv6ByName[vm.ssh_alias] = vm.wg_ipv6;
-  }
-  for (const [cname, c] of Object.entries(native.wireguard?.clients ?? {}) as [string, any][]) {
-    if (c.wg_ipv6) wgIpv6ByName[cname] = c.wg_ipv6;
-  }
-  for (const peer of wgPeers) {
-    if (wgIpv6ByName[peer.name]) (peer as any).wg_ipv6 = wgIpv6ByName[peer.name];
-  }
-
+  const wg0Render = renderWg0(meshDecl, vms as any);
   const wireguardSection = {
-    subnet: native.wireguard?.subnet ?? "10.0.0.0/24",
-    subnet_v6: native.wireguard?.subnet_v6 ?? null,
-    port: native.wireguard?.port ?? 51820,
+    subnet: wg0Render.g.subnet ?? "10.0.0.0/24",
+    subnet_v6: wg0Render.g.subnet_v6 ?? null,
+    port: wg0Render.g.port ?? 51820,
     // Fallback port: hub-side NAT redirect on gcp-proxy (Phase 4: udp/<port_fallback> -> udp/<port>)
     // Clients on networks blocking udp/51820 (airport/hotel WiFi) switch to this port.
-    port_fallback: native.wireguard?.port_fallback ?? null,
-    port_fallback_proto: native.wireguard?.port_fallback_proto ?? "udp",
-    hub: native.wireguard?.wg_hub ?? null,
+    port_fallback: wg0Render.g.port_fallback ?? null,
+    port_fallback_proto: wg0Render.g.port_fallback_proto ?? "udp",
+    hub: wg0Render.g.hub ?? null,
     // #2124: extra addresses the hub carries besides its own wg_ip (the address peers and the mesh DNS
     // know as "the hub", 10.0.0.1 / fd0c:1d00::1). They moved with the hub role when gcp-proxy was lost;
     // vm-pilot wireguard.nix adds them to the hub's [Interface] Address. null = the hub has only its wg_ip.
-    hub_address: native.wireguard?.hub_address ?? null,
-    hub_address_v6: native.wireguard?.hub_address_v6 ?? null,
+    hub_address: wg0Render.g.hub_address ?? null,
+    hub_address_v6: wg0Render.g.hub_address_v6 ?? null,
     // Direct spoke-to-spoke /32 peers on wg0 (#1989). Declared in config.json
     // native.wireguard.direct_spoke_peers; only a literal true turns it on, so
     // an absent or malformed value stays hub-and-spoke. wireguard.nix reads
@@ -781,14 +656,9 @@ function main() {
     // config.json): both ends of every pair must carry the peer AND UDP 51820
     // must be open between the spokes' public addresses; one VM at a time
     // blackholes the pair in both directions.
-    direct_spoke_peers: native.wireguard?.direct_spoke_peers === true,
-    peers: wgPeers,
-    clients: Object.fromEntries(
-      Object.entries(native.wireguard?.clients ?? {}).map(([name, client]: [string, any]) => [
-        name,
-        { ...client, wg_public_key: vaultWgKeys[name] ?? client.wg_public_key ?? null },
-      ])
-    ),
+    direct_spoke_peers: wg0Render.g.direct_spoke_peers === true,
+    peers: wg0Render.peers,
+    clients: wg0Render.clients,
   };
 
   // ── 13b. WireGuard PUBLIC mesh ────────────────────────────────────────
@@ -811,61 +681,18 @@ function main() {
   // than silently degrading — wg-public is critical infra; a stale or
   // missing topology would lock peers out. Recovery is to restore the
   // owning build.json from git, never to add a fallback here.
-  const wgPublicEntries = buildEntries.filter(
-    (e: any) => e.extra && e.extra.wireguard_public
-  );
-  if (wgPublicEntries.length === 0) {
-    throw new Error(
-      `wg-public SoT not found: no a_solutions/*/build.json carries a ` +
-      `top-level 'wireguard_public' field. Expected owner: ` +
-      `a_solutions/infra-net_wireguard-public/build.json. Restore from git ` +
-      `and retry.`
-    );
-  }
-  if (wgPublicEntries.length > 1) {
-    throw new Error(
-      `wg-public SoT collision: ${wgPublicEntries.length} build.json files ` +
-      `declare 'wireguard_public': ${wgPublicEntries.map((e: any) => e.folder).join(", ")}. ` +
-      `Exactly one entry must own this field.`
-    );
-  }
-  const wgPublicOwner = wgPublicEntries[0] as any;
-  const wgPublicCfg = wgPublicOwner.extra.wireguard_public;
-  if (!wgPublicCfg || typeof wgPublicCfg !== "object") {
-    throw new Error(
-      `wg-public SoT malformed: ${wgPublicOwner.folder}/build.json has 'wireguard_public' ` +
-      `but it is not an object. Expected { subnet, port, hub, peers[], clients{} }.`
-    );
-  }
-  const wireguardPublicSection = wgPublicCfg ? {
-    subnet: wgPublicCfg.subnet ?? "10.1.0.0/24",
-    subnet_v6: wgPublicCfg.subnet_v6 ?? null,
-    port: wgPublicCfg.port ?? 51821,
-    hub: wgPublicCfg.hub ?? null,
-    _doc: wgPublicCfg._doc ?? null,
-    peers: (wgPublicCfg.peers ?? []).map((p: any) => {
-      // Resolve endpoint from VM IP (hub peer needs publicly reachable endpoint)
-      const vmEntry = Object.values(vms).find((v: any) => v.ssh_alias === p.name) as any;
-      const endpoint = vmEntry?.ip ? `${vmEntry.ip}:${wgPublicCfg.port ?? 51821}` : "dynamic";
-      return {
-        name: p.name,
-        wg_ip: p.wg_ip,
-        wg_ipv6: p.wg_ipv6 ?? null,
-        role: p.role ?? "spoke",
-        endpoint,
-        wg_public_key: vaultWgKeys[`${p.name}-public`] ?? null,
-      };
-    }),
-    // Mirrors wireguard.clients shape — non-VM client peers (Surface laptop,
-    // Termux phone). Vault key dir is `<name>-public` (parallel to the VM
-    // peer naming convention above).
-    clients: Object.fromEntries(
-      Object.entries(wgPublicCfg.clients ?? {}).map(([name, client]: [string, any]) => [
-        name,
-        { ...client, wg_public_key: vaultWgKeys[`${name}-public`] ?? client.wg_public_key ?? null },
-      ])
-    ),
-  } : null;
+  // SINGLE source of truth: mesh.json (#2166). The containers build.json wireguard_public block is only a pointer
+  // now and is no longer read here.
+  const wgpRender = renderWgPublic(meshDecl, vms as any);
+  const wireguardPublicSection = {
+    subnet: wgpRender.g.subnet ?? "10.1.0.0/24",
+    subnet_v6: wgpRender.g.subnet_v6 ?? null,
+    port: wgpRender.g.port ?? 51821,
+    hub: wgpRender.g.hub ?? null,
+    _doc: wgpRender.g._doc ?? null,
+    peers: wgpRender.peers,
+    clients: wgpRender.clients,
+  };
 
   // ── 16. GHA config (previously gen-gha-config.ts) ──────────────────────
   const ghaVms: Record<string, any> = {};
@@ -1028,7 +855,7 @@ function main() {
   const resolveExtraHosts = (svcName: string, raw: any): any[] => {
     if (raw == null) return [];
     if (!Array.isArray(raw)) throw new Error(`${svcName}: ssh.extra_hosts must be an array`);
-    const clients = native.wireguard?.clients ?? {};
+    const clients = wireguardSection.clients ?? {};
     return raw.map((e: any) => {
       const c = clients[e.wg_client];
       if (!e.host || !c) throw new Error(`${svcName}: ssh.extra_hosts entry ${JSON.stringify(e.host)} names unknown wg_client ${JSON.stringify(e.wg_client)}`);

@@ -76,7 +76,12 @@ fi
 # The hand-written config.json carries no hub public key; the generated consolidated does (#2124: prefer it).
 _CONS_JSON="$(dirname "$CONFIG_JSON")/1_cloud-configs/dist/_cloud-data-consolidated.json"
 
-WG=$(jq -c '.native.wireguard' "$CONFIG_JSON")
+# #2166: config.json native.wireguard is a pointer to mesh.json now; the generated consolidated carries the mesh.
+if [ -f "$_CONS_JSON" ] && jq -e '.native.wireguard.clients["gha-runner"]' "$_CONS_JSON" >/dev/null 2>&1; then
+  WG=$(jq -c '.native.wireguard' "$_CONS_JSON")
+else
+  WG=$(jq -c '.native.wireguard' "$CONFIG_JSON")
+fi
 # Two schemas answer to CLOUD_CONFIG_JSON. The hand-written config.json calls
 # the hub `wg_hub` but carries no vms[*].wg_public_key, so resolving the peer
 # key from it always fails (which is why every caller wrapped this script in

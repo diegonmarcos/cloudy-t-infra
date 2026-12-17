@@ -1,0 +1,101 @@
+// mesh-sot-check.mjs (#2166): the structural guards of mesh.json and everything generated from it.
+// Usage: node mesh-sot-check.mjs <repo-root> [vault-wireguard-dir] [c3-mirror-path]
+// Exits 1 and prints one line per violation. Used by test_mesh_sot.sh (which also mutates a copy to prove it bites).
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const root = process.argv[2];
+const vaultDir = process.argv[3] || "";
+const c3Mirror = process.argv[4] || "";
+const imp = (rel) => import(pathToFileURL(join(root, rel)).href);
+const { loadMesh, entryIndex, keysFromMesh, checkVaultAgainstMesh, renderWg0, renderWgPublic, CLASSES, STATUSES } = await imp("1_cloud-configs/src/derive/mesh-decl.mjs");
+const { derive } = await imp("1_cloud-configs/src/derive/derive-mesh-peers.mjs");
+const bad = [];
+const fail = (m) => bad.push(m);
+
+const meshPath = join(root, "mesh.json");
+const raw = readFileSync(meshPath);
+const mesh = loadMesh(meshPath);
+const cfg = JSON.parse(readFileSync(join(root, "config.json"), "utf8"));
+const cons = JSON.parse(readFileSync(join(root, "1_cloud-configs/dist/_cloud-data-consolidated.json"), "utf8"));
+
+// class / status / ids
+let idx;
+try { idx = entryIndex(mesh); } catch (e) { fail(String(e.message)); idx = new Map(); }
+for (const e of mesh.entries) {
+  if (!CLASSES.includes(e.class)) fail(`entry ${e.id}: class ${JSON.stringify(e.class)} not in ${CLASSES}`);
+  if (!STATUSES.includes(e.status)) fail(`entry ${e.id}: status ${JSON.stringify(e.status)} not in ${STATUSES}`);
+}
+// aliases unique across ids and aliases
+const names = new Map();
+for (const e of mesh.entries) for (const n of [e.id, ...(e.aliases ?? [])]) {
+  if (names.has(n) && names.get(n) !== e.id) fail(`name ${n} claimed by ${names.get(n)} and ${e.id}`);
+  names.set(n, e.id);
+}
+// per mesh: members == entries with the block, no duplicate key or IP, addresses in range
+const ipv4 = (a) => a.split(".").reduce((n, x) => n * 256 + Number(x), 0);
+const inNet = (ip, net) => { const [b, l] = net.split("/"); const s = 32 - Number(l); return (ipv4(ip) >>> s) === (ipv4(b) >>> s); };
+for (const [mname, field] of [["wg0", "wg0"], ["wg-public", "wg_public"]]) {
+  const g = mesh.meshes[mname];
+  const have = mesh.entries.filter((e) => e[field]).map((e) => e.id);
+  const mem = g.members;
+  for (const id of have) if (!mem.includes(id)) fail(`${mname}: entry ${id} has a ${field} block but is not in members (an entry outside members would never render)`);
+  for (const id of mem) if (!have.includes(id)) fail(`${mname}: members lists ${id} without a ${field} block`);
+  if (new Set(mem).size !== mem.length) fail(`${mname}: duplicate members`);
+  const keys = new Map(), ips = new Map(), ip6s = new Map();
+  for (const e of mesh.entries.filter((x) => x[field])) {
+    const b = e[field];
+    if (!b.wg_public_key) fail(`${mname}/${e.id}: no public key`);
+    else if (!/^[A-Za-z0-9+/]{43}=$/.test(b.wg_public_key)) fail(`${mname}/${e.id}: public key is not a base64 X25519 key`);
+    if (keys.has(b.wg_public_key)) fail(`${mname}: duplicate key on ${keys.get(b.wg_public_key)} and ${e.id}`); keys.set(b.wg_public_key, e.id);
+    if (ips.has(b.wg_ip)) fail(`${mname}: duplicate IP ${b.wg_ip} on ${ips.get(b.wg_ip)} and ${e.id}`); ips.set(b.wg_ip, e.id);
+    if (b.wg_ipv6) { if (ip6s.has(b.wg_ipv6)) fail(`${mname}: duplicate IPv6 ${b.wg_ipv6}`); ip6s.set(b.wg_ipv6, e.id); }
+    if (!inNet(b.wg_ip, g.subnet)) fail(`${mname}/${e.id}: ${b.wg_ip} outside ${g.subnet}`);
+    const last = Number(b.wg_ip.split(".")[3]);
+    if (last >= 100 && !e.legacy_ci_identity) fail(`${mname}/${e.id}: ${b.wg_ip} is in the rejected .100-.254 range (only a legacy_ci_identity may be there)`);
+    if (e.legacy_ci_identity && e.class !== "device") fail(`${e.id}: legacy CI identity must be class device`);
+  }
+}
+for (const e of mesh.entries) if (["hub", "vm"].includes(e.class) && !e.vm_id) fail(`entry ${e.id}: class ${e.class} needs vm_id`);
+if (mesh.entries.filter((e) => e.class === "hub" && e.status === "active").length !== 1) fail("exactly one active hub entry required");
+// the hub every consumer reads
+const hubEntry = mesh.entries.find((e) => e.class === "hub");
+if (hubEntry && mesh.meshes.wg0.hub !== hubEntry.vm_id) fail(`wg0 hub ${mesh.meshes.wg0.hub} != hub entry vm_id ${hubEntry.vm_id}`);
+const standby = mesh.entries.filter((e) => e.status === "standby").map((e) => e.id);
+for (const vmId of Object.keys(cfg.vms)) { const v = cfg.vms[vmId]; const e = mesh.entries.find((x) => x.vm_id === vmId);
+  if (e && v.wg_ip && e.wg0 && v.wg_ip !== e.wg0.wg_ip) fail(`config.json vms.${vmId}.wg_ip ${v.wg_ip} != mesh.json ${e.wg0.wg_ip}`);
+  if (e && v.wg_role && e.wg0 && v.wg_role !== e.wg0.role) fail(`config.json vms.${vmId}.wg_role ${v.wg_role} != mesh.json role ${e.wg0.role}`);
+}
+// old declarations are pointers
+if (cfg.native?.wireguard?._pointer !== "mesh.json" || Object.keys(cfg.native.wireguard).some((k) => !k.startsWith("_"))) fail("config.json native.wireguard must be only a pointer to mesh.json");
+
+// rendered key set == SoT, and consolidated == fresh render (byte-level on the JSON value)
+const r0 = renderWg0(mesh, cfg.vms), rp = renderWgPublic(mesh, cfg.vms);
+const cw0 = cons.native.wireguard, cwp = cons.native.wireguard_public;
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+if (!same(cw0.peers, r0.peers) || !same(cw0.clients, r0.clients)) fail("consolidated native.wireguard peers/clients differ from mesh.json (regenerate dist)");
+if (!same(cwp.peers, rp.peers) || !same(cwp.clients, rp.clients)) fail("consolidated native.wireguard_public peers/clients differ from mesh.json (regenerate dist)");
+const sotKeys = new Set(Object.values(keysFromMesh(mesh)));
+const renderedKeys = new Set([...cw0.peers, ...Object.values(cw0.clients), ...cwp.peers, ...Object.values(cwp.clients)].map((p) => p.wg_public_key));
+for (const k of renderedKeys) if (!sotKeys.has(k)) fail(`rendered key ${String(k).slice(0, 8)}... is not in mesh.json`);
+for (const k of sotKeys) if (!renderedKeys.has(k)) fail(`mesh.json key ${k.slice(0, 8)}... is not rendered`);
+
+// dist/mesh-peers.json byte-equal to a fresh derive
+const want = JSON.stringify(derive(mesh, raw, cfg.vms), null, 1) + "\n";
+const haveDist = readFileSync(join(root, "1_cloud-configs/dist/mesh-peers.json"), "utf8");
+if (want !== haveDist) fail("dist/mesh-peers.json is not byte-equal to a fresh derive from mesh.json");
+// mirror byte-equal and stamped with the SoT sha
+if (c3Mirror) {
+  if (!existsSync(c3Mirror)) fail(`mirror ${c3Mirror} missing`);
+  else {
+    const m = readFileSync(c3Mirror, "utf8");
+    if (m !== haveDist) fail(`mirror ${c3Mirror} is not byte-equal to dist/mesh-peers.json`);
+    try { if (JSON.parse(m).sot?.sha256 !== JSON.parse(want).sot.sha256) fail(`mirror ${c3Mirror} is not stamped with the SoT sha`); } catch { fail(`mirror ${c3Mirror} is not JSON`); }
+  }
+}
+// vault publickey == SoT (only when a vault checkout is present)
+if (vaultDir) { try { const r = checkVaultAgainstMesh(mesh, vaultDir); console.log(`vault: ${r.skipped ? "absent, skipped" : r.checked + " keys equal"}`); } catch (e) { fail(String(e.message)); } }
+
+if (bad.length) { for (const b of bad) console.log("VIOLATION " + b); process.exit(1); }
+console.log(`mesh-sot ok: ${mesh.entries.length} entries, ${sotKeys.size} keys, classes ${[...new Set(mesh.entries.map((e) => e.class))]}`);
