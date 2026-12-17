@@ -4,7 +4,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-gcp-proxy/src/pilot/packages/vm-images-pull-up.sh
+# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-gcp-proxy/src/pilot/packages/vm-images-pull-up.sh
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -28,8 +28,8 @@
 
 set -u
 HOSTNAME=$(hostname -s 2>/dev/null || cat /etc/hostname 2>/dev/null || echo "unknown")
-LOG="/var/log/images-pull-up.log"
-CONTAINERS_DIR="/opt/containers"
+LOG="${LOG:-/var/log/images-pull-up.log}"
+CONTAINERS_DIR="${CONTAINERS_DIR:-/opt/containers}"
 MANIFEST=""
 FILTER=""
 
@@ -40,6 +40,17 @@ while [ $# -gt 0 ]; do
     *)          FILTER="$1"; shift ;;
   esac
 done
+
+# #2166 step 4: a self-hosted CI runner container is in this restart set only when it is the TARGET. A deploy that runs ON that runner
+# (Deploy -> <vm> from oci-apps) would otherwise recreate the container that is executing it and kill its own job. Names are service
+# directories under /opt/containers; override with NO_RESTART_UNLESS_TARGET (space separated, empty = none).
+NO_RESTART_UNLESS_TARGET="${NO_RESTART_UNLESS_TARGET-gha-runner}"
+keep_running() { # keep_running <service name>: true when it must NOT be recreated by this run
+  for _n in $NO_RESTART_UNLESS_TARGET; do
+    [ "$1" = "$_n" ] && [ "$FILTER" != "$1" ] && return 0
+  done
+  return 1
+}
 
 log() {
   MSG="$(date -Is) [$HOSTNAME] [images-pull-up] $1"
@@ -161,6 +172,7 @@ if [ -n "$MANIFEST" ]; then
     HAS_BUILD=$(jq -r ".services[$i].has_docker_build" "$MANIFEST")
 
     [ -n "$FILTER" ] && [ "$NAME" != "$FILTER" ] && continue
+    if keep_running "$NAME"; then log "SKIP: $NAME (self-hosted runner: restarted only when it is the target)"; continue; fi
     [ -d "$COMPOSE_PATH" ] || { log "SKIP: $NAME ($COMPOSE_PATH not found)"; continue; }
     EFF_ROOT=$(find_service_root "$COMPOSE_PATH")
     [ -n "$EFF_ROOT" ] || { log "SKIP: $NAME (no docker-compose.yml)"; continue; }
@@ -204,6 +216,7 @@ else
     fi
     name=$(basename "$dir")
     [ -n "$FILTER" ] && [ "$name" != "$FILTER" ] && continue
+    if keep_running "$name"; then log "SKIP: $name (self-hosted runner: restarted only when it is the target)"; continue; fi
     SERVICES="$SERVICES $name"
     TOTAL=$((TOTAL + 1))
   done
