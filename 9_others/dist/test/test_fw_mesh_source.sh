@@ -26,6 +26,10 @@ ck() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "  ok   $1"; else fail=$(
 if ! command -v nix-instantiate >/dev/null || ! timeout 120 nix-instantiate --eval --expr '(builtins.getFlake "nixpkgs").lib.version' >/dev/null 2>&1; then
   echo "  note nix or the nixpkgs flake is unavailable here: skipped"; echo "fw-mesh-source: passed 0, failed 0 (skipped)"; exit 0; fi
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
+# a private copy of the two modules next to the generated consolidated data (the in-tree data is a symlink chain)
+MOD0="$MOD"; MOD="$W/mod"; mkdir -p "$MOD/network" "$MOD/security"
+cp "$MOD0/network/firewall.nix" "$MOD/network/"; cp "$MOD0/security/sshd-hardening.nix" "$MOD/security/"
+cp "$ROOT/1_cloud-configs/dist/_cloud-data-consolidated.json" "$MOD/_cloud-data-consolidated.json"
 cat > "$W/eval.nix" <<'N'
 { root, vm }:
 let
@@ -45,6 +49,7 @@ def idx(pat, start=0):
         if re.search(pat, t[i]): return i
     return -1
 p = []
+if not t or not t[0].startswith("#!/bin/bash"): p.append("render failed: " + (t[0][:160] if t else "empty"))
 if idx(r'-A INPUT -s \S+ -j ACCEPT') != -1 or idx(r'ip6tables -A INPUT -s \S+ -j ACCEPT') != -1: p.append("an unbound `-s <subnet> -j ACCEPT` exists")
 v4 = idx(r'^\s*iptables -A INPUT -s 10\.0\.0\.0/24 .*-j DROP'); ssh = idx(r'^\s*iptables -A INPUT -p tcp --dport 22')
 w0 = idx(r'^\s*iptables -A INPUT -i wg0 -j ACCEPT')
@@ -95,6 +100,7 @@ def idx(pat, start=0):
         if re.search(pat, t[i]): return i
     return -1
 p = []
+if not t or not t[0].startswith("#!/bin/bash"): p.append("render failed: " + (t[0][:160] if t else "empty"))
 if idx(r'iptables -A INPUT -s \S+ -j ACCEPT') != -1: p.append("an unbound `-s <subnet> -j ACCEPT` is live in ssh-firewall.sh")
 w0 = idx(r'^iptables -A INPUT -i wg0 -j ACCEPT'); d = idx(r'^iptables -A INPUT -s 10\.0\.0\.0/24 .*-j DROP'); port = idx(r'--dport')
 if not (w0 != -1 and d != -1 and w0 < d < port): p.append("order wg0 accept < mesh DROP < first port rule violated")
