@@ -26,6 +26,10 @@ on:
         description: "Space-separated VM aliases (default: every wg0 peer that is not standby)"
         required: false
         default: ""
+      runner:
+        description: "#2166 step 4: where the probe runs. ship = the ephemeral self-hosted runners on oci-apps (label oci-apps-ship, host network: the mesh is reached directly, no CI WireGuard key); hosted = ubuntu-latest over the wg-public bridge (the fallback, exactly as before)."
+        required: false
+        default: "ship"
       profile:
         description: "#2144: a deploy-lane identity to probe with (native.ci_transport.profiles, e.g. deploy-oci-apps). The probe then takes that lane's own queue group (ship-<profile>, the Ship lane group), so two lane probes run side by side. Empty = the shared identity."
         required: false
@@ -45,7 +49,7 @@ concurrency:
 
 jobs:
   probe:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner == 'hosted' && 'ubuntu-latest' || 'oci-apps-ship' }}
     timeout-minutes: 15
     env:
       # fetch-vault materialises the age key from this (same job-level env as Ship's deploy job)
@@ -60,6 +64,7 @@ jobs:
 
       - name: Mesh transport (config.json native.ci_transport)
         id: mesh
+        if: inputs.runner == 'hosted'
         env:
           # the hub VM is reached through a spoke (ssh local-forward); same fleet deploy key as the deploy itself
           TUNNEL_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
@@ -121,7 +126,7 @@ jobs:
           SURVEY
           echo "::group::runner → wg-public hub 10.1.0.1 (bridge)"
           for p in 22 443 8092 53; do timeout 6 bash -c "exec 3<>/dev/tcp/10.1.0.1/$p" 2>/dev/null && echo "10.1.0.1:$p open" || echo "10.1.0.1:$p closed/timeout"; done
-          sudo wg show wg0 latest-handshakes | awk '{print substr($1,1,8)"…", $2}'
+          if [ "${{ inputs.runner }}" = hosted ]; then sudo wg show wg0 latest-handshakes | awk '{print substr($1,1,8)"…", $2}'; else echo "ship runner: on the oci-apps host network, no CI wg0"; fi
           echo "::endgroup::"
           VMS="$VMS_INPUT"
           [ -n "$VMS" ] || VMS=$(jq -r '.native.wireguard.peers[] | select((.role // "spoke") != "standby") | .name' "$CONS" | grep -v '^gcp-proxy$' | tr '\n' ' ')
