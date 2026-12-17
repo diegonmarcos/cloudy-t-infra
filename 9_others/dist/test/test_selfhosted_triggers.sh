@@ -39,6 +39,34 @@ def selfhosted(ro):
     if "ubuntu-" in s and "${{" not in s and "self-hosted" not in s: return False
     if isinstance(ro, str) and "${{" not in ro and ro.startswith(("ubuntu-", "windows-", "macos-")): return False
     return True
+import os
+docs = {}
+for f in files:
+    try:
+        d = yaml.safe_load(open(f))
+        if isinstance(d, dict): docs[f] = d
+    except Exception: pass
+# a reusable workflow (workflow_call) runs in the TRIGGER context of its caller: allowed only when it has at least one caller
+# in the same directory and every caller (transitively) is itself triggered only by trusted, main-pinned events
+def callers_of(f):
+    n = os.path.basename(f)
+    return [g for g, d in docs.items() for j in (d.get("jobs") or {}).values()
+            if isinstance(j, dict) and str(j.get("uses", "")).endswith("/workflows/" + n)]
+def trust_problems(f, seen=()):
+    tr = triggers(docs[f]); out = []
+    for t in tr:
+        if t == "workflow_call":
+            cs = [c for c in callers_of(f) if c != f]
+            if not cs: out.append("%s: workflow_call with no caller in this directory" % f)
+            for c in cs:
+                if c in seen: continue
+                out += trust_problems(c, seen + (f,))
+        elif t not in ALLOWED: out.append("%s: triggered by %s" % (f, t))
+    for t in ("push", "workflow_run"):
+        if t in tr:
+            br = (tr[t] or {}).get("branches") if isinstance(tr[t], dict) else None
+            if br != ["main"]: out.append("%s: %s trigger must be pinned to branches [main], is %r" % (f, t, br))
+    return out
 p = []
 for f in files:
     try: d = yaml.safe_load(open(f))
@@ -46,13 +74,8 @@ for f in files:
     if not isinstance(d, dict): continue
     bad_jobs = [jn for jn, j in (d.get("jobs") or {}).items() if isinstance(j, dict) and "runs-on" in j and selfhosted(j["runs-on"])]
     if not bad_jobs: continue
-    tr = triggers(d)
-    for t in tr:
-        if t not in ALLOWED: p.append("%s: jobs %s can run self-hosted but the workflow is triggered by %s" % (f, bad_jobs, t))
-    for t in ("push", "workflow_run"):
-        if t in tr:
-            br = (tr[t] or {}).get("branches") if isinstance(tr[t], dict) else None
-            if br != ["main"]: p.append("%s: %s trigger must be pinned to branches [main], is %r" % (f, t, br))
+    for msg in trust_problems(f):
+        p.append("%s (jobs %s can run self-hosted)" % (msg, bad_jobs))
 print("; ".join(p) or "ok")
 PY
 }
@@ -79,4 +102,11 @@ base $'  push:\n    branches: [main]\n  workflow_dispatch:\n  schedule:\n    - c
 ck "the allowed set passes" "$(chk "$W")" ok
 printf 'name: t\non:\n  pull_request:\njobs:\n  b:\n    runs-on: ubuntu-latest\n    steps: [{run: "true"}]\n' > "$W/w.yml"
 ck "a GitHub-hosted job may still run on pull_request" "$(chk "$W")" ok
+# workflow_call: trusted only through its callers
+mkdir -p "$W/c"; printf 'name: r\non:\n  workflow_call:\njobs:\n  b:\n    runs-on: oci-apps-ship\n    steps: [{run: "true"}]\n' > "$W/c/r.yml"
+ck "mutation: a reusable self-hosted workflow with no caller is refused" "$([ "$(chk "$W/c")" != ok ] && echo refused)" refused
+printf 'name: c\non:\n  schedule:\n    - cron: "0 3 * * *"\njobs:\n  x:\n    uses: ./.github/workflows/r.yml\n' > "$W/c/c.yml"
+ck "a reusable self-hosted workflow called only from a schedule passes" "$(chk "$W/c")" ok
+printf 'name: c\non:\n  pull_request:\njobs:\n  x:\n    uses: ./.github/workflows/r.yml\n' > "$W/c/c.yml"
+ck "mutation: a reusable self-hosted workflow called from pull_request is refused" "$([ "$(chk "$W/c")" != ok ] && echo refused)" refused
 echo "selfhosted-triggers: passed $pass, failed $fail"; [ "$fail" -eq 0 ]

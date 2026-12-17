@@ -67,6 +67,25 @@ print("; ".join(p) or "ok")
 PY
 }
 ck "workflows that can run self-hosted are triggered only by trusted events (generated + source)" "$(chk "$ROOT/.github/workflows" "$ROOT/1_cicd/src/cicd")" ok
+# GitHub refuses a workflow that has an empty `env:` mapping ("Unexpected value ''"); removing the last key of a block leaves one (#2166)
+emptyenv() { python3 -I - "$@" <<'PY'
+import glob, sys, yaml
+bad = []
+def walk(x, f):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k == "env" and v is None: bad.append(f)
+            walk(v, f)
+    elif isinstance(x, list):
+        for v in x: walk(v, f)
+for d in sys.argv[1:]:
+    for f in sorted(glob.glob(d + "/*.yml")):
+        try: walk(yaml.safe_load(open(f)), f)
+        except Exception: pass
+print(" ".join(bad) or "ok")
+PY
+}
+ck "no workflow has an empty env: mapping" "$(emptyenv "$ROOT/.github/workflows" "$ROOT/1_cicd/src/cicd")" ok
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 base() { cat <<Y
 name: t
@@ -96,4 +115,6 @@ printf 'name: c\non:\n  schedule:\n    - cron: "0 3 * * *"\njobs:\n  x:\n    use
 ck "a reusable self-hosted workflow called only from a schedule passes" "$(chk "$W/c")" ok
 printf 'name: c\non:\n  pull_request:\njobs:\n  x:\n    uses: ./.github/workflows/r.yml\n' > "$W/c/c.yml"
 ck "mutation: a reusable self-hosted workflow called from pull_request is refused" "$([ "$(chk "$W/c")" != ok ] && echo refused)" refused
+mkdir -p "$W/e"; printf 'name: e\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    env:\n    steps: [{run: "true"}]\n' > "$W/e/e.yml"
+ck "mutation: an empty env mapping is caught" "$([ "$(emptyenv "$W/e")" != ok ] && echo caught)" caught
 echo "selfhosted-triggers: passed $pass, failed $fail"; [ "$fail" -eq 0 ]
