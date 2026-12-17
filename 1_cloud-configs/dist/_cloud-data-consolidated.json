@@ -562,7 +562,7 @@
       "sot": {
         "file": "mesh.json",
         "schema": "wg-mesh-decl/v2",
-        "sha256": "5e25097ab8d68870e78f80d0701831a03d88d27bd4810d4afc634bbe122dc64e"
+        "sha256": "765cecf0942dd537cb14881a55548f00e21e3b88f83eb7f66e78a11628744947"
       },
       "rule": "Only a peer declared in mesh.json (a reviewed commit) can be a peer. A token, an API or a CI secret never creates one.",
       "classes": [
@@ -583,7 +583,6 @@
           "gha-runner",
           "health-runner",
           "samsung-a37",
-          "sec-data-runner",
           "surface-pro8",
           "termux"
         ],
@@ -591,6 +590,7 @@
           "ci-deploy-oci-analytics",
           "ci-deploy-oci-apps",
           "ci-deploy-oci-mail",
+          "sec-data-runner",
           "termux-share",
           "vault-backup"
         ]
@@ -634,8 +634,7 @@
             "surface-pro8",
             "termux",
             "health-runner",
-            "samsung-a37",
-            "sec-data-runner"
+            "samsung-a37"
           ]
         }
       },
@@ -1040,13 +1039,13 @@
         {
           "id": "sec-data-runner",
           "class": "device",
-          "status": "active",
+          "status": "retired",
           "aliases": [],
           "vm_id": null,
           "legacy_key": null,
           "legacy_ci_identity": true,
           "retire_step": 6,
-          "note": null,
+          "note": "#2166 step 4 (2026-12-17): the Security Recon sec-data job runs on the oci-apps-ship runner (host network of a mesh member), run 50120248120, so this identity is unused. Entry kept (never deleted); no longer a member of wg-public, so the hubs drop the key on deploy.",
           "meshes": {
             "wg-public": {
               "role": "client",
@@ -1062,7 +1061,7 @@
               "hubs": [
                 "oci-E2-f_1"
               ],
-              "peer": true,
+              "peer": false,
               "name": null
             }
           }
@@ -1307,13 +1306,6 @@
             "fd0c:1d00::10/128"
           ],
           "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="
-        },
-        "sec-data-runner": {
-          "wg_ip": "10.1.0.13",
-          "wg_ipv6": "fd0c:1d01::13",
-          "role": "client",
-          "_doc": "#2132: DEDICATED wg-public identity of the cloud-me-pvt-data Security Recon sec-data job (CI mesh bridge, config.json native.ci_transport.profiles.sec-data). Its own keypair (vault dir sec-data-runner-public/) so it never shares health-runner's handshake with the URL-health prober or the deploy bridge: two concurrent jobs on one identity evict each other at the hub. It is a plain spoke: the hub accepts only its own 10.1.0.13/32 (and v6) and the host firewall on every VM admits wg-public, which is all sec-data probes need (SSH + journal/yara reads on the VMs); it carries no extra_allowed_ips, so it can never source wg0 addresses. The private key reaches the job through the cloud-me-pvt-data GHA secret WG_PUBLIC_SECDATA_PRIVATE_KEY (mirrored from the vault file, never printed). The public key is carried here because CI has no vault checkout when it derives.",
-          "wg_public_key": "YSOXDp5EExlWnT19RxO4/0eDTCbxtxnS2/H4TkRsxUY="
         }
       }
     },
@@ -1433,13 +1425,6 @@
           "fd0c:1d00::10/128"
         ],
         "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="
-      },
-      "sec-data-runner": {
-        "wg_ip": "10.1.0.13",
-        "wg_ipv6": "fd0c:1d01::13",
-        "role": "client",
-        "_doc": "#2132: DEDICATED wg-public identity of the cloud-me-pvt-data Security Recon sec-data job (CI mesh bridge, config.json native.ci_transport.profiles.sec-data). Its own keypair (vault dir sec-data-runner-public/) so it never shares health-runner's handshake with the URL-health prober or the deploy bridge: two concurrent jobs on one identity evict each other at the hub. It is a plain spoke: the hub accepts only its own 10.1.0.13/32 (and v6) and the host firewall on every VM admits wg-public, which is all sec-data probes need (SSH + journal/yara reads on the VMs); it carries no extra_allowed_ips, so it can never source wg0 addresses. The private key reaches the job through the cloud-me-pvt-data GHA secret WG_PUBLIC_SECDATA_PRIVATE_KEY (mirrored from the vault file, never printed). The public key is carried here because CI has no vault checkout when it derives.",
-        "wg_public_key": "YSOXDp5EExlWnT19RxO4/0eDTCbxtxnS2/H4TkRsxUY="
       }
     }
   },
