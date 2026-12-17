@@ -61,4 +61,38 @@ t.insert(s + 1, line)
 open(sys.argv[2], 'w').write("\n".join(t))
 PY
 ck "mutation: the DROP after the SSH rule is refused" "$(check "$W/m2.sh" | grep -c order)" 1
+# ── the second INPUT writer: security/sshd-hardening.nix (ssh-firewall.sh re-flushes INPUT ~5 s after firewall.sh, so it
+#    is the chain that is LIVE). Same rule: wg interface accepted, mesh sources dropped, both before any port rule.
+cat > "$W/evalssh.nix" <<'N'
+{ root, vm }:
+let
+  pk = builtins.getFlake "nixpkgs";
+  lib = pk.lib // { hm.dag.entryAfter = _: s: s; };
+  m = import (root + "/security/sshd-hardening.nix") { vmName = vm; };
+  r = m { config = {}; inherit lib; pkgs = {}; };
+in r.home.activation.sshdHardening
+N
+rendssh() { nix-instantiate --eval --strict --raw --expr "import $W/evalssh.nix { root = \"$1\"; vm = \"$2\"; }" 2>&1 | sed -n '/^#!\/bin\/bash/,/^FWEOF/p'; }
+sshcheck() {
+python3 -I - "$1" <<'PY'
+import re, sys
+t = open(sys.argv[1]).read().splitlines()
+def idx(pat, start=0):
+    for i in range(start, len(t)):
+        if re.search(pat, t[i]): return i
+    return -1
+p = []
+if idx(r'iptables -A INPUT -s \S+ -j ACCEPT') != -1: p.append("an unbound `-s <subnet> -j ACCEPT` is live in ssh-firewall.sh")
+w0 = idx(r'^iptables -A INPUT -i wg0 -j ACCEPT'); d = idx(r'^iptables -A INPUT -s 10\.0\.0\.0/24 .*-j DROP'); port = idx(r'--dport')
+if not (w0 != -1 and d != -1 and w0 < d < port): p.append("order wg0 accept < mesh DROP < first port rule violated")
+print("; ".join(p) or "ok")
+PY
+}
+for v in oci-analytics oci-apps oci-mail; do
+  rendssh "$MOD" "$v" > "$W/ssh-$v.sh"
+  ck "$v: ssh-firewall.sh (the live INPUT chain) binds mesh trust to the wg interfaces" "$(sshcheck "$W/ssh-$v.sh")" ok
+  ck "$v: ssh-firewall.sh drops the wg-public subnet off the wg interface" "$(grep -c 'iptables -A INPUT -s 10.1.0.0/24 .*-j DROP' "$W/ssh-$v.sh")" 1
+done
+sed 's#-s 10.0.0.0/24 -m comment --comment "mesh source off a wg interface" -j DROP#-s 10.0.0.0/24 -j ACCEPT#' "$W/ssh-oci-mail.sh" > "$W/m3.sh"
+ck "mutation: an unbound ACCEPT in ssh-firewall.sh is refused" "$(sshcheck "$W/m3.sh" | grep -c unbound)" 1
 echo "fw-mesh-source: passed $pass, failed $fail"; [ "$fail" -eq 0 ]

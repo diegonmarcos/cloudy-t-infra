@@ -61,10 +61,14 @@ let
   wgPublicPeers  = wgPublic.peers or [];
   isWgPublicPeer = lib.any (p: p.name == vmName) wgPublicPeers;
 
-  wgPublicRules = builtins.concatStringsSep "\n" (
+  # #2166 the wg-public interface is accepted up front, and its subnet dropped from any other interface (the old
+  # `-s <subnet> -j ACCEPT` took a spoofed wg-public source from ANY interface).
+  wgPublicIfaceRules = builtins.concatStringsSep "\n" (
+    lib.optionals (isWgPublicPeer && wgPublicSubnet != null) [ "iptables -A INPUT -i wg-public -j ACCEPT" ]
+  );
+  wgPublicDropRules = builtins.concatStringsSep "\n" (
     lib.optionals (isWgPublicPeer && wgPublicSubnet != null) [
-      "iptables -A INPUT -i wg-public -j ACCEPT"
-      "iptables -A INPUT -s ${wgPublicSubnet} -j ACCEPT"
+      "iptables -A INPUT -s ${wgPublicSubnet} -m comment --comment \"wg-public source off a wg interface\" -j DROP"
     ]
   );
 in
@@ -131,7 +135,12 @@ fi
 iptables -F INPUT 2>/dev/null || true
 iptables -A INPUT -i lo -j ACCEPT
 iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-iptables -A INPUT -s 10.0.0.0/24 -j ACCEPT
+# #2166 the wg0 mesh is trusted on the wg0 INTERFACE, and a wg0 source address on any other interface is dropped. The old
+# `-s 10.0.0.0/24 -j ACCEPT` was bound to no interface: a spoofed mesh source on the public NIC passed every port rule.
+iptables -A INPUT -i wg0 -j ACCEPT
+${wgPublicIfaceRules}
+iptables -A INPUT -s 10.0.0.0/24 -m comment --comment "mesh source off a wg interface" -j DROP
+${wgPublicDropRules}
 iptables -A INPUT -p udp --dport 51820 -j ACCEPT
 # Local container -> host (#1821, owner-approved 2026-11-19). Bridge-network
 # containers reach the host's own wg0/wg-public addresses (host-network
@@ -140,9 +149,6 @@ iptables -A INPUT -p udp --dport 51820 -j ACCEPT
 # event webhook (10.0.0.6:3103) or the host DNS, so SPF/DMARC lookups timed out.
 iptables -A INPUT -i docker0 -j ACCEPT
 iptables -A INPUT -i br+ -j ACCEPT
-
-# wg-public mesh (data-driven from consolidated.native.wireguard_public)
-${wgPublicRules}
 
 # Per-VM public ports (data-driven from nixhm-sudo-${vmName}/build.json.firewall.public_ports)
 ${portRulesScript}
