@@ -101,12 +101,15 @@ in {
     # c3-store pull agent (#2150): Fetch/Download/Report per host, never installs; per-VM override in build.json protection (c3_store_*)
     (import ./agents/c3-store.nix { inherit vmName; })
     ./agents/data-publisher.nix
+    # Vaultwarden DB backup into the borg server, on the host that runs the vault (#2166 step 5)
     ./agents/evidence-collector.nix
     (import ./agents/log-shipper.nix (if vmName == "oci-apps" then { lean = true; memMax = "96M"; } else if vmName == "oci-mail" then { lean = false; memMax = "96M"; } else { lean = vmName == "gcp-proxy"; }))
 
     # ── Shared user config
     (import ./shared/bash-config.nix { inherit vmName; })
     ./shared/git-config.nix
+  ] ++ lib.optionals (vmName == "oci-apps") [
+    (import ./agents/vault-backup.nix { inherit vmName; })
   ] ++ lib.optionals isWgPublicMember [
     # ── wg-public — public-trust mesh (Phase 2 of zero-public-TCP plan)
     # Conditionally imported for VMs listed in
