@@ -239,11 +239,11 @@ let
 in {
   # Only the wg0 invocation publishes WIREGUARD_IP into the shell env (avoid
   # clobbering — wg0 is the canonical "the WG IP" for tooling).
-  home.sessionVariables = lib.optionalAttrs (interfaceName == "wg0") {
+  home.sessionVariables = lib.optionalAttrs (interfaceName == "wg0" && thisVm.address != null) {
     WIREGUARD_IP = thisVm.address;
   };
 
-  programs.bash.bashrcExtra = lib.optionalString (interfaceName == "wg0") ''
+  programs.bash.bashrcExtra = lib.optionalString (interfaceName == "wg0" && thisVm.address != null) ''
     # WireGuard mesh IP (also in home.sessionVariables for login shells)
     export WIREGUARD_IP="${thisVm.address}"
   '';

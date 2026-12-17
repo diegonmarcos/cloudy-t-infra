@@ -51,8 +51,10 @@ for (const [mname, field] of [["wg0", "wg0"], ["wg-public", "wg_public"]]) {
     if (!b.wg_public_key) fail(`${mname}/${e.id}: no public key`);
     else if (!/^[A-Za-z0-9+/]{43}=$/.test(b.wg_public_key)) fail(`${mname}/${e.id}: public key is not a base64 X25519 key`);
     if (keys.has(b.wg_public_key)) fail(`${mname}: duplicate key on ${keys.get(b.wg_public_key)} and ${e.id}`); keys.set(b.wg_public_key, e.id);
-    if (ips.has(b.wg_ip)) fail(`${mname}: duplicate IP ${b.wg_ip} on ${ips.get(b.wg_ip)} and ${e.id}`); ips.set(b.wg_ip, e.id);
+    if (b.wg_ip && (b.wg_ip === g.hub_address)) fail(`${mname}/${e.id}: ${b.wg_ip} is the hub address (carried by the hub, never an entry's own address)`);
+    if (b.wg_ip && ips.has(b.wg_ip)) fail(`${mname}: duplicate IP ${b.wg_ip} on ${ips.get(b.wg_ip)} and ${e.id}`); if (b.wg_ip) ips.set(b.wg_ip, e.id);
     if (b.wg_ipv6) { if (ip6s.has(b.wg_ipv6)) fail(`${mname}: duplicate IPv6 ${b.wg_ipv6}`); ip6s.set(b.wg_ipv6, e.id); }
+    if (b.wg_ip === null || b.wg_ip === undefined) { if (e.status !== "standby") fail(`${mname}/${e.id}: no address (only a standby entry may have none)`); continue; }
     if (!inNet(b.wg_ip, g.subnet)) fail(`${mname}/${e.id}: ${b.wg_ip} outside ${g.subnet}`);
     const last = Number(b.wg_ip.split(".")[3]);
     if (last >= 100 && !e.legacy_ci_identity) fail(`${mname}/${e.id}: ${b.wg_ip} is in the rejected .100-.254 range (only a legacy_ci_identity may be there)`);
@@ -102,6 +104,22 @@ if (existsSync(join(root, "b_infra/_shared/wireguard.nix"))) fail("b_infra/_shar
     if (st.isDirectory()) scan(r); else if (/\.(nix|ts|mjs|sh|yml)$/.test(n) && /_shared\/wireguard\.nix|parseNixTopology|parseWireGuard\b/.test(readFileSync(join(root, r), "utf8"))) bad2.push(r); } };
   scan("b_infra"); scan("1_cloud-configs/src"); scan("1_cicd/src");
   for (const f of bad2) fail(`${f}: refers to the archived second generator or parses peers from nix`);
+}
+// dist/mesh-snapshot.json (the topology the C3 panels read) is derived from mesh.json: its nodes are exactly the active wg0 VM members,
+// the hub is the declared hub, standby entries are listed as standby and are never spokes, non-members are absent
+{
+  const f = join(root, "1_cloud-configs/dist/mesh-snapshot.json");
+  if (existsSync(f)) {
+    const snap = JSON.parse(readFileSync(f, "utf8"));
+    const active = mesh.entries.filter((e) => e.vm_id && e.wg0 && e.status === "active" && mesh.meshes.wg0.members.includes(e.id)).map((e) => e.id).sort();
+    const nodes = snap.nodes.map((n) => n.alias).sort();
+    if (JSON.stringify(nodes) !== JSON.stringify(active)) fail(`mesh-snapshot nodes ${nodes} != active wg0 members ${active} (a standby or non-member is listed as a node, or a member is missing)`);
+    const hubs = snap.nodes.filter((n) => n.role === "hub").map((n) => n.alias);
+    if (JSON.stringify(hubs) !== JSON.stringify([hubEntry?.id])) fail(`mesh-snapshot hub ${hubs} != declared hub ${hubEntry?.id}`);
+    const sb = mesh.entries.filter((e) => e.status === "standby" && e.wg0).map((e) => e.id).sort();
+    if (JSON.stringify([...(snap.standby ?? [])].sort()) !== JSON.stringify(sb)) fail(`mesh-snapshot standby ${snap.standby} != declared standby ${sb}`);
+    for (const n of snap.nodes) if (n.wg_ip === mesh.meshes.wg0.hub_address) fail(`mesh-snapshot: node ${n.alias} carries the hub address ${n.wg_ip}`);
+  } else fail("dist/mesh-snapshot.json is missing");
 }
 // rendered key set == SoT, and consolidated == fresh render (byte-level on the JSON value)
 const r0 = renderWg0(mesh, cfg.vms), rp = renderWgPublic(mesh, cfg.vms);

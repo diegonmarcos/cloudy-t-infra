@@ -47,7 +47,8 @@ cat > "$W/eval.nix" <<'N'
 let
   lib = (builtins.getFlake "nixpkgs").lib // { hm.dag.entryAfter = _: s: s; };
   m = import (root + "/network/wireguard.nix") ({ vmName = vm; } // (if mesh == "wg0" then {} else { interfaceName = "wg-public"; meshKey = "wireguard_public"; secretEnvName = "WG_PUBLIC_PRIVATE_KEY"; }));
-in (m { config = {}; inherit lib; pkgs = {}; }).home.activation.${if mesh == "wg0" then "wireguard_wg0" else "wireguard_wg_public"}
+  r = m { config = {}; inherit lib; pkgs = {}; };
+in builtins.seq (builtins.deepSeq r.home.sessionVariables null) r.home.activation.${if mesh == "wg0" then "wireguard_wg0" else "wireguard_wg_public"}
 N
 ev() { nix-instantiate --eval --strict --expr "import $W/eval.nix { root = \"$1\"; vm = \"$2\"; mesh = \"$3\"; }" 2>&1; }
 mk() { rm -rf "$W/$1"; mkdir -p "$W/$1/network"; cp "$MOD/network/wireguard.nix" "$W/$1/network/"; cp -L "$MOD/_cloud-data-consolidated.json" "$W/$1/_cloud-data-consolidated.json"; }
@@ -56,6 +57,8 @@ for v in oci-analytics oci-apps oci-mail; do for m in wg0 wg-public; do
   out=$(ev "$W/real" $v $m); case "$out" in \"*) r=renders;; *) r="error: $(echo "$out" | head -2)";; esac
   ck "$v $m renders with the real declaration" "$r" renders
 done; done
+out=$(ev "$W/real" gcp-proxy wg0); case "$out" in \"*) r=renders;; *) r="error: $(echo "$out" | head -2)";; esac
+ck "gcp-proxy (standby, no wg0 address) still evaluates" "$r" renders
 mutate() { # name, python body on c (the consolidated json), expected error fragment
   mk m; python3 -I - "$W/m/_cloud-data-consolidated.json" "$2" <<'PY'
 import json, sys

@@ -33,7 +33,7 @@ if node "$CHK" "$ROOT" "$VAULT"; then ok "real tree passes every mesh.json guard
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/base/1_cloud-configs/dist" "$W/base/1_cloud-configs/src/derive"
 cp "$ROOT/mesh.json" "$ROOT/config.json" "$W/base/"
-cp "$ROOT/1_cloud-configs/dist/_cloud-data-consolidated.json" "$ROOT/1_cloud-configs/dist/mesh-peers.json" "$W/base/1_cloud-configs/dist/"
+cp "$ROOT/1_cloud-configs/dist/_cloud-data-consolidated.json" "$ROOT/1_cloud-configs/dist/mesh-peers.json" "$ROOT/1_cloud-configs/dist/mesh-snapshot.json" "$W/base/1_cloud-configs/dist/"
 cp "$ROOT/1_cloud-configs/src/derive/mesh-decl.mjs" "$ROOT/1_cloud-configs/src/derive/derive-mesh-peers.mjs" "$W/base/1_cloud-configs/src/derive/"
 
 mutant() { # name, python-expression body operating on d (mesh.json dict) -> must make the checker exit 1
@@ -42,7 +42,7 @@ mutant() { # name, python-expression body operating on d (mesh.json dict) -> mus
   python3 -I - "$W/m" "$target" "$body" <<'PY'
 import sys, json
 root, target, body = sys.argv[1], sys.argv[2], sys.argv[3]
-f = {"mesh": "/mesh.json", "cfg": "/config.json", "cons": "/1_cloud-configs/dist/_cloud-data-consolidated.json", "dist": "/1_cloud-configs/dist/mesh-peers.json"}[target]
+f = {"mesh": "/mesh.json", "cfg": "/config.json", "cons": "/1_cloud-configs/dist/_cloud-data-consolidated.json", "dist": "/1_cloud-configs/dist/mesh-peers.json", "snap": "/1_cloud-configs/dist/mesh-snapshot.json"}[target]
 d = json.load(open(root + f)); exec(body, {"d": d, "E": {e["id"]: e for e in d.get("entries", [])}})
 json.dump(d, open(root + f, "w"), indent=2)
 PY
@@ -52,6 +52,10 @@ mutant "open enrollment wording"     'd["_doc_x"] = "wg-public is open-enrollmen
 mutant "retired entry still a member"  'd["meshes"]["wg-public"]["members"].append("termux-share")'
 mutant "retired key still rendered"    'd["native"]["wireguard_public"]["clients"]["termux-share"] = {"wg_ip": "10.1.0.10", "wg_public_key": "A"*43 + "="}' cons
 mutant "lanes enabled with a retired profile client" 'd["native"]["ci_transport"]["lanes"]["enabled"] = True' cfg
+mutant "snapshot lists a non-member as a spoke" 'd["nodes"].append({"name": "vast-RTX-p_0", "role": "spoke", "alias": "vast-ollama", "wg_ip": ""})' snap
+mutant "snapshot lists the standby as a spoke" 'd["nodes"].append({"name": "gcp-E2-f_0", "role": "spoke", "alias": "gcp-proxy", "wg_ip": "10.0.0.1"})' snap
+mutant "snapshot hub is the standby" '[n.__setitem__("role", "hub") for n in d["nodes"] if n["alias"] == "oci-mail"]' snap
+mutant "an entry takes the hub address" 'E["gcp-proxy"]["wg0"]["wg_ip"] = "10.0.0.1"'
 mutant "duplicate public key"        'E["termux"]["wg0"]["wg_public_key"] = E["samsung-a37"]["wg0"]["wg_public_key"]'
 mutant "duplicate IP"                'E["termux"]["wg0"]["wg_ip"] = E["samsung-a37"]["wg0"]["wg_ip"]'
 mutant "class outside hub/vm/device" 'E["termux"]["class"] = "service"'

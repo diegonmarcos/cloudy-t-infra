@@ -70,7 +70,7 @@ interface Bootstrap {
 interface Snapshot {
   _meta: { generated_at: string; generated_by: string; schema: string;
            sources: { consolidated: string; ws_tunnel: string } };
-  nodes: Node[]; peers: Peer[]; transports: Transport[]; routes: Route[];
+  nodes: Node[]; standby: string[]; peers: Peer[]; transports: Transport[]; routes: Route[];
   health: { tls_expiries: TlsExpiry[]; last_snapshot_at: string; status: 'healthy' | 'degraded' | 'down' };
   bootstrap: Bootstrap;
 }
@@ -182,18 +182,22 @@ export function build(): Snapshot {
     catch { return null; }   // ws-tunnel sibling may be in a transitional state
   })();
 
-  const vms: Record<string, any> = consolidated?.vms ?? {};
-
-  // Hub election: explicit wg_role === 'hub' wins; else the gcp-proxy ssh_alias.
-  let hubVmId: string | null = null;
-  for (const [vmId, vm] of Object.entries(vms)) {
-    if ((vm as any)?.wg_role === 'hub') { hubVmId = vmId; break; }
+  // #2166 membership comes from mesh.json (consolidated native.mesh_peers), never from the VM inventory: a VM that is not a
+  // wg0 member (gcp-gpu-embed, vast-ollama) is not a node, a member declared standby (gcp-proxy) is listed as standby and is
+  // not a spoke, and the hub is the declared hub entry. No fallback to a hard-coded alias.
+  const mp = consolidated?.native?.mesh_peers;
+  if (!mp?.peers) throw new Error('mesh-snapshot: consolidated native.mesh_peers is missing; regenerate from mesh.json');
+  const wg0Members = new Set<string>(mp.meshes?.wg0?.members ?? []);
+  const activeVmIds = new Set<string>(); const standbyAliases: string[] = []; let hubVmId: string | null = null;
+  for (const p of mp.peers as any[]) {
+    if (!p.vm_id || !wg0Members.has(p.id) || !p.meshes?.wg0) continue;
+    if (p.status === 'standby') { standbyAliases.push(p.id); continue; }
+    if (p.status !== 'active') continue;
+    activeVmIds.add(p.vm_id);
+    if (p.class === 'hub') hubVmId = p.vm_id;
   }
-  if (!hubVmId) {
-    for (const [vmId, vm] of Object.entries(vms)) {
-      if ((vm as any)?.ssh_alias === 'gcp-proxy') { hubVmId = vmId; break; }
-    }
-  }
+  if (!hubVmId) throw new Error('mesh-snapshot: mesh.json declares no active hub');
+  const vms: Record<string, any> = Object.fromEntries(Object.entries<any>(consolidated?.vms ?? {}).filter(([id]) => activeVmIds.has(id)));
 
   const wsTunnelHost = wsTunnel?.deploy?.host ?? null;   // ssh_alias
 
@@ -304,6 +308,7 @@ export function build(): Snapshot {
       },
     },
     nodes,
+    standby: standbyAliases,   // declared standby in mesh.json (out of path, never a spoke)
     peers,
     transports,
     routes,
