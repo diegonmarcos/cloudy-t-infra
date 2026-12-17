@@ -33,12 +33,12 @@
   "_generated": "",
   "_source": "_cloud-data-consolidated.json via cloud-data-config-derive.ts/kg-delta",
   "counts": {
-    "nodes": 444,
-    "edges": 609,
+    "nodes": 452,
+    "edges": 617,
     "by_table": {
       "vm": 3,
       "service": 112,
-      "container": 142,
+      "container": 150,
       "domain": 44,
       "repo": 3,
       "module": 112,
@@ -946,12 +946,108 @@
     },
     {
       "table": "container",
-      "id": "gha_runner",
-      "key": "container:gha_runner",
+      "id": "oci_apps_arm64",
+      "key": "container:oci_apps_arm64",
       "properties": {
-        "name": "gha-runner",
+        "name": "oci-apps-arm64",
         "image": "myoung34/github-runner:ubuntu-noble",
         "role": "app",
+        "port": null,
+        "public": false
+      }
+    },
+    {
+      "table": "container",
+      "id": "oci_apps_arm64_unix",
+      "key": "container:oci_apps_arm64_unix",
+      "properties": {
+        "name": "oci-apps-arm64-unix",
+        "image": "myoung34/github-runner:ubuntu-noble",
+        "role": "runner-arm64-unix",
+        "port": null,
+        "public": false
+      }
+    },
+    {
+      "table": "container",
+      "id": "oci_apps_arm64_data",
+      "key": "container:oci_apps_arm64_data",
+      "properties": {
+        "name": "oci-apps-arm64-data",
+        "image": "myoung34/github-runner:ubuntu-noble",
+        "role": "runner-arm64-data",
+        "port": null,
+        "public": false
+      }
+    },
+    {
+      "table": "container",
+      "id": "oci_apps_arm64_cgc",
+      "key": "container:oci_apps_arm64_cgc",
+      "properties": {
+        "name": "oci-apps-arm64-cgc",
+        "image": "myoung34/github-runner:ubuntu-noble",
+        "role": "runner-arm64-cgc",
+        "port": null,
+        "public": false
+      }
+    },
+    {
+      "table": "container",
+      "id": "oci_apps_ship_infra_1",
+      "key": "container:oci_apps_ship_infra_1",
+      "properties": {
+        "name": "oci-apps-ship-infra-1",
+        "image": "ghcr.io/diegonmarcos/gha-runner-ship:latest",
+        "role": "runner-ship-infra-1",
+        "port": null,
+        "public": false
+      }
+    },
+    {
+      "table": "container",
+      "id": "oci_apps_ship_infra_2",
+      "key": "container:oci_apps_ship_infra_2",
+      "properties": {
+        "name": "oci-apps-ship-infra-2",
+        "image": "ghcr.io/diegonmarcos/gha-runner-ship:latest",
+        "role": "runner-ship-infra-2",
+        "port": null,
+        "public": false
+      }
+    },
+    {
+      "table": "container",
+      "id": "oci_apps_ship_infra_3",
+      "key": "container:oci_apps_ship_infra_3",
+      "properties": {
+        "name": "oci-apps-ship-infra-3",
+        "image": "ghcr.io/diegonmarcos/gha-runner-ship:latest",
+        "role": "runner-ship-infra-3",
+        "port": null,
+        "public": false
+      }
+    },
+    {
+      "table": "container",
+      "id": "oci_apps_ship_vault_1",
+      "key": "container:oci_apps_ship_vault_1",
+      "properties": {
+        "name": "oci-apps-ship-vault-1",
+        "image": "ghcr.io/diegonmarcos/gha-runner-ship:latest",
+        "role": "runner-ship-vault-1",
+        "port": null,
+        "public": false
+      }
+    },
+    {
+      "table": "container",
+      "id": "oci_apps_ship_data_1",
+      "key": "container:oci_apps_ship_data_1",
+      "properties": {
+        "name": "oci-apps-ship-data-1",
+        "image": "ghcr.io/diegonmarcos/gha-runner-ship:latest",
+        "role": "runner-ship-data-1",
         "port": null,
         "public": false
       }
@@ -5836,10 +5932,82 @@
     {
       "table": "runs_container",
       "from": "service:gha_runner",
-      "to": "container:gha_runner",
-      "key": "service:gha_runner->runs_container->container:gha_runner",
+      "to": "container:oci_apps_arm64",
+      "key": "service:gha_runner->runs_container->container:oci_apps_arm64",
       "properties": {
         "role": "app"
+      }
+    },
+    {
+      "table": "runs_container",
+      "from": "service:gha_runner",
+      "to": "container:oci_apps_arm64_unix",
+      "key": "service:gha_runner->runs_container->container:oci_apps_arm64_unix",
+      "properties": {
+        "role": "runner-arm64-unix"
+      }
+    },
+    {
+      "table": "runs_container",
+      "from": "service:gha_runner",
+      "to": "container:oci_apps_arm64_data",
+      "key": "service:gha_runner->runs_container->container:oci_apps_arm64_data",
+      "properties": {
+        "role": "runner-arm64-data"
+      }
+    },
+    {
+      "table": "runs_container",
+      "from": "service:gha_runner",
+      "to": "container:oci_apps_arm64_cgc",
+      "key": "service:gha_runner->runs_container->container:oci_apps_arm64_cgc",
+      "properties": {
+        "role": "runner-arm64-cgc"
+      }
+    },
+    {
+      "table": "runs_container",
+      "from": "service:gha_runner",
+      "to": "container:oci_apps_ship_infra_1",
+      "key": "service:gha_runner->runs_container->container:oci_apps_ship_infra_1",
+      "properties": {
+        "role": "runner-ship-infra-1"
+      }
+    },
+    {
+      "table": "runs_container",
+      "from": "service:gha_runner",
+      "to": "container:oci_apps_ship_infra_2",
+      "key": "service:gha_runner->runs_container->container:oci_apps_ship_infra_2",
+      "properties": {
+        "role": "runner-ship-infra-2"
+      }
+    },
+    {
+      "table": "runs_container",
+      "from": "service:gha_runner",
+      "to": "container:oci_apps_ship_infra_3",
+      "key": "service:gha_runner->runs_container->container:oci_apps_ship_infra_3",
+      "properties": {
+        "role": "runner-ship-infra-3"
+      }
+    },
+    {
+      "table": "runs_container",
+      "from": "service:gha_runner",
+      "to": "container:oci_apps_ship_vault_1",
+      "key": "service:gha_runner->runs_container->container:oci_apps_ship_vault_1",
+      "properties": {
+        "role": "runner-ship-vault-1"
+      }
+    },
+    {
+      "table": "runs_container",
+      "from": "service:gha_runner",
+      "to": "container:oci_apps_ship_data_1",
+      "key": "service:gha_runner->runs_container->container:oci_apps_ship_data_1",
+      "properties": {
+        "role": "runner-ship-data-1"
       }
     },
     {
