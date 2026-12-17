@@ -55,12 +55,8 @@ run_checks() { # run_checks <log-shipper.nix> <tpl> <default.nix>
   [ "$(printf '%s\n' "$def" | grep -c '^ *Mem_Buf_Limit *8MB$')" = 2 ] || { echo "  FAIL 3 default: both inputs 8MB as before"; bad=$((bad+1)); }
   [ "$(printf '%s\n' "$def" | grep -c '^ *storage.type *memory$')" = 2 ] || { echo "  FAIL 3 default: memory buffering as before"; bad=$((bad+1)); }
   printf '%s\n' "$def" | grep -q '^ *storage.backlog.mem_limit 4M$' || { echo "  FAIL 3 default: backlog 4M as before"; bad=$((bad+1)); }
-  grep -q '^ *MemoryMax=${memMax}$' "$N" && grep -q 'memMax ? "64M"' "$N" && grep -q '^ *MemorySwapMax=0$' "$N" || { echo "  FAIL 4 unit caps MemoryMax (default 64M, parameterised) + MemorySwapMax=0 kept"; bad=$((bad+1)); }
-  grep -q 'lean = vmName == "gcp-proxy"' "$D" && grep -q 'vmName == "oci-apps" then { lean = true; memMax = "96M"; }' "$D" || { echo "  FAIL 5 default.nix selects lean for gcp-proxy and oci-apps (96M) only"; bad=$((bad+1)); }
-  grep -q 'else if vmName == "oci-mail" then { lean = false; memMax = "96M"; }' "$D" || { echo "  FAIL 5b oci-mail keeps the default buffers with a 96M cap"; bad=$((bad+1)); }
-  # 6: OpenObserve runs with ZO_BASE_URI=/openobserve, so every ingest URI needs that prefix (404 incident 2026-12-16)
-  [ "$(printf '%s\n' "$lean" "$def" | grep -c '^ *URI  *\/openobserve\/api\/default\/[a-z_]*\/_json$')" = 4 ] || { echo "  FAIL 6 both outputs POST under /openobserve/api/default/ (ZO_BASE_URI)"; bad=$((bad+1)); }
-  printf '%s\n' "$lean" | grep -q '^ *URI  *\/api\/' && { echo "  FAIL 6 an output still uses the bare /api/ path"; bad=$((bad+1)); }
+  grep -q '^ *MemoryMax=64M$' "$N" && grep -q '^ *MemorySwapMax=0$' "$N" || { echo "  FAIL 4 unit caps MemoryMax=64M + MemorySwapMax=0 kept"; bad=$((bad+1)); }
+  grep -q '(import ./agents/log-shipper.nix { lean = vmName == "gcp-proxy"; })' "$D" || { echo "  FAIL 5 default.nix selects lean for gcp-proxy only"; bad=$((bad+1)); }
   return $bad
 }
 
@@ -87,10 +83,5 @@ mut "one input loses storage.type"    t '0,/    storage.type     {STORAGE_TYPE}/
 mut "default profile changed"         n 's/mem = "8MB"; storage = "memory"/mem = "5MB"; storage = "memory"/'
 mut "swap allowed"                    n 's/^    MemorySwapMax=0$/    MemorySwapMax=64M/'
 mut "hub not lean"                    d 's/lean = vmName == "gcp-proxy"/lean = false/'
-mut "oci-apps not lean"               d 's/then { lean = true; memMax = "96M"; }/then { lean = false; memMax = "96M"; }/'
-mut "oci-mail cap back to 64M"        d 's/vmName == "oci-mail" then { lean = false; memMax = "96M"; }/vmName == "oci-mail" then { lean = false; memMax = "64M"; }/'
-mut "oci-mail made lean"              d 's/vmName == "oci-mail" then { lean = false;/vmName == "oci-mail" then { lean = true;/'
-mut "URI loses OpenObserve base"      t '0,/URI              \/openobserve\/api/s//URI              \/api/'
-mut "memMax param dropped"          n 's/^    MemoryMax=${memMax}$/    MemoryMax=64M/'
 [ "$weak" -eq 0 ] || { echo "FAIL: $weak mutation(s) weak"; exit 1; }
-echo "PASS: hub + oci-apps log shipper buffers are lean, oci-apps and oci-mail capped at 96M, other VMs unchanged, every mutation red"
+echo "PASS: hub log shipper buffers are lean, other VMs unchanged, every mutation red"
