@@ -29,6 +29,7 @@ import { parseAuthelia } from "./parsers/authelia.js";
 import { parseDNSZones } from "./parsers/dns.js";
 import { parseOSFirewalls, parseOSFirewallGlobal } from "./parsers/wireguard.js";
 import { loadMesh, keysFromMesh, checkVaultAgainstMesh, renderWg0, renderWgPublic } from "./mesh-decl.mjs";
+import { derive as deriveMeshPeers } from "./derive-mesh-peers.mjs";
 import { parseTerraform } from "./parsers/terraform.js";
 import { parseCloudflareRecords } from "./parsers/cloudflare.js";
 import { parseNtfy } from "./parsers/ntfy.js";
@@ -256,6 +257,8 @@ function main() {
       wg_public_key: vaultWgKeys[vm.ssh_alias] ?? null,  // vault is source of truth
       wg_port: vm.wg_port ?? 51820,
       wg_role: vm.wg_role ?? "spoke",
+      // #2166 inventory status (only "retired" is declared today: gcp-gpu-embed, vast-ollama are not mesh members)
+      ...(vm.status ? { status: vm.status } : {}),
       user: vm.user,
       home: vm.home ?? (vm.user === "root" ? "/root" : `/home/${vm.user}`),
       method: vm.method ?? "key",
@@ -657,6 +660,9 @@ function main() {
     // must be open between the spokes' public addresses; one VM at a time
     // blackholes the pair in both directions.
     direct_spoke_peers: wg0Render.g.direct_spoke_peers === true,
+    // #2166 per-VM peer reconciler mode (mesh.json meshes.wg0.peer_reconcile): only the literal "enforce" removes
+    // undeclared live peers; anything else (absent, malformed) is report-only. Read by vm-pilot wg-peer-reconcile.nix.
+    peer_reconcile: wg0Render.g.peer_reconcile === "enforce" ? "enforce" : "report",
     peers: wg0Render.peers,
     clients: wg0Render.clients,
   };
@@ -786,6 +792,9 @@ function main() {
     vpss,
     native: {
       wireguard: wireguardSection,
+      // #2166 the flat per-peer view (same content as dist/mesh-peers.json): the c3 API, vm-pilot and every consumer of
+      // the consolidated file read the declared peers, their class and status, and the SoT sha from here.
+      mesh_peers: deriveMeshPeers(meshDecl, readFileSync(MESH_JSON), config.vms),
       ...(wireguardPublicSection ? { wireguard_public: wireguardPublicSection } : {}),
       dns: native.dns ?? { primary: "10.0.0.1", fallback: "1.1.1.1" },
       docker: native.docker ?? { subnet: "172.16.0.0/12", iptables: false },

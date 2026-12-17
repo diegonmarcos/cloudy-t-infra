@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-apps/src/pilot/default.nix
+# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-oci-apps/src/pilot/default.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -81,6 +81,7 @@ in {
     # ── Network
     # wg0 — private internal mesh (always present on every VM)
     (import ./network/wireguard.nix { inherit vmName; interfaceName = "wg0"; meshKey = "wireguard"; secretEnvName = "WG_PRIVATE_KEY"; })
+    ./network/wg-peer-reconcile.nix    # #2166 every VM that runs wg: timer, report.json, alert on findings
     (import ./network/firewall.nix { inherit vmName; inherit publicPorts; })
     # MUST come before nat64-tayga: tayga's prefix is carved from the /64 that
     # this module brings up in the guest. Without it tayga has nothing to route.

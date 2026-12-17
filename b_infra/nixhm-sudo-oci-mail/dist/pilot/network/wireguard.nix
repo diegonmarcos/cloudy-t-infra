@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-mail/src/pilot/network/wireguard.nix
+# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-oci-mail/src/pilot/network/wireguard.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -284,6 +284,20 @@ in {
     # a nix variable so we never depend on heredoc indentation behavior.
     TEMPLATE=${lib.escapeShellArg wgTemplate}
     NEW_CONF=$(echo "$TEMPLATE" | sed "s|__PRIVKEY__|$PRIVKEY|")
+
+    # 2b. #2166 the DECLARED peer list for the reconciler, taken from the very text that becomes ${interfaceName}.conf:
+    #     one "<public key> <AllowedIPs>" line per [Peer], sorted, never a private key. The meta file carries its
+    #     sha256 and line count, so the reconciler can tell a tampered or truncated list from a real one
+    #     (an integrity check, not a removal cap). Written on every activation, changed config or not.
+    DECL_TXT=$(printf '%s\n' "$NEW_CONF" | awk '
+      /^\[Peer\]/ { if (k != "") print k " " a; k = ""; a = ""; next }
+      /^PublicKey/  { sub(/^PublicKey[ \t]*=[ \t]*/, ""); k = $0 }
+      /^AllowedIPs/ { sub(/^AllowedIPs[ \t]*=[ \t]*/, ""); gsub(/[ \t]/, ""); a = $0 }
+      END { if (k != "") print k " " a }' | sort)
+    printf '%s\n' "$DECL_TXT" | $SUDO tee "/etc/wireguard/${interfaceName}.declared" > /dev/null
+    printf 'sha256=%s\ncount=%s\n' "$(printf '%s\n' "$DECL_TXT" | sha256sum | cut -d' ' -f1)" "$(printf '%s\n' "$DECL_TXT" | grep -c .)" \
+      | $SUDO tee "/etc/wireguard/${interfaceName}.declared.meta" > /dev/null
+    $SUDO chmod 600 "/etc/wireguard/${interfaceName}.declared" "/etc/wireguard/${interfaceName}.declared.meta"
 
     # 3. Compare with current live config (use sudo — /etc/wireguard is 700 root:root)
     CURRENT=""

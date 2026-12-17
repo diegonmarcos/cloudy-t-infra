@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 9_others/src/../test/test_wg_peer_reconcile.sh
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+# #2166: the per-VM peer reconciler (vm-pilot scripts/wg-peer-reconcile.sh), run against a fake `wg`.
+# Proves: report mode removes nothing; enforce removes undeclared with NO count cap (4 junk peers); AllowedIPs are
+# compared per key; a tampered or missing declared list fails the integrity check and touches nothing; every run with a
+# finding alerts at priority 5 with no de-duplication; a clean run is silent; report.json is written.
+set -eu
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+while [ ! -d "$ROOT/b_infra/_shared/vm-pilot" ] && [ "$ROOT" != "/" ]; do ROOT="$(dirname "$ROOT")"; done
+S="$ROOT/b_infra/_shared/vm-pilot/src/modules/scripts/wg-peer-reconcile.sh"
+W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
+pass=0; fail=0
+ck() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "  ok   $1"; else fail=$((fail+1)); echo "  FAIL $1 (want '$3', got '$2')"; fi; }
+K() { printf '%s%s=' "$1" "$(printf 'A%.0s' $(seq 1 $((43-${#1}))))"; }
+A=$(K a); B=$(K b); C=$(K c); J1=$(K j1); J2=$(K j2); J3=$(K j3); J4=$(K j4)
+# fake wg: state file "key ips" lines; `wg show <if> peers|allowed-ips|interfaces`, `wg set <if> peer <k> remove`
+cat > "$W/wg" <<'F'
+#!/bin/sh
+ST="$FAKE_STATE"
+case "$1 $3" in
+  "show peers") cut -d' ' -f1 "$ST" ;;
+  "show allowed-ips") awk '{printf "%s\t%s\n",$1,$2}' "$ST" | sed 's/,/ /g' ;;
+  "set peer") grep -v "^$4 " "$ST" > "$ST.n"; mv "$ST.n" "$ST" ;;
+esac
+[ "$1" = show ] && [ "$2" = interfaces ] && echo wg0
+exit 0
+F
+chmod +x "$W/wg"
+decl() { # decl <dir> <lines...>: writes declared + meta
+  mkdir -p "$1"; : > "$1/wg0.declared"; shift_dir="$1"; shift
+  for l in "$@"; do printf '%s\n' "$l" >> "$shift_dir/wg0.declared"; done
+  printf 'sha256=%s\ncount=%s\n' "$(sha256sum "$shift_dir/wg0.declared" | cut -d' ' -f1)" "$(grep -c . "$shift_dir/wg0.declared")" > "$shift_dir/wg0.declared.meta"
+}
+run() { # run <case> <mode> ; live state in $W/$1/live
+  d="$W/$1"; [ "$2" = enforce ] && echo enforce > "$d/peer-reconcile.mode"
+  FAKE_STATE="$d/live" WG="$W/wg" DIR="$d" STATE="$d/state" VM=testvm NO_ALERT=1 NOW=t sh "$S" wg0 2>&1 || true
+}
+mk() { mkdir -p "$W/$1"; decl "$W/$1" "$A 10.0.0.1/32" "$B 10.0.0.2/32,fd00::2/128" "$C 10.0.0.3/32"; }
+
+# 1 clean: silent, report ok
+mk c1; printf '%s 10.0.0.1/32\n%s 10.0.0.2/32,fd00::2/128\n' "$A" "$B" > "$W/c1/live"
+o=$(run c1 report); ck "clean run: no alert" "$(printf '%s' "$o" | grep -c '^ALERT')" 0
+ck "clean run: report.json undeclared_total 0" "$(grep -o '"undeclared_total":[0-9]*' "$W/c1/state/report.json")" '"undeclared_total":0'
+# 2 report mode: undeclared found, NOT removed, alert at every run (twice, no dedupe)
+mk c2; printf '%s 10.0.0.1/32\n%s 10.9.9.9/32\n' "$A" "$J1" > "$W/c2/live"
+o1=$(run c2 report); o2=$(run c2 report)
+ck "report: undeclared peer is still live" "$(grep -c "^$J1 " "$W/c2/live")" 1
+ck "report: alert on the first run" "$(printf '%s' "$o1" | grep -c '^ALERT')" 1
+ck "report: alert again on the second run (no 1h dedupe)" "$(printf '%s' "$o2" | grep -c '^ALERT')" 1
+ck "report.json lists the undeclared key" "$(grep -c "$J1" "$W/c2/state/report.json")" 1
+# 3 enforce: four junk peers all removed (no count cap), declared peers kept
+mk c3; { printf '%s 10.0.0.1/32\n' "$A"; for j in $J1 $J2 $J3 $J4; do printf '%s 10.8.8.8/32\n' "$j"; done; } > "$W/c3/live"
+run c3 enforce >/dev/null
+ck "enforce: all 4 undeclared removed (no cap)" "$(grep -c '^j' "$W/c3/live")" 0
+ck "enforce: declared peer kept" "$(grep -c "^$A " "$W/c3/live")" 1
+# 4 AllowedIPs compared per key
+mk c4; printf '%s 10.0.0.1/32\n%s 10.0.0.2/32,fd00::2/128,10.7.7.0/24\n' "$A" "$B" > "$W/c4/live"
+o=$(run c4 report)
+ck "AllowedIPs widening on a declared key is a finding" "$(printf '%s' "$o" | grep -c 'allowed_ips_mismatch=1')" 1
+ck "report.json names the key" "$(grep -c "\"allowed_ips_mismatch\":\[\"$B\"\]" "$W/c4/state/report.json")" 1
+# 5 integrity: tampered declared list -> nothing touched even in enforce
+mk c5; printf '%s 10.0.0.1/32\n%s 10.8.8.8/32\n' "$A" "$J1" > "$W/c5/live"; printf '%s 10.8.8.8/32\n' "$J1" >> "$W/c5/wg0.declared"
+o=$(run c5 enforce)
+ck "tampered declared list: nothing removed" "$(grep -c "^$J1 " "$W/c5/live")" 1
+ck "tampered declared list: alerted" "$(printf '%s' "$o" | grep -c '^ALERT')" 1
+# 6 missing declared list: nothing touched
+mkdir -p "$W/c6"; printf '%s 10.0.0.1/32\n' "$J1" > "$W/c6/live"; o=$(run c6 enforce)
+ck "missing declared list: nothing removed" "$(grep -c "^$J1 " "$W/c6/live")" 1
+# 7 declared-but-not-live is informational, not undeclared
+mk c7; printf '%s 10.0.0.1/32\n' "$A" > "$W/c7/live"; o=$(run c7 report)
+ck "declared but not configured live is not a finding" "$(printf '%s' "$o" | grep -c '^ALERT')" 0
+# 8 priority 5 in the real alert call
+ck "alert is posted at ntfy priority 5" "$(grep -c 'Priority: 5' "$S")" 1
+ck "no dedupe code left" "$(grep -c 'DEDUPE\|alert_once\|MAX_REMOVE' "$S")" 0
+echo "wg-peer-reconcile: passed $pass, failed $fail"; [ "$fail" -eq 0 ]

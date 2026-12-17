@@ -81,6 +81,7 @@ in {
     # ── Network
     # wg0 — private internal mesh (always present on every VM)
     (import ./network/wireguard.nix { inherit vmName; interfaceName = "wg0"; meshKey = "wireguard"; secretEnvName = "WG_PRIVATE_KEY"; })
+    ./network/wg-peer-reconcile.nix    # #2166 every VM that runs wg: timer, report.json, alert on findings
     (import ./network/firewall.nix { inherit vmName; inherit publicPorts; })
     # MUST come before nat64-tayga: tayga's prefix is carved from the /64 that
     # this module brings up in the guest. Without it tayga has nothing to route.
@@ -113,7 +114,7 @@ in {
     (import ./agents/c3-store.nix { inherit vmName; })
     ./agents/data-publisher.nix
     ./agents/evidence-collector.nix
-    (import ./agents/log-shipper.nix (if vmName == "oci-apps" then { lean = true; memMax = "96M"; } else { lean = vmName == "gcp-proxy"; }))
+    (import ./agents/log-shipper.nix (if vmName == "oci-apps" then { lean = true; memMax = "96M"; } else if vmName == "oci-mail" then { lean = false; memMax = "96M"; } else { lean = vmName == "gcp-proxy"; }))
 
     # ── Shared user config
     (import ./shared/bash-config.nix { inherit vmName; })

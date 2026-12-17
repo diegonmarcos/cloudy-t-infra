@@ -45,6 +45,7 @@ mutant "entry not in members"        'E["termux"]["wg0"]; d["meshes"]["wg0"]["me
 mutant "member without a block"      'd["meshes"]["wg0"]["members"].append("ghost")'
 mutant "undeclared key in consolidated" 'd["native"]["wireguard"]["clients"]["intruder"] = {"wg_ip": "10.0.0.99", "wg_public_key": "A"*43 + "="}' cons
 mutant "consolidated key drift"      'd["native"]["wireguard"]["peers"][0]["wg_public_key"] = "B"*43 + "="' cons
+mutant "consolidated native.mesh_peers drift" 'd["native"]["mesh_peers"]["groups"]["device"].append("x")' cons
 mutant "dist/mesh-peers.json drift"  'd["groups"]["device"].append("x")' dist
 mutant "config.json declares peers again" 'd["native"]["wireguard"]["peers"] = ["x"]' cfg
 mutant "two active hubs"             'E["oci-apps"]["class"] = "hub"'
