@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26198,
+    "files": 26205,
     "by_lang": {
       "js": 604,
       "sh": 1008,
       "py": 335,
-      "kotlin": 14979,
+      "kotlin": 14986,
       "ts": 8400,
       "java": 663,
       "nix": 37,
@@ -25,7 +25,7 @@
       "python": 133,
       "module": 6490,
       "java": 662,
-      "kotlin": 14976,
+      "kotlin": 14983,
       "flake": 33,
       "rust-module": 172,
       "nix-module": 4,
@@ -155279,8 +155279,24 @@
         "infraRows(i: In)",
         "meshRows(i: In)",
         "fresh(age: Long?)",
-        "probeFact(probe: String)",
-        "releaseText(at: String, now: Long)"
+        "peerLabel(d: VpnPeers.Decl, allowedIp: String, p: NetLive.WgPeer)",
+        "keyPrefix(fp: String)"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/HealthMdReport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "HealthReport"
+      ],
+      "imports": [],
+      "symbols": [
+        "filled(reads: Map<String, HealthBoard.Read>, paths: Collection<String>)",
+        "sourceState(r: HealthBoard.Read?)",
+        "build(i: HealthBoard.In)",
+        "row(doc: ReportMd.Doc, r: HealthBoard.Row, now: Long)",
+        "class HealthReport"
       ]
     },
     {
@@ -155407,7 +155423,7 @@
         "group(name: String)",
         "fact(key: String)",
         "ink(t: HealthBoard.Tone)",
-        "StateDot(t: HealthBoard.Tone, tag: String? = null)",
+        "StateDot(t: HealthBoard.Tone, tag: String? = null, word: String = t.word)",
         "StatePill(label: String, on: Boolean, tag: String, onClick: (()",
         "Caption(text: String, color: Color = LocalKitPalette.current.textSecondary, tag: String? = null)",
         "HealthHeader(ui: HealthPageUi, filter: HealthBoard.Tone?, onFilter: ((HealthBoard.Tone?)",
@@ -157017,6 +157033,97 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/ReportMd.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ReportMd"
+      ],
+      "imports": [
+        "java.text.SimpleDateFormat",
+        "java.util.Date",
+        "java.util.Locale",
+        "java.util.TimeZone"
+      ],
+      "symbols": [
+        "fileName(kind: String, nowMs: Long, zone: TimeZone = TimeZone.getDefault()",
+        "stamp(ms: Long, zone: TimeZone = TimeZone.getDefault()",
+        "one(s: String?)",
+        "cell(s: String?)",
+        "scrub(text: String)",
+        "meta(key: String, value: String)",
+        "h2(text: String)",
+        "h3(text: String)",
+        "h4(text: String)",
+        "para(text: String)",
+        "bullet(text: String, depth: Int = 0)",
+        "fact(key: String, value: String?, depth: Int = 0)",
+        "gap()",
+        "table(headers: List<String>, rows: List<List<String>>)",
+        "code(text: String)",
+        "render()",
+        "class ReportMd",
+        "class Doc"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/ReportUi.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ReportTags",
+        "ReportActions",
+        "ReportController",
+        "rememberReportSaver",
+        "rememberReport",
+        "ReportBar"
+      ],
+      "imports": [
+        "android.content.ClipData",
+        "android.content.ClipboardManager",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.net.Uri",
+        "android.widget.Toast",
+        "androidx.activity.compose.rememberLauncherForActivityResult",
+        "androidx.activity.result.contract.ActivityResultContracts",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.rememberUpdatedState",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.launch"
+      ],
+      "symbols": [
+        "bar(kind: String)",
+        "copy(kind: String)",
+        "export(kind: String)",
+        "note(kind: String)",
+        "copy(ctx: Context, kind: String, text: String)",
+        "save(ctx: Context, uri: Uri, text: String)",
+        "share(ctx: Context, name: String, text: String)",
+        "go(what: (String)",
+        "copy()",
+        "export()",
+        "rememberReportSaver()",
+        "rememberReport(kind: String, build: suspend ()",
+        "ReportBar(kind: String, busy: Boolean, note: String, onCopy: ()",
+        "ReportBar(report: ReportController, modifier: Modifier = Modifier)",
+        "class ReportTags",
+        "class ReportActions",
+        "class ReportController"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/RoutesExport.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -157376,12 +157483,16 @@
         "Content()",
         "newInstance(kind: RoutingModel.Kind)",
         "RSheet(tag: String, onDismiss: ()",
+        "SheetSections(sections: List<RoutingReport.Sec>)",
         "verdictTone(v: RoutingModel.Verdict, r: RoutingModel.Result?)",
         "matches(filter: String, row: RoutingModel.Row, r: RoutingModel.Result?)",
         "ProbeTablePage( kind: RoutingModel.Kind, rows: List<RoutingModel.Row>, store: RoutingProbeStore, io: RoutingIo, autoRunWhenNever: Boolean = true, now: ()",
         "read(ctx: Context)",
         "StagedPanel(decl: DeclEdit.Decl, staged: androidx.compose.runtime.snapshots.SnapshotStateList<DeclEdit.Change>, chain: List<DeclEdit.ChainStep>, ctx: Context, onLiveRefresh: ()",
         "run(records: List<DeclEdit.Record>, api: List<FleetModel.DnsRecord>?, apiError: String, resolve: suspend (String, String)",
+        "refreshDnsLive(ctx: Context, dns: DeclEdit.Dns, live: DnsLiveStore = DnsLiveStore.shared)",
+        "awaitIdle(running: androidx.compose.runtime.State<Boolean>, maxMs: Long = 120_000L)",
+        "routingReport(ctx: Context)",
         "systemResolve(fqdn: String, type: String)",
         "DnsPage(decl: DeclEdit.Decl, ctx: Context)",
         "refreshLive()",
@@ -157436,6 +157547,45 @@
         "class RoutingIo",
         "class SystemRoutingIo",
         "class RoutingProbeStore"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/RoutingReport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RoutingReport"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.Declarations",
+        "com.diegonmarcos.cloudc3.cloud.Services"
+      ],
+      "symbols": [
+        "publicRows()",
+        "privateRows()",
+        "caddyRows(caddy: DeclEdit.Caddy)",
+        "publicTopology(decl: DeclEdit.Decl, rows: List<RoutingModel.Row>, res: Map<String, RoutingModel.Result>)",
+        "privateTopology(vd: VpnFramework.Decl, rows: List<RoutingModel.Row>, res: Map<String, RoutingModel.Result>)",
+        "verdictTone(v: RoutingModel.Verdict, r: RoutingModel.Result?)",
+        "probeLine(kind: RoutingModel.Kind, row: RoutingModel.Row, r: RoutingModel.Result?, now: Long)",
+        "probeSheet(row: RoutingModel.Row, r: RoutingModel.Result?, now: Long)",
+        "drifts(dns: DeclEdit.Dns, answers: Map<String, List<String>>)",
+        "driftTone(d: DeclEdit.Drift)",
+        "recordSheet(r: DeclEdit.Record, z: DeclEdit.Zone?, d: DeclEdit.Drift, live: List<String>?, liveWhy: String?)",
+        "settingSheet(s: DeclEdit.Setting)",
+        "routeSheet(r: DeclEdit.Route, res: RoutingModel.Result?)",
+        "asOf(ms: Long, now: Long)",
+        "sec(doc: ReportMd.Doc, sections: List<Sec>, depth: Int)",
+        "topo(doc: ReportMd.Doc, layers: List<TopoLayer>)",
+        "probed(doc: ReportMd.Doc, i: In, kind: RoutingModel.Kind, rows: List<RoutingModel.Row>, res: Map<String, RoutingModel.Result>, at: Long)",
+        "changes(doc: ReportMd.Doc, decl: DeclEdit.Decl, staged: List<DeclEdit.Change>)",
+        "dns(doc: ReportMd.Doc, i: In)",
+        "caddy(doc: ReportMd.Doc, i: In)",
+        "build(i: In)",
+        "class RoutingReport",
+        "class F",
+        "class Sec",
+        "class In"
       ]
     },
     {
@@ -158537,6 +158687,7 @@
         "class Group",
         "class DeclPeer",
         "class MeshFacts",
+        "class MeshDecl",
         "class Decl",
         "class ReconHost",
         "class Recon"
@@ -158576,6 +158727,35 @@
         "class VpnProbes",
         "class Io",
         "class SystemIo"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/VpnReport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VpnReport"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonObject"
+      ],
+      "symbols": [
+        "readState(ok: Boolean, atMs: Long, why: String, now: Long)",
+        "build(i: In)",
+        "sources(doc: ReportMd.Doc, i: In)",
+        "cellRows(d: VpnFramework.Decl, cells: List<VpnFramework.Cell>, now: Long)",
+        "layerRows(doc: ReportMd.Doc, d: VpnFramework.Decl, cells: List<VpnFramework.Cell>, layers: List<String>, now: Long)",
+        "matrix(doc: ReportMd.Doc, d: VpnFramework.Decl, cells: List<VpnFramework.Cell>, sel: String)",
+        "word(x: VpnFramework.MatrixCell)",
+        "health(doc: ReportMd.Doc, i: In, cells: List<VpnFramework.Cell>)",
+        "actions(doc: ReportMd.Doc, d: VpnFramework.Decl, page: String)",
+        "probes(doc: ReportMd.Doc, i: In, cells: List<VpnFramework.Cell>)",
+        "topo(doc: ReportMd.Doc, i: In)",
+        "tiers(doc: ReportMd.Doc, i: In, cells: List<VpnFramework.Cell>)",
+        "peers(doc: ReportMd.Doc, i: In)",
+        "keys(doc: ReportMd.Doc, i: In, cells: List<VpnFramework.Cell>)",
+        "class VpnReport",
+        "class In"
       ]
     },
     {
@@ -160725,6 +160905,118 @@
         "page(sec: String, id: String)",
         "Strip(title: String, pages: List<NavPage>, sel: String?)",
         "class Render2047Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/ReportActionsComposeTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ReportActionsComposeTest"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.test.assertTextEquals",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.assertCountEquals",
+        "androidx.compose.ui.test.performClick",
+        "com.diegonmarcos.cloudc3.pages.HealthBoard",
+        "com.diegonmarcos.cloudc3.pages.HealthPageScreen",
+        "com.diegonmarcos.cloudc3.pages.HealthPageUi",
+        "com.diegonmarcos.cloudc3.pages.HealthDetailHost",
+        "com.diegonmarcos.cloudc3.pages.ReportBar",
+        "com.diegonmarcos.cloudc3.pages.ReportController",
+        "com.diegonmarcos.cloudc3.pages.ReportMd",
+        "com.diegonmarcos.cloudc3.pages.ReportTags",
+        "com.diegonmarcos.cloudc3.pages.VpnModel",
+        "com.diegonmarcos.cloudc3.pages.VpnScreen",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "java.io.File",
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.jsonObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf"
+      ],
+      "symbols": [
+        "evaluate()",
+        "controller(kind: String, text: String = \"# $kind\\n\")",
+        "board(page: String)",
+        "class ReportActionsComposeTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/ReportExportTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ReportExportTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.ContainersModel",
+        "com.diegonmarcos.cloudc3.pages.DeclEdit",
+        "com.diegonmarcos.cloudc3.pages.FleetEndpoints",
+        "com.diegonmarcos.cloudc3.pages.HealthBoard",
+        "com.diegonmarcos.cloudc3.pages.HealthBoard.Read",
+        "com.diegonmarcos.cloudc3.pages.HealthBoard.Tone",
+        "com.diegonmarcos.cloudc3.pages.HealthReport",
+        "com.diegonmarcos.cloudc3.pages.NetLive",
+        "com.diegonmarcos.cloudc3.pages.ReportController",
+        "com.diegonmarcos.cloudc3.pages.ReportMd",
+        "com.diegonmarcos.cloudc3.pages.RoutingModel",
+        "com.diegonmarcos.cloudc3.pages.RoutingReport",
+        "com.diegonmarcos.cloudc3.pages.VpnFramework",
+        "com.diegonmarcos.cloudc3.pages.VpnModel",
+        "com.diegonmarcos.cloudc3.pages.VpnPeers",
+        "com.diegonmarcos.cloudc3.pages.VpnReport",
+        "java.io.File",
+        "java.util.TimeZone",
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "input(vararg reads: Pair<String, Read>)",
+        "ok(body: String, ageMs: Long = 60_000)",
+        "snapshot()",
+        "wgPeer(ip: String, hs: String, fp: String, endpoint: String = \"198.51.100.7:51820\")",
+        "hubRead(vararg p: String)",
+        "peerRows(read: Read?)",
+        "row(id: String)",
+        "read(p: String)",
+        "wgPeerM(ip: String, hs: String, endpoint: String)",
+        "vpn(r: VpnFramework.Readings = readings, recon: VpnPeers.Recon? = null, why: String = \"not read yet\")",
+        "routingRows(file: String)",
+        "result(status: Int?, observed: RoutingModel.Observed)",
+        "routingIn(probed: Boolean = false)",
+        "src(n: String)",
+        "class ReportExportTest"
       ]
     },
     {
