@@ -169,7 +169,7 @@ let
   # hub still carries the rest of the subnet (clients, the hub itself, a spoke whose key is unknown).
   # Clients (phones, termux, surface, runners) have role "client" and stay hub-only: they are never spokes
   # here. The set is derived from mesh.peers, never hand-listed: a new spoke appears on every other spoke
-  # with no edit here. wg-public keeps hub-and-spoke (open enrollment): the rule is wg0-only.
+  # with no edit here. wg-public keeps hub-and-spoke (declared peers only, mesh.json): the rule is wg0-only.
   #
   # SWITCH, default OFF: mesh.direct_spoke_peers (declared in config.json native.wireguard.direct_spoke_peers,
   # carried by the consolidated artifact). false or absent = hub-and-spoke exactly as before #1989: a spoke

@@ -35,6 +35,7 @@ json.dump(d, open(root + f, "w"), indent=2)
 PY
   if node "$CHK" "$W/m" >/dev/null 2>&1; then ko "mutation not caught: $name"; else ok "caught: $name"; fi
 }
+mutant "open enrollment wording"     'd["_doc_x"] = "wg-public is open-enrollment"'
 mutant "duplicate public key"        'E["termux"]["wg0"]["wg_public_key"] = E["samsung-a37"]["wg0"]["wg_public_key"]'
 mutant "duplicate IP"                'E["termux"]["wg0"]["wg_ip"] = E["samsung-a37"]["wg0"]["wg_ip"]'
 mutant "class outside hub/vm/device" 'E["termux"]["class"] = "service"'

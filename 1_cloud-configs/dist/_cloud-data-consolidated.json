@@ -107,7 +107,7 @@
         {
           "port": 51821,
           "proto": "udp",
-          "desc": "WireGuard wg-public hub — handshake ingress (open enrollment mesh)",
+          "desc": "WireGuard wg-public hub — handshake ingress (declared peers only; mesh.json is the membership)",
           "source": "0.0.0.0/0",
           "owned_by": "wireguard-public",
           "_doc": "Should be auto-derived by engine from wireguard_public.hub == this VM's alias AND wireguard_public.port. Until that engine refactor, declared explicitly here so the hub actually receives WG handshakes."
@@ -568,7 +568,7 @@
       "sot": {
         "file": "mesh.json",
         "schema": "wg-mesh-decl/v2",
-        "sha256": "d00fcb705285efae19e96480b29975acc6eda475d4a6f970dc33a1afa82f1ec1"
+        "sha256": "2318b48e98d967fb448b96e0acc8d60f90a460a89e6ed52fc6cb414b8e0dc1a4"
       },
       "rule": "Only a peer declared in mesh.json (a reviewed commit) can be a peer. A token, an API or a CI secret never creates one.",
       "classes": [
@@ -1250,7 +1250,7 @@
       "subnet_v6": "fd0c:1d01::/64",
       "port": 51821,
       "hub": "oci-E2-f_1",
-      "_doc": "Public-trust WG mesh. VM members: oci-analytics (hub — the only fully-public VM), gcp-proxy (standby since #2124), oci-mail, oci-apps. Compromise blast radius bounded — wg-public peers reach only public-facing services, not internal wg0 services. Operator policy (2026-05-23): wg0 is the private admin mesh; wg-public is open-enrollment.",
+      "_doc": "Public-trust WG mesh. VM members: oci-analytics (hub — the only fully-public VM), gcp-proxy (standby since #2124), oci-mail, oci-apps. Compromise blast radius bounded — wg-public peers reach only public-facing services, not internal wg0 services. Operator policy (2026-05-23): wg0 is the private admin mesh; wg-public is the public-trust mesh. Neither enrolls anyone: WireGuard accepts only keys declared in this file (#2166).",
       "peers": [
         {
           "name": "oci-analytics",
@@ -1404,7 +1404,7 @@
     "subnet_v6": "fd0c:1d01::/64",
     "port": 51821,
     "hub": "oci-E2-f_1",
-    "_doc": "Public-trust WG mesh. VM members: oci-analytics (hub — the only fully-public VM), gcp-proxy (standby since #2124), oci-mail, oci-apps. Compromise blast radius bounded — wg-public peers reach only public-facing services, not internal wg0 services. Operator policy (2026-05-23): wg0 is the private admin mesh; wg-public is open-enrollment.",
+    "_doc": "Public-trust WG mesh. VM members: oci-analytics (hub — the only fully-public VM), gcp-proxy (standby since #2124), oci-mail, oci-apps. Compromise blast radius bounded — wg-public peers reach only public-facing services, not internal wg0 services. Operator policy (2026-05-23): wg0 is the private admin mesh; wg-public is the public-trust mesh. Neither enrolls anyone: WireGuard accepts only keys declared in this file (#2166).",
     "peers": [
       {
         "name": "oci-analytics",
@@ -17618,7 +17618,7 @@
         {
           "port": 51821,
           "proto": "udp",
-          "desc": "WireGuard wg-public hub — handshake ingress (open enrollment mesh)",
+          "desc": "WireGuard wg-public hub — handshake ingress (declared peers only; mesh.json is the membership)",
           "source": "0.0.0.0/0",
           "owned_by": "wireguard-public",
           "_doc": "Should be auto-derived by engine from wireguard_public.hub == this VM's alias AND wireguard_public.port. Until that engine refactor, declared explicitly here so the hub actually receives WG handshakes."
@@ -21193,7 +21193,7 @@
           {
             "port": 51821,
             "proto": "udp",
-            "desc": "WireGuard wg-public hub — handshake ingress (open enrollment mesh)",
+            "desc": "WireGuard wg-public hub — handshake ingress (declared peers only; mesh.json is the membership)",
             "source": "0.0.0.0/0",
             "owned_by": "wireguard-public",
             "_doc": "Should be auto-derived by engine from wireguard_public.hub == this VM's alias AND wireguard_public.port. Until that engine refactor, declared explicitly here so the hub actually receives WG handshakes."

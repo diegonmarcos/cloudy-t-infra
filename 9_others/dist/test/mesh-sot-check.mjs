@@ -82,6 +82,15 @@ for (const vmId of Object.keys(cfg.vms)) { const v = cfg.vms[vmId]; const e = me
 // old declarations are pointers
 if (cfg.native?.wireguard?._pointer !== "mesh.json" || Object.keys(cfg.native.wireguard).some((k) => !k.startsWith("_"))) fail("config.json native.wireguard must be only a pointer to mesh.json");
 
+// wording: nothing may say the mesh enrolls anyone. Membership is declared in mesh.json, WireGuard drops every other key.
+{
+  const { readdirSync, statSync } = await import("node:fs");
+  const files = ["mesh.json", "config.json", "c_vps/vps_oci/src/terraform.json"];
+  for (const v of existsSync(join(root, "b_infra")) ? readdirSync(join(root, "b_infra")) : []) if (v.startsWith("nixhm-sudo-")) files.push(`b_infra/${v}/build.json`);
+  const walk = (rel) => { const d = join(root, rel); if (!existsSync(d)) return; for (const n of readdirSync(d)) { const r = `${rel}/${n}`; if (statSync(join(root, r)).isDirectory()) walk(r); else files.push(r); } };
+  walk("b_infra/_shared/vm-pilot/src");
+  for (const f of files) if (existsSync(join(root, f)) && /open[\s_-]*enrol/i.test(readFileSync(join(root, f), "utf8"))) fail(`${f}: wording implies open enrollment (no peer enrolls itself; membership is declared in mesh.json)`);
+}
 // rendered key set == SoT, and consolidated == fresh render (byte-level on the JSON value)
 const r0 = renderWg0(mesh, cfg.vms), rp = renderWgPublic(mesh, cfg.vms);
 const cw0 = cons.native.wireguard, cwp = cons.native.wireguard_public;

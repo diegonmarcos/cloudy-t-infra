@@ -4,6 +4,8 @@
 # (read by the c3 API) and alerts at ntfy priority 5 on every run that has a finding.
 # Mode comes from the generated consolidated data (mesh.json meshes.wg0.peer_reconcile): only the literal "enforce"
 # removes undeclared peers; anything else is report-only. Report is the shipped default.
+{ vmName }:
+
 { config, pkgs, lib, ... }:
 let
   consolidated = builtins.fromJSON (builtins.readFile ../_cloud-data-consolidated.json);
@@ -38,6 +40,7 @@ in {
       "[Service]" \
       "Type=oneshot" \
       "User=root" \
+      "Environment=VM=${vmName}" \
       "Environment=WG=$HOME/.nix-profile/bin/wg" \
       "Environment=PATH=$HOME/.nix-profile/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
       "ExecStart=/opt/scripts/wg-peer-reconcile.sh" \
