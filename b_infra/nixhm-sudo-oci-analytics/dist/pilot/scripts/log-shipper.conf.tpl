@@ -22,7 +22,12 @@
 #                       (decrypted from _shared/secrets.yaml by build.sh secrets)
 #
 # Output target is the central OpenObserve at WG IP 10.0.0.6:5080 — no public
-# DNS / Caddy dependency. Two streams keep host journals separate from
+# DNS / Caddy dependency. The OpenObserve container sets ZO_BASE_URI=/openobserve
+# (infra-obs_openobserve compose.nix), so EVERY route lives under /openobserve:
+# a POST to /api/default/... answers 404 with an empty body (about 38,000 of
+# them from 2026-12-16 08:59, which kept fluent-bit retrying at its memory cap).
+# The URI below must keep that prefix; guard: test_log_shipper_buffer_profile.sh.
+# Two streams keep host journals separate from
 # container stdout/stderr.
 
 [SERVICE]
@@ -82,7 +87,7 @@
     Match            host.*
     Host             10.0.0.6
     Port             5080
-    URI              /api/default/host_journald/_json
+    URI              /openobserve/api/default/host_journald/_json
     Format           json
     Json_Date_Key    _timestamp
     Json_Date_Format iso8601
@@ -102,7 +107,7 @@
     Match            docker.*
     Host             10.0.0.6
     Port             5080
-    URI              /api/default/container_logs/_json
+    URI              /openobserve/api/default/container_logs/_json
     Format           json
     Json_Date_Key    _timestamp
     Json_Date_Format iso8601

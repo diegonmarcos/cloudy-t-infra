@@ -1,6 +1,6 @@
 # Log shipper — Fluent Bit streaming agent
 # Inputs : systemd journald + /var/lib/docker/containers/*/*-json.log
-# Output : OpenObserve via WG IP 10.0.0.6:5080 (host_journald + container_logs streams)
+# Output : OpenObserve via WG IP 10.0.0.6:5080, under its /openobserve base URI (host_journald + container_logs streams)
 #
 # Bearer token wiring: ZO_INGEST_TOKEN is read from $HOME/.config/home-manager/.secrets
 # (decrypted by build.sh secrets from _shared/secrets.yaml at deploy time) and
@@ -15,7 +15,7 @@
 # while OpenObserve is away goes to /var/lib/fluent-bit, not RAM), with at most 4 chunks and a 2M
 # backlog in memory. `default` keeps the previous 8MB in-memory buffers. Guard:
 # 9_others/test/test_log_shipper_buffer_profile.sh.
-{ lean ? false }:
+{ lean ? false, memMax ? "64M" }:
 { config, pkgs, lib, ... }:
 let
   buf = if lean
@@ -48,7 +48,7 @@ in
     ExecStart=${pkgs.fluent-bit}/bin/fluent-bit --config=/opt/fluent-bit/log-shipper.conf
     Restart=always
     RestartSec=15
-    MemoryMax=64M
+    MemoryMax=${memMax}
     # MemoryMax alone is a trap on a box with swap: when the cgroup hits the
     # cap the kernel SWAPS the process out instead of killing it, so a leak
     # grows unbounded in zram while RSS reads a tidy 12M. Measured 2026-09-02

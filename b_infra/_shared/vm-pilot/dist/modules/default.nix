@@ -113,7 +113,7 @@ in {
     (import ./agents/c3-store.nix { inherit vmName; })
     ./agents/data-publisher.nix
     ./agents/evidence-collector.nix
-    (import ./agents/log-shipper.nix { lean = vmName == "gcp-proxy"; })
+    (import ./agents/log-shipper.nix (if vmName == "oci-apps" then { lean = true; memMax = "96M"; } else { lean = vmName == "gcp-proxy"; }))
 
     # ── Shared user config
     (import ./shared/bash-config.nix { inherit vmName; })

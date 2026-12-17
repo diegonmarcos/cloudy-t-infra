@@ -20,6 +20,21 @@
 # still `build.sh ship`; this only undoes the shedder's own `systemctl stop`.
 # Tier-1 services configured per VM in the consolidated protection block.
 #
+# Recovery (2026-12-17): the un-shed no longer starts containers one by one.
+# Order: (0) tier-0 core (shed-list entries that are tier-1) first, then the rest
+# in dependency WAVES (a wave = containers whose in-list dependencies are all in
+# earlier waves), each wave started in bounded parallel batches
+# (unshed_parallel at once, each waiting for healthy up to unshed_ready_wait_secs);
+# after the waves every container that failed is retried ONCE (the grist case:
+# it exited because SSO was not up yet), then the final state goes to ntfy.
+# Still single-shot per episode, loud either way, no restart policy.
+#
+# Cause capture (2026-12-17): on the WARN edge and on every CRIT/PAGE breach the
+# shedder writes a diagnostic snapshot to the journal (tag load-shedder, lines
+# prefixed SNAP[...]): top 10 processes by RSS with container name, top 10 cgroups
+# by memory.pressure some-avg10, top 5 by CPU, MemAvailable, swap used and
+# /proc/pressure/{memory,cpu,io}. Rate-limited to one per snapshot_min_interval_secs.
+#
 # P4: thresholds are data-driven from the consolidated cloud-data
 # (config.json native.protection defaults + b_infra/nixhm-sudo-<alias>/build.json
 # .protection per-VM overrides) — never hardcoded in this file.
@@ -53,6 +68,12 @@ let
   # check: on 2026-10-01 01:16 umami was started 14s before umami-db, failed
   # "Can't reach database server", and the single shot was spent.
   unshedReadyWaitSecs = cfg "unshed_ready_wait_secs" 120;
+  # Containers started at once inside a wave. Restoring seventy at once is a
+  # load spike of its own; a batch of this size is started, waited for, then
+  # the next one (unshedDelaySecs apart).
+  unshedParallel = cfg "unshed_parallel" 8;
+  # Diagnostic snapshot rate limit (seconds between two snapshots).
+  snapMinInterval = cfg "snapshot_min_interval_secs" 60;
   # Seconds after docker.service enters active during which pressure is NOT
   # counted toward a shed, and the longest the recovery start waits for docker
   # to come up. dockerd's own startup (containerd boot + live-restore reattach)
@@ -95,6 +116,12 @@ in {
       NEED=${toString needBreaches}
       DOCKER_START_GRACE=${toString dockerStartGraceSecs}
       UNSHED_READY_WAIT=${toString unshedReadyWaitSecs}
+      UNSHED_PARALLEL=${toString unshedParallel}
+      UNSHED_DELAY=${toString unshedDelaySecs}
+      SNAP_MIN_INTERVAL=${toString snapMinInterval}
+      # Test seams only (default to the real /proc and cgroup root).
+      SNAP_PROC="''${LS_SNAP_PROC:-/proc}"
+      SNAP_CGROOT="''${LS_SNAP_CGROOT:-/sys/fs/cgroup}"
       TIER1_SERVICES="${tier1List}"    # space-separated container names to protect
       NTFY_TOPIC="${ntfyTopic}"        # data-driven topic (default health_resources)
       NTFY_BASE="${ntfyBase}"          # public-edge fallback base
@@ -113,12 +140,16 @@ in {
         awk -v e="$_enter" '{ printf "%d\n", $1 - e / 1000000 }' /proc/uptime
       }
 
-      # Order shed containers so each starts after the in-list containers it
-      # depends_on. `docker start` knows nothing of compose's depends_on, so the
-      # order has to come from compose's own labels (service names, scoped to
-      # the project). Names docker cannot inspect go last, still in the list,
-      # so they keep their start attempt and their FAILED verdict.
-      unshed_order() {
+      # Group shed containers into start WAVES. `docker start` knows nothing of
+      # compose's depends_on, so the order comes from compose's own labels
+      # (service names, scoped to the project). Output: one line per wave, names
+      # space-separated. Wave 1 holds containers with no in-list dependency, wave
+      # 2 those depending only on wave 1, and so on; a dependency cycle cannot be
+      # layered, so its members share the last wave. Names docker cannot inspect
+      # go in a final wave, still in the list, so they keep their start attempt
+      # and their FAILED verdict. Within a wave nothing depends on anything else
+      # in it, so a wave can be started in parallel.
+      unshed_waves() {
         _known=$(docker inspect --format '{{.Name}}|{{index .Config.Labels "com.docker.compose.project"}}|{{index .Config.Labels "com.docker.compose.service"}}|{{index .Config.Labels "com.docker.compose.depends_on"}}' "$@" 2>/dev/null \
           | awk -F'|' '
               { sub(/^\//, "", $1); n[NR] = $1; p[NR] = $2; d[NR] = $4; if ($3 != "") svc[$2 "/" $3] = $1 }
@@ -130,23 +161,30 @@ in {
                     if ((k in svc) && svc[k] != n[i]) need[i] = need[i] " " svc[k]
                   }
                 }
-                left = NR
+                left = NR; round = 0
                 while (left > 0) {
-                  prog = 0
+                  round++; np = 0
                   for (i = 1; i <= NR; i++) {
                     if (i in done) continue
                     ok = 1; m = split(need[i], r, " ")
                     for (j = 1; j <= m; j++) if (!(r[j] in up)) ok = 0
-                    if (ok) { print n[i]; up[n[i]] = 1; done[i] = 1; left--; prog = 1 }
+                    if (ok) pick[++np] = i
                   }
-                  # A dependency cycle cannot be ordered; start the rest as listed.
-                  if (!prog) for (i = 1; i <= NR; i++) if (!(i in done)) { print n[i]; up[n[i]] = 1; done[i] = 1; left-- }
+                  # A dependency cycle cannot be layered; the rest share this wave.
+                  if (np == 0) for (i = 1; i <= NR; i++) if (!(i in done)) pick[++np] = i
+                  line = ""
+                  for (q = 1; q <= np; q++) { i = pick[q]; done[i] = 1; left--; line = line " " n[i] }
+                  for (q = 1; q <= np; q++) up[n[pick[q]]] = 1
+                  print substr(line, 2)
                 }
               }')
-        for _c in $_known; do printf '%s ' "$_c"; done
+        printf '%s\n' "$_known"
+        _unk=""
         for _c in "$@"; do
-          printf '%s\n' $_known | grep -qxF -e "$_c" || printf '%s ' "$_c"
+          printf '%s\n' "$_known" | tr ' ' '\n' | grep -qxF -e "$_c" || _unk="$_unk $_c"
         done
+        [ -n "$_unk" ] && printf '%s\n' "''${_unk# }"
+        return 0
       }
 
       # 0 once a just-started container is healthy (or running, if it has no
@@ -162,6 +200,117 @@ in {
           [ "$_w" -ge "$UNSHED_READY_WAIT" ] && return 1
           sleep 5; _w=$((_w + 5))
         done
+      }
+
+      # Start the names in $1 with at most UNSHED_PARALLEL in flight: a batch is
+      # launched in the background, waited for (each member bounded by
+      # wait_ready's UNSHED_READY_WAIT), then the next batch after UNSHED_DELAY.
+      # Names that fail to start or never turn healthy are appended to $_failf.
+      start_group() {
+        _inflight=0
+        for _c in $1; do
+          { docker start "$_c" >/dev/null 2>&1 && wait_ready "$_c"; } || echo "$_c" >> "$_failf" &
+          _inflight=$((_inflight + 1))
+          if [ "$_inflight" -ge "$UNSHED_PARALLEL" ]; then
+            wait; _inflight=0; sleep "$UNSHED_DELAY"
+          fi
+        done
+        wait
+        [ "$_inflight" -gt 0 ] && sleep "$UNSHED_DELAY"
+        return 0
+      }
+
+      # Start the shed-list in order: core first, then dependency waves.
+      # $@ = names. Failures land in $_failf. $1-style wave log lines are what
+      # an operator reads to see the order.
+      start_in_waves() {
+        _core=""; _rest=""
+        for _c in "$@"; do
+          _is_core=false
+          for _t in $TIER1_SERVICES; do [ "$_c" = "$_t" ] && _is_core=true && break; done
+          if "$_is_core"; then _core="$_core $_c"; else _rest="$_rest $_c"; fi
+        done
+        if [ -n "$_core" ]; then
+          logger -t load-shedder "UNSHED: wave 0 (tier-0 core first):$_core"
+          start_group "$_core"
+        fi
+        if [ -n "$_rest" ]; then
+          _wn=0
+          # shellcheck disable=SC2086
+          unshed_waves $_rest > /run/load-shedder.waves.$$ 2>/dev/null || true
+          while IFS= read -r _wave; do
+            [ -n "$_wave" ] || continue
+            _wn=$((_wn + 1))
+            logger -t load-shedder "UNSHED: wave $_wn: $_wave"
+            start_group "$_wave"
+          done < /run/load-shedder.waves.$$
+          rm -f /run/load-shedder.waves.$$ 2>/dev/null || true
+        fi
+        return 0
+      }
+
+      # Tier-1 containers that exist but are not running (after a full shed and
+      # the docker restart, restart=no containers stay down). Started first,
+      # in parallel; reported in the recovery ntfy. Echoes the names it started.
+      start_missing_core() {
+        _mc=""
+        for _t in $TIER1_SERVICES; do
+          case "$(docker inspect --format '{{.State.Status}}' "$_t" 2>/dev/null)" in
+            running|restarting|"") ;;
+            *) _mc="$_mc $_t" ;;
+          esac
+        done
+        if [ -n "$_mc" ]; then
+          logger -t load-shedder "RECOVERY: tier-0 core not running after docker restart, starting first:$_mc"
+          _failf=/run/load-shedder.unshed-failed.$$; : > "$_failf"
+          start_group "$_mc"
+          _mc_fail=$(sort -u "$_failf" | tr '\n' ' '); rm -f "$_failf"
+          [ -n "$_mc_fail" ] && logger -p daemon.err -t load-shedder "RECOVERY: tier-0 core failed to start: $_mc_fail"
+        fi
+        return 0
+      }
+
+      # Diagnostic snapshot to the journal (tag load-shedder, lines SNAP[reason]).
+      # The 2026-12-17 04:36 spike had no per-process history, so its cause is
+      # unknown; this is the record the next one leaves. Rate-limited: at most
+      # one per SNAP_MIN_INTERVAL seconds, so a long breach cannot flood.
+      # Resolves docker cgroups to container names (last field of each line).
+      snap_resolve() {
+        awk -v map="$_snap_map" '
+          BEGIN { n = split(map, ml, "\n"); for (i = 1; i <= n; i++) { split(ml[i], f, " "); if (f[1] != "") { k++; id[k] = f[1]; nm[k] = f[2] } } }
+          { cg = $NF; name = cg
+            for (i = 1; i <= k; i++) if (index(cg, id[i])) { name = "ctr:" nm[i]; break }
+            $NF = name; print }'
+      }
+      snapshot() {
+        _snow=$(date +%s)
+        if [ -n "''${snap_last:-}" ] && [ $((_snow - snap_last)) -lt "$SNAP_MIN_INTERVAL" ]; then
+          return 0
+        fi
+        snap_last=$_snow
+        _snap_why="$1"
+        _snap_map=$(timeout 3 docker ps --no-trunc --format '{{.ID}} {{.Names}}' 2>/dev/null)
+        {
+          echo "== snapshot ($_snap_why) memPSI=''${MEM} cpuPSI=''${CPU} ioPSI=''${IO} =="
+          echo "-- top 10 processes by RSS: pid rss_kb comm container-or-cgroup"
+          ps -eo pid=,rss=,comm=,cgroup= --sort=-rss 2>/dev/null | head -n 10 | snap_resolve
+          echo "-- top 10 cgroups by memory.pressure some-avg10: avg10 container-or-cgroup"
+          _pf=$(find "$SNAP_CGROOT" -maxdepth 4 -name memory.pressure 2>/dev/null)
+          if [ -n "$_pf" ]; then
+            # shellcheck disable=SC2086
+            awk '/^some/ { for (i = 1; i <= NF; i++) if ($i ~ /^avg10=/) { v = $i; sub(/^avg10=/, "", v); printf "%s %s\n", v, FILENAME } }' $_pf \
+              | sort -rn | head -n 10 | sed 's#/memory.pressure$##' | snap_resolve
+          fi
+          echo "-- top 5 processes by CPU: pid pcpu comm container-or-cgroup"
+          ps -eo pid=,pcpu=,comm=,cgroup= --sort=-pcpu 2>/dev/null | head -n 5 | snap_resolve
+          echo "-- memory"
+          grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' "$SNAP_PROC/meminfo" 2>/dev/null \
+            | awk '{ v[$1] = $2 } END { printf "MemAvailable_kb=%s MemTotal_kb=%s swap_used_kb=%d\n", v["MemAvailable:"], v["MemTotal:"], v["SwapTotal:"] - v["SwapFree:"] }'
+          for _k in memory cpu io; do
+            echo "pressure/$_k: $(tr '\n' ' ' < "$SNAP_PROC/pressure/$_k" 2>/dev/null)"
+          done
+        } 2>/dev/null | while IFS= read -r _l; do logger -t load-shedder "SNAP[$_snap_why] $_l"; done
+        return 0
       }
 
       # P1/§4A: notify ntfy — try WG-direct first (10.0.0.6=oci-apps:8090), then
@@ -265,6 +414,7 @@ in {
           if [ "''${warned:-0}" -eq 0 ]; then
             warned=1
             ntfy_send 3 "warn" "Memory pressure WARN" "memPSI=''${MEM}%% cpuPSI=''${CPU}%% ioPSI=''${IO}%%"
+            snapshot "WARN"
           fi
         fi
 
@@ -278,10 +428,12 @@ in {
           breaches_crit=$((breaches_crit + 1))
           breaches_page=0
           logger -t load-shedder "CRIT breach ''${breaches_crit}/$NEED: memPSI=''${MEM} cpuPSI=''${CPU}"
+          snapshot "CRIT"
         elif [ "$MEM_I" -ge "$MEM_PSI_PAGE" ]; then
           breaches_page=$((breaches_page + 1))
           breaches_crit=0
           logger -t load-shedder "PAGE breach ''${breaches_page}/$NEED: memPSI=''${MEM} (CRITICAL level)"
+          snapshot "PAGE"
         else
           # Pressure subsided — reset + notify recovery if we had shed
           if [ "$shed_level" -gt 0 ]; then
@@ -328,24 +480,39 @@ in {
                 # shedder (see shed_non_tier1) lives until reboot, and one
                 # "--" makes every later un-shed report FAILED.
                 # shellcheck disable=SC2046
-                _want=$(unshed_order $(grep -vxF -e '--' "$_shed_list" | sort -u))
+                _want=$(grep -vxF -e '--' "$_shed_list" | sort -u | tr '\n' ' ')
                 logger -t load-shedder "UNSHED: single-shot start of shed containers: $_want"
-                # Each start waits for the container to be ready before the
-                # next: the verdict is what the container did, not whether
-                # `docker ps` happened to list it the instant after its start.
-                _still=""
-                for _c in $_want; do
-                  { docker start "$_c" >/dev/null 2>&1 && wait_ready "$_c"; } || _still="$_still $_c"
-                  sleep ${toString unshedDelaySecs}
-                done
+                # Core first, then dependency waves in bounded parallel
+                # batches; each start's verdict is what the container did
+                # (healthy/running), not whether `docker ps` listed it.
+                _failf=/run/load-shedder.unshed-failed.$$; : > "$_failf"
+                # shellcheck disable=SC2086
+                start_in_waves $_want
+                _first_fail=$(sort -u "$_failf" | tr '\n' ' ')
+                _retried=""
+                if [ -n "$_first_fail" ]; then
+                  # ONE retry of what failed (the grist case: it exited because
+                  # its SSO dependency was not up yet). Waves are rebuilt for
+                  # the failed set, so its own dependencies still go first.
+                  _retried="$_first_fail"
+                  logger -t load-shedder "UNSHED: retrying once after the waves: $_first_fail"
+                  : > "$_failf"
+                  sleep "$UNSHED_DELAY"
+                  # shellcheck disable=SC2086
+                  start_in_waves $_first_fail
+                fi
+                _still=$(sort -u "$_failf" | tr '\n' ' ')
+                rm -f "$_failf" 2>/dev/null || true
+                _n_want=$(printf '%s\n' $_want | grep -c .)
+                _n_up=$(docker ps --format '{{.Names}}' 2>/dev/null | grep -c . || true)
                 if [ -z "$_still" ]; then
                   rm -f "$_shed_list" /run/load-shedder.fired 2>/dev/null || true
                   logger -t load-shedder "UNSHED: all shed containers restarted"
-                  ntfy_send 4 "warn" "RECOVERY — shed containers restarted" "memPSI cleared to ''${MEM}%% (was shed_level=$shed_level). Single-shot restart of the shed list SUCCEEDED."
+                  ntfy_send 4 "warn" "RECOVERY — shed containers restarted" "memPSI cleared to ''${MEM}%% (was shed_level=$shed_level). Single-shot restart of the shed list SUCCEEDED: $_n_want shed containers back, $_n_up running now. Retried after the waves: ''${_retried:-none}."
                 else
                   unshed_failed=1
-                  logger -p daemon.err -t load-shedder "UNSHED FAILED: still down:$_still — NOT retrying"
-                  ntfy_send 5 "page" "UNSHED FAILED — containers still down" "memPSI cleared to ''${MEM}%% but these did not restart:$_still. NOT retrying. Ship the VM or start them by hand."
+                  logger -p daemon.err -t load-shedder "UNSHED FAILED: still down: $_still— NOT retrying"
+                  ntfy_send 5 "page" "UNSHED FAILED — containers still down" "memPSI cleared to ''${MEM}%% but these did not restart (after one retry): $_still. $_n_up containers running now. NOT retrying. Ship the VM or start them by hand."
                 fi
               fi
             elif [ "''${recovery_failed:-0}" -ne 0 ]; then
@@ -364,6 +531,7 @@ in {
               if systemctl is-active --quiet docker.service; then
                 rm -f /run/load-shedder.fired 2>/dev/null || true
                 logger -t load-shedder "RECOVERY: docker.service started (live-restore reattaches containers)"
+                start_missing_core
                 ntfy_send 4 "warn" "RECOVERY — docker restarted" "memPSI cleared to ''${MEM}%% (was shed_level=$shed_level). Single-shot auto-start of docker.service SUCCEEDED. Verify containers, then ship if any are missing."
               else
                 recovery_failed=1

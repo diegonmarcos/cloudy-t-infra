@@ -149,7 +149,7 @@
           }]' 2>/dev/null \
           | curl -fsS --max-time 30 -u "$ZO_USER:$ZO_PASS" \
               -H 'Content-Type: application/json' \
-              -X POST "http://$OO_HOST:$OO_PORT/api/default/vm_evidence/_json" \
+              -X POST "http://$OO_HOST:$OO_PORT/openobserve/api/default/vm_evidence/_json" \
               --data-binary @- >/dev/null \
               && echo "[evidence-collector] pushed to OO vm_evidence ($HOSTNAME/$DATE)" \
               || echo "[evidence-collector] OO push failed (non-fatal)"
