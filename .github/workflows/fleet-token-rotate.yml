@@ -52,7 +52,7 @@ jobs:
   mint:
     name: Mint + seal (${{ inputs.token || 'router-bearer' }})
     if: ${{ (inputs.phase || 'all') != 'verify' }}
-    runs-on: ubuntu-latest
+    runs-on: oci-apps-ship  # #2166: ephemeral self-hosted runner on a mesh member (host network), no CI WireGuard identity
     timeout-minutes: 20
     # Same WireGuard runner key as Ship: never two holders of the tunnel at once.
     concurrency:
@@ -63,7 +63,6 @@ jobs:
       pushed: ${{ steps.mint.outputs.pushed }}
       token_id: ${{ steps.mint.outputs.token_id }}
     env:
-      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/init-submodules
@@ -72,7 +71,7 @@ jobs:
       - name: Install runtime deps (wireguard-tools, sops)
         run: |
           set -eu
-          sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+          if [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq; fi
           curl -fsSL -o /tmp/sops https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
           sudo install -m 0755 /tmp/sops /usr/local/bin/sops
       - name: WireGuard up
@@ -140,21 +139,20 @@ jobs:
     name: Verify + revoke old (${{ inputs.token || 'router-bearer' }})
     needs: [mint, ship]
     if: ${{ always() && ((inputs.phase || 'all') == 'verify' || needs.ship.result == 'success') }}
-    runs-on: ubuntu-latest
+    runs-on: oci-apps-ship  # #2166: ephemeral self-hosted runner on a mesh member (host network), no CI WireGuard identity
     timeout-minutes: 15
     concurrency:
       group: ship-wg-runner
       cancel-in-progress: false
       queue: max
     env:
-      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/init-submodules
         with:
           include: I_cloud
       - name: Install runtime deps (wireguard-tools)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+        run: if [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq; fi
       - name: WireGuard up
         env:
           CLOUD_CONFIG_JSON: ${{ github.workspace }}/1_cloud-configs/dist/_cloud-data-consolidated.json

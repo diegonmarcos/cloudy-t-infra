@@ -155,7 +155,7 @@ jobs:
   reconcile:
     name: Reconcile fleet against registry
     needs: yield-to-ship
-    runs-on: ubuntu-latest
+    runs-on: oci-apps-ship  # #2166: ephemeral self-hosted runner on a mesh member (host network), no CI WireGuard identity
 
     # This job SSHes every VM over the mesh as 10.0.0.200, so it takes the
     # fleet's single WG identity and must hold the fleet-wide group like every
@@ -206,7 +206,6 @@ jobs:
     # was simply never set, so wg0 never came up, the step went green, and every
     # SSH probe then timed out at 15s against all four VMs (run 35039148393).
     env:
-      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
 
     steps:
       - uses: actions/checkout@v4
@@ -231,7 +230,7 @@ jobs:
           cloud_data_deploy_key: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
 
       - name: Install runtime deps (wireguard-tools, jq)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+        run: if [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq; fi
 
       # Port 22 on every VM is firewalled to the mesh, so without wg0 every
       # probe times out and the reconcile correctly refuses to call the fleet

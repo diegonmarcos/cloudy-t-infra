@@ -36,13 +36,12 @@ concurrency:
   queue: max
 
 env:
-  WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
   WG_HUB_PUBKEY: ${{ vars.WG_HUB_PUBKEY }}
   OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
 
 jobs:
   propagate:
-    runs-on: ubuntu-latest
+    runs-on: oci-apps-ship  # #2166: ephemeral self-hosted runner on a mesh member (host network), no CI WireGuard identity
     # Bounded because this job holds ship-wg-runner — see the same reasoning in
     # cloud-health-reports.yml. Undeclared meant GitHub's 360-minute default.
     # This one has NO completed runs to measure, so rather than invent a number
@@ -78,7 +77,7 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/cgc_deploy && chmod 600 ~/.ssh/cgc_deploy
       - name: WireGuard up
-        run: bash 1_workflows/src/scripts/cloud-ship-ci-setup-wireguard.sh
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-setup-wireguard.sh
       - name: Stream DB layer into oci-apps octocode_db volume
         env:
           TOK: ${{ steps.ghcr.outputs.tok }}

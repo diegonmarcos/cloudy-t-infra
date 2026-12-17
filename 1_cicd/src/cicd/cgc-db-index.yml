@@ -132,7 +132,6 @@ env:
   # exports OPENAI_API_URL/OPENAI_API_KEY from build.json and preflights the
   # endpoint, so this path needs no GHA secret at all.
   CGC_FORCE: ${{ inputs.force == 'true' && '1' || '0' }}
-  WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
   WG_HUB_PUBKEY: ${{ vars.WG_HUB_PUBKEY }}
   OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
   # PRIVATE index_repos: GITHUB_TOKEN above is scoped to cloud-infra alone and can never
@@ -425,7 +424,7 @@ jobs:
     # succeed; inputs.restore lets a caller skip propagation entirely when the
     # run only touched repos this volume filters out anyway.
     if: always() && inputs.restore
-    runs-on: ubuntu-latest
+    runs-on: oci-apps-ship  # #2166: ephemeral self-hosted runner on a mesh member (host network), no CI WireGuard identity
     # THE ONLY JOB IN THIS FILE THAT NEEDS THE MESH, so the only one that may
     # hold the fleet's deploy lock. It brings WireGuard up and ssh's to
     # oci-apps at its wg_ip (see the steps below); `repos` and `index` do

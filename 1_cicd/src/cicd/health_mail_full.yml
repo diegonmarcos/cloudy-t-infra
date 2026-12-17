@@ -25,7 +25,7 @@ permissions:
 jobs:
   mail-health:
     name: Mail health (liveness + cross-store reconciliation)
-    runs-on: ubuntu-latest
+    runs-on: oci-apps-ship  # #2166: ephemeral self-hosted runner on a mesh member (host network), no CI WireGuard identity
     # Bounded because this job holds ship-wg-runner — see the same reasoning in
     # cloud-health-reports.yml. Undeclared meant GitHub's 360-minute default:
     # the last 15 job runs have a 2.0min median and never exceed 32min when
@@ -33,7 +33,6 @@ jobs:
     # 60 is ~2x the healthy worst case.
     timeout-minutes: 60
     env:
-      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v4
       # a_solutions is its OWN repository (diegonmarcos/cloudy-u-containers),
@@ -59,7 +58,7 @@ jobs:
       # SSH below targets WireGuard mesh IPs (10.0.0.4 / 10.0.0.6) — port 22 is
       # firewalled to the mesh, so without wg0 every connection times out.
       - name: Install runtime deps (wireguard-tools, jq)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+        run: if [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq; fi
 
       # Point at the GENERATED consolidated topology, not the hand-written
       # config.json: only the former carries vms[*].wg_public_key, without which

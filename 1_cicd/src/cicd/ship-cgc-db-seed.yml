@@ -23,7 +23,7 @@ concurrency:
 jobs:
   seed:
     name: snapshot oci-apps octocode_db → GHCR
-    runs-on: ubuntu-latest
+    runs-on: oci-apps-ship  # #2166: ephemeral self-hosted runner on a mesh member (host network), no CI WireGuard identity
     timeout-minutes: 45
     permissions:
       contents: read
@@ -31,13 +31,12 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_ACTOR: ${{ github.actor }}
-      WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
       OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Install runtime deps (wireguard-tools, jq)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq
+        run: if [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq; fi
 
       - name: WireGuard up
         run: bash 1_cicd/src/scripts/cloud-ship-ci-setup-wireguard.sh

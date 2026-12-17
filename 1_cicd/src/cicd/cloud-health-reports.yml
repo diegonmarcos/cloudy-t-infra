@@ -26,7 +26,7 @@ permissions:
 jobs:
   run-reports:
     name: Run reports
-    runs-on: ubuntu-latest
+    runs-on: oci-apps-ship  # #2166: ephemeral self-hosted runner on a mesh member (host network), no CI WireGuard identity
     # Bounded because this job holds ship-wg-runner, the fleet's single deploy
     # lock, so its ceiling is an outage budget rather than a private detail.
     # Undeclared meant GitHub's 360-minute default: the last 18 job runs have a
@@ -113,7 +113,7 @@ jobs:
             ghcr.io/diegonmarcos/cloud-data-reports:latest \
             "$REPORT_TARGET"
         env:
-          WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
+          WG_PRIVATE_KEY: ${{ runner.environment == 'github-hosted' && secrets.WG_PRIVATE_KEY || '' }}
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BEARER_TOKEN: ${{ secrets.BEARER_TOKEN }}

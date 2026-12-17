@@ -14,6 +14,13 @@
 # (e.g. when the runner network blocks udp/51820).
 set -e
 
+# #2166: a job on an oci-apps-ship runner shares the HOST network of a mesh member, so wg0 is already up there (managed by
+# home-manager). Bringing up a second identity would conflict with it and needs the retired CI key; use the host's mesh.
+if [ -d /sys/class/net/wg0 ]; then
+  echo "[wireguard] host already carries wg0 (self-hosted runner on a mesh member) - using the host mesh, no CI identity"
+  exit 0
+fi
+
 if [ -z "${WG_PRIVATE_KEY:-}" ]; then
   # Exit 0 so the callers that legitimately run mesh-less keep working, but say
   # it at a volume GitHub renders. A plain echo here reads as a normal log line
