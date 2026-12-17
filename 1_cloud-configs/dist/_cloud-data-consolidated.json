@@ -20713,10 +20713,20 @@
             "syslog-bridge",
             "cloudy-c3-api",
             "crowdsec",
-            "c3-public-api"
+            "c3-public-api",
+            "caddy",
+            "cloudy-all-mcp",
+            "cloud-infra-mcp",
+            "authelia",
+            "authelia-redis",
+            "wireguard-mesh",
+            "c3-execd"
           ],
+          "_tier1_core_doc": "2026-12-17: the 04:36 crit shed stopped every container outside the five-name list, so caddy, the MCP routers and authelia went down and every c3-pvt route returned 502 for about 35 minutes. Added core, with measured RSS (total about 340 MB): caddy (the c3-pvt edge; nothing is reachable without it, 113 MB), authelia + authelia-redis (the edge_auth gate in front of every c3-pvt path; authelia depends_on redis healthy, 37 + 12 MB), cloudy-all-mcp (the fleet MCP router, 62 MB), cloud-infra-mcp (infra tools, 69 MB), wireguard-mesh (mesh transport for the routes and for ntfy delivery, 5 MB), c3-execd (the exec daemon used to repair the VM when everything else is down, 8 MB). Deliberately NOT added: cloudflared (no c3-pvt dependency found), introspect-proxy (Caddy forward_auth points at the gcp-proxy introspect upstream, 10.0.0.1:4182), mcp-oauth. The shedder diagnostics snapshot (journal tag load-shedder) records the next spike cause. Names must equal docker container names (guard: 9_others/test/test_tier1_names_are_containers.sh).",
           "_tier1_rename_doc": "2026-11-19: the #1450 API rebrand renamed c3-infra-api -> cloudy-c3-api; the list kept the old name, so the C3 API was silently sheddable. Names here must equal docker container names (guard: 9_others/test/test_tier1_names_are_containers.sh).",
           "unshed_delay_secs": 5,
+          "unshed_parallel": 8,
+          "snapshot_min_interval_secs": 60,
           "obsolete_systemd_units": [
             {
               "unit": "idle-shutdown.service",
