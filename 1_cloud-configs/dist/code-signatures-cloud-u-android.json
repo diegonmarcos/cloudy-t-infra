@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26174,
+    "files": 26178,
     "by_lang": {
       "js": 604,
-      "sh": 1005,
-      "py": 331,
-      "kotlin": 14964,
+      "sh": 1006,
+      "py": 332,
+      "kotlin": 14966,
       "ts": 8398,
       "java": 663,
       "nix": 37,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2281,
-      "shell": 811,
+      "shell": 812,
       "hook": 174,
       "script": 403,
-      "python": 129,
+      "python": 130,
       "module": 6488,
       "java": 662,
-      "kotlin": 14961,
+      "kotlin": 14963,
       "flake": 33,
       "rust-module": 172,
       "nix-module": 4,
@@ -11740,6 +11740,7 @@
         "FolderCard(label: String, apps: List<PhoneApp>, cell: Dp, labelSp: Float, modifier: Modifier = Modifier, tag: String, onOpen: ()",
         "folderGridItems( ctx: Context, keyPrefix: String, folders: List<PhoneFolders.Folder>, grouped: Map<String, List<PhoneApp>>, columns: Int, cellDp: Int, notes: Map<String, String> = emptyMap()",
         "allApps(ctx: Context, exclude: Set<String> = emptySet()",
+        "allAppsOf(ctx: Context, source: List<PhoneApp>)",
         "allAppsItems(ctx: Context, data: AllApps, onOpen: (OpenFolder)",
         "smartFolderItems(ctx: Context, rendered: List<PhoneAppsFragment.SmartRendered>, onOpen: (OpenFolder)",
         "openStore(ctx: Context)",
@@ -92456,6 +92457,8 @@
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.lazy.LazyRow",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.foundation.layout.width",
@@ -92478,9 +92481,7 @@
         "androidx.compose.ui.draw.alpha",
         "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.platform.LocalDensity",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.text.style.TextAlign",
-        "androidx.compose.ui.unit.dp"
+        "androidx.compose.ui.res.stringResource"
       ],
       "symbols": [
         "palette()",
@@ -92488,6 +92489,11 @@
         "initialize()",
         "setupMediaPanel()",
         "showMediaType(type: MediaType)",
+        "beginSearch()",
+        "endSearch()",
+        "appendCodePoint(cp: Int)",
+        "backspace()",
+        "runSearch()",
         "onCategoryTabClick(categoryId: Int)",
         "setCurrentCategoryId(categoryId: Int, initial: Boolean)",
         "onPressKey(key: Key)",
@@ -92507,6 +92513,8 @@
         "initDictionaryFacilitator()",
         "Body()",
         "SearchBox()",
+        "SearchResults(totalHeight: androidx.compose.ui.unit.Dp)",
+        "commitSearchResult(emoji: String)",
         "TypeTabRow()",
         "TypeTab(type: MediaType, label: String, textColor: Color)",
         "CategoryPages(categoryId: Int)",
@@ -92662,15 +92670,29 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/keyboard/src/main/java/helium314/keyboard/keyboard/emoji/EmojiSearchIndex.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "EmojiSearchIndex"
+      ],
+      "imports": [],
+      "symbols": [
+        "parse(lines: Sequence<String>)",
+        "normalize(emoji: String)",
+        "search(entries: List<Entry>, query: String, display: (String)",
+        "class EmojiSearchIndex",
+        "class Entry"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/keyboard/src/main/java/helium314/keyboard/keyboard/emoji/EmojiSearchUi.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "EmojiSearchUi"
       ],
-      "imports": [
-        "helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode"
-      ],
+      "imports": [],
       "symbols": [
         "class EmojiSearchUi"
       ]
@@ -97420,7 +97442,6 @@
         "androidx.core.content.ContextCompat",
         "com.diegonmarcos.superapp.autofill.AutocompleteContract",
         "helium314.keyboard.keyboard.KeyboardSwitcher",
-        "helium314.keyboard.keyboard.emoji.EmojiSearchUi",
         "helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode",
         "helium314.keyboard.latin.AiEngine",
         "helium314.keyboard.latin.AiTask",
@@ -107153,6 +107174,34 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/keyboard/src/test/java/helium314/keyboard/keyboard/emoji/EmojiSearchIndexTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "EmojiSearchIndexTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "isEmoji(s: String)",
+        "theBundledDataIsLoaded()",
+        "searchByNameFindsTheEmoji()",
+        "searchByKeywordAndPrefixFindsTheEmoji()",
+        "everyResultIsAnEmojiAndNeverASticker()",
+        "blankAndUnknownQueriesGiveNothing()",
+        "everyTypedWordMustMatch()",
+        "theDisplayMapDropsEmojiThePanelHasNot()",
+        "theIndexHasNoStickerOrGifSource()",
+        "parseSkipsBrokenRows()",
+        "class EmojiSearchIndexTest"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/keyboard/src/test/java/helium314/keyboard/keyboard/emoji/EmojiSearchUiTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -107160,14 +107209,14 @@
         "EmojiSearchUiTest"
       ],
       "imports": [
-        "helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode",
         "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
         "org.junit.Assert.assertTrue",
         "org.junit.Test",
         "java.io.File"
       ],
       "symbols": [
-        "tappingTheSearchFieldReturnsToTheLetterPadThenOpensTheResultsBox()",
+        "tappingTheSearchFieldSearchesInlineAndOpensNoTopBar()",
         "SearchBox()",
         "theResultsBoxIsHalfTheHeightItWas()",
         "theBarDrawsOneFixedHeightBoxWithOneResultRowShowingTheEmoji()",
@@ -108465,6 +108514,16 @@
         "class WriterTabParityTest",
         "class name"
       ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/keyboard/tools/gen-emoji-search-data.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [],
+      "imports": [
+        "json"
+      ],
+      "symbols": []
     },
     {
       "path": "ab_cloud-libs-shared/libs/launcher-apptabs/src/main/java/com/diegonmarcos/superapp/apptabs/AppTabPrefs.kt",
@@ -301800,6 +301859,18 @@
       "symbols": [
         "seed_target()",
         "trigger()"
+      ]
+    },
+    {
+      "path": "ac_cloud-keyboard/test/test-emoji-inline-search.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "mutate()"
+      ],
+      "imports": [],
+      "symbols": [
+        "mutate()"
       ]
     },
     {
