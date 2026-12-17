@@ -115,7 +115,6 @@ jobs:
             --network host \
             -v "$GITHUB_WORKSPACE:/root/git/cloud-t-infra" \
             -v "/tmp/reports-ssh:/root/.ssh:ro" \
-            -e WG_PRIVATE_KEY \
             -e SOPS_AGE_KEY \
             -e GITHUB_TOKEN \
             -e BEARER_TOKEN \
@@ -125,7 +124,6 @@ jobs:
             ghcr.io/diegonmarcos/cloud-data-reports:latest \
             "$REPORT_TARGET"
         env:
-          WG_PRIVATE_KEY: ${{ runner.environment == 'github-hosted' && secrets.WG_PRIVATE_KEY || '' }}
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BEARER_TOKEN: ${{ secrets.BEARER_TOKEN }}
