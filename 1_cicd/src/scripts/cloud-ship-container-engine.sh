@@ -849,6 +849,7 @@ case "${1:-all}" in
     configs-push) step_configs_push ;;
     health)   step_health ;;
     status)   step_status ;;
+    src-fresh) step_src_fresh; exit $? ;;   # #2105: registry image vs source hash, no VM access (Build job)
     logs)
         # Wrangler services stream Cloudflare Worker logs; all others tail the
         # VM container logs. Single arm — a duplicate `logs)` case would be

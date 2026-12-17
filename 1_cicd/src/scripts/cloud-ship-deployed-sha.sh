@@ -15,6 +15,14 @@
 #       marker == head, or nothing under the service changed.
 #   lookup <markers-text> <service-dir>
 #       markers-text is "<dir>:<sha>" lines (one ssh round trip per VM).
+#   read <vm>
+#       the markers text, one ssh round trip. A failed read is NEVER silent (#2105): rc 255 / no route
+#       prints a ::warning:: on stderr naming the consequence. Always exits 0 (a read must not fail a ship).
+#   registry-stale <service-build.sh>
+#       the Build job has no route to the VM, so it cannot read markers (#2105). It asks the registry instead,
+#       through the engine's src-fresh verb (same hash + same predicate as the provenance check).
+#       exit 0 + "stale: <why>" when the image does not carry the source; exit 1 when fresh or unknowable
+#       (unknowable prints a ::warning:: on stderr).
 set -u
 case "${1:-}" in
   retry)
@@ -25,5 +33,23 @@ case "${1:-}" in
     echo retry ;;
   lookup)
     printf '%s\n' "${2:-}" | awk -F: -v d="${3:?}" '$1==d {print $2; exit}' ;;
-  *) echo "usage: $0 retry|lookup ..." >&2; exit 2 ;;
+  read)
+    vm="${2:?}"; _rc=0
+    # shellcheck disable=SC2086
+    out="$(ssh ${SSH_OPTS:-} "$vm" 'cd ~/.ship-deployed 2>/dev/null && grep -r "" .; exit 0' 2>/dev/null)" || _rc=$?
+    if [ "$_rc" -ne 0 ]; then
+      echo "::warning::deployed-sha markers NOT read from $vm (ssh exit $_rc): the retry-after-failed-deploy check is OFF in this job; images are judged by their registry src-hash instead" >&2
+      exit 0
+    fi
+    printf '%s\n' "$out" | sed 's|^\./||' ;;
+  registry-stale)
+    bs="${2:?}"; _rc=0
+    out="$(bash "$bs" src-fresh 2>&1)" || _rc=$?
+    last="$(printf '%s\n' "$out" | tail -n 1)"
+    case "$_rc" in
+      1) echo "stale: $last"; exit 0 ;;
+      0) exit 1 ;;
+      *) echo "::warning::registry provenance of $(basename "$(dirname "$bs")") could not be checked (exit $_rc: $last); not rebuilding on a guess, Deploy provenance still guards it" >&2; exit 1 ;;
+    esac ;;
+  *) echo "usage: $0 retry|lookup|read|registry-stale ..." >&2; exit 2 ;;
 esac
