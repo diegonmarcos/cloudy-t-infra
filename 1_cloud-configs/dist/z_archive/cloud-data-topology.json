@@ -107,7 +107,7 @@
         "google-personal-mcp",
         "google-workspace-mcp",
         "motis-api",
-        "oci-apps-arm64",
+        "gha-runner",
         "oci-apps-arm64-unix",
         "oci-apps-arm64-data",
         "oci-apps-arm64-cgc",
@@ -3143,7 +3143,7 @@
       "description": "GitHub Actions self-hosted runner on oci-apps — ARM64, no 6h timeout cap",
       "containers": {
         "app": {
-          "container_name": "oci-apps-arm64",
+          "container_name": "gha-runner",
           "image": "myoung34/github-runner:ubuntu-noble",
           "port": null,
           "port_env": null,
@@ -3164,7 +3164,7 @@
           },
           "read_only": false,
           "protocol": null,
-          "_doc": "#2166 container_name is the first persistent runner. The old value 'gha-runner' was never created by compose.nix, so Ship's foreign-container gate (#1886) failed every deploy of this service. Every runner container the compose creates is declared below (guarded by src/test-ship-runners.mjs)."
+          "_doc": "#2166 container_name stays gha-runner: other services link src/build-gha-runner.json (derived from this name), and Ship's foreign-container gate (#1886) needs every declared name to be created by compose.nix, so the first persistent runner (RUNNER_NAME oci-apps-arm64, repo cloudy-t-infra) is the container gha-runner. Every other runner container is declared below (guarded by src/test-ship-runners.mjs)."
         },
         "runner-arm64-unix": {
           "container_name": "oci-apps-arm64-unix",
@@ -3280,7 +3280,7 @@
         }
       },
       "container_names": [
-        "oci-apps-arm64",
+        "gha-runner",
         "oci-apps-arm64-unix",
         "oci-apps-arm64-data",
         "oci-apps-arm64-cgc",
