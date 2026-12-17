@@ -39,8 +39,7 @@
         "termux",
         "samsung-a37",
         "gha-runner",
-        "health-runner",
-        "vault-backup"
+        "health-runner"
       ],
       "port_fallback_description": "Hub-side NAT redirect (deployed Phase 4 via firewall.nix): udp/443 → udp/51820 on gcp-proxy. Clients on networks blocking udp/51820 (airports, hotels) switch to this port. #2124: on oci-analytics the wg0 hub and the wg-public hub share one public IP; udp/443 there stays the wg-public fallback (firewall.nix emits the wg0 redirect only when the port is not already the wg-public hub's fallback), so wg0 has no udp/443 fallback while both hubs are co-located.",
       "_hub_doc": "#2124: wg_hub moved gcp-E2-f_0 (gcp-proxy, lost with its suspended GCP project) -> oci-E2-f_1 (oci-analytics) on 2026-12-15. hub_address/hub_address_v6 are extra interface addresses the hub carries besides its own wg_ip, so 10.0.0.1 (mesh DNS, the address clients know as 'the hub') moved with the role. The hub keeps its own key: every peer needs the new hub public key + endpoint (VMs get it from their home-manager deploy, phones and laptops from a re-imported profile).",
@@ -264,7 +263,7 @@
     {
       "id": "vault-backup",
       "class": "device",
-      "status": "active",
+      "status": "retired",
       "aliases": [],
       "wg0": {
         "wg_ip": "10.0.0.202",
@@ -275,7 +274,7 @@
         "name": "vault-backup"
       },
       "legacy_ci_identity": true,
-      "retire_step": 6
+      "note": "Retired 2026-12-17 (step 5/6): the nightly vault DB backup is the vault-db-backup.timer on oci-apps (age-encrypted snapshot into the borg server); the CI workflow no longer joins the mesh. Entry kept; no longer a member of wg0."
     },
     {
       "id": "termux-share",

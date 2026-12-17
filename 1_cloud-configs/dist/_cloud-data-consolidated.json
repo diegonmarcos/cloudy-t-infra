@@ -551,14 +551,6 @@
           "role": "client",
           "name": "health-runner",
           "wg_public_key": "VeUK6t5/oXQiACcqXgCGkzLZlP2iBTgPghhhwFADViQ="
-        },
-        "vault-backup": {
-          "wg_ip": "10.0.0.202",
-          "wg_ipv6": "fd0c:1d00::202",
-          "role": "client",
-          "_doc": "Dedicated peer slot for the cloud-vault vault-db-backup workflow. Kept separate from gha-runner so a nightly backup never contends with a ship run for a peer slot. Private key lives in cloud-vault A0_keys/providers/wireguard/vault-backup/ and as the WG_PRIVATE_KEY secret on diegonmarcos/cloud-me_vault.",
-          "wg_public_key": "fHazadZ/yx10SiXGM258eBUssabuIz7hwXwBpv+FDE0=",
-          "name": "vault-backup"
         }
       }
     },
@@ -568,7 +560,7 @@
       "sot": {
         "file": "mesh.json",
         "schema": "wg-mesh-decl/v2",
-        "sha256": "58c5595d561c77ea6639f14a52a5e0cd00aee17014ae98568dc808a6f93554e7"
+        "sha256": "51366616aeb93eb3d0e7a1e08da62590ca83705c060833615f440826e4e4e77c"
       },
       "rule": "Only a peer declared in mesh.json (a reviewed commit) can be a peer. A token, an API or a CI secret never creates one.",
       "classes": [
@@ -591,14 +583,14 @@
           "samsung-a37",
           "sec-data-runner",
           "surface-pro8",
-          "termux",
-          "vault-backup"
+          "termux"
         ],
         "retired": [
           "ci-deploy-oci-analytics",
           "ci-deploy-oci-apps",
           "ci-deploy-oci-mail",
-          "termux-share"
+          "termux-share",
+          "vault-backup"
         ]
       },
       "meshes": {
@@ -620,8 +612,7 @@
             "termux",
             "samsung-a37",
             "gha-runner",
-            "health-runner",
-            "vault-backup"
+            "health-runner"
           ]
         },
         "wg-public": {
@@ -1212,13 +1203,13 @@
         {
           "id": "vault-backup",
           "class": "device",
-          "status": "active",
+          "status": "retired",
           "aliases": [],
           "vm_id": null,
           "legacy_key": null,
           "legacy_ci_identity": true,
-          "retire_step": 6,
-          "note": null,
+          "retire_step": null,
+          "note": "Retired 2026-12-17 (step 5/6): the nightly vault DB backup is the vault-db-backup.timer on oci-apps (age-encrypted snapshot into the borg server); the CI workflow no longer joins the mesh. Entry kept; no longer a member of wg0.",
           "meshes": {
             "wg0": {
               "role": "client",
@@ -1234,7 +1225,7 @@
               "hubs": [
                 "oci-E2-f_1"
               ],
-              "peer": true,
+              "peer": false,
               "name": "vault-backup"
             }
           }
