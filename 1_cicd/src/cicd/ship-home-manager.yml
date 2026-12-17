@@ -208,10 +208,10 @@ jobs:
         # Declared list: plan.env.HM_FLEET (oci-analytics oci-mail oci-apps
         # gcp-proxy), filtered by cloud-ship-hm-matrix.sh, order kept.
         vm: ${{ fromJSON(needs.plan.outputs.vms) }}
-    # #2166: every leg runs on the ephemeral self-hosted runner on oci-apps (host network of a mesh member, no CI WireGuard
-    # identity), EXCEPT the oci-apps leg: its deploy runs on a hosted runner with the WireGuard key until the oci-apps disk
-    # decision (the Ship disk-headroom gate), and a deploy must never restart the host that runs its own runner.
-    runs-on: ${{ matrix.vm == 'oci-apps' && 'ubuntu-latest' || 'oci-apps-ship' }}
+    # #2166: stays on a GitHub-hosted x86_64 runner with the CI WireGuard identity. The home-manager build is a nix build for the
+    # TARGET's architecture (oci-mail / oci-analytics are x86_64) and the oci-apps-ship runners are aarch64: run 50141562556 tried
+    # to build all 115 derivations on the runner and failed. Keep this leg hosted; gha-runner stays declared for it.
+    runs-on: ubuntu-latest
     name: ${{ matrix.vm }}
     permissions:
       contents: read
@@ -466,7 +466,7 @@ jobs:
       # It does not ride wg0 at all, so it survives the home-manager deploy that moves the wg0 hub.
       - name: Mesh transport (config.json native.ci_transport)
         id: mesh
-        if: steps.gate.outputs.skip != 'true' && runner.environment == 'github-hosted'
+        if: steps.gate.outputs.skip != 'true'
         env:
           # the hub VM is reached through a spoke (ssh local-forward); same fleet deploy key as the deploy itself
           TUNNEL_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
@@ -498,7 +498,7 @@ jobs:
           GCP_T4_SSH_KEY: ${{ secrets.GCP_T4_SSH_KEY }}
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
           # #2124: empty in wg-public-bridge mode (steps.mesh.outputs.builder_wg == 'off').
-          WG_PRIVATE_KEY: ${{ runner.environment == 'github-hosted' && steps.mesh.outputs.builder_wg != 'off' && secrets.WG_PRIVATE_KEY || '' }}
+          WG_PRIVATE_KEY: ${{ steps.mesh.outputs.builder_wg != 'off' && secrets.WG_PRIVATE_KEY || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_ACTIONS: true
