@@ -16,5 +16,33 @@ t 1 "an undeclared root file is NOT"      .gitleaks.toml config.json
 t 1 "dot is literal: xgithub/ is NOT .github/" xgithub/workflows/a.yml
 t 1 "a declared FILE name is exact, not a prefix" .gitleaks.toml.bak
 t 1 "nothing changed is not a proven no-op"
+
+# ── _shared/ files nothing consumes are a proven no-op (run 50037246283) ──────
+# The resolver that picks the services to ship says "no consumer (ships nothing)" for a data/helper
+# file no service names. A dispatch made only of such files is then a no-op, not a detection miss.
+# Fixture: a throwaway repo with the scripts + the no-deploy list and a minimal a_solutions.
+FX=$(mktemp -d); trap 'rm -rf "$FX"' EXIT
+mkdir -p "$FX/1_cicd/src/scripts" "$FX/a_solutions/_shared" "$FX/a_solutions/svc_a/src"
+cp "$ROOT/1_cicd/src/ship-no-deploy-paths.json" "$FX/1_cicd/src/"
+cp "$S" "$ROOT/1_cicd/src/scripts/cloud-ship-detect-engine-consumers.sh" "$FX/1_cicd/src/scripts/"
+echo '{ x = 1; }' > "$FX/a_solutions/_shared/engine.nix"
+echo '{}' > "$FX/a_solutions/_shared/orphan.json"
+echo '{}' > "$FX/a_solutions/_shared/read-by-svc.json"
+echo 'echo hi' > "$FX/a_solutions/_shared/orphan.sh"
+echo '{ d = ../../_shared/read-by-svc.json; }' > "$FX/a_solutions/svc_a/src/flake.nix"
+(cd "$FX" && git init -q . && git add -A && git -c user.email=t@t -c user.name=t commit -qm fx)
+S2="$FX/1_cicd/src/scripts/cloud-ship-detect-nodeploy-only.sh"
+t2() { local want="$1" name="$2"; shift 2; if printf '%s\n' "$@" | (cd "$FX" && bash "$S2" 2>/dev/null); then got=0; else got=1; fi
+       [ "$got" = "$want" ] && { P=$((P+1)); echo "  ok   $name"; } || { F=$((F+1)); echo "  FAIL $name (exit $got, want $want)"; }; }
+t2 0 "unconsumed _shared data + helper only"       _shared/orphan.json _shared/orphan.sh
+t2 0 "unconsumed _shared plus plumbing"            _shared/orphan.json .github/workflows/x.yml
+t2 0 "CI-only _shared test file ships nothing"     _shared/test-something.mjs
+t2 1 "a _shared file a service reads is NOT a no-op" _shared/read-by-svc.json
+t2 1 "mixed: orphan + consumed is NOT a no-op"     _shared/orphan.json _shared/read-by-svc.json
+t2 1 "the engine fans out, NOT a no-op"            _shared/engine.nix
+t2 1 "orphan _shared + a service path is NOT"      _shared/orphan.json svc_a/src/flake.nix
+mv "$FX/a_solutions" "$FX/a_solutions.off"
+t2 1 "a_solutions absent: cannot prove, NOT a no-op" _shared/orphan.json
+mv "$FX/a_solutions.off" "$FX/a_solutions"
 echo "test_detect_nodeploy_only: $P passed, $F failed"
 [ "$F" -eq 0 ]
