@@ -256,8 +256,8 @@ jobs:
             "$GHA_CONFIG" \
           | while IFS="$(printf '\t')" read -r vm ip user secret; do
               case "$secret" in
-                GCP_PROXY_SSH_KEY) key="~/.ssh/gcp_proxy_key" ;;
-                *)                 key="~/.ssh/oci_key" ;;
+                GCP_PROXY_SSH_KEY) key="$HOME/.ssh/gcp_proxy_key" ;;
+                *)                 key="$HOME/.ssh/oci_key" ;;
               esac
               {
                 echo "Host $vm"
@@ -270,6 +270,11 @@ jobs:
               } >> ~/.ssh/config
             done
           chmod 600 ~/.ssh/config
+          # #2166: ssh reads the config through the passwd home, not $HOME (they differ on an oci-apps-ship runner)
+          _PWHOME="$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)"
+          if [ -n "$_PWHOME" ] && [ "$_PWHOME" != "$HOME" ]; then
+            mkdir -p "$_PWHOME/.ssh" && ln -sfn "$HOME/.ssh/config" "$_PWHOME/.ssh/config"
+          fi
           echo "ssh config covers: $(grep -c '^Host ' ~/.ssh/config) VM(s)"
 
       # Exit 1 is the expected outcome when the fleet is behind — it is a

@@ -101,4 +101,13 @@ if [ "$_hosts" -eq 0 ]; then
 fi
 
 [ -n "$_skipped" ] && echo "::notice::ssh config skipped (no key in this job's environment):$_skipped"
+# #2166: ssh finds ~/.ssh/config through the passwd entry, not $HOME. On an oci-apps-ship runner HOME is a per-runner scratch dir
+# (/tmp/runner/<name>/home, wiped at every start) while root's passwd home stays /root, so a plain `ssh <alias>` would not see the
+# config written above ("Could not resolve hostname oci-apps"). Link the passwd home's config to it (a dangling link after the
+# wipe is harmless, the next job rewrites both). Only when the two homes differ and the target is the default location.
+_PWHOME="$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)"
+if [ -n "$_PWHOME" ] && [ "$_PWHOME" != "$HOME" ] && [ "$SSH_CONFIG_DIR" = "$HOME/.ssh" ]; then
+    mkdir -p "$_PWHOME/.ssh" && chmod 700 "$_PWHOME/.ssh"
+    ln -sfn "$SSH_CONFIG_DIR/config" "$_PWHOME/.ssh/config"
+fi
 echo "ssh config covers $_hosts VM(s): $(grep '^Host ' "$SSH_CONFIG_DIR/config" | cut -d' ' -f2 | tr '\n' ' ')"

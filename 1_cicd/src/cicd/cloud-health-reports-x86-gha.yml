@@ -23,7 +23,7 @@ permissions:
 jobs:
   run-reports:
     name: Run reports
-    runs-on: oci-apps-ship  # #2166: ephemeral self-hosted runner on a mesh member (host network), no CI WireGuard identity
+    runs-on: ubuntu-latest  # #2166: stays hosted: it runs the amd64 reports image and oci-apps-ship runners are arm64
     # Bounded because this job holds ship-wg-runner — see the same reasoning in
     # cloud-health-reports.yml. Undeclared meant GitHub's 360-minute default:
     # the last 19 job runs have a 6.2min median and never exceed 19min when
@@ -95,7 +95,7 @@ jobs:
             ghcr.io/diegonmarcos/cloud-data-reports:amd64 \
             "$REPORT_TARGET"
         env:
-          WG_PRIVATE_KEY: ${{ runner.environment == 'github-hosted' && secrets.WG_PRIVATE_KEY || '' }}
+          WG_PRIVATE_KEY: ${{ secrets.WG_PRIVATE_KEY }}
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BEARER_TOKEN: ${{ secrets.BEARER_TOKEN }}
