@@ -2747,9 +2747,78 @@
     "llm_model": "claude-sonnet-4-6"
   },
   "sidebar_categories": {
-    "ntfy": "NTFY",
+    "ntfy": "Infra",
     "agents": "AGENTS",
     "default_channels": "Projects"
+  },
+  "alert_groups": {
+    "sections": {
+      "infra": "Infra",
+      "websites": "Websites",
+      "apps": "Apps"
+    },
+    "order": [
+      "infra",
+      "websites",
+      "apps"
+    ],
+    "legacy_categories": [
+      "NTFY"
+    ]
+  },
+  "alert_channels_url": "http://c3-infra-api.mesh.diegonmarcos.com:8081/alerts/channels?posts=0",
+  "hidden_channels": [
+    {
+      "name": "town-square",
+      "how": "hide"
+    },
+    {
+      "name": "off-topic",
+      "how": "archive"
+    }
+  ],
+  "agent_bots": {
+    "api_url": "http://cloudy-ai-agents-api.mesh.diegonmarcos.com:3217",
+    "turn_timeout_s": 880,
+    "retired": [
+      "ollama-14bq8-ai"
+    ],
+    "bots": [
+      {
+        "slug": "claude",
+        "username": "cloud-agent-claude",
+        "display_name": "Cloud agent claude",
+        "agent_mode": "claude",
+        "model": "claude-opus-5",
+        "telegram_bot": "Cloud_agent_claude",
+        "telegram_group": "___Cloud_agent_claude",
+        "group_channel": "agent-claude",
+        "group_display_name": "Claude agent group",
+        "description": "The Claude agent (same as Telegram Cloud_agent_claude). DM me."
+      },
+      {
+        "slug": "hermes",
+        "username": "cloud-agent-hermes",
+        "display_name": "Cloud agent hermes",
+        "agent_mode": "hermes",
+        "telegram_bot": "Cloud_agent_hermes",
+        "telegram_group": "___Cloud_agent_hermes",
+        "group_channel": "agent-hermes",
+        "group_display_name": "Hermes agent group",
+        "description": "The Hermes agent (same as Telegram Cloud_agent_hermes). DM me."
+      },
+      {
+        "slug": "goose",
+        "username": "cloud-agent-goose",
+        "display_name": "Cloud agent goose",
+        "agent_mode": "goose",
+        "telegram_bot": "Cloud_agent_goose",
+        "telegram_group": "___Cloud_agent_goose",
+        "group_channel": "agent-goose",
+        "group_display_name": "Goose agent group",
+        "description": "The Goose agent (same as Telegram Cloud_agent_goose). DM me."
+      }
+    ]
   },
   "chat_groups": {
     "version": 1,
@@ -2818,25 +2887,6 @@
             "purpose": "Finished work"
           }
         ]
-      },
-      {
-        "slug": "general",
-        "name": "General",
-        "catch_all": true,
-        "topics": [
-          {
-            "channel": "town-square",
-            "label": "Town Square",
-            "order": 1,
-            "general": true,
-            "pinned": true
-          },
-          {
-            "channel": "off-topic",
-            "label": "Off-Topic",
-            "order": 2
-          }
-        ]
       }
     ],
     "dms": [
@@ -2850,6 +2900,14 @@
   "tests": {
     "chat-groups-schema": {
       "cmd": "node test-chat-groups.mjs",
+      "cwd": "src/code"
+    },
+    "alert-groups-parity": {
+      "cmd": "python3 -I test-alert-groups.py",
+      "cwd": "src/code"
+    },
+    "provision": {
+      "cmd": "python3 -I test-provision.py",
       "cwd": "src/code"
     },
     "chat-id-literal-guard": {
