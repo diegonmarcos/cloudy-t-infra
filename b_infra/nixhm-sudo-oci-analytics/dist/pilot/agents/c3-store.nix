@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : b_infra/nixhm-sudo-oci-analytics/src/pilot/agents/c3-store.nix
+# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-oci-analytics/src/pilot/agents/c3-store.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -162,9 +162,15 @@ lib.mkIf enabled {
     [ -n "$SUDO" ] && timeout 15 $SUDO -n loginctl enable-linger "$(id -un)" 2>/dev/null || true
     export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
     export DBUS_SESSION_BUS_ADDRESS="''${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
-    timeout 15 systemctl --user daemon-reload || true
-    timeout 10 systemctl --user enable c3-store.service 2>/dev/null || true
-    timeout 10 systemctl --user restart --no-block c3-store.service 2>/dev/null || true
+    # activation PATH is minimal: find systemctl by absolute path (a bare "systemctl" was not found, so the 2026-12-16
+    # pin installed the new binary but left the old daemon process running), and log failures instead of hiding them
+    SCTL=""
+    for p in /usr/bin/systemctl /bin/systemctl /run/current-system/sw/bin/systemctl; do [ -x "$p" ] && SCTL="$p" && break; done
+    if [ -z "$SCTL" ]; then echo "[c3-store] systemctl not found - daemon not restarted"; else
+      timeout 15 "$SCTL" --user daemon-reload || echo "[c3-store] daemon-reload failed"
+      timeout 10 "$SCTL" --user enable c3-store.service 2>/dev/null || true
+      timeout 10 "$SCTL" --user restart --no-block c3-store.service || echo "[c3-store] restart failed"
+    fi
     echo "[c3-store] agent deployed (${releaseTag})"
     ) || echo "[c3-store] FAILED - activation continues"
   '';

@@ -9,6 +9,11 @@
     source = ../scripts/vault-db-backup.sh;
   };
 
+  home.file.".local/share/vm-pilot/vault-db-verify.sh" = {
+    executable = true;
+    source = ../scripts/vault-db-verify.sh;
+  };
+
   home.activation.installVaultDbBackup = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     (
     SUDO=""
@@ -46,9 +51,39 @@
       "[Install]" \
       "WantedBy=timers.target" \
       | $SUDO tee /etc/systemd/system/vault-db-backup.timer > /dev/null
+    $SUDO cp -f "$SRC/vault-db-verify.sh" /opt/scripts/vault-db-verify.sh
+    $SUDO chmod +x /opt/scripts/vault-db-verify.sh
+    printf '%s\n' \
+      "[Unit]" \
+      "Description=Vaultwarden DB backup re-verification (newest + one random older archive)" \
+      "After=docker.service" \
+      "" \
+      "[Service]" \
+      "Type=oneshot" \
+      "User=root" \
+      "Environment=VM=${vmName}" \
+      "Environment=PATH=$HOME/.nix-profile/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+      "ExecStart=/opt/scripts/vault-db-verify.sh" \
+      "TimeoutStartSec=15min" \
+      "Nice=10" \
+      | $SUDO tee /etc/systemd/system/vault-db-verify.service > /dev/null
+    printf '%s\n' \
+      "[Unit]" \
+      "Description=Vaultwarden DB backup re-verification, weekly Sunday 05:41 UTC" \
+      "" \
+      "[Timer]" \
+      "OnCalendar=Sun *-*-* 05:41:00" \
+      "RandomizedDelaySec=300" \
+      "Persistent=true" \
+      "" \
+      "[Install]" \
+      "WantedBy=timers.target" \
+      | $SUDO tee /etc/systemd/system/vault-db-verify.timer > /dev/null
     $SUDO systemctl daemon-reload
     $SUDO systemctl enable vault-db-backup.timer 2>/dev/null || true
     $SUDO systemctl restart vault-db-backup.timer 2>/dev/null || true
+    $SUDO systemctl enable vault-db-verify.timer 2>/dev/null || true
+    $SUDO systemctl restart vault-db-verify.timer 2>/dev/null || true
     echo "[vault-db-backup] timer deployed"
     ) || echo "[vault-db-backup] FAILED - activation continues"
   '';
