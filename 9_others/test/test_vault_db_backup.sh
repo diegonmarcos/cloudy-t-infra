@@ -122,4 +122,8 @@ vrun() { env DOCKER="$W/docker" STATE="$W/vstate" NO_ALERT=1 FAKE_LOG="$W/log" F
 o=$(vrun); ck "C weekly verify: newest + one older archive both ok" "$(printf '%s' "$o" | grep -c '^vault-db-verify ok: OK .* OK ')" 1
 o=$(vrun FAKE_EXTRACT_MUTATE=1); ck "C weekly verify: a rotted archive alerts" "$(printf '%s' "$o" | grep -c '^ALERT Vault DB backup verify FAILED')" 1
 ck "C weekly verify: ops_backups topic and priority 5 and a weekly timer" "$(grep -c 'TOPIC:-ops_backups' "$V")$(grep -c 'alert 5' "$V")$(grep -c 'OnCalendar=Sun' "$ROOT/b_infra/_shared/vm-pilot/src/modules/agents/vault-backup.nix")" 111
+# --- borg prompt guard (2026-12-18 03:17 run died on "previously unknown unencrypted repository") ---
+for f in "$S" "$V"; do n=$(basename "$f"); ck "C $n: every borg docker exec carries BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK=yes" "$(grep -c '"\$DOCKER" exec' "$f")" "$(grep -c '"\$DOCKER" exec \$BORGENV' "$f")"; ck "C $n: BORGENV sets the answer" "$(grep -c '^BORGENV=.*BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK=yes' "$f")" 1; done
+sed 's/ \$BORGENV//' "$V" > "$W/mutv.sh"
+ck "C mutation: dropping BORGENV from a borg call is caught" "$([ "$(grep -c '"\$DOCKER" exec' "$W/mutv.sh")" != "$(grep -c '"\$DOCKER" exec \$BORGENV' "$W/mutv.sh")" ] && echo caught)" caught
 echo "vault-db-backup: passed $pass, failed $fail"; [ "$fail" -eq 0 ]

@@ -1,17 +1,4 @@
 #!/bin/sh
-
-# ╔══════════════════════════════════════════════════════════════════╗
-# ║                                                                  ║
-# ║   GENERATED FILE — DO NOT EDIT                                   ║
-# ║                                                                  ║
-# ║   Source : src/modules/scripts/vault-db-backup.sh
-# ║   Engine : b_infra/_shared/vm-pilot/build.sh
-# ║   Rebuild: ./9_others/build.sh
-# ║                                                                  ║
-# ║   Manual edits will be overwritten on next build.                ║
-# ║                                                                  ║
-# ╚══════════════════════════════════════════════════════════════════╝
-
 # vault-db-backup (#2166 step 5): nightly consistent snapshot of the Vaultwarden SQLite DB, age-encrypted (same recipient as
 # the old CI job), pushed into the fleet's borg server. Replaces the CI workflow vault-db-backup.yml and its WireGuard peer
 # (vault-backup, 10.0.0.202).
@@ -31,6 +18,7 @@
 # Env (for tests): VOLUME DOCKER SQLITE3 AGE AGE_KEYGEN REPO CONTAINER STATE RECIPIENT (the RECIPIENT override is honoured ONLY with VAULT_BACKUP_TEST=1) NTFY_WG_BASE NTFY_BASE TOPIC NO_ALERT VM NOW
 set -eu
 VOLUME="${VOLUME:-/var/lib/docker/volumes/vaultwarden_vaultwarden_data/_data}"
+BORGENV="-e BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK=yes -e BORG_RELOCATED_REPO_ACCESS_IS_OK=yes"  # #2166: a recreated borg-server container has no cache, borg would prompt and abort (2026-12-18 03:17 run)
 DOCKER="${DOCKER:-docker}"; SQLITE3="${SQLITE3:-sqlite3}"; AGE="${AGE:-age}"; AGE_KEYGEN="${AGE_KEYGEN:-age-keygen}"
 CONTAINER="${CONTAINER:-borg-server}"; REPO="${REPO:-/backup/media/vault-db}"
 STATE="${STATE:-/var/lib/vault-db-backup}"
@@ -79,11 +67,11 @@ if grep -rl "AGE-SECRET-KEY" "$T" >/dev/null 2>&1; then die "an age identity is 
 SIZE=$(wc -c < "$T/db.sqlite3.age" | tr -d ' ')
 AGE_SHA=$(sha256sum "$T/db.sqlite3.age" | cut -d' ' -f1)
 ARCH="vaultdb-$(date -u +%Y-%m-%dT%H%M%SZ)"
-"$DOCKER" exec "$CONTAINER" sh -c "[ -d '$REPO' ] || borg init --encryption=none '$REPO'" || die "borg init failed"
-"$DOCKER" exec -i "$CONTAINER" borg create --stdin-name db.sqlite3.age --comment "plain-sha256=$SHA age-sha256=$AGE_SHA users=$USERS ciphers=$CIPHERS" --stats "$REPO::$ARCH" - < "$T/db.sqlite3.age" || die "borg create failed"
+"$DOCKER" exec $BORGENV "$CONTAINER" sh -c "[ -d '$REPO' ] || borg init --encryption=none '$REPO'" || die "borg init failed"
+"$DOCKER" exec $BORGENV -i "$CONTAINER" borg create --stdin-name db.sqlite3.age --comment "plain-sha256=$SHA age-sha256=$AGE_SHA users=$USERS ciphers=$CIPHERS" --stats "$REPO::$ARCH" - < "$T/db.sqlite3.age" || die "borg create failed"
 # read the archive back out of borg: the stored bytes must be the bytes we encrypted and verified
-BACK=$("$DOCKER" exec "$CONTAINER" borg extract --stdout "$REPO::$ARCH" db.sqlite3.age | sha256sum | cut -d' ' -f1) || die "borg extract failed"
+BACK=$("$DOCKER" exec $BORGENV "$CONTAINER" borg extract --stdout "$REPO::$ARCH" db.sqlite3.age | sha256sum | cut -d' ' -f1) || die "borg extract failed"
 [ "$BACK" = "$AGE_SHA" ] || die "borg extract sha256 differs from age_sha256 (archive $ARCH is not what was encrypted)"
-"$DOCKER" exec "$CONTAINER" borg prune --keep-daily 14 --keep-weekly 8 --keep-monthly 12 "$REPO" || die "borg prune failed"
+"$DOCKER" exec $BORGENV "$CONTAINER" borg prune --keep-daily 14 --keep-weekly 8 --keep-monthly 12 "$REPO" || die "borg prune failed"
 printf '{"ok":true,"archive":"%s","repo":"%s","age_bytes":%s,"users":%s,"ciphers":%s,"plain_sha256":"%s","age_sha256":"%s","verified":"decrypt+borg-extract","at":"%s"}\n' "$ARCH" "$REPO" "$SIZE" "$USERS" "$CIPHERS" "$SHA" "$AGE_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$STATE/last.json"
 echo "vault-db-backup ok: $ARCH ($SIZE bytes age, $CIPHERS ciphers)"
