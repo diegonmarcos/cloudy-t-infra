@@ -725,23 +725,24 @@
       "folder": "bc-obs_alerts-api",
       "description": "Security Alert Aggregation API",
       "enabled": true,
-      "port": 5050,
+      "port": 5000,
       "dns": "alerts-api.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.4:5050",
+      "upstream": "10.0.0.4:5000",
       "containers": {
         "app": {
           "container_name": "alerts-api",
           "image": "",
           "public": false,
-          "port": 5050,
-          "dns": "alerts-api.mesh.diegonmarcos.com"
+          "port": 5000,
+          "dns": "alerts-api.mesh.diegonmarcos.com",
+          "healthcheck": "/api/health"
         }
       },
       "container_names": [
         "alerts-api"
       ],
       "all_ports": [
-        "5050"
+        "5000"
       ],
       "all_dns": [
         "alerts-api.mesh.diegonmarcos.com"
@@ -753,6 +754,9 @@
         "ports": [],
         "networks": []
       },
+      "health": {
+        "path": "/api/health"
+      },
       "taxonomy": {
         "group": "Infra Apps",
         "category": "Ops-Observability"
@@ -762,7 +766,9 @@
         "has_web_ui": false,
         "api_path": null,
         "api_url": null,
-        "healthcheck_paths": []
+        "healthcheck_paths": [
+          "/api/health"
+        ]
       }
     },
     "am-api": {
@@ -11948,6 +11954,7 @@
       "backup": {
         "enabled": true
       },
+      "bind_host": "127.0.0.1",
       "taxonomy": {
         "group": "Cloud Apps",
         "category": "AGI"
@@ -12670,6 +12677,7 @@
       "backup": {
         "enabled": true
       },
+      "bind_host": "127.0.0.1",
       "taxonomy": {
         "group": "Cloud Apps",
         "category": "AGI"
@@ -12914,6 +12922,7 @@
         "api": 8642,
         "dashboard": 9119
       },
+      "bind_host": "127.0.0.1",
       "taxonomy": {
         "group": "Cloud Apps",
         "category": "AGI"
@@ -13003,6 +13012,7 @@
       "declared_ports": {
         "app": 18789
       },
+      "bind_host": "127.0.0.1",
       "taxonomy": {
         "group": "Cloud Apps",
         "category": "AGI"
@@ -15808,7 +15818,7 @@
           "depends_on": [],
           "resources": null,
           "read_only": false,
-          "protocol": "https"
+          "protocol": "http"
         }
       },
       "container_names": [

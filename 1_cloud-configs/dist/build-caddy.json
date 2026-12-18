@@ -1089,6 +1089,14 @@
       "comment": "c3 container cloud-notes-web (mesh-only; cloud-notes-web-http-8097.mesh.diegonmarcos.com)"
     },
     {
+      "domain": "c3-code-server.diegonmarcos.com",
+      "upstream": "10.0.0.6:8443",
+      "auth": "none",
+      "wg_only": true,
+      "container": "code-server",
+      "comment": "c3 container code-server (mesh-only; code-server-http-8443.mesh.diegonmarcos.com)"
+    },
+    {
       "domain": "c3-contacts-radicale.diegonmarcos.com",
       "upstream": "10.0.0.6:5233",
       "auth": "none",
@@ -3237,6 +3245,12 @@
       "source": "url_scheme"
     },
     {
+      "service": "c3-code-server.mesh.diegonmarcos.com",
+      "upstream": "10.0.0.6:8443",
+      "scheme": "c3",
+      "source": "url_scheme"
+    },
+    {
       "service": "c3-contacts-radicale.mesh.diegonmarcos.com",
       "upstream": "10.0.0.6:5233",
       "scheme": "c3",
@@ -3611,6 +3625,11 @@
         "host": "c3-cloud-notes-web.diegonmarcos.com",
         "container": "cloud-notes-web",
         "private": "c3-cloud-notes-web.mesh.diegonmarcos.com"
+      },
+      {
+        "host": "c3-code-server.diegonmarcos.com",
+        "container": "code-server",
+        "private": "c3-code-server.mesh.diegonmarcos.com"
       },
       {
         "host": "c3-contacts-radicale.diegonmarcos.com",
@@ -5293,7 +5312,7 @@
     {
       "kind": "redirect",
       "service": "code-server.mesh.diegonmarcos.com",
-      "redirect_to": "https://code-server-https-8443.mesh.diegonmarcos.com",
+      "redirect_to": "https://code-server-http-8443.mesh.diegonmarcos.com",
       "container": "code-server",
       "container_key": "app",
       "svc": "code-server",
@@ -5301,13 +5320,13 @@
     },
     {
       "kind": "canonical",
-      "service": "code-server-https-8443.mesh.diegonmarcos.com",
+      "service": "code-server-http-8443.mesh.diegonmarcos.com",
       "container": "code-server",
       "container_key": "app",
       "svc": "code-server",
       "vm": "oci-A1-f_0",
       "port": 8443,
-      "protocol": "https",
+      "protocol": "http",
       "upstream": "10.0.0.6:8443",
       "source": "containers.app.port"
     },
@@ -6581,6 +6600,16 @@
       "zone": "com",
       "service": null,
       "notes": "c3 container cloud-notes-web (mesh-only; cloud-notes-web-http-8097.mesh.diegonmarcos.com)"
+    },
+    {
+      "host": "c3-code-server.diegonmarcos.com",
+      "path": null,
+      "upstream": "10.0.0.6:8443",
+      "kind": "reverse_proxy",
+      "tls": "public",
+      "zone": "com",
+      "service": null,
+      "notes": "c3 container code-server (mesh-only; code-server-http-8443.mesh.diegonmarcos.com)"
     },
     {
       "host": "c3-contacts-radicale.diegonmarcos.com",
@@ -8507,7 +8536,7 @@
       "notes": null
     },
     {
-      "host": "code-server-https-8443.mesh.diegonmarcos.com",
+      "host": "code-server-http-8443.mesh.diegonmarcos.com",
       "path": null,
       "upstream": "10.0.0.6:8443",
       "kind": "reverse_proxy",

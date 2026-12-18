@@ -1168,23 +1168,24 @@
       "vm": "oci-E2-f_1",
       "folder": "bc-obs_alerts-api",
       "description": "Security Alert Aggregation API",
-      "port": 5050,
+      "port": 5000,
       "dns": "alerts-api.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.4:5050",
+      "upstream": "10.0.0.4:5000",
       "containers": {
         "app": {
           "container_name": "alerts-api",
           "image": "",
           "public": false,
-          "port": 5050,
-          "dns": "alerts-api.mesh.diegonmarcos.com"
+          "port": 5000,
+          "dns": "alerts-api.mesh.diegonmarcos.com",
+          "healthcheck": "/api/health"
         }
       },
       "container_names": [
         "alerts-api"
       ],
       "all_ports": [
-        "5050"
+        "5000"
       ],
       "all_dns": [
         "alerts-api.mesh.diegonmarcos.com"
@@ -1195,6 +1196,9 @@
         ],
         "ports": [],
         "networks": []
+      },
+      "health": {
+        "path": "/api/health"
       }
     },
     "am-api": {
@@ -8614,7 +8618,7 @@
           "depends_on": [],
           "resources": null,
           "read_only": false,
-          "protocol": "https"
+          "protocol": "http"
         }
       },
       "container_names": [
