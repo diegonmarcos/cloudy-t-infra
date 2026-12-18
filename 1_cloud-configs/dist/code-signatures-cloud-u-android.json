@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26226,
+    "files": 26229,
     "by_lang": {
       "js": 604,
       "sh": 993,
       "py": 338,
-      "kotlin": 15020,
+      "kotlin": 15023,
       "ts": 8400,
       "java": 663,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 136,
       "module": 6490,
       "java": 662,
-      "kotlin": 15017,
+      "kotlin": 15020,
       "flake": 32,
       "rust-module": 172,
       "nix-module": 4,
@@ -12017,6 +12017,7 @@
         "groupTag(title: String)",
         "strip(title: String)",
         "tileTag(pkg: String)",
+        "urlTag(pkg: String)",
         "linkTag(label: String)",
         "folderTileTag(label: String)",
         "parseGroups()",
@@ -12038,16 +12039,15 @@
         "FolderTile(label: String, contents: List<AppInfo>, cover: AppInfo? = null, iconRes: String = \"\", onOpen: ()",
         "SuiteFolderSheet(open: SuiteOpen, onDismiss: ()",
         "asset(ctx: Context, pkg: String)",
+        "host(url: String?)",
+        "detail(app: AppInfo)",
         "open(ctx: Context, view: android.view.View, app: AppInfo)",
         "launch(ctx: Context, url: String)",
         "class SuitePhoneAppsFragment",
         "class Entry",
         "class Folder",
         "class icon",
-        "class Link",
-        "class Group",
-        "class AppInfo",
-        "class SmartState"
+        "class Link"
       ]
     },
     {
@@ -27260,6 +27260,8 @@
         "isDefaultLauncher()",
         "openDefaultLauncher()",
         "say(message: String)",
+        "openTarget(target: String)",
+        "lockScreen()",
         "epoch()",
         "close()",
         "controlOf(id: String)",
@@ -27268,6 +27270,9 @@
         "read(id: String, control: DeviceControls.Control)",
         "fresh(r: Reading?)",
         "state(item: PanelItem)",
+        "media()",
+        "media(cmd: PanelMediaCmd)",
+        "header(button: PanelHeader)",
         "toggleOn(id: String)",
         "info(item: PanelItem)",
         "tap(item: PanelItem)",
@@ -27280,19 +27285,84 @@
         "detailOf(ctx: Context, id: String, on: Boolean?, probeDetail: String)",
         "wifiSsid(ctx: Context)",
         "bluetoothDevice(ctx: Context)",
+        "cast(ctx: Context)",
+        "screenLock(ctx: Context)",
+        "sim(ctx: Context, role: SimRole)",
         "operator(ctx: Context)",
         "networkType(ctx: Context)",
         "generation(type: Int)",
         "caps(ctx: Context)",
-        "activeTransport(ctx: Context)",
-        "vpnActive(ctx: Context)",
-        "batteryLine(ctx: Context)",
-        "powerSaver(ctx: Context)",
-        "ActionsPanelHost(frag: LauncherConfigFragment, topic: PanelTopic?)",
-        "class LivePanelSource",
-        "class Hooks",
-        "class Reading",
-        "class PanelReads"
+        "activeTransport(ctx: Context)"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/settings/ActionsPanelOneUi.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "OneUiPanel",
+        "OneUiPanelContent"
+      ],
+      "imports": [
+        "androidx.compose.foundation.ExperimentalFoundationApi",
+        "androidx.compose.foundation.combinedClickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalView",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.res.colorResource",
+        "androidx.compose.ui.text.style.TextAlign",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.R",
+        "com.diegonmarcos.superapp.ui.Haptics",
+        "com.diegonmarcos.superapp.uikit.KitQs",
+        "com.diegonmarcos.superapp.uikit.KitQsAction",
+        "com.diegonmarcos.superapp.uikit.KitQsColumn",
+        "com.diegonmarcos.superapp.uikit.KitQsCompactRow",
+        "com.diegonmarcos.superapp.uikit.KitQsContainer",
+        "com.diegonmarcos.superapp.uikit.KitQsDropdown",
+        "com.diegonmarcos.superapp.uikit.KitQsExpandableGrid",
+        "com.diegonmarcos.superapp.uikit.KitQsGroupLabel",
+        "com.diegonmarcos.superapp.uikit.KitQsHeader",
+        "com.diegonmarcos.superapp.uikit.KitQsMediaButton",
+        "com.diegonmarcos.superapp.uikit.KitQsMediaCard",
+        "com.diegonmarcos.superapp.uikit.KitQsMediumTile",
+        "com.diegonmarcos.superapp.uikit.KitQsMultiColumnCard",
+        "com.diegonmarcos.superapp.uikit.KitQsPanel",
+        "com.diegonmarcos.superapp.uikit.KitQsRoundButtonRow",
+        "com.diegonmarcos.superapp.uikit.KitQsToggle",
+        "com.diegonmarcos.superapp.uikit.KitQsTwoColumns",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "tag(block: String)",
+        "plan(items: List<PanelItem>)",
+        "ids(l: List<String>)",
+        "drawnIds(items: List<PanelItem>)",
+        "groupOf(item: PanelItem)",
+        "OneUiPanelContent( items: List<PanelItem>, source: PanelSource, modifier: Modifier = Modifier, adbCard: (@Composable ()",
+        "columnsOf(infos: List<PanelItem>, source: PanelSource)",
+        "Header(source: PanelSource)",
+        "act(b: PanelHeader)",
+        "MediaCard(source: PanelSource)",
+        "press(c: PanelMediaCmd)",
+        "QuickCell(item: PanelItem, source: PanelSource, modifier: Modifier)",
+        "WideTile(item: PanelItem, source: PanelSource, modifier: Modifier)",
+        "SettingsDropdown(settings: List<PanelItem>, source: PanelSource, open: Boolean, onToggle: ()",
+        "SettingRow(item: PanelItem, source: PanelSource)",
+        "class OneUiPanel",
+        "class Plan"
       ]
     },
     {
@@ -27303,6 +27373,9 @@
         "PanelState",
         "UNKNOWN",
         "PanelSource",
+        "PanelMedia",
+        "PanelMediaCmd",
+        "PanelHeader",
         "PanelTags",
         "levelText",
         "secondLine",
@@ -27356,6 +27429,9 @@
         "longPress(item: PanelItem)",
         "setLevel(item: PanelItem, value: Int)",
         "info(item: PanelItem)",
+        "media()",
+        "media(cmd: PanelMediaCmd)",
+        "header(button: PanelHeader)",
         "tile(i: PanelItem)",
         "disc(i: PanelItem)",
         "light(i: PanelItem)",
@@ -27375,6 +27451,9 @@
         "RoundButton(item: PanelItem, source: PanelSource)",
         "class PanelState",
         "class PanelSource",
+        "class PanelMedia",
+        "class PanelMediaCmd",
+        "class PanelHeader",
         "class PanelTags"
       ]
     },
@@ -27610,6 +27689,8 @@
         "isDefaultLauncher()",
         "openDefaultLauncher()",
         "say(message: String)",
+        "openTarget(target: String)",
+        "lockScreen()",
         "epoch()",
         "PanelSectionBody(item: PanelItem)",
         "BackgroundSection(settingsPrefs: LauncherSettingsPrefs, epoch: Int)",
@@ -27634,9 +27715,7 @@
         "togglesFor(theme: LauncherTheme)",
         "parseToggles()",
         "parseTogglesFrom(arr: JSONArray)",
-        "apply(ctx: android.content.Context, theme: LauncherTheme)",
-        "applyToggles(ctx: android.content.Context, toggles: Map<String, Boolean>)",
-        "isModified(ctx: android.content.Context, theme: LauncherTheme)"
+        "apply(ctx: android.content.Context, theme: LauncherTheme)"
       ]
     },
     {
@@ -31228,6 +31307,35 @@
         "pageSourceNarrowsToWebApps()",
         "webOnly(\")",
         "class PhoneWebAppsListTest"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/apps/PhoneWebAppsParity2176Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PhoneWebAppsParity2176Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.apps.SuitePhoneAppsFragment.AppInfo",
+        "com.diegonmarcos.superapp.apps.SuitePhoneAppsFragment.Folder",
+        "com.diegonmarcos.superapp.apps.SuitePhoneAppsFragment.Group",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "json(path: String)",
+        "apps(d: JSONObject)",
+        "urlOf(a: JSONObject)",
+        "phoneAppsGroups()",
+        "host(pkg: String)",
+        "class PhoneWebAppsParity2176Test"
       ]
     },
     {
@@ -41905,6 +42013,54 @@
         "stepsFor(id: String)",
         "class ModeRig",
         "class Host"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/settings/OneUiPanelTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "OneUiPanelTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.os.Looper",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.test.assert",
+        "androidx.compose.ui.test.onAllNodes",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performScrollTo",
+        "com.diegonmarcos.superapp.launcher.Sections",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "java.io.File",
+        "java.time.Duration"
+      ],
+      "symbols": [
+        "frozen(field: String)",
+        "settle()",
+        "count(tag: String)",
+        "top(tag: String)",
+        "draw(src: PanelSource = Fake(emptyMap()",
+        "state(item: PanelItem)",
+        "tap(item: PanelItem)",
+        "longPress(item: PanelItem)",
+        "setLevel(item: PanelItem, value: Int)",
+        "info(item: PanelItem)",
+        "class OneUiPanelTest",
+        "class Fake"
       ]
     },
     {
@@ -132258,7 +132414,15 @@
         "KitQsRoundButton",
         "KitQsRoundButtonRow",
         "KitQsColumn",
-        "KitQsMultiColumnCard"
+        "KitQsMultiColumnCard",
+        "KitQsAction",
+        "KitQsHeader",
+        "KitQsExpandableGrid",
+        "KitQsMediaButton",
+        "KitQsMediaCard",
+        "KitQsDropdown",
+        "KitQsGroupLabel",
+        "KitQsCompactRow"
       ],
       "imports": [
         "androidx.compose.foundation.ExperimentalFoundationApi",
@@ -132267,6 +132431,7 @@
         "androidx.compose.foundation.combinedClickable",
         "androidx.compose.foundation.gestures.detectHorizontalDragGestures",
         "androidx.compose.foundation.gestures.detectTapGestures",
+        "androidx.compose.foundation.gestures.detectVerticalDragGestures",
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
@@ -132299,8 +132464,7 @@
         "androidx.compose.ui.draw.clip",
         "androidx.compose.ui.graphics.painter.Painter",
         "androidx.compose.ui.input.pointer.pointerInput",
-        "androidx.compose.ui.layout.onSizeChanged",
-        "androidx.compose.ui.platform.testTag"
+        "androidx.compose.ui.layout.onSizeChanged"
       ],
       "symbols": [
         "KitQsPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.()",
@@ -132316,8 +132480,16 @@
         "KitQsRoundButton( icon: Painter?, description: String, modifier: Modifier = Modifier, active: Boolean = false, text: String? = null, size: Dp = KitQs.roundButton, enabled: Boolean = true, onClick: (()",
         "KitQsRoundButtonRow(modifier: Modifier = Modifier, content: @Composable RowScope.()",
         "KitQsMultiColumnCard(columns: List<KitQsColumn>, modifier: Modifier = Modifier)",
+        "KitQsHeader(time: String, date: String, actions: List<KitQsAction>, modifier: Modifier = Modifier, timeModifier: Modifier = Modifier)",
+        "KitQsExpandableGrid( items: List<T>, expanded: Boolean, onExpandedChange: (Boolean)",
+        "KitQsMediaCard( title: String, subtitle: String, icon: Painter?, active: Boolean, buttons: List<KitQsMediaButton>, modifier: Modifier = Modifier, onClick: (()",
+        "KitQsDropdown( title: String, summary: String, expanded: Boolean, onToggle: ()",
+        "KitQsGroupLabel(text: String, modifier: Modifier = Modifier)",
+        "KitQsCompactRow( label: String, status: String, detail: String, icon: Painter?, active: Boolean, modifier: Modifier = Modifier, discModifier: Modifier = Modifier, statusModifier: Modifier = Modifier, enabled: Boolean = true, onLongClickLabel: String? = null, onLongClick: (()",
         "class KitQs",
-        "class KitQsColumn"
+        "class KitQsColumn",
+        "class KitQsAction",
+        "class KitQsMediaButton"
       ]
     },
     {
