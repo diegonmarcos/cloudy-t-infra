@@ -50,6 +50,13 @@ ck "no rebase state left in the parent" "$([ -d "$W/cl/.git/rebase-merge" ] && e
 # 3. mid-rebase submodule: skipped
 mkdir -p "$gd/rebase-merge"; out=$(run_hook); ck "mid-rebase submodule is skipped with a warning" "$(printf '%s' "$out" | grep -c 'mid-rebase')" 1; rmdir "$gd/rebase-merge"
 ck "the hook never fails the merge" "$(cd "$W/cl" && bash "$HOOK" >/dev/null 2>&1; echo $?)" 0
+# the same rule in pre-push and post-checkout (they carried the same --remote --rebase line)
+for h in pre-push post-checkout; do
+  ck "$h source has no --remote --rebase" "$(grep -c -e '--remote --rebase' "$ROOT/_dotfiles/git/src/hooks/$h")" 0
+  setup "$ROOT/_dotfiles/git/src/hooks/$h"
+  git -C "$W/cl/sub" checkout -q -b work; echo x > "$W/cl/sub/g"; git -C "$W/cl/sub" add g; git -C "$W/cl/sub" commit -qm local; L=$(head_of)
+  (cd "$W/cl" && bash "$HK" a b 1 origin >/dev/null 2>&1 </dev/null); ck "$h keeps a submodule with local commits" "$(head_of)" "$L"
+done
 
 # mutations: each must be caught by the checks above
 mut() { # $1 desc, $2 sed, $3 check fn name
