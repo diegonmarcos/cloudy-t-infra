@@ -12027,12 +12027,14 @@
         "SuitePhoneAppsBody(web: Boolean = false)",
         "onReceive(context: Context?, intent: Intent?)",
         "cellWidth(ctx: Context)",
+        "resolveInstalled(ctx: Context, byPkg: Map<String, PhoneApp>, pkg: String, pmFallback: Boolean = true)",
+        "lastAppTiles(pkgs: List<String>, limit: Int, resolve: (String)",
         "SuitePhonePage(epoch: Int, web: Boolean, refresh: ()",
         "resolve(pkg: String)",
         "webInfo(pkg: String, label: String)",
         "curated(entry: Entry)",
         "openAllAppsFolder(id: String)",
-        "usageSection(title: String, apps: List<AppInfo>, note: String? = null)",
+        "usageSection(title: String, apps: List<SuitePhoneAppsFragment.AppInfo>, note: String? = null, key: String = \"u:$title\")",
         "TileStrip(tag: String, content: LazyListScope.()",
         "AppTile(app: AppInfo)",
         "LinkTile(link: SuitePhoneAppsFragment.Link)",
@@ -12045,9 +12047,7 @@
         "launch(ctx: Context, url: String)",
         "class SuitePhoneAppsFragment",
         "class Entry",
-        "class Folder",
-        "class icon",
-        "class Link"
+        "class Folder"
       ]
     },
     {
@@ -18656,41 +18656,16 @@
       "exports": [],
       "imports": [
         "android.content.Context",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.produceState",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.style.TextOverflow",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.superapp.apps.PhonePageFleet",
+        "com.diegonmarcos.superapp.apps.PhoneAppsFragment",
         "com.diegonmarcos.superapp.apps.RunningApps",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
-        "kotlinx.coroutines.Dispatchers",
-        "kotlinx.coroutines.withContext",
-        "java.text.SimpleDateFormat",
-        "java.util.Date",
-        "java.util.Locale"
+        "com.diegonmarcos.superapp.apps.SuitePhoneAppsFragment",
+        "com.diegonmarcos.superapp.apps.lastAppTiles",
+        "com.diegonmarcos.superapp.apps.resolveInstalled"
       ],
       "symbols": [
-        "rowTag(pkg: String)",
         "order(groupTitles: List<String>)",
-        "rows(opened: List<Pair<String, Long>>, fleet: Set<String>, cap: Int = CAP, label: (String)",
-        "stamp(ts: Long, now: Long, zone: java.util.TimeZone = java.util.TimeZone.getDefault()",
-        "label(ctx: Context, pkg: String)",
-        "open(ctx: Context, pkg: String)",
-        "CloudLastAppsRows()",
-        "class CloudLastApps",
-        "class Kind",
-        "class Row"
+        "tiles(ctx: Context)",
+        "class CloudLastApps"
       ]
     },
     {
@@ -19125,6 +19100,7 @@
       ],
       "imports": [
         "com.diegonmarcos.superapp.R",
+        "com.diegonmarcos.superapp.apps.usageSection",
         "com.diegonmarcos.superapp.apps.AllApps",
         "com.diegonmarcos.superapp.apps.OpenFolder",
         "com.diegonmarcos.superapp.apps.PhoneFolderSheet",
@@ -19162,8 +19138,7 @@
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.produceState",
-        "androidx.compose.runtime.remember"
+        "androidx.compose.runtime.produceState"
       ],
       "symbols": [
         "palette()",
@@ -35502,6 +35477,9 @@
       ],
       "symbols": [
         "label(p: String)",
+        "info(p: String)",
+        "src(rel: String)",
+        "TileStrip(tag: String, content: LazyListScope.()",
         "class CloudLastApps2173Test"
       ]
     },
@@ -321651,6 +321629,7 @@
         "box(id: String, name: String, parentId: String? = null)",
         "tagsOf(vararg ids: String)",
         "MessageTagSection(\")",
+        "MessageTagRow(\")",
         "MessageTagSections(\")",
         "topLevel(declaration: String)",
         "class MessageTagFamilies2180Test"
