@@ -575,6 +575,8 @@ jobs:
             -e WG_PRIVATE_KEY= \
             cloud-builder ship-hm ${{ matrix.vm }}
           # The artifact is the only file that leaves the build: compress it, drop the raw export.
+          # the builder container writes as root
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.hm-export"
           zstd -T0 -3 --rm -q "$GITHUB_WORKSPACE/.hm-export/closure.nar"
           ls -l "$GITHUB_WORKSPACE/.hm-export"
 
