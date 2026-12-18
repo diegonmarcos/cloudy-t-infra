@@ -611,6 +611,7 @@ for _step in \
     cloud-ship-container-step-deploy-drain.sh \
     cloud-ship-container-step-deploy-health.sh \
     cloud-ship-container-step-deploy-cutover.sh \
+    cloud-ship-container-step-image-gc.sh \
     cloud-ship-container-step-status.sh \
     cloud-ship-container-step-logs.sh \
     cloud-ship-container-step-runtime.sh \
@@ -993,6 +994,7 @@ case "${1:-all}" in
         step_cutover_gate
         CUTOVER_ARMED=""
         step_retire_moved_hosts
+        step_image_gc
         ;;
     ship-build)
         # Build + push images, render configs/secrets — NO deploy.
@@ -1038,8 +1040,9 @@ case "${1:-all}" in
         step_build; step_secrets; rewrite_compose_image_refs
         CUTOVER_ARMED=1; step_deploy; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""
         step_retire_moved_hosts
+        step_image_gc
         ;;
-    rollout)  step_pull; rewrite_compose_image_refs; CUTOVER_ARMED=1; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""; step_retire_moved_hosts ;;   # image-only reconcile, no rebuild
+    rollout)  step_pull; rewrite_compose_image_refs; CUTOVER_ARMED=1; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""; step_retire_moved_hosts; step_image_gc ;;   # image-only reconcile, no rebuild
     clean)    rm -rf "$DIST_DIR" "$SERVICE_DIR/.result" "$SERVICE_DIR/.result-docs" "$SERVICE_DIR/.dist-hash"; log "Cleaned" ;;
     clean-remote) step_clean_remote "${2:-}" ;;
     *)

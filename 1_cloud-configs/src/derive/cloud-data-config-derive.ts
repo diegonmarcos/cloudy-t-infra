@@ -3307,6 +3307,8 @@ function deriveBuildVm(c: any): DerivedFile[] {
         compose_path: `/opt/containers/${svcName}`,
         images,
         has_docker_build: hasDockerBuild,
+        // #2166: image-gc.sh keeps the images of declared on-demand services (their container is stopped by design)
+        on_demand: svc.on_demand === true,
       });
     }
 
@@ -3325,6 +3327,8 @@ function deriveBuildVm(c: any): DerivedFile[] {
         vm_id: vmId,
         services: vmServices,
         ssh_containers: sshContainers,
+        // #2166: job images a declared scheduled job pulls by tag (config.json vms.<id>.image_gc.job_images); image-gc.sh keeps them
+        image_gc: { job_images: vm.image_gc?.job_images ?? [] },
       },
     });
   }

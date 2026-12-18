@@ -110,6 +110,9 @@ in {
     ./shared/git-config.nix
   ] ++ lib.optionals (vmName == "oci-apps") [
     (import ./agents/vault-backup.nix { inherit vmName; })
+  ] ++ lib.optionals (builtins.elem vmName [ "oci-apps" "oci-analytics" "oci-mail" ]) [
+    # docker keeps no image history: daily + post-deploy cleanup of images no running container uses (#2166, owner directive 2026-12-18)
+    (import ./agents/image-gc.nix { inherit vmName; })
   ] ++ lib.optionals isWgPublicMember [
     # ── wg-public — public-trust mesh (Phase 2 of zero-public-TCP plan)
     # Conditionally imported for VMs listed in
