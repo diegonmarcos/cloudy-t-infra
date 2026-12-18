@@ -1,4 +1,17 @@
 #!/bin/sh
+
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : src/modules/scripts/vault-db-backup.sh
+# ║   Engine : b_infra/_shared/vm-pilot/build.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
 # vault-db-backup (#2166 step 5): nightly consistent snapshot of the Vaultwarden SQLite DB, age-encrypted (same recipient as
 # the old CI job), pushed into the fleet's borg server. Replaces the CI workflow vault-db-backup.yml and its WireGuard peer
 # (vault-backup, 10.0.0.202).

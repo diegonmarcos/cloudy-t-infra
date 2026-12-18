@@ -134,6 +134,10 @@ console.log(Object.values(w.peer_reconcile_vms).every(v=>v==="enforce")?"ok":"ba
 ck "consolidated peer_reconcile_vms equals mesh.json (enforce entries)" "$(node -e '
 const fs=require("fs");const m=JSON.parse(fs.readFileSync(process.argv[1]+"/mesh.json","utf8")).meshes.wg0.peer_reconcile_vms||{};
 const c=JSON.parse(fs.readFileSync(process.argv[2],"utf8")).native.wireguard.peer_reconcile_vms;
+// Same entries, whatever the key order: the consolidated file is emitted with sorted keys (oci-analytics, oci-apps,
+// oci-mail) while mesh.json lists them in rollout order, so a JSON.stringify of the two objects compared the order,
+// not the declaration. Compare the sorted entry lists.
+const norm=o=>JSON.stringify(Object.entries(o).sort(([a],[b])=>a<b?-1:a>b?1:0));
 const e=Object.fromEntries(Object.entries(m).filter(([,v])=>v==="enforce"));
-console.log(JSON.stringify(e)===JSON.stringify(c)?"ok":"bad")' "$ROOT" "$CONS")" ok
+console.log(norm(e)===norm(c)?"ok":"bad")' "$ROOT" "$CONS")" ok
 echo "wg-peer-reconcile: passed $pass, failed $fail"; [ "$fail" -eq 0 ]

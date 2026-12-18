@@ -214,7 +214,9 @@ mut "moved: old copy never retired" e 's/^    _rmh_hosts="\$(retired_other_hosts
 mut "moved: deploy host not excluded" e 's/| select(. != \$h)//'
 mut "moved: failure swallowed"      e 's/|| { log_error "\$SERVICE_NAME is up on \$DEPLOY_HOST but could not be retired from \$_rmh_h"; return 1; }/|| true/'
 mut "moved: ship arm skips it"      e '/^        CUTOVER_ARMED=""$/{n;/^        step_retire_moved_hosts$/d}'
-mut "moved: rollout skips it"       e 's/CUTOVER_ARMED=""; step_retire_moved_hosts ;;/CUTOVER_ARMED="" ;;/'
+# The rollout line also ends in step_image_gc since #2166/#2178, so the mutant removes the retire step from THAT line
+# and keeps the gc: it must match the line as it is, or sed changes nothing and the mutant "survives" without being applied.
+mut "moved: rollout skips it"       e 's/CUTOVER_ARMED=""; step_retire_moved_hosts; step_image_gc ;;/CUTOVER_ARMED=""; step_image_gc ;;/'
 mut "moved: no ssh route options"   e 's/SSH_OPTS="\$SSH_OPTS \$_rmh_opts"; //'
 mut "moved: route lookup ignored"   e 's/_rmh_opts="\$(retired_host_ssh_opts "\$_rmh_h")"/_rmh_opts=""/'
 mut "route: alias check dropped"    e 's/then return 0; fi$/then :; fi/'

@@ -1,4 +1,17 @@
 #!/bin/sh
+
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : src/modules/scripts/image-gc.sh
+# ║   Engine : b_infra/_shared/vm-pilot/build.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
 # image-gc (#2166, owner directive 2026-12-18): the fleet is declarative, docker keeps NO image history. Rollback is a redeploy of the declared
 # version, not a kept image. Removes every image that no RUNNING container uses, except:
 #   - declared on-demand services' images   (build-vm.json services[].on_demand == true -> services[].images)

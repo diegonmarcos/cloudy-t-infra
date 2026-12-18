@@ -123,6 +123,8 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-cloudy-cgc-pub-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloudy-drive-git-proxy-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloudy-drive-git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-code-server.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| c3-code-server.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-contacts-radicale.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-contacts-radicale.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-continuwuity.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -341,7 +343,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloudy-cgc-pub-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloudy-drive-git-proxy-api-http-8123.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloudy-drive-git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| code-server-https-8443.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| code-server-http-8443.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | code-server.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | contacts-radicale-http-5233.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | contacts-radicale.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -443,7 +445,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | app.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | c3-pvt.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | chat.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session -- enforced for non-mesh sources; mesh peers keep WG trust; plus mesh guard on the rest | `/api/v4/*` |
-| cloud-account.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-browser.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-c3-morpheus.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-c3-watchdog.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |

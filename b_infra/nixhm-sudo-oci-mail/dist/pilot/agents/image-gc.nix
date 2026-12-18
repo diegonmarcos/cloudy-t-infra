@@ -1,3 +1,15 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : src/modules/agents/image-gc.nix
+# ║   Engine : b_infra/_shared/vm-pilot/build.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
 # image-gc (#2166, owner directive 2026-12-18): docker keeps no image history. Daily timer + the Ship deploy hook run
 # scripts/image-gc.sh, which removes every image no running container uses (declared on-demand and job images kept, volumes never touched).
 { vmName }:
