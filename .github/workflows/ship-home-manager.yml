@@ -74,9 +74,9 @@ env:
   # #2166 A2: SPLIT DELIVERY. For these VMs (closure transport, x86_64) the hosted job builds the closure and uploads it
   # (nix-store --export | zstd, an artifact, no WireGuard key, no ssh); the `import` job on the oci-apps-ship runner
   # downloads it and streams `zstd -d | ssh <vm> nix-store --import`, then runs the activate steps. The oci-apps disk never
-  # holds a nix store. HM_SPLIT_DEFAULT=false keeps them on the old path unless a dispatch sets split_delivery=true.
+  # holds a nix store. HM_SPLIT_DEFAULT=true since the proofs: oci-mail run 50259905421, oci-analytics run 50262448400 (the split_delivery input stays as an explicit opt-in).
   HM_SPLIT_VMS: "oci-mail oci-analytics"
-  HM_SPLIT_DEFAULT: "false"
+  HM_SPLIT_DEFAULT: "true"
 
 # TWO locks, on purpose (2026-10-14).
 #
