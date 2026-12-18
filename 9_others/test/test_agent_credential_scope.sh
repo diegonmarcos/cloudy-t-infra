@@ -35,6 +35,7 @@ printf 'HTTP/2 %s\r\n' "${STUB_CODE:-200}"
 # over-scoped while the others are not.
 for a in "$@"; do case "$a" in @*) grep -q OVER "${a#@}" && [ -n "${STUB_OVER_SCOPES:-}" ] && STUB_SCOPES="$STUB_OVER_SCOPES";; esac; done
 [ -n "${STUB_SCOPES+x}" ] && printf 'x-oauth-scopes: %s\r\n' "$STUB_SCOPES"
+[ -n "${STUB_EXPIRY:-}" ] && printf 'github-authentication-token-expiration: %s\r\n' "$STUB_EXPIRY"
 printf 'content-type: application/json\r\n\r\n'
 EOF
 cat > "$T/bin/gh" <<'EOF'
@@ -42,10 +43,12 @@ cat > "$T/bin/gh" <<'EOF'
 [ "$1 $2" = "auth token" ] && [ -n "${STUB_GH_TOKEN:-}" ] && { printf '%s\n' "$STUB_GH_TOKEN"; exit 0; }
 exit 1
 EOF
-# sops -d --extract '["VAR"]' FILE -> contents of FILE.tok; no .tok = decrypt fails.
+# sops -d --extract '["VAR"]' FILE -> contents of FILE.tok.VAR; no such file = that key is absent, decrypt fails.
 cat > "$T/bin/sops" <<'EOF'
 #!/usr/bin/env bash
-f="${@: -1}"; [ -f "$f.tok" ] && { cat "$f.tok"; exit 0; }; exit 1
+f="${@: -1}"; k=""
+while [ $# -gt 1 ]; do [ "$1" = "--extract" ] && k="$(printf '%s' "$2" | sed 's/^\["//; s/"\]$//')"; shift; done
+[ -f "$f.tok.$k" ] && { cat "$f.tok.$k"; exit 0; }; exit 1
 EOF
 chmod +x "$T/bin/curl" "$T/bin/gh" "$T/bin/sops"
 
@@ -114,7 +117,9 @@ done
 if [ -z "$C" ]; then
     fail=$((fail+1)); echo "  FAIL H cloud-u-containers checkout not found (a_solutions or ../cloud-u-containers)"
 else
-    actual="$(grep -l "^$var:" "$C"/*/src/secrets.yaml 2>/dev/null | sed "s|^$C/||; s|/src/secrets.yaml$||" | sort | paste -sd' ' -)"
+    fv="$(jq -r '.fine_grained_env_var' "$POLICY")"
+    # #2170: a holder declares the classic key now and the fine-grained key after the cut-over.
+    actual="$(grep -lE "^($var|$fv):" "$C"/*/src/secrets.yaml 2>/dev/null | sed "s|^$C/||; s|/src/secrets.yaml$||" | sort | paste -sd' ' -)"
     ck "H holders match sops" "$actual" "$(jq -r '.holders | sort | join(" ")' "$POLICY")"
     src="$(jq -r .repository_access.source "$POLICY")"
     n="$(jq -r "$(jq -r .repository_access.jq "$POLICY") | length" "$C/${src#cloud-u-containers/}" 2>/dev/null)"
@@ -129,9 +134,11 @@ first="$(printf '%s\n' $holders | head -1)"
 # The scope the brief names, taken from the measured token, never typed as data.
 enterprise="$(jq -r '(.measured_2026_09_24.x_oauth_scopes - .allowed_classic_scopes)[] | select(. == "admin:enterprise")' "$POLICY")"
 ck "I admin:enterprise is measured AND outside allowed_classic_scopes" "$enterprise" "admin:enterprise"
-mkc() { # mkc <holder> <token|-> : fake container sops file (+ decryptable value)
-    mkdir -p "$T/c/$1/src"; printf '%s: ENC[AES256_GCM,data:x,type:str]\n' "$var" > "$T/c/$1/src/secrets.yaml"
-    rm -f "$T/c/$1/src/secrets.yaml.tok"; [ "$2" = "-" ] || printf '%s' "$2" > "$T/c/$1/src/secrets.yaml.tok"; }
+fvar="$(jq -r .fine_grained_env_var "$POLICY")"
+mkc() { # mkc <holder> <token|-> [key]: fake container sops file (+ decryptable value under key, default env_var)
+    local k="${3:-$var}"
+    mkdir -p "$T/c/$1/src"; printf '%s: ENC[AES256_GCM,data:x,type:str]\n' "$k" > "$T/c/$1/src/secrets.yaml"
+    rm -f "$T/c/$1/src/secrets.yaml.tok."*; [ "$2" = "-" ] || printf '%s' "$2" > "$T/c/$1/src/secrets.yaml.tok.$k"; }
 rung() { local c="$1"; shift; : > "$T/calls.$c"
     out="$(env -i PATH="$T/bin:$PATH" STUB_CALLS="$T/calls.$c" STUB_SEEN_HEADER="$T/hdr.$c" \
         AGENT_CONTAINERS_ROOT="$T/c" "$@" bash "$GUARD" 2>&1)"; rc=$?; }
@@ -153,6 +160,64 @@ mkc "$first" "-"
 rung I3 STUB_SCOPES="$allowed"
 ck "I3 a holder whose sops value cannot be decrypted -> exit 1, never a pass" "$rc" "1"
 ck "I3 it says so" "$(printf '%s' "$out" | grep -c "::error::$first: could not decrypt")" "1"
+
+echo "── J: the vault is excluded from the agent token (#2170)"
+excl="$(jq -r '.repository_access.excluded_repos[]' "$POLICY")"
+ck "J1 the policy excludes the vault repo" "$(printf '%s\n' $excl | grep -cx 'cloud-me-pvt-vault')" "1"
+ck "J2 the repo list is never empty (not vacuous)" "$([ -n "$C" ] && [ "${n:-0}" -ge 1 ] && echo yes)" "yes"
+if [ -n "$C" ]; then
+    rl="$(jq -r "$(jq -r .repository_access.jq "$POLICY") | .[]" "$C/${src#cloud-u-containers/}")"
+    rd="$(jq -r '.runtime.repos[] | .dir // empty' "$C/${src#cloud-u-containers/}")"
+    leak=0; for e in $excl; do printf '%s\n' $rl $rd | grep -qE "^($e|cloud-vault)$" && leak=$((leak+1)); done
+    ck "J3 no excluded repo (nor its checkout dir cloud-vault) is in runtime.repos" "$leak" "0"
+    ck "J4 plus_repos holds no excluded repo" "$(jq -r '.repository_access.plus_repos[]' "$POLICY" | grep -cE "/(cloud-me-pvt-vault|cloud-vault)$")" "0"
+fi
+
+echo "── K: the declared key is the fine-grained one when present (#2170)"
+h1="$first"
+mkc "$h1" "fake-classic-$h1-359" "$var"; mkc "$h1" "fake-fleet-$h1-359" "$fvar" 2>/dev/null
+# mkc clears earlier .tok.* files, so rebuild both keys for the holder explicitly
+printf '%s' "fake-classic-OVER-$h1-359" > "$T/c/$h1/src/secrets.yaml.tok.$var"
+printf '%s' "fake-fleet-$h1-359" > "$T/c/$h1/src/secrets.yaml.tok.$fvar"
+for h in $holders; do [ "$h" = "$h1" ] || mkc "$h" "fake-ok-$h-359"; done
+rung K1 STUB_SCOPES="$allowed" STUB_OVER_SCOPES="$allowed, $enterprise"
+ck "K1 both keys present: the fleet key is probed, not the over-scoped classic one -> exit 0" "$rc" "0"
+ck "K1 it says which key it used" "$(printf '%s' "$out" | grep -c "^declared key: $fvar")" "1"
+rm -f "$T/c/$h1/src/secrets.yaml.tok.$var"
+rung K2 STUB_SCOPES="$allowed"
+ck "K2 only the fleet key left (GH_TOKEN deleted, post cut-over) -> exit 0" "$rc" "0"
+rm -f "$T/c/$h1/src/secrets.yaml.tok.$fvar"; printf '%s' "fake-classic-OVER-$h1-359" > "$T/c/$h1/src/secrets.yaml.tok.$var"
+rung K3 STUB_SCOPES="$allowed" STUB_OVER_SCOPES="$allowed, $enterprise"
+ck "K3 only the classic key (before cut-over) is still probed and flagged -> exit 1" "$rc" "1"
+
+echo "── L: expiry alert 14 days ahead (#2170)"
+warn="$(jq -r .expiry_warn_days "$POLICY")"
+ck "L0 the window is 14 days, from the policy" "$warn" "14"
+NOW=1800000000
+ex() { date -u -d "@$(( NOW + $1 * 86400 + ${2:-0} ))" '+%Y-%m-%d %H:%M:%S UTC'; }
+run L1 "$fvar=fake-fleet-439" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex $((warn + 2)))"
+ck "L1 fine-grained, expires in warn+2 days -> exit 0" "$rc" "0"
+ck "L1 days left printed" "$(printf '%s' "$out" | grep -c '^token expiry: .*days left')" "1"
+run L2 "$fvar=fake-fleet-439" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex $((warn - 1)))"
+ck "L2 expires in warn-1 days -> exit 3" "$rc" "3"
+ck "L2 alert says EXPIRES" "$(printf '%s' "$out" | grep -c '::error::TOKEN EXPIRES in')" "1"
+run L3 "$fvar=fake-fleet-439" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex 0 -3600)"
+ck "L3 expired an hour ago -> exit 3" "$rc" "3"
+ck "L3 alert says EXPIRED" "$(printf '%s' "$out" | grep -c '::error::TOKEN EXPIRED')" "1"
+run L4 "$fvar=fake-fleet-439" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="not a date"
+ck "L4 unreadable expiry is never a pass -> exit 3" "$rc" "3"
+run L5 "$var=$FAKE" STUB_SCOPES="$allowed" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex 1)"
+ck "L5 classic within policy but expiring -> exit 3" "$rc" "3"
+run L6 "$var=$FAKE" STUB_SCOPES="$measured" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex 1)"
+ck "L6 over-scoped AND expiring -> exit 1 (scope wins)" "$rc" "1"
+run L7 "$fvar=fake-fleet-439" AGENT_CREDENTIAL_NOW=$NOW
+ck "L7 no expiry header -> exit 0, says so" "$rc$(printf '%s' "$out" | grep -c 'no github-authentication-token-expiration header')" "01"
+ck "L8 the token is never printed" "$(printf '%s' "$out" | grep -c 'fake-fleet-439')" "0"
+mkc "$h1" "fake-fleet-$h1" "$fvar"
+for h in $holders; do mkc "$h" "fake-ok-$h-359" "$fvar"; done
+rung L9 STUB_SCOPES="$allowed" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex 3)"
+ck "L9 the guard goes red for an expiring holder token -> exit 1" "$rc" "1"
+ck "L9 the error says expiring, not over-scoped" "$(printf '%s' "$out" | grep -c 'expired or expires within expiry_warn_days')" "$nh"
 
 echo "── agent-credential-scope: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

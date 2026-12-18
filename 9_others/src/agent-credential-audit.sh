@@ -6,6 +6,10 @@
 #         allowed_classic_scopes
 # Exit 1  the token has more scopes than allowed; each extra scope is printed
 # Exit 2  no token was found, or GitHub did not accept it (so nothing was checked)
+# Exit 3  (#2170) the token is within scope but expires in policy.expiry_warn_days (default 14)
+#         or fewer days, has expired, or its expiry header could not be read. Read from the
+#         github-authentication-token-expiration response header; only the date and the days
+#         left are printed. Exit 1 (over-scoped) wins when both apply.
 #
 # Looks in both places an agent can get a token: $GH_TOKEN and `gh auth token`.
 # In hermes tool shells GH_TOKEN is stripped but gh still has the token on
@@ -36,6 +40,30 @@ curl -sS -D - -o /dev/null -H @"$T/h" "$API/user" > "$T/resp" 2>/dev/null
 code="$(tr -d '\r' < "$T/resp" | awk 'NR==1{print $2}')"
 [ "$code" = "200" ] || { echo "GitHub rejected the credential (HTTP ${code:-none}); scopes not checked"; exit 2; }
 
+# #2170: expiry. GitHub sends github-authentication-token-expiration ("2027-01-01 10:00:00 UTC")
+# for a token that has one. AGENT_CREDENTIAL_NOW (epoch seconds) is for the tests.
+expiry_rc=0
+warn_days="$(jq -r '.expiry_warn_days // 14' "$POLICY")"
+exp="$(tr -d '\r' < "$T/resp" | sed -n 's/^[Gg]ithub-[Aa]uthentication-[Tt]oken-[Ee]xpiration: *//p' | head -1)"
+if [ -n "$exp" ]; then
+    exp_ts="$(date -u -d "$exp" +%s 2>/dev/null || true)"
+    now_ts="${AGENT_CREDENTIAL_NOW:-$(date -u +%s)}"
+    if [ -z "$exp_ts" ]; then
+        echo "::error::token expiry header could not be read ('$exp'); expiry not checked"; expiry_rc=3
+    else
+        left=$(( (exp_ts - now_ts) / 86400 ))
+        if [ "$exp_ts" -le "$now_ts" ]; then
+            echo "::error::TOKEN EXPIRED on $exp"; expiry_rc=3
+        elif [ "$left" -le "$warn_days" ]; then
+            echo "::error::TOKEN EXPIRES in $left day(s) ($exp), inside the $warn_days-day alert window: mint a new one (policy diego_must_do)"; expiry_rc=3
+        else
+            echo "token expiry: $exp ($left days left, alert at $warn_days)"
+        fi
+    fi
+else
+    echo "token expiry: no github-authentication-token-expiration header (no expiry set)"
+fi
+
 # Remove the header name with sed. Do not split on ':' here, because scope
 # values contain colons too (admin:org).
 scopes="$(tr -d '\r' < "$T/resp" | sed -n 's/^[Xx]-[Oo][Aa][Uu][Tt][Hh]-[Ss][Cc][Oo][Pp][Ee][Ss]: *//p' | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' | sort -u)"
@@ -43,7 +71,7 @@ if ! tr -d '\r' < "$T/resp" | grep -qi '^x-oauth-scopes:'; then
     # Fine-grained tokens send no X-OAuth-Scopes header; their permissions
     # are only visible in the GitHub UI.
     echo "fine-grained token: no classic scopes; confirm permissions against required list in the GitHub UI"
-    exit 0
+    exit "$expiry_rc"
 fi
 
 excess="$(comm -23 <(printf '%s\n' "$scopes") <(jq -r '.allowed_classic_scopes[]' "$POLICY" | sort -u) | grep -v '^$')"
@@ -66,4 +94,4 @@ if [ -n "$excess" ]; then
     exit 1
 fi
 echo "classic token within policy: $(printf '%s ' $scopes)"
-exit 0
+exit "$expiry_rc"
