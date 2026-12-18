@@ -121,6 +121,15 @@ printf 'vaultdb-2026-12-10T031700Z|plain-sha256=aa age-sha256=%s users=1 ciphers
 vrun() { env DOCKER="$W/docker" STATE="$W/vstate" NO_ALERT=1 FAKE_LOG="$W/log" FAKE_PAYLOAD="$W/payload" FAKE_LIST="$W/list" "$@" sh "$V" 2>&1; }
 o=$(vrun); ck "C weekly verify: newest + one older archive both ok" "$(printf '%s' "$o" | grep -c '^vault-db-verify ok: OK .* OK ')" 1
 o=$(vrun FAKE_EXTRACT_MUTATE=1); ck "C weekly verify: a rotted archive alerts" "$(printf '%s' "$o" | grep -c '^ALERT Vault DB backup verify FAILED')" 1
+# #2178: an archive without the age-sha256 comment is LEGACY: reported, never a pass, never picked, never a failure by itself
+printf 'vaultdb-2026-12-09T031700Z|plain-sha256=aa users=1 ciphers=1\nvaultdb-2026-12-10T031700Z|plain-sha256=aa age-sha256=%s users=1 ciphers=1\nvaultdb-2026-12-17T031700Z|plain-sha256=aa age-sha256=%s users=1 ciphers=1\n' "$SA" "$SA" > "$W/list"
+for _i in 1 2 3 4 5 6; do o=$(vrun); case "$o" in *"vault-db-verify ok: OK vaultdb-2026-12-17T031700Z OK vaultdb-2026-12-10T031700Z"*"legacy"*"vaultdb-2026-12-09T031700Z"*) _lg=$((${_lg:-0}+1)) ;; esac; done
+ck "C weekly verify: a legacy archive (no age-sha256) is never picked, always reported as legacy (6/6 runs)" "${_lg:-0}" 6
+printf 'vaultdb-2026-12-10T031700Z|plain-sha256=aa age-sha256=%s users=1 ciphers=1\nvaultdb-2026-12-17T031700Z|plain-sha256=aa users=1 ciphers=1\n' "$SA" > "$W/list"
+o=$(vrun); ck "C weekly verify: the newest archive without the comment FAILS (writer broken)" "$(printf '%s' "$o" | grep -c '^ALERT Vault DB backup verify FAILED: the newest archive')" 1
+printf 'vaultdb-2026-12-09T031700Z|plain-sha256=aa users=1 ciphers=1\n' > "$W/list"
+o=$(vrun); ck "C weekly verify: only legacy archives FAILS (nothing verifiable)" "$(printf '%s' "$o" | grep -c '^ALERT Vault DB backup verify FAILED: no archive')" 1
+printf 'vaultdb-2026-12-10T031700Z|plain-sha256=aa age-sha256=%s users=1 ciphers=1\nvaultdb-2026-12-17T031700Z|plain-sha256=aa age-sha256=%s users=1 ciphers=1\n' "$SA" "$SA" > "$W/list"
 ck "C weekly verify: ops_backups topic and priority 5 and a weekly timer" "$(grep -c 'TOPIC:-ops_backups' "$V")$(grep -c 'alert 5' "$V")$(grep -c 'OnCalendar=Sun' "$ROOT/b_infra/_shared/vm-pilot/src/modules/agents/vault-backup.nix")" 111
 # --- borg prompt guard (2026-12-18 03:17 run died on "previously unknown unencrypted repository") ---
 for f in "$S" "$V"; do n=$(basename "$f"); ck "C $n: every borg docker exec carries BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK=yes" "$(grep -c '"\$DOCKER" exec' "$f")" "$(grep -c '"\$DOCKER" exec \$BORGENV' "$f")"; ck "C $n: BORGENV sets the answer" "$(grep -c '^BORGENV=.*BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK=yes' "$f")" 1; done

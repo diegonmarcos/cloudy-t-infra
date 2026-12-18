@@ -23,11 +23,19 @@ fail() { echo "vault-db-verify FAILED: $1" >&2
   alert 5 "Vault DB backup verify FAILED" "$1"; exit 1; }
 LIST=$("$DOCKER" exec $BORGENV "$CONTAINER" borg list --format '{archive}|{comment}{NL}' --sort-by timestamp "$REPO" 2>/dev/null) || fail "borg list failed"
 [ -n "$LIST" ] || fail "no archives in $REPO"
-N=$(printf '%s\n' "$LIST" | wc -l | tr -d ' ')
-NEWEST=$(printf '%s\n' "$LIST" | tail -n 1)
+# #2178: archives written before the age-sha256 comment existed (e.g. vaultdb-2026-12-17T103614Z) carry no checksum to compare, so
+# they can neither pass nor fail this check: they are reported as LEGACY (never as a pass), and the newest archive and the random older
+# one are picked among the archives that DO carry it. The newest archive overall must carry it, else the backup writer is broken.
+VERIFIABLE=$(printf '%s\n' "$LIST" | grep -E '\|(.* )?age-sha256=' || true)
+LEGACY=$(printf '%s\n' "$LIST" | grep -vE '\|(.* )?age-sha256=' | cut -d'|' -f1 || true)
+[ -n "$VERIFIABLE" ] || fail "no archive in $REPO carries an age-sha256 comment"
+NEWEST_ALL=$(printf '%s\n' "$LIST" | tail -n 1 | cut -d'|' -f1)
+printf '%s\n' "$VERIFIABLE" | tail -n 1 | grep -q "^$NEWEST_ALL|" || fail "the newest archive $NEWEST_ALL carries no age-sha256 comment (the backup writer dropped it)"
+N=$(printf '%s\n' "$VERIFIABLE" | wc -l | tr -d ' ')
+NEWEST=$(printf '%s\n' "$VERIFIABLE" | tail -n 1)
 PICKS="$NEWEST"
 if [ "$N" -gt 1 ]; then
-  OLDER=$(printf '%s\n' "$LIST" | head -n $((N-1)))
+  OLDER=$(printf '%s\n' "$VERIFIABLE" | head -n $((N-1)))
   if [ -n "${PICK_OLDER:-}" ]; then P=$(printf '%s\n' "$OLDER" | grep "^$PICK_OLDER|" | head -n 1)
   else P=$(printf '%s\n' "$OLDER" | shuf -n 1); fi
   [ -n "$P" ] && PICKS="$PICKS
@@ -45,5 +53,7 @@ printf '%s\n' "$PICKS" | while IFS='|' read -r A C; do
 done > "$STATE/.verify.out"
 if grep -q '^BAD\|^NOWANT' "$STATE/.verify.out"; then fail "archive check failed: $(tr '\n' ';' < "$STATE/.verify.out")"; fi
 CHK=$(tr '\n' ' ' < "$STATE/.verify.out")
+LEG=$(printf '%s' "$LEGACY" | tr '\n' ' ')
+[ -z "$LEG" ] || CHK="${CHK}(legacy, no checksum, not verified: $LEG)"
 printf '{"ok":true,"checked":"%s","archives":%s,"at":"%s"}\n' "$CHK" "$N" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$STATE/verify.json"
 echo "vault-db-verify ok: $CHK"
