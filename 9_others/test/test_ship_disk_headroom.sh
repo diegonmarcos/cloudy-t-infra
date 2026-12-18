@@ -23,11 +23,12 @@ echo "$cmd" >> "$STUB_LOG"
 case "$cmd" in
   df*) if [ -s "$STUB_FREE" ]; then v="$(head -1 "$STUB_FREE")"; sed -i 1d "$STUB_FREE"; [ "$v" = "FAIL" ] && exit 255; printf '%s' "$v"; else exit 255; fi ;;
   "docker image prune -f") exit 0 ;;
+  "sudo -n /opt/scripts/image-gc.sh") exit 0 ;;
   *) echo "UNEXPECTED REMOTE COMMAND: $cmd" >> "$STUB_LOG"; exit 9 ;;
 esac
 STUB
 chmod +x "$W/bin/ssh"
-export PATH="$W/bin:$PATH" STUB_LOG="$W/log" STUB_FREE="$W/free"
+export SHIP_DISK_WAIT_S=0 PATH="$W/bin:$PATH" STUB_LOG="$W/log" STUB_FREE="$W/free"
 log() { :; }; log_error() { :; }
 
 run() { # $1=free values (space separated) ; $2.. = extra args to the guard
@@ -39,11 +40,14 @@ prunes() { grep -c '^docker image prune -f$' "$STUB_LOG"; }
 
 ck "plenty of room -> proceed"              "$(run "40")"            "0"; ck "  ... and nothing was pruned" "$(prunes)" "0"
 ck "low, prune frees enough -> proceed"     "$(run "2 9")"           "0"; ck "  ... pruned exactly once"    "$(prunes)" "1"
-ck "low, prune is not enough -> REFUSE"     "$(run "0 1")"           "1"; ck "  ... it did try the prune"   "$(prunes)" "1"
+ck "low, prune is not enough -> REFUSE"     "$(run "0 1 1")"         "1"; ck "  ... it did try the prune"   "$(prunes)" "1"
 ck "VM unreadable -> do not block the ship" "$(run "FAIL")"          "0"
 ck "unreadable after the prune -> continue" "$(run "1 FAIL")"        "0"
-ck "floor is configurable (3 GB free, floor 4)" "$(run "3 3" 4)"     "1"
+ck "floor is configurable (3 GB free, floor 4)" "$(run "3 3 3" 4)"   "1"
 ck "SHIP_MIN_FREE_GB=0 disables the guard"  "$(SHIP_MIN_FREE_GB=0 run "0")" "0"; ck "  ... and measures nothing"   "$(wc -l < "$STUB_LOG" | tr -d ' ')" "0"
+ck "still low after the prune: the declared image-gc runs, then re-measures" "$(run "0 1 9")" "0"; ck "  ... image-gc issued once" "$(grep -c '^sudo -n /opt/scripts/image-gc.sh$' "$STUB_LOG")" "1"
+ck "transient: space released while waiting -> proceed" "$(SHIP_DISK_WAIT_S=60 SHIP_DISK_WAIT_STEP_S=1 run "0 1 1 2 9")" "0"
+ck "waiting is bounded, then REFUSE (floor not lowered)" "$(SHIP_DISK_WAIT_S=2 SHIP_DISK_WAIT_STEP_S=1 run "0 1 1 1 1 1 1")" "1"
 ck "only dangling images are ever pruned"   "$(grep -c -E 'prune -a|system prune|rmi|volume' "$STUB_LOG")" "0"
 ck "no unexpected remote command was issued" "$(grep -c UNEXPECTED "$STUB_LOG")" "0"
 

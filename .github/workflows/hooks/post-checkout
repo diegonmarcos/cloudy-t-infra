@@ -30,9 +30,27 @@ flag="${3:-0}"
 [ "$flag" = "1" ] || exit 0   # only branch/ref switch, not plain file checkout
 [ -f .gitmodules ] || exit 0
 
-echo "[post-checkout] rebasing submodules onto upstream HEAD..."
-git submodule update --init --recursive --remote --rebase \
-  || echo "[post-checkout] submodule rebase reported errors (non-blocking)." >&2
+# Submodules are checked out at the commit the parent PINS. Never --remote, never --rebase: a rebase onto upstream conflicts
+# on a submodule that carries local commits and leaves the shared clone stuck in "rebasing" (2026-12-18, 0_hub/cloudy-___).
+# A submodule with local commits (not on any remote), or one mid-rebase/merge, is SKIPPED with a warning and never touched.
+echo "[post-checkout] checking out the pinned submodule commits..."
+git config --file .gitmodules --get-regexp 'submodule\..*\.path' 2>/dev/null | awk '{print $2}' \
+  | while IFS= read -r _sm; do
+      [ -n "$_sm" ] || continue
+      if [ -d "$_sm/.git" ] || [ -f "$_sm/.git" ]; then
+        _g() { env -u GIT_INDEX_FILE -u GIT_DIR -u GIT_WORK_TREE git -C "$_sm" "$@"; }
+        _gd=$(_g rev-parse --git-dir 2>/dev/null)
+        case "$_gd" in /*) ;; *) _gd="$_sm/$_gd" ;; esac
+        if [ -d "$_gd/rebase-merge" ] || [ -d "$_gd/rebase-apply" ] || [ -f "$_gd/MERGE_HEAD" ]; then
+          echo "[post-checkout] WARNING: submodule '$_sm' is mid-rebase/merge: skipped (untouched)." >&2; continue
+        fi
+        if [ -n "$(_g rev-list -n 1 HEAD --not --remotes 2>/dev/null)" ]; then
+          echo "[post-checkout] WARNING: submodule '$_sm' has local commits: skipped (untouched)." >&2; continue
+        fi
+      fi
+      git submodule update --init --recursive -- "$_sm" \
+        || echo "[post-checkout] submodule update of '$_sm' reported errors (non-blocking)." >&2
+    done
 
 # ── Auto-nuke any dirty submodule ───────────────────────────────────
 # Submodules are read-only from this repo. Any local changes (modified,

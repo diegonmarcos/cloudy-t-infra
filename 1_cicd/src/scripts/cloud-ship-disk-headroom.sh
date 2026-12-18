@@ -59,6 +59,27 @@ ship_disk_headroom_guard() {
     log "disk headroom: $vm has ${free} GB free after the prune (>= ${min} GB)"
     return 0
   fi
+  # #2178: the fleet keeps no image history (owner order 2026-12-18). Before refusing, run the VM's declared image-gc
+  # (/opt/scripts/image-gc.sh: removes every image no RUNNING container uses, keeps the declared on-demand and job images,
+  # never touches a volume), then give concurrent builds on the same VM a bounded time to release their transient space.
+  # The floor itself is never lowered.
+  log "disk headroom: $vm still has ${free} GB free (< ${min} GB) -- running the declared image-gc"
+  # shellcheck disable=SC2086
+  ssh ${SSH_OPTS:-} -o BatchMode=yes -o ConnectTimeout=20 "$vm" "sudo -n /opt/scripts/image-gc.sh" >/dev/null 2>&1 || true
+  local waited=0 wait_s="${SHIP_DISK_WAIT_S:-240}" step="${SHIP_DISK_WAIT_STEP_S:-30}"
+  case "$wait_s" in ''|*[!0-9]*) wait_s=240 ;; esac
+  case "$step" in ''|*[!0-9]*|0) step=30 ;; esac
+  while :; do
+    free="$(_ship_free_gb "$vm")"
+    case "$free" in ''|*[!0-9]*) log "WARN: could not re-read free disk on $vm after the image-gc; continuing"; return 0 ;; esac
+    if [ "$free" -ge "$min" ]; then
+      log "disk headroom: $vm has ${free} GB free after the image-gc (>= ${min} GB)"
+      return 0
+    fi
+    [ "$waited" -ge "$wait_s" ] && break
+    log "disk headroom: $vm has ${free} GB free (< ${min} GB); waiting ${step}s for concurrent builds to release space (${waited}/${wait_s}s)"
+    sleep "$step"; waited=$((waited + step))
+  done
   log_error "disk headroom: $vm has only ${free} GB free after the prune (< ${min} GB). Refusing to deploy before touching any container -- free space on $vm (see the disk-janitor / volumes) or grow its root, then re-run. Override with SHIP_MIN_FREE_GB."
   return 1
 }
