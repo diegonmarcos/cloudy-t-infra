@@ -1,17 +1,4 @@
 #!/usr/bin/env bash
-
-# ╔══════════════════════════════════════════════════════════════════╗
-# ║                                                                  ║
-# ║   GENERATED FILE — DO NOT EDIT                                   ║
-# ║                                                                  ║
-# ║   Source : 9_others/src/../test/test_tier1_watchdog_incidents.sh
-# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
-# ║   Rebuild: ./9_others/build.sh
-# ║                                                                  ║
-# ║   Manual edits will be overwritten on next build.                ║
-# ║                                                                  ║
-# ╚══════════════════════════════════════════════════════════════════╝
-
 # Test (#2184): tier1-watchdog posts only real incidents, once.
 #
 # 2026-12-18: health_resources carried ~90 'Tier-1 restart / CIRCUIT OPEN'
@@ -77,7 +64,7 @@ run(){
     -e 's|^ *TIER1=.*|TIER1="svc"|' -e 's|^ *MAX_RESTARTS=.*|MAX_RESTARTS=3|' \
     -e 's|^ *CHECK_INTERVAL=.*|CHECK_INTERVAL=30|' -e 's|^ *GRACE_CHECKS=.*|GRACE_CHECKS=4|' \
     -e "s|^ *REPAGE_SECS=.*|REPAGE_SECS=$2|" -e "s|^ *HOLD_FILE=.*|HOLD_FILE=\"$WORK/hold\"|" \
-    -e 's|^ *HOLD_MAX=.*|HOLD_MAX=1800|' -e 's|^ *RESET_WINDOW=.*|RESET_WINDOW=300|' \
+    -e 's|^ *HOLD_MAX=.*|HOLD_MAX=600|' -e 's|^ *RESET_WINDOW=.*|RESET_WINDOW=300|' \
     -e 's|^ *NTFY_TOPIC=.*|NTFY_TOPIC="t"|' "$WORK/wd.raw" > "$WORK/wd.sh"
   PATH="$WORK/bin:$PATH" timeout 60 bash "$WORK/wd.sh" >/dev/null 2>&1
 }
@@ -117,8 +104,10 @@ check "no restart" "$(grep -c 'docker start' "$WORK/calls")" 0
 check "one config warning" "$(n 'Tier-1 config')" 1
 
 echo "== deploy hold marker"
+run "UDDDDDDDDDDDDDDD" 21600 1000000
+check "fresh marker silences the watchdog (inside the 10 min grace)" "$(wc -l < "$WORK/posts")" 0
 run "$LONG" 21600 1000000
-check "fresh marker silences the watchdog" "$(wc -l < "$WORK/posts")" 0
+check "the grace expires: a 20 min outage still pages once" "$(n 'CIRCUIT OPEN')" 1
 run "$LONG" 21600 990000
 check "stale marker does not hide a real outage" "$(n 'CIRCUIT OPEN')" 1
 
