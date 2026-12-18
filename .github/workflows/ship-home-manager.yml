@@ -583,21 +583,21 @@ jobs:
             -v "$GITHUB_WORKSPACE:/root/git/cloud-t-infra" \
             -e VM="${{ matrix.vm }}" \
             -e HM_MODE=export \
-            -e HM_EXPORT_DIR=/root/git/cloud-t-infra/.hm-export \
+            -e HM_EXPORT_DIR=/root/git/cloud-t-infra/hm-export \
             -e WG_PRIVATE_KEY= \
             cloud-builder ship-hm ${{ matrix.vm }}
           # The artifact is the only file that leaves the build: compress it, drop the raw export.
           # the builder container writes as root
-          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.hm-export"
-          zstd -T0 -3 --rm -q "$GITHUB_WORKSPACE/.hm-export/closure.nar"
-          ls -l "$GITHUB_WORKSPACE/.hm-export"
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/hm-export"
+          zstd -T0 -3 --rm -q "$GITHUB_WORKSPACE/hm-export/closure.nar"
+          ls -l "$GITHUB_WORKSPACE/hm-export"
 
       - name: Upload closure artifact (split delivery)
         if: steps.gate.outputs.skip != 'true' && steps.split.outputs.mode == 'on' && steps.export.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: hm-closure-${{ matrix.vm }}
-          path: .hm-export/
+          path: hm-export/
           retention-days: 1
           compression-level: 0
           if-no-files-found: error
