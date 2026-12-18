@@ -15,10 +15,14 @@ cat > "$W/bin/docker" <<'F'
 S="$FAKE_STATE"; echo "$*" >> "$S/log"
 case "$1" in
   ps) q=0; all=0; for a in "$@"; do [ "$a" = -q ] && q=1; [ "$a" = -a ] && all=1; done
-      if [ $all = 1 ]; then awk -F'|' '$2=="exited"{print $1}' "$S/containers"
+      if printf '%s\n' "$*" | grep -q 'label=com.docker.compose.project='; then pr=$(printf '%s' "$*" | sed 's/.*project=\([^ ]*\).*/\1/'); awk -F'|' -v p="$pr" '$2=="running"&&$6==p{print $1}' "$S/containers"
+      elif [ $all = 1 ]; then awk -F'|' '$2=="exited"{print $1}' "$S/containers"
       elif printf '%s\n' "$*" | grep -q 'name=\^'; then n=$(printf '%s' "$*" | sed 's/.*name=^\([^$ ]*\)\$.*/\1/'); awk -F'|' -v n="$n" '$1==n&&$2=="running"{print $1}' "$S/containers"
       else awk -F'|' '$2=="running"{print $1}' "$S/containers"; fi ;;
-  inspect) c="${@: -1}"; awk -F'|' -v n="$c" '$1==n{print $3}' "$S/containers" ;;
+  inspect) c="${@: -1}"
+      if printf '%s' "$*" | grep -q RestartPolicy; then awk -F'|' -v n="$c" '$1==n{print $4 "|" $5 "|" $3 "|" $6 "|" $7}' "$S/containers"
+      elif printf '%s' "$*" | grep -q 'State.Health'; then awk -F'|' -v n="$c" '$1==n{print ($8==""?"none":$8)}' "$S/containers"
+      else awk -F'|' -v n="$c" '$1==n{print $3}' "$S/containers"; fi ;;
   images) awk -F'|' '{print $1}' "$S/images" ;;
   image) case "$2" in
       inspect) ref="${@: -1}"
@@ -85,6 +89,34 @@ seed; echo "{}" > "$W/empty.json"; o=$(MAN="$W/empty.json" run); ck "no declarat
 seed; PSCMD_OVERRIDE="$W/ps2.sh"; printf '#!/bin/sh\necho "docker compose -f x pull"\n' > "$W/ps2.sh"; chmod +x "$W/ps2.sh"; o=$(run); ck "a deploy pulling right now: nothing removed" "$(wc -l < "$W/s/images" | tr -d ' ')" 8; PSCMD_OVERRIDE=
 seed; : > "$W/s/containers"; o=$(MAN="$W/empty.json" run); ck "no running container and no declaration: refuses to remove everything" "$(has sha256:ggg)" yes
 
+# one-shot containers (#2166 step 3b): fields name|status|image|restart|exit|project|service|health
+seed2() { seed
+ printf '%s\n' 'sha256:iii|busybox:1.37' 'sha256:jjj|ghcr.io/x/worker:1' 'sha256:kkk|ghcr.io/x/failinit:1' 'sha256:lll|ghcr.io/x/web:1' 'sha256:mmm|ghcr.io/x/init2:1' 'sha256:nnn|ghcr.io/x/anon:1' >> "$S/images"
+ cat > "$S/containers" <<'F'
+api|running|sha256:aaa|always|0|proj1|api|healthy
+init1|exited|sha256:iii|no|0|proj1|init|
+emb-stopped|exited|sha256:ddd|no|0|proj1|emb|
+worker|exited|sha256:jjj|unless-stopped|0|proj1|worker|
+initfail|exited|sha256:kkk|no|1|proj1|initfail|
+web|running|sha256:lll|always|0|proj2|web|unhealthy
+init2|exited|sha256:mmm|no|0|proj2|init2|
+anon|exited|sha256:nnn|no|0||anon|
+api.ship-parked|exited|sha256:bbb|no|0|proj1|api|
+F
+}
+has_c() { awk -F'|' -v n="$1" '$1==n{f=1} END{print f?"yes":"no"}' "$W/s/containers"; }
+seed2; run >/dev/null
+ck "one-shot exited container of a healthy project is removed" "$(has_c init1)" no
+ck "its pinned image is then collected" "$(has sha256:iii)" no
+ck "stopped container of a declared on_demand service is kept (and its image)" "$(has_c emb-stopped)$(has sha256:ddd)" yesyes
+ck "exited container whose restart policy is not no is kept" "$(has_c worker)" yes
+ck "exited one-shot with a non-zero exit is kept for diagnosis" "$(has_c initfail)" yes
+ck "one-shot is kept while its project has an unhealthy main container" "$(has_c init2)" yes
+ck "container with no compose project label is not a declared one-shot: kept" "$(has_c anon)" yes
+ck "running containers are never removed" "$(has_c api)$(has_c web)" yesyes
+ck "volumes untouched, no docker rm -v" "$(ls "$W/s/forbidden" 2>/dev/null | wc -l | tr -d ' ')$(grep -c 'rm -v\|rm .*--volumes' "$W/s/log")" 00
+seed2; EXTRA="DRY_RUN=1" run >/dev/null; ck "dry run keeps the one-shot" "$(has_c init1)" yes
+
 # mutations
 mut() { # <name> <sed expr> <check: key to expect> 
   local n="$1" e="$2" want="$3"; sed "$e" "$GC" > "$W/mut.sh"; seed; GCSCRIPT="$W/mut.sh" run >/dev/null; eval "$want"; }
@@ -94,6 +126,13 @@ mut "job images ignored" 's|, ((.image_gc // {}).job_images // \[\])\[\]||' 'ck 
 mut "old generations kept" 's|^  if grep -qx "\$id" "\$TMP/keep"; then KEPT=\$((KEPT+1)); continue; fi|  KEPT=$((KEPT+1)); continue|' 'ck "mutation: nothing removed is caught (old generation stays)" "$(has sha256:bbb)" yes'
 mut "volumes pruned" 's|^AFTER=|"$DOCKER" volume prune -f >/dev/null 2>\&1\nAFTER=|' 'ck "mutation: a volume prune is caught" "$(ls "$W/s/forbidden" 2>/dev/null | wc -l | tr -d " ")" 1'
 mut "force removal" 's|"\$DOCKER" rmi "\$id"|"$DOCKER" rmi -f "$id"|' 'ck "mutation: rmi -f is caught" "$([ "$(grep -c "rmi -f" "$W/s/log")" -gt 0 ] && echo caught)" caught'
+mut2() { local e="$1" want="$2"; sed "$e" "$GC" > "$W/mut.sh"; seed2; GCSCRIPT="$W/mut.sh" run >/dev/null; eval "$want"; }
+mut2 's#\[ "\$ok" = 1 \] || continue##' 'ck "mutation: removing a one-shot while its service is unhealthy is caught" "$(has_c init2)" no'
+mut2 's#^  if grep -qxF "\$c" .*$#  if false; then continue; fi#' 'ck "mutation: ignoring the on_demand declaration is caught" "$(has_c emb-stopped)" no'
+mut2 's#{ \[ "\$rp" = no \] || \[ -z "\$rp" \]; } || continue##' 'ck "mutation: ignoring the restart policy is caught" "$(has_c worker)" no'
+mut2 's#\[ "\$ec" = 0 \] || continue##' 'ck "mutation: removing failed one-shots is caught" "$(has_c initfail)" no'
+mut2 's#"\$DOCKER" rm "\$c"#"$DOCKER" rm -v "$c"#' 'ck "mutation: rm -v (volume removal) is caught" "$(grep -c "rm -v" "$W/s/log")" 1'
+mut2 's#^AFTER=#"$DOCKER" volume prune -f >/dev/null 2>\&1\nAFTER=#' 'ck "mutation: volume prune is caught" "$(ls "$W/s/forbidden" 2>/dev/null | wc -l | tr -d " ")" 1'
 # wiring: the Ship hook runs only after the cutover gate, the timer is daily, every VM imports the module
 EN="$ROOT/1_cicd/src/scripts/cloud-ship-container-engine.sh"; NX="$ROOT/b_infra/_shared/vm-pilot/src/modules/agents/image-gc.nix"; DF="$ROOT/b_infra/_shared/vm-pilot/src/modules/default.nix"
 wire() { # <engine> <nix> <default>

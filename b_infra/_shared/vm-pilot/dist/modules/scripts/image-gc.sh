@@ -44,6 +44,35 @@ for p in $("$DOCKER" ps -a --filter status=exited --filter status=created --form
   fi
 done
 
+# 3b. exited ONE-SHOT containers (init / job containers: restart policy "no", exit 0) of a compose project whose main containers all run and are
+#     not unhealthy. Compose recreates them on the next deploy, so removing them is declarative-safe and frees the images they pin.
+#     Kept: containers of declared on_demand services (by service/container name or by declared image), restart policies other than "no",
+#     non-zero exits (diagnosis), containers with no compose project label, and every volume (docker rm without -v never removes volumes).
+$JQ -r '(.services // [])[] | select(.on_demand == true) | .name, (.images[]? | .)' "$MANIFEST" > "$TMP/od" 2>/dev/null || : > "$TMP/od"
+: > "$TMP/od_ids"
+while IFS= read -r ref; do
+  [ -n "$ref" ] || continue
+  case "${ref##*/}" in *:*) ;; *) ref="$ref:latest" ;; esac
+  i=$(id_of "$ref"); [ -n "$i" ] && echo "$i" >> "$TMP/od_ids"
+done < "$TMP/od"
+for c in $("$DOCKER" ps -a --filter status=exited --format '{{.Names}}' 2>/dev/null | grep -v '\.ship-parked$'); do
+  meta=$("$DOCKER" inspect -f '{{.HostConfig.RestartPolicy.Name}}|{{.State.ExitCode}}|{{.Image}}|{{index .Config.Labels "com.docker.compose.project"}}|{{index .Config.Labels "com.docker.compose.service"}}' "$c" 2>/dev/null) || continue
+  rp=${meta%%|*}; rest=${meta#*|}; ec=${rest%%|*}; rest=${rest#*|}; img=${rest%%|*}; rest=${rest#*|}; proj=${rest%%|*}; svc=${rest#*|}
+  { [ "$rp" = no ] || [ -z "$rp" ]; } || continue
+  [ "$ec" = 0 ] || continue
+  [ -n "$proj" ] || continue
+  if grep -qxF "$c" "$TMP/od" || { [ -n "$svc" ] && grep -qxF "$svc" "$TMP/od"; } || grep -qx "$img" "$TMP/od_ids"; then continue; fi
+  run=$("$DOCKER" ps -q --filter "label=com.docker.compose.project=$proj" --filter status=running 2>/dev/null)
+  [ -n "$run" ] || continue
+  ok=1
+  for m in $run; do
+    h=$("$DOCKER" inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$m" 2>/dev/null)
+    case "$h" in healthy|none) ;; *) ok=0 ;; esac
+  done
+  [ "$ok" = 1 ] || continue
+  log "one-shot leftover $c (project $proj runs healthy)"; [ "$DRY_RUN" = 1 ] || "$DOCKER" rm "$c" >/dev/null 2>&1 || true
+done
+
 # 4. every other image: untag, then remove by id (no -f: an image a stopped container still uses is refused by docker and stays)
 REMOVED=0; KEPT=0
 for id in $("$DOCKER" images -aq --no-trunc 2>/dev/null | sort -u); do
