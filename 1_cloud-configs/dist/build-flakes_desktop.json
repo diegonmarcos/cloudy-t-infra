@@ -7128,6 +7128,7 @@
       "containers": {
         "app": {
           "container_name": "configs-sync",
+          "on_demand": true,
           "public": false,
           "env_file": true,
           "read_only": false,
@@ -7148,11 +7149,13 @@
         "group": "Infra Apps",
         "category": "Ops-Observability"
       },
-      "_doc_2152": "#2152 NOT DEPLOYED until now: there was no dist and no container on oci-apps, so the published containers-declared.json (the app's and the c3 API's /configs/containers) went stale (103 of 139 containers, authelia and caddy still on gcp-proxy). This edit makes the courier render the dist and Ship the stack; the container then republishes every SCHEDULE_MIN.",
+      "_doc_2152": "#2152/#2178 configs-sync runs ON DEMAND, not as a container: the data repo's GitHub Actions workflow .github/workflows/configs-sync.yml (cron 4,19,34,49 * * * *, workflow_dispatch) builds src/code on the runner and runs `entrypoint.sh once` with that repo's own GITHUB_TOKEN, so the published containers-declared.json (the app's and the c3 API's /configs/containers) stays fresh without a resident container on oci-apps. The container declaration is kept for the day the ship_hold lifts.",
       "timezone": "Europe/Berlin",
       "resources": {
         "mem_reservation": "128m"
       },
+      "on_demand": true,
+      "_doc_on_demand": "#2178 stopped by design: the engine is run every 15 minutes by the data repo workflow configs-sync.yml (GitHub Actions), not by a resident container, so the liveness guard and the health probe do not expect a running container. fleet-liveness-guard checks that the published containers-declared.json is fresh instead.",
       "tests": {
         "containers-guard": {
           "cmd": "bash test/test-containers-guard.sh",
