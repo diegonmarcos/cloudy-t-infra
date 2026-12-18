@@ -39,7 +39,7 @@ export function derive(mesh, meshRaw, vms) {
         : [b.wg_ip && `${b.wg_ip}/32`, v6host(b.wg_ipv6), ...(b.extra_allowed_ips ?? [])].filter(Boolean);
       out.meshes[mname] = { role: b.role, ip4: b.wg_ip ?? null, ip6: b.wg_ipv6 ?? null, public_key: b.wg_public_key ?? null,
         key_fingerprint: fp(b.wg_public_key), endpoint, allowed_ips: allowed, hubs: isHub ? [] : [mesh.meshes[mname].hub],
-        peer: e.status === "active" && !!b.wg_public_key, name: b.name ?? null };
+        peer: e.status === "active" && !!b.wg_public_key && b.role !== "standby", // #2166 a standby row (a phone carried by its wg-public peer) is not a peer of this mesh name: b.name ?? null };
     }
     peers.push(out);
   }
