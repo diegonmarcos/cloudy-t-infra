@@ -156,6 +156,41 @@ def check(cfg, tf):
     return bad
 
 
+def check_live_modes(txt):
+    """#2170: the live guard has two distinct red failure modes with their own alert titles."""
+    bad = []
+    if "GCP free-tier CANNOT VERIFY" not in txt:
+        bad.append("live guard: no 'GCP free-tier CANNOT VERIFY' alert title")
+    if "GCP free-tier DRIFT" not in txt:
+        bad.append("live guard: no 'GCP free-tier DRIFT' alert title")
+    if not re.search(r"- name: Authenticate GCP\n\s+id: auth\n\s+continue-on-error: true", txt):
+        bad.append("live guard: auth step must be id auth + continue-on-error so an auth failure is reported as cannot verify")
+    m = re.search(r"if: \$\{\{ steps\.auth\.outcome != 'success' \}\}\n\s+run: \|\n(.*?)\n      - ", txt, re.S)
+    if not m or "CANNOT VERIFY" not in m.group(1) or "exit 1" not in m.group(1) or "DRIFT" in m.group(1):
+        bad.append("live guard: the auth-failure step must say CANNOT VERIFY, never DRIFT, and exit 1 (stay red)")
+    if re.search(r"::error::", txt):
+        bad.append("live guard: untitled ::error:: left, every alert must carry one of the two titles")
+    if txt.count("unverified \"") < 5:
+        bad.append("live guard: gcloud reads must route a failure to unverified (cannot verify), not to a bare set -e exit")
+    if "title=GCP free-tier DRIFT::$1" not in txt or "|| unverified" not in txt:
+        bad.append("live guard: fail() must carry the DRIFT title and reads must use || unverified")
+    if re.search(r"unverified\(\) \{[^}]*DRIFT", txt):
+        bad.append("live guard: unverified() must not use the DRIFT title")
+    return bad
+
+
+def live_mutations(txt):
+    return {
+        "live: auth step not continue-on-error": txt.replace("        continue-on-error: true\n", "", 1),
+        "live: CANNOT VERIFY title removed": txt.replace("GCP free-tier CANNOT VERIFY", "GCP free-tier PROBLEM"),
+        "live: DRIFT title removed": txt.replace("GCP free-tier DRIFT", "GCP free-tier PROBLEM"),
+        "live: auth failure reported as drift": txt.replace("title=GCP free-tier CANNOT VERIFY::authentication", "title=GCP free-tier DRIFT::authentication"),
+        "live: auth-failure step exits 0": txt.replace("Check the GCP_SA_KEY secret and the diego-cli service account.\"\n          exit 1", "Check the GCP_SA_KEY secret and the diego-cli service account.\"\n          exit 0"),
+        "live: services list not guarded": txt.replace("|| unverified \"gcloud services list\"", ""),
+        "live: untitled error": txt + "\n  echo \"::error::x\"\n",
+    }
+
+
 def mutations(cfg, tf):
     def m(f, on_tf=False):
         c, t = copy.deepcopy(cfg), tf
@@ -228,6 +263,19 @@ def main():
     weak = []
     for name, (c, t) in mutations(cfg, tf).items():
         got = check(c, t)
+        print("  mutation %-32s -> %s" % (name, "RED (%s)" % got[0] if got else "still green"))
+        if not got:
+            weak.append(name)
+    live = open(LIVE).read() if os.path.isfile(LIVE) else ""
+    lbad = check_live_modes(live)
+    if lbad:
+        print("FAIL live guard failure modes:\n  " + "\n  ".join(lbad))
+        return 1
+    print("PASS live guard: cannot-verify and drift are distinct red modes")
+    for name, t in live_mutations(live).items():
+        got = check_live_modes(t)
+        if t == live:
+            got = []  # a mutation that changes nothing is not a proof
         print("  mutation %-32s -> %s" % (name, "RED (%s)" % got[0] if got else "still green"))
         if not got:
             weak.append(name)
