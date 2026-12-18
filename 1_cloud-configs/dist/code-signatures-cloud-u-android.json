@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26204,
+    "files": 26210,
     "by_lang": {
       "js": 604,
       "sh": 993,
       "py": 338,
-      "kotlin": 14998,
+      "kotlin": 15004,
       "ts": 8400,
       "java": 663,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 136,
       "module": 6490,
       "java": 662,
-      "kotlin": 14995,
+      "kotlin": 15001,
       "flake": 32,
       "rust-module": 172,
       "nix-module": 4,
@@ -11945,10 +11945,12 @@
         "parseRecents(dump: String)",
         "replayActive(events: List<Ev>, bootMs: Long)",
         "lastOpened(events: List<Ev>, exclude: Set<String>)",
+        "lastOpenedAt(events: List<Ev>, exclude: Set<String>)",
         "events(ctx: Context, from: Long, to: Long)",
         "homePackages(ctx: Context)",
         "load(ctx: Context, exclude: Set<String>)",
         "loadLastOpened(ctx: Context, exclude: Set<String>, windowDays: Int = 30)",
+        "loadLastOpenedAt(ctx: Context, windowDays: Int = 30)",
         "class RunningApps",
         "class Result",
         "class Ev"
@@ -17199,7 +17201,9 @@
         "android.os.Build",
         "android.os.Handler",
         "android.os.Looper",
+        "android.support.v4.media.session.MediaSessionCompat",
         "androidx.core.app.NotificationCompat",
+        "com.diegonmarcos.superapp.media.MediaSessionMirror",
         "com.diegonmarcos.superapp.core.NotifyCardModel",
         "com.diegonmarcos.superapp.notificationcenter.BadgeCustomization",
         "com.diegonmarcos.superapp.notificationcenter.BadgeModel",
@@ -17217,7 +17221,7 @@
       ],
       "symbols": [
         "watch()",
-        "track(list: List<MediaController>)",
+        "track(all: List<MediaController>)",
         "onPlaybackStateChanged(state: PlaybackState?)",
         "onMetadataChanged(metadata: MediaMetadata?)",
         "saveLast(c: MediaController)",
@@ -17240,6 +17244,29 @@
         "pi(target: String)",
         "ensureChannel()",
         "class MediaProxy"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/floatingnav/MediaShadeCard.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MediaShadeCard"
+      ],
+      "imports": [
+        "android.app.PendingIntent",
+        "android.content.Context",
+        "android.graphics.Bitmap",
+        "android.support.v4.media.session.MediaSessionCompat",
+        "androidx.core.app.NotificationCompat",
+        "com.diegonmarcos.superapp.R",
+        "com.diegonmarcos.superapp.core.NotifyCardModel",
+        "com.diegonmarcos.superapp.notificationcenter.BadgeModel"
+      ],
+      "symbols": [
+        "build(ctx: Context, channel: String, m: Model, token: MediaSessionCompat.Token?, pi: (String)",
+        "class MediaShadeCard",
+        "class Model"
       ]
     },
     {
@@ -18621,6 +18648,50 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/launcher/CloudLastApps.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.apps.PhonePageFleet",
+        "com.diegonmarcos.superapp.apps.RunningApps",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext",
+        "java.text.SimpleDateFormat",
+        "java.util.Date",
+        "java.util.Locale"
+      ],
+      "symbols": [
+        "rowTag(pkg: String)",
+        "order(groupTitles: List<String>)",
+        "rows(opened: List<Pair<String, Long>>, fleet: Set<String>, label: (String)",
+        "stamp(ts: Long, now: Long, zone: java.util.TimeZone = java.util.TimeZone.getDefault()",
+        "label(ctx: Context, pkg: String)",
+        "open(ctx: Context, pkg: String)",
+        "CloudLastAppsRows()",
+        "class CloudLastApps",
+        "class Kind",
+        "class Row"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/launcher/CloudSearchHandoff.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -18814,7 +18885,7 @@
       "role": "kotlin",
       "exports": [
         "ExternalAppLaunch",
-        "DynamicIslandAction"
+        "IslandGlowbarCardAction"
       ],
       "imports": [
         "android.content.Context",
@@ -18825,7 +18896,7 @@
         "launchInstalled(ctx: Context, app: Sections.ExternalApp, forkKey: String?, deepTarget: String?)",
         "dispatch( ctx: Context, launchExternalApp: (String)",
         "class ExternalAppLaunch",
-        "class DynamicIslandAction"
+        "class IslandGlowbarCardAction"
       ]
     },
     {
@@ -21193,6 +21264,75 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/media/IslandMediaCardController.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "IslandMediaCardController"
+      ],
+      "imports": [
+        "androidx.appcompat.app.AppCompatActivity",
+        "androidx.compose.ui.platform.ComposeView"
+      ],
+      "symbols": [
+        "resume()",
+        "pause()",
+        "class IslandMediaCardController"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/media/IslandMediaCardUi.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NowPlayingLine",
+        "IslandMediaCardState",
+        "IslandMediaCard"
+      ],
+      "imports": [
+        "android.graphics.drawable.Drawable",
+        "androidx.compose.foundation.Image",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.basicMarquee",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "androidx.core.graphics.drawable.toBitmap",
+        "com.diegonmarcos.superapp.ui.AppIconCache",
+        "com.diegonmarcos.superapp.ui.WaveLine",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
+      ],
+      "symbols": [
+        "IslandMediaCard(state: IslandMediaCardState, onTap: ()",
+        "class NowPlayingLine",
+        "class IslandMediaCardState"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/media/LastMediaSession.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -21385,6 +21525,43 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/media/MediaSessionMirror.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MediaSessionMirror"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.media.MediaMetadata",
+        "android.media.Rating",
+        "android.media.session.MediaController",
+        "android.media.session.MediaSession",
+        "android.media.session.PlaybackState",
+        "android.os.Bundle",
+        "android.os.Handler",
+        "android.os.Looper",
+        "com.diegonmarcos.superapp.R"
+      ],
+      "symbols": [
+        "onPlay()",
+        "onPause()",
+        "onSkipToNext()",
+        "onSkipToPrevious()",
+        "onSeekTo(pos: Long)",
+        "onSetRating(rating: Rating)",
+        "onCustomAction(action: String, extras: Bundle?)",
+        "toggleLike()",
+        "setLiked(on: Boolean)",
+        "toggleShuffle()",
+        "sync(c: MediaController?)",
+        "release()",
+        "buildMetadata(src: MediaMetadata?, fallbackTitle: String?, liked: Boolean)",
+        "buildState(src: PlaybackState?, shuffle: Boolean, liked: Boolean, likeSupported: Boolean)",
+        "class MediaSessionMirror"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/media/MusicBadgeLayout.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -21470,75 +21647,6 @@
         "class MusicControlsPopup",
         "class MusicSnapshot",
         "class Route"
-      ]
-    },
-    {
-      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/media/MusicIslandController.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "MusicIslandController"
-      ],
-      "imports": [
-        "androidx.appcompat.app.AppCompatActivity",
-        "androidx.compose.ui.platform.ComposeView"
-      ],
-      "symbols": [
-        "resume()",
-        "pause()",
-        "class MusicIslandController"
-      ]
-    },
-    {
-      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/media/MusicIslandUi.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "NowPlayingLine",
-        "MusicIslandState",
-        "MusicIsland"
-      ],
-      "imports": [
-        "android.graphics.drawable.Drawable",
-        "androidx.compose.foundation.Image",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.basicMarquee",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.produceState",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.asImageBitmap",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.font.FontFamily",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextOverflow",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "androidx.core.graphics.drawable.toBitmap",
-        "com.diegonmarcos.superapp.ui.AppIconCache",
-        "com.diegonmarcos.superapp.ui.WaveLine",
-        "kotlinx.coroutines.Dispatchers",
-        "kotlinx.coroutines.withContext"
-      ],
-      "symbols": [
-        "MusicIsland(state: MusicIslandState, onTap: ()",
-        "class NowPlayingLine",
-        "class MusicIslandState"
       ]
     },
     {
@@ -27997,7 +28105,7 @@
         "goHome()",
         "applyLauncherChrome()",
         "dp(v: Int)",
-        "dispatchDynamicIslandAction()",
+        "dispatchIslandGlowbarCardAction()",
         "handleShortcutById(id: String)",
         "setToolbarIslandTopMargin(island: View?, marginPx: Int)",
         "notifyLauncherThemeChanged()",
@@ -29214,7 +29322,7 @@
         "IslandWave",
         "PrismaticShimmer",
         "WaveLine",
-        "DynamicIsland"
+        "IslandGlowbarCard"
       ],
       "imports": [
         "com.diegonmarcos.superapp.uikit.KitDenseMaterial",
@@ -29268,7 +29376,7 @@
         "PrismaticShimmer(modifier: Modifier = Modifier.fillMaxSize()",
         "createShader(size: Size)",
         "WaveLine(modifier: Modifier = Modifier.fillMaxSize()",
-        "DynamicIsland(onTap: ()",
+        "IslandGlowbarCard(onTap: ()",
         "class ShellFxState",
         "class Star",
         "class Comet",
@@ -34551,6 +34659,51 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/floatingnav/MediaShadeCardTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MediaShadeCardTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.app.Notification",
+        "android.app.PendingIntent",
+        "android.content.Intent",
+        "android.graphics.Bitmap",
+        "android.media.MediaMetadata",
+        "android.media.session.PlaybackState",
+        "android.support.v4.media.session.MediaSessionCompat",
+        "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.R",
+        "com.diegonmarcos.superapp.media.MediaSessionMirror",
+        "com.diegonmarcos.superapp.media.MediaHub.Action",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "tearDown()",
+        "pi(t: String)",
+        "mirror()",
+        "token(m: MediaSessionMirror)",
+        "card(playing: Boolean = true, ongoing: Boolean = true, tok: MediaSessionCompat.Token? = token(mirror()",
+        "s1_media_style_token_and_five_actions()",
+        "s2_parity_with_the_old_plain_card()",
+        "s3_session_has_metadata_with_art_and_duration_and_state_with_position()",
+        "s4_state_carries_update_time_and_transport_actions()",
+        "s5_session_is_active_while_a_source_plays_and_inactive_when_it_ends()",
+        "s6_headset_and_card_buttons_are_forwarded_through_media_hub()",
+        "class MediaShadeCardTest"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/floatingnav/OverlayComposeTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -35172,6 +35325,28 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/launcher/CloudLastApps2173Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CloudLastApps2173Test"
+      ],
+      "imports": [
+        "android.app.usage.UsageEvents",
+        "com.diegonmarcos.superapp.apps.RunningApps",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "label(p: String)",
+        "class CloudLastApps2173Test"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/launcher/CloudSearchHandoffTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -35361,46 +35536,6 @@
       ],
       "symbols": [
         "class DrawerMenuComposeTest"
-      ]
-    },
-    {
-      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/launcher/DynamicIslandTapTest.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "DynamicIslandTapTest"
-      ],
-      "imports": [
-        "android.app.Application",
-        "android.content.Intent",
-        "android.content.pm.ActivityInfo",
-        "android.content.pm.ApplicationInfo",
-        "android.content.pm.ResolveInfo",
-        "android.view.View",
-        "android.view.ViewGroup",
-        "android.widget.FrameLayout",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.test.assertIsDisplayed",
-        "androidx.compose.ui.test.onNodeWithTag",
-        "androidx.compose.ui.test.performClick",
-        "androidx.compose.ui.unit.dp",
-        "androidx.test.core.app.ApplicationProvider",
-        "com.diegonmarcos.superapp.BuildConfig",
-        "com.diegonmarcos.superapp.ui.DynamicIsland",
-        "com.diegonmarcos.superapp.ui.KitPageHarness",
-        "com.diegonmarcos.superapp.ui.ShellFxState",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertNotNull",
-        "org.junit.Test",
-        "org.junit.runner.RunWith",
-        "org.robolectric.RobolectricTestRunner",
-        "org.robolectric.Shadows.shadowOf",
-        "org.robolectric.annotation.Config"
-      ],
-      "symbols": [
-        "class DynamicIslandTapTest"
       ]
     },
     {
@@ -35690,6 +35825,46 @@
       ],
       "symbols": [
         "class IndexTileGridComposeTest"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/launcher/IslandGlowbarCardTapTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "IslandGlowbarCardTapTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.Intent",
+        "android.content.pm.ActivityInfo",
+        "android.content.pm.ApplicationInfo",
+        "android.content.pm.ResolveInfo",
+        "android.view.View",
+        "android.view.ViewGroup",
+        "android.widget.FrameLayout",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.unit.dp",
+        "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.BuildConfig",
+        "com.diegonmarcos.superapp.ui.IslandGlowbarCard",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "com.diegonmarcos.superapp.ui.ShellFxState",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "class IslandGlowbarCardTapTest"
       ]
     },
     {
@@ -37885,6 +38060,36 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/media/IslandMediaCardComposeTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "IslandMediaCardComposeTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.assertCountEquals",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "com.diegonmarcos.superapp.ui.ShellFxState",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "show(state: IslandMediaCardState, onTap: ()",
+        "class IslandMediaCardComposeTest"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/media/LastMediaSessionTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -38057,36 +38262,6 @@
       ],
       "symbols": [
         "class MusicControlsPopupComposeTest"
-      ]
-    },
-    {
-      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/media/MusicIslandComposeTest.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "MusicIslandComposeTest"
-      ],
-      "imports": [
-        "android.app.Application",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.test.onAllNodesWithTag",
-        "androidx.compose.ui.test.onNodeWithTag",
-        "androidx.compose.ui.test.performClick",
-        "androidx.compose.ui.test.assertCountEquals",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.superapp.ui.KitPageHarness",
-        "com.diegonmarcos.superapp.ui.ShellFxState",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Test",
-        "org.junit.runner.RunWith",
-        "org.robolectric.RobolectricTestRunner",
-        "org.robolectric.annotation.Config"
-      ],
-      "symbols": [
-        "show(state: MusicIslandState, onTap: ()",
-        "class MusicIslandComposeTest"
       ]
     },
     {
@@ -42125,8 +42300,8 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.test.onNodeWithTag",
         "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.superapp.media.MusicIsland",
-        "com.diegonmarcos.superapp.media.MusicIslandState",
+        "com.diegonmarcos.superapp.media.IslandMediaCard",
+        "com.diegonmarcos.superapp.media.IslandMediaCardState",
         "com.diegonmarcos.superapp.media.NowPlayingLine",
         "org.junit.Assert.assertEquals",
         "org.junit.Assert.assertNotEquals",
@@ -42142,6 +42317,32 @@
         "twice(content: @androidx.compose.runtime.Composable ()",
         "mask(b: Bitmap, w: Int, h: Int)",
         "class IslandBordersTest"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/ui/IslandCardsFieldParity2173Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "IslandCardsFieldParity2173Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.launcher.IslandGlowbarCardAction",
+        "com.diegonmarcos.superapp.media.IslandMediaCardState",
+        "com.diegonmarcos.superapp.media.NowPlayingLine",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "strings(a: JSONArray)",
+        "src(rel: String)",
+        "params(source: String, name: String)",
+        "class IslandCardsFieldParity2173Test"
       ]
     },
     {
@@ -82457,7 +82658,7 @@
         "aRunInsideTheRetryFloorIsRefused()",
         "thePublicSourceNeverFetchesPersonalOrFleetTiers()",
         "aFailingDatasetDoesNotStopTheOthers()",
-        "theApiSourceNeedsABearerAndUsesTheTierRoute()",
+        "theApiSourceSendsABearerWhenHeldAndUsesTheTierRoute()",
         "personalDatasetsAreEncryptedAtRestAndServedFromMemory()",
         "encode(plain: ByteArray)",
         "decode(stored: ByteArray)",
