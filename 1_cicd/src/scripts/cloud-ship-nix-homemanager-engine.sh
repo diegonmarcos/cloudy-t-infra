@@ -363,6 +363,20 @@ case "${1:-all}" in
     docker-package)  CURRENT_STEP=build; step_build; CURRENT_STEP=secrets; step_secrets; CURRENT_STEP=docker-package; step_docker_package ;;
     docker-push)     CURRENT_STEP=docker-push; step_docker_push ;;
     all)             CURRENT_STEP=build; step_build; CURRENT_STEP=secrets; step_secrets ;;
+    export)
+        # #2166 A2, hosted job: build the closure and write it for the oci-apps-ship import job. No ssh, no WireGuard.
+        [ "$HM_TRANSPORT" = closure ] || { log "ERROR: split delivery needs transport=closure (this VM is $HM_TRANSPORT)"; exit 1; }
+        CURRENT_STEP=build;          step_build
+        CURRENT_STEP=docker-package; step_docker_package
+        CURRENT_STEP=export;         hm_closure_export "$(cat "$SERVICE_DIR/.closure-path")" "${HM_EXPORT_DIR:?HM_EXPORT_DIR unset}"
+        ;;
+    ship-import)
+        # #2166 A2, oci-apps-ship job: HM_IMPORT_DIR holds the downloaded artifact. Secrets, import, activate.
+        [ "$HM_TRANSPORT" = closure ] || { log "ERROR: split delivery needs transport=closure (this VM is $HM_TRANSPORT)"; exit 1; }
+        : "${HM_IMPORT_DIR:?HM_IMPORT_DIR unset}"; export HM_IMPORT_DIR
+        CURRENT_STEP=secrets; step_secrets
+        CURRENT_STEP=compose; step_compose
+        ;;
     ship)
         if [ "$HM_DELIVERY" = "docker" ] && [ "$HM_REMOTE_BUILDER" != "true" ] && [ "$HM_TRANSPORT" = "closure" ]; then
             # Low-memory VM: same closure build, no image push, no VM pull.
@@ -391,7 +405,7 @@ case "${1:-all}" in
         ;;
     clean)  [ -d "$DIST_DIR" ] && chmod -R u+w "$DIST_DIR" 2>/dev/null || true; rm -rf "$DIST_DIR" "$SERVICE_DIR/.closure-path"; log "Cleaned" ;;
     *)
-        echo "Usage: $0 [build|secrets|deploy|compose|docker-package|docker-push|all|ship|clean]"
+        echo "Usage: $0 [build|secrets|deploy|compose|docker-package|docker-push|all|ship|export|ship-import|clean]"
         echo ""
         echo "  build           Prepare dist/ from src/ (resolve symlinks)"
         echo "  secrets         Decrypt secrets -> dist/.secrets"

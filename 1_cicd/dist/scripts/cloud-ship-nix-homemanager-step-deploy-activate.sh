@@ -781,9 +781,14 @@ PREFLIGHT_EOF
 
         # Build the remote script with variables substituted
         if [ "$HM_TRANSPORT" = closure ]; then
+            if [ -n "${HM_IMPORT_DIR:-}" ]; then
+                # split delivery (#2166 A2): the artifact was exported by a hosted job; nothing is built or stored here
+                hm_closure_import "$HM_IMPORT_DIR" || { log "FAILED: closure import into $DEPLOY_HOST"; return 1; }
+            else
             _hm_closure=$(cat "$SERVICE_DIR/.closure-path" 2>/dev/null || true)
             [ -n "$_hm_closure" ] || { log "ERROR: no .closure-path — docker-package did not run"; return 1; }
             hm_closure_transfer "$_hm_closure" || { log "FAILED: closure transfer to $DEPLOY_HOST"; return 1; }
+            fi
         fi
         hm_edge_guard "before activation" || return 1
 

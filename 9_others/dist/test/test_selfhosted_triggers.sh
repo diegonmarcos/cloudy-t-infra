@@ -102,6 +102,8 @@ print("; ".join(p) or "ok")
 PY
 }
 ck "workflows that can run self-hosted are triggered only by trusted events (generated + source)" "$(chk "$ROOT/.github/workflows" "$ROOT/1_cicd/src/cicd")" ok
+# #2144 re-scoped by #2166: no workflow may reference a ci-deploy- WireGuard identity (the lane peers are retired)
+ck "no workflow references a ci-deploy- identity" "$(grep -rl 'ci-deploy-' "$ROOT/.github/workflows" "$ROOT/1_cicd/src/cicd" 2>/dev/null | wc -l | tr -d ' ')" 0
 # GitHub refuses a workflow that has an empty `env:` mapping ("Unexpected value ''"); removing the last key of a block leaves one (#2166)
 emptyenv() { python3 -I - "$@" <<'PY'
 import glob, sys, yaml

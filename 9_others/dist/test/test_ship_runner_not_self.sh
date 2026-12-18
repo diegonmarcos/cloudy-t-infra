@@ -25,7 +25,7 @@ ck() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "  ok   $1"; else fail=$(
 EXPR="$(python3 -I - "$ROOT/1_cicd/src/cicd/ship.yml" <<'PY'
 import re, sys
 s = open(sys.argv[1]).read()
-m = re.search(r'runner_label: (\(if .*? end\)), deploy_group', s)
+m = re.search(r'map\((\(if .*? end\)) as \$rl', s)
 print(m.group(1) if m else "")
 PY
 )"

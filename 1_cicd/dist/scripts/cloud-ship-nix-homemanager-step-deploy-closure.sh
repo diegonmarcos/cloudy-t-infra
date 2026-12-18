@@ -250,3 +250,44 @@ hm_closure_transfer() {  # <closure-store-path>
     ssh $SSH_OPTS "$DEPLOY_HOST" "rm -f $HM_XFER_RECV" >/dev/null 2>&1 || true
     log "Closure delivered to $DEPLOY_HOST: $_result"
 }
+
+# ── Split delivery (#2166 A2): export in a hosted job, import on the oci-apps-ship runner ─────────────
+# The oci-apps disk cannot hold a nix store, so the runner on it never builds or imports. A hosted x86 job
+# (no WireGuard key, no ssh) builds the closure and writes it with `nix-store --export` (the engine mode `export`;
+# the workflow compresses it with zstd and uploads it as an artifact). The oci-apps-ship job downloads that
+# artifact and streams `zstd -d | ssh <vm> nix-store --import`: the VM verifies and registers every path itself
+# and skips the ones it already has, so no store, no nix DB dump and no temp file other than the artifact exist
+# on the runner. The activate step then runs unchanged.
+hm_closure_export() {  # <closure-store-path> <out-dir>
+    local _r="$1" _o="$2"
+    [ -d "$_r" ] || { log "ERROR: closure $_r not found on the builder"; return 1; }
+    mkdir -p "$_o"
+    # shellcheck disable=SC2046
+    nix-store --export $(nix-store -qR "$_r") > "$_o/closure.nar" || { log "ERROR: nix-store --export failed"; return 1; }
+    printf '%s\n' "$_r" > "$_o/activation-path"
+    log "Closure exported: $_r ($(du -m "$_o/closure.nar" | cut -f1) MB raw, $(nix-store -qR "$_r" | grep -c .) paths)"
+}
+
+hm_closure_import() {  # <dir holding closure.nar.zst + activation-path>
+    local _d="$1" _r _nixbin=/nix/var/nix/profiles/default/bin
+    [ -s "$_d/closure.nar.zst" ] && [ -s "$_d/activation-path" ] || { log "ERROR: no closure artifact in $_d"; return 1; }
+    _r=$(cat "$_d/activation-path")
+    case "$_r" in /nix/store/*) ;; *) log "ERROR: activation path '$_r' is not a store path"; return 1 ;; esac
+    if ! _hm_xfer_receiver | ssh $SSH_OPTS "$DEPLOY_HOST" "cat > $HM_XFER_RECV"; then
+        log "ERROR: could not upload the closure receiver to $DEPLOY_HOST"; return 1
+    fi
+    hm_edge_guard "before import" || return 1
+    ssh $SSH_OPTS "$DEPLOY_HOST" "sudo bash $HM_XFER_RECV finish $_nixbin" >/dev/null 2>&1 || true
+    log "Importing the closure into $DEPLOY_HOST: zstd -d | ssh nix-store --import ($(du -m "$_d/closure.nar.zst" | cut -f1) MB compressed)"
+    local _rc
+    set +e; trap - ERR
+    zstd -dc "$_d/closure.nar.zst" | ssh $SSH_OPTS "$DEPLOY_HOST" "sudo $_nixbin/nix-store --import" >/dev/null
+    _rc=$(( ${PIPESTATUS[0]} + ${PIPESTATUS[1]} ))
+    declare -F _on_error >/dev/null && trap _on_error ERR; set -e
+    [ "$_rc" -eq 0 ] || { log "ERROR: nix-store --import into $DEPLOY_HOST failed (rc sum $_rc)"; return 1; }
+    ssh $SSH_OPTS "$DEPLOY_HOST" "test -e $_r/activate" || { log "ERROR: $_r/activate missing on $DEPLOY_HOST after import"; return 1; }
+    printf '%s\n' "$_r" | ssh $SSH_OPTS "$DEPLOY_HOST" "sudo bash $HM_XFER_RECV put /tmp/.hm-activation-path" | grep -q '^put ok' \
+        || { log "ERROR: could not write the activation path on $DEPLOY_HOST"; return 1; }
+    ssh $SSH_OPTS "$DEPLOY_HOST" "rm -f $HM_XFER_RECV" >/dev/null 2>&1 || true
+    log "Closure imported into $DEPLOY_HOST: $_r"
+}

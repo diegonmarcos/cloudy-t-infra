@@ -38,6 +38,11 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      split_delivery:
+        description: "Use the split delivery for the VMs in HM_SPLIT_VMS even before it is the default: a hosted job exports the closure (no WireGuard key), an oci-apps-ship job imports it (#2166)."
+        required: false
+        default: false
+        type: boolean
       vm:
         description: "Target VM (e.g. gcp-proxy, oci-apps) or empty for all"
         required: false
@@ -66,6 +71,12 @@ env:
   # behaviour is unchanged. Logic: cloud-ship-hm-vm-optin.sh; test:
   # 9_others/test/test_hm_ship_vm_optin.sh.
   HM_OPT_IN_VMS: "oci-mail"
+  # #2166 A2: SPLIT DELIVERY. For these VMs (closure transport, x86_64) the hosted job builds the closure and uploads it
+  # (nix-store --export | zstd, an artifact, no WireGuard key, no ssh); the `import` job on the oci-apps-ship runner
+  # downloads it and streams `zstd -d | ssh <vm> nix-store --import`, then runs the activate steps. The oci-apps disk never
+  # holds a nix store. HM_SPLIT_DEFAULT=false keeps them on the old path unless a dispatch sets split_delivery=true.
+  HM_SPLIT_VMS: "oci-mail oci-analytics"
+  HM_SPLIT_DEFAULT: "false"
 
 # TWO locks, on purpose (2026-10-14).
 #
@@ -445,6 +456,12 @@ jobs:
           esac
           echo "skip=false" >> "$GITHUB_OUTPUT"
 
+      # #2166 A2: split delivery decision (cloud-ship-hm-split.sh). on = this hosted leg only builds and exports.
+      - name: Split delivery decision
+        id: split
+        if: steps.gate.outputs.skip != 'true'
+        run: echo "mode=$(bash 1_cicd/src/scripts/cloud-ship-hm-split.sh '${{ matrix.vm }}' '${{ inputs.split_delivery }}')" >> "$GITHUB_OUTPUT"
+
       # Detect transient VMs (Spot/preemptible) — failure is non-fatal.
       # Source of truth: build.json:.vm.transient (data-driven per Fire Rule #4).
       # Used to set continue-on-error on the Ship step below.
@@ -478,7 +495,7 @@ jobs:
       # It does not ride wg0 at all, so it survives the home-manager deploy that moves the wg0 hub.
       - name: Mesh transport (config.json native.ci_transport)
         id: mesh
-        if: steps.gate.outputs.skip != 'true'
+        if: steps.gate.outputs.skip != 'true' && steps.split.outputs.mode != 'on'
         env:
           # the hub VM is reached through a spoke (ssh local-forward); same fleet deploy key as the deploy itself
           TUNNEL_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
@@ -490,7 +507,7 @@ jobs:
 
       - name: Ship
         id: ship
-        if: steps.gate.outputs.skip != 'true'
+        if: steps.gate.outputs.skip != 'true' && steps.split.outputs.mode != 'on'
         # Transient VMs (Spot instances, preemptible, manually stopped) are
         # often unreachable. continue-on-error makes the matrix green even
         # when their job fails — the persistent VMs are what gates the
@@ -546,6 +563,43 @@ jobs:
             -e WG_PRIVATE_KEY="$WG_PRIVATE_KEY" \
             cloud-builder ship-hm ${{ matrix.vm }}
 
+      # #2166 A2: split delivery, hosted half. Builds the closure in the builder container and writes it with
+      # nix-store --export (engine mode `export`). NO WireGuard key, no ssh key, no sops key reaches this step.
+      - name: Export closure (split delivery)
+        id: export
+        if: steps.gate.outputs.skip != 'true' && steps.split.outputs.mode == 'on'
+        timeout-minutes: 60
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          IMAGE="$BUILDER_IMAGE"
+          docker pull "$IMAGE"
+          mkdir -p ~/.ssh ~/.config/sops/age && chmod 700 ~/.ssh
+          docker run --rm "$IMAGE" cat /opt/cloud-builder/compose.yaml > /tmp/cloud-builder-compose.yaml
+          docker compose -f /tmp/cloud-builder-compose.yaml run --rm \
+            -v "$HOME/git/cloud-vault:/root/git/cloud-vault:ro" \
+            -v "$GITHUB_WORKSPACE:/root/git/cloud-t-infra" \
+            -e VM="${{ matrix.vm }}" \
+            -e HM_MODE=export \
+            -e HM_EXPORT_DIR=/root/git/cloud-t-infra/.hm-export \
+            -e WG_PRIVATE_KEY= \
+            cloud-builder ship-hm ${{ matrix.vm }}
+          # The artifact is the only file that leaves the build: compress it, drop the raw export.
+          zstd -T0 -3 --rm -q "$GITHUB_WORKSPACE/.hm-export/closure.nar"
+          ls -l "$GITHUB_WORKSPACE/.hm-export"
+
+      - name: Upload closure artifact (split delivery)
+        if: steps.gate.outputs.skip != 'true' && steps.split.outputs.mode == 'on' && steps.export.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hm-closure-${{ matrix.vm }}
+          path: .hm-export/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
       # The source revision now live on this VM, read by the next run's
       # content-consent gate (cloud-ship-hm-content-consent.sh, #2025). The
       # checkout above is the upstream head for workflow_run, github.sha
@@ -554,3 +608,71 @@ jobs:
       - name: Record deployed source revision
         if: steps.gate.outputs.skip != 'true' && steps.ship.outcome == 'success'
         run: echo "::notice::hm-deployed-source ${{ matrix.vm }} $(git rev-parse HEAD)"
+
+  # #2166 A2: split delivery, oci-apps-ship half. Downloads the closure the hosted leg exported and streams it into the VM
+  # (zstd -d | ssh <vm> nix-store --import), then runs the activate steps. The only file written on the runner is the
+  # artifact, removed by a trap. No nix store, no nix copy, no WireGuard key: the runner host reaches the VM over wg0.
+  import:
+    needs: [plan, deploy]
+    if: ${{ always() && needs.deploy.result == 'success' && needs.plan.outputs.vms != '[]' }}
+    runs-on: [self-hosted, oci-apps-ship]
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        vm: ${{ fromJSON(needs.plan.outputs.vms) }}
+    # Same job name as the hosted leg on purpose: the content-consent gate reads the deployed revision from the job named
+    # <vm> whose step "Ship" succeeded (cloud-ship-hm-content-consent.sh); for a split VM that is this job.
+    name: ${{ matrix.vm }}
+    concurrency:
+      group: ship-deploy-${{ matrix.vm }}
+      cancel-in-progress: false
+    env:
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 1
+
+      - name: Split delivery decision
+        id: split
+        run: echo "mode=$(bash 1_cicd/src/scripts/cloud-ship-hm-split.sh '${{ matrix.vm }}' '${{ inputs.split_delivery }}')" >> "$GITHUB_OUTPUT"
+
+      - name: Download closure artifact
+        id: dl
+        if: steps.split.outputs.mode == 'on'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: hm-closure-${{ matrix.vm }}
+          path: ${{ runner.temp }}/hm-closure
+
+      - name: Ship
+        id: imp
+        if: steps.split.outputs.mode == 'on' && steps.dl.outcome == 'success'
+        timeout-minutes: 85
+        env:
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+          GCP_PROXY_SSH_KEY: ${{ secrets.GCP_PROXY_SSH_KEY }}
+          GCP_T4_SSH_KEY: ${{ secrets.GCP_T4_SSH_KEY }}
+          HM_ART: ${{ runner.temp }}/hm-closure
+        run: |
+          # The artifact is the one temp file; remove it however this step ends.
+          trap 'rm -rf "$HM_ART"' EXIT
+          export HM_DEADLINE_EPOCH=$(( $(date +%s) + 4920 ))
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "$OCI_SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null || true
+          mkdir -p ~/.config/sops/age
+          echo "$SOPS_AGE_KEY" > ~/.config/sops/age/keys.txt
+          bash 1_cicd/src/scripts/cloud-ship-ci-ssh-config.sh
+          export HM_MODE=ship-import HM_IMPORT_DIR="$HM_ART" CLOUD_ROOT="$GITHUB_WORKSPACE"
+          bash 1_cicd/src/scripts/cloud-ship-orchestrate-homemanager.sh "${{ matrix.vm }}"
+
+      - name: Record deployed source revision
+        if: steps.imp.outcome == 'success'
+        run: printf '::notice::hm-deployed-source %s %s\n' "${{ matrix.vm }}" "$(git rev-parse HEAD)"

@@ -18,7 +18,7 @@ for vm in $VMS; do
     continue
   fi
   echo "── Ship home-manager: $vm ──"
-  if bash "${HM_DIR}/build.sh" ship; then
+  if bash "${HM_DIR}/build.sh" "${HM_MODE:-ship}"; then
     echo "OK $vm"
     OK=$((OK + 1))
   else
