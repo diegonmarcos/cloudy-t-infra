@@ -21449,13 +21449,12 @@
           "host_literal": true
         },
         "protection": {
-          "_doc": "Per-VM overrides for the protection stack; merged over native.protection defaults (config.json). Mail stack: maddy+stalwart are tier-1 (survive graduated shed until last resort).",
+          "_doc": "Per-VM overrides for the protection stack; merged over native.protection defaults (config.json). Mail stack: maddy+mail-puller are tier-1 (survive graduated shed until last resort).",
           "tier1_services": [
             "maddy",
-            "stalwart",
-            "stalwart-sorter",
             "mail-puller"
           ],
+          "_tier1_doc": "#2184: stalwart and stalwart-sorter were removed. They moved to oci-apps in #1821 (user-comm_tools-stalwart deploy.host); while they stayed here tier1-watchdog restarted containers that do not exist and paged CIRCUIT OPEN every ~6 min. Guard: 9_others/test/test_tier1_names_are_containers.sh (a tier-1 name must not belong to a service pinned to another VM).",
           "mem_psi_warn": 30,
           "mem_psi_crit": 50,
           "mem_psi_page": 65,
@@ -21676,8 +21675,10 @@
             "authelia",
             "authelia-redis",
             "wireguard-mesh",
-            "c3-execd"
+            "c3-execd",
+            "stalwart"
           ],
+          "_tier1_stalwart_doc": "#2184 (decided 2026-12-18): stalwart is tier-1 here since #1821 moved it from oci-mail: it is the only mailbox store (maddy relays into it) and oci-mail no longer declares it. stalwart-sorter is deliberately NOT tier-1: its container-down is non-fatal and is reported change-only on alerts-mail, with no restart paging. Guard: 9_others/test/test_tier1_names_are_containers.sh (host pinning).",
           "_tier1_core_doc": "2026-12-17: the 04:36 crit shed stopped every container outside the five-name list, so caddy, the MCP routers and authelia went down and every c3-pvt route returned 502 for about 35 minutes. Added core, with measured RSS (total about 340 MB): caddy (the c3-pvt edge; nothing is reachable without it, 113 MB), authelia + authelia-redis (the edge_auth gate in front of every c3-pvt path; authelia depends_on redis healthy, 37 + 12 MB), cloudy-all-mcp (the fleet MCP router, 62 MB), cloud-infra-mcp (infra tools, 69 MB), wireguard-mesh (mesh transport for the routes and for ntfy delivery, 5 MB), c3-execd (the exec daemon used to repair the VM when everything else is down, 8 MB). Deliberately NOT added: cloudflared (no c3-pvt dependency found), introspect-proxy (Caddy forward_auth points at the gcp-proxy introspect upstream, 10.0.0.1:4182), mcp-oauth. The shedder diagnostics snapshot (journal tag load-shedder) records the next spike cause. Names must equal docker container names (guard: 9_others/test/test_tier1_names_are_containers.sh).",
           "_tier1_rename_doc": "2026-11-19: the #1450 API rebrand renamed c3-infra-api -> cloudy-c3-api; the list kept the old name, so the C3 API was silently sheddable. Names here must equal docker container names (guard: 9_others/test/test_tier1_names_are_containers.sh).",
           "unshed_delay_secs": 5,
