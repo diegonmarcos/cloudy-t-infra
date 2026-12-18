@@ -19,10 +19,13 @@
 # Env:    SHIP_MIN_FREE_GB overrides the default; 0 disables the guard.
 
 # The big per-VM floor protects a FULL ship; a scoped ship of a few services needs a few hundred MB
-# and must not be refused by it. $1 = services about to ship, $2 = the VM's declared floor (may be empty).
+# and must not be refused by it. $1 = services about to ship, $2 = the VM's declared floor (may be empty),
+# $3 = RUNNER_ENVIRONMENT of the leg ("github-hosted" or "self-hosted"; #2178).
 # Echoes the floor to apply: the VM floor from SHIP_FULL_MIN_SERVICES (default 8) services up, else 5.
+# The VM floor (12 GB on oci-apps) is only for the self-hosted oci-apps-ship leg: a GitHub-hosted leg gets 5.
 ship_effective_floor() {
-  local n="${1:-0}" vmfloor="${2:-}" full="${SHIP_FULL_MIN_SERVICES:-8}"
+  local n="${1:-0}" vmfloor="${2:-}" full="${SHIP_FULL_MIN_SERVICES:-8}" runner="${3:-}"
+  [ "$runner" = "github-hosted" ] && { echo 5; return 0; }
   case "$n" in ''|*[!0-9]*) n=0 ;; esac
   case "$full" in ''|*[!0-9]*) full=8 ;; esac
   case "$vmfloor" in ''|*[!0-9]*) vmfloor=5 ;; esac

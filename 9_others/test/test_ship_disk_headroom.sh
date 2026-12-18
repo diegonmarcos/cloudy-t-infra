@@ -54,6 +54,10 @@ ck "scoped ship (1 service) gets the default 5"     "$(eff 1 12)"   "5"
 ck "7 services is still scoped, 8 is full"          "$(eff 7 12)/$(eff 8 12)" "5/12"
 ck "a VM without a floor gets 5 either way"         "$(eff 59 '')/$(eff 1 '')" "5/5"
 ck "SHIP_FULL_MIN_SERVICES moves the cut-over"      "$(SHIP_FULL_MIN_SERVICES=2 eff 2 12)" "12"
+# #2178: the VM floor is for the self-hosted oci-apps-ship leg only; the hosted gate is 5 GB
+ck "hosted leg, full ship: 5 GB, not the VM floor"  "$(eff 59 12 github-hosted)" "5"
+ck "self-hosted leg, full ship: the VM floor"       "$(eff 59 12 self-hosted)"  "12"
+ck "dispatch passes RUNNER_ENVIRONMENT to the floor" "$(grep -c 'ship_effective_floor .*RUNNER_ENVIRONMENT' "$REPO_ROOT/1_cicd/src/scripts/cloud-ship-ci-builder-dispatch.sh")" "1"
 ck "junk input degrades to the default"             "$(eff x y)"    "5"
 
 # wired in: the dispatch script calls it, before the services launch, and never for a build-only ship
