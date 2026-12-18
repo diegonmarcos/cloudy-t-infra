@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26232,
+    "files": 26233,
     "by_lang": {
       "js": 604,
       "sh": 993,
       "py": 338,
-      "kotlin": 15024,
+      "kotlin": 15025,
       "ts": 8402,
       "java": 663,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 136,
       "module": 6492,
       "java": 662,
-      "kotlin": 15021,
+      "kotlin": 15022,
       "flake": 32,
       "rust-module": 172,
       "nix-module": 4,
@@ -309278,6 +309278,7 @@
         "parseHeaderDateMillis(value: String?)",
         "formatAddress(address: EmailAddress)",
         "messageTags( mailboxIds: Set<String>, mailboxes: List<Mailbox>, keywords: Map<String, Boolean>, currentMailboxId: String?, nameOf: (Mailbox)",
+        "ancestorNames(mailbox: Mailbox, byId: Map<String, Mailbox>)",
         "removalNeedsConfirming(tag: MessageTag)",
         "class MetadataRow",
         "class MetadataLabel",
@@ -309381,7 +309382,7 @@
         "ReplyForwardBar(onReply: (mode: String)",
         "MessageHeader( msg: ThreadMessage, full: Email?, attachmentStatus: String?, onOpenAttachment: (EmailBodyPart, String)",
         "MessageTagSections(tags: List<MessageTag>, messageId: String)",
-        "MessageTagSection( kind: TagSectionKind, tags: List<MessageTag>, expanded: Boolean, onToggle: ()",
+        "MessageTagSection( family: TagFamily, tags: List<MessageTag>, expanded: Boolean, onToggle: ()",
         "MessageTagRow(tags: List<MessageTag>)",
         "TagPill(tag: MessageTag)",
         "ParticipantsSheet( from: List<EmailAddress>, to: List<EmailAddress>, cc: List<EmailAddress>, /** Blind copies. Present only on the user's OWN mail — a received message never carries the * Bcc it was sent under, which is the entire point of a Bcc. Shown when it exists, absent * when it does not, exactly like every other row here. */ bcc: List<EmailAddress>, /** Where an answer actually goes, when that is not the sender. See [MetadataLabel.REPLY_TO]. */ replyTo: List<EmailAddress>, /** The routing and identity rows, already decided by [messageMetadata] at the call site: the * timestamps, Return-Path, Authentication-Results, List-Id and Message-ID this message * actually carries, and NOTHING for the ones it does not. An empty \"DKIM:\" line reads as a * verdict rather than as an absence, which is why this is a list and not a record. */ metadata: List<MetadataRow>, deliveredTo: String?, originalSender: EmailAddress?, onComposeTo: (address: String)",
@@ -309411,16 +309412,30 @@
         "TagSectionKind",
         "TagSection",
         "tagSections",
-        "tagSectionExpandedByDefault"
+        "tagSectionExpandedByDefault",
+        "TagFamily",
+        "TAG_FAMILY_ORDER",
+        "tagFamilyEmoji",
+        "TagFamilySection",
+        "tagFamilyOf",
+        "tagFamilySections",
+        "tagFamilyExpandedByDefault"
       ],
       "imports": [],
       "symbols": [
         "classifyTagName(name: String?)",
         "tagSections(tags: List<MessageTag>)",
         "tagSectionExpandedByDefault(kind: TagSectionKind)",
+        "tagFamilyEmoji(family: TagFamily)",
+        "familyNamedBy(name: String)",
+        "tagFamilyOf(tag: MessageTag)",
+        "tagFamilySections(tags: List<MessageTag>)",
+        "tagFamilyExpandedByDefault(family: TagFamily)",
         "class TagClass",
         "class TagSectionKind",
-        "class TagSection"
+        "class TagSection",
+        "class TagFamily",
+        "class TagFamilySection"
       ]
     },
     {
@@ -321615,6 +321630,30 @@
         "TagPill(\")",
         "topLevel(declaration: String)",
         "class MessageReadingPanelTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/message/MessageTagFamilies2180Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MessageTagFamilies2180Test"
+      ],
+      "imports": [
+        "app.sterna.core.jmap.model.Mailbox",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "box(id: String, name: String, parentId: String? = null)",
+        "tagsOf(vararg ids: String)",
+        "MessageTagSection(\")",
+        "MessageTagSections(\")",
+        "topLevel(declaration: String)",
+        "class MessageTagFamilies2180Test"
       ]
     },
     {

@@ -374,10 +374,11 @@
       "runner_label": "oci-apps-ship",
       "instance_id": "ocid1.instance.oc1.eu-marseille-1.anwxeljruadvczacbwylmkqr253ay7binepapgsyopllfayovkzaky6oigbq",
       "services": [
+        "mesh-v6-shim-mail",
         "mail-puller",
         "maddy"
       ],
-      "container_count": 2
+      "container_count": 3
     },
     "oci-E2-f_1": {
       "ip": "129.151.228.66",
@@ -433,11 +434,12 @@
         "cloudy-drive-git-proxy-api",
         "cloudy-drive-git-proxy-go-api",
         "hickory-dns",
+        "mesh-v6-shim-analytics",
         "unbound-dns64",
         "wireguard-mesh-ws-tunnel",
         "caddy-public"
       ],
-      "container_count": 9
+      "container_count": 10
     },
     "oci-A1-f_0": {
       "ip": "82.70.229.129",
@@ -6795,6 +6797,98 @@
       "runtime": {
         "mesh_v4": "10.0.0.6",
         "mesh_v6": "fd0c:1d00::6"
+      },
+      "api": {
+        "has_api": false,
+        "has_web_ui": false,
+        "api_path": null,
+        "api_url": null,
+        "healthcheck_paths": []
+      }
+    },
+    "mesh-v6-shim-analytics": {
+      "category": "tools",
+      "vm": "oci-E2-f_1",
+      "folder": "infra-net_mesh-v6-shim-analytics",
+      "description": "Mesh IPv6 shim for oci-analytics (#2178), the same reconciler as infra-net_mesh-v6-shim (its code is linked from there): relays the ports this VM serves only on its mesh IPv4 to its wg0 ULA.",
+      "enabled": true,
+      "flake": "infra-net_mesh-v6-shim-analytics",
+      "containers": {
+        "app": {
+          "container_name": "mesh-v6-shim-analytics",
+          "public": false,
+          "env_file": false,
+          "read_only": false,
+          "protocol": "none"
+        }
+      },
+      "container_names": [
+        "mesh-v6-shim-analytics"
+      ],
+      "all_ports": [],
+      "all_dns": [],
+      "compose": {
+        "containers": [],
+        "ports": [],
+        "networks": []
+      },
+      "taxonomy": {
+        "group": "Infra Apps",
+        "category": "Net-Infra"
+      },
+      "timezone": "Europe/Berlin",
+      "resources": {
+        "mem_reservation": "32m"
+      },
+      "runtime": {
+        "mesh_v4": "10.0.0.4",
+        "mesh_v6": "fd0c:1d00::4"
+      },
+      "api": {
+        "has_api": false,
+        "has_web_ui": false,
+        "api_path": null,
+        "api_url": null,
+        "healthcheck_paths": []
+      }
+    },
+    "mesh-v6-shim-mail": {
+      "category": "tools",
+      "vm": "oci-E2-f_0",
+      "folder": "infra-net_mesh-v6-shim-mail",
+      "description": "Mesh IPv6 shim for oci-mail (#2178), the same reconciler as infra-net_mesh-v6-shim (its code is linked from there): relays the ports this VM serves only on its mesh IPv4 to its wg0 ULA.",
+      "enabled": true,
+      "flake": "infra-net_mesh-v6-shim-mail",
+      "containers": {
+        "app": {
+          "container_name": "mesh-v6-shim-mail",
+          "public": false,
+          "env_file": false,
+          "read_only": false,
+          "protocol": "none"
+        }
+      },
+      "container_names": [
+        "mesh-v6-shim-mail"
+      ],
+      "all_ports": [],
+      "all_dns": [],
+      "compose": {
+        "containers": [],
+        "ports": [],
+        "networks": []
+      },
+      "taxonomy": {
+        "group": "Infra Apps",
+        "category": "Net-Infra"
+      },
+      "timezone": "Europe/Berlin",
+      "resources": {
+        "mem_reservation": "32m"
+      },
+      "runtime": {
+        "mesh_v4": "10.0.0.3",
+        "mesh_v6": "fd0c:1d00::3"
       },
       "api": {
         "has_api": false,

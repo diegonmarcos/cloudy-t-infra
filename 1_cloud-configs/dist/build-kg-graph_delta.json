@@ -33,15 +33,15 @@
   "_generated": "",
   "_source": "_cloud-data-consolidated.json via cloud-data-config-derive.ts/kg-delta",
   "counts": {
-    "nodes": 455,
-    "edges": 621,
+    "nodes": 461,
+    "edges": 629,
     "by_table": {
       "vm": 3,
-      "service": 113,
-      "container": 151,
+      "service": 115,
+      "container": 153,
       "domain": 44,
       "repo": 3,
-      "module": 113,
+      "module": 115,
       "package": 28
     }
   },
@@ -1280,6 +1280,58 @@
       "key": "container:mesh_v6_shim",
       "properties": {
         "name": "mesh-v6-shim",
+        "image": null,
+        "role": "app",
+        "port": null,
+        "public": false
+      }
+    },
+    {
+      "table": "service",
+      "id": "mesh_v6_shim_analytics",
+      "key": "service:mesh_v6_shim_analytics",
+      "properties": {
+        "name": "mesh-v6-shim-analytics",
+        "category": "tools",
+        "description": "Mesh IPv6 shim for oci-analytics (#2178), the same reconciler as infra-net_mesh-v6-shim (its code is linked from there): relays the ports this VM serves only on its mesh IPv4 to its wg0 ULA.",
+        "domain": null,
+        "port": null,
+        "vm": "oci-analytics",
+        "folder": "infra-net_mesh-v6-shim-analytics"
+      }
+    },
+    {
+      "table": "container",
+      "id": "mesh_v6_shim_analytics",
+      "key": "container:mesh_v6_shim_analytics",
+      "properties": {
+        "name": "mesh-v6-shim-analytics",
+        "image": null,
+        "role": "app",
+        "port": null,
+        "public": false
+      }
+    },
+    {
+      "table": "service",
+      "id": "mesh_v6_shim_mail",
+      "key": "service:mesh_v6_shim_mail",
+      "properties": {
+        "name": "mesh-v6-shim-mail",
+        "category": "tools",
+        "description": "Mesh IPv6 shim for oci-mail (#2178), the same reconciler as infra-net_mesh-v6-shim (its code is linked from there): relays the ports this VM serves only on its mesh IPv4 to its wg0 ULA.",
+        "domain": null,
+        "port": null,
+        "vm": "oci-mail",
+        "folder": "infra-net_mesh-v6-shim-mail"
+      }
+    },
+    {
+      "table": "container",
+      "id": "mesh_v6_shim_mail",
+      "key": "container:mesh_v6_shim_mail",
+      "properties": {
+        "name": "mesh-v6-shim-mail",
         "image": null,
         "role": "app",
         "port": null,
@@ -4308,6 +4360,28 @@
     },
     {
       "table": "module",
+      "id": "infra_net_mesh_v6_shim_analytics",
+      "key": "module:infra_net_mesh_v6_shim_analytics",
+      "properties": {
+        "name": "infra-net_mesh-v6-shim-analytics",
+        "repo": "cloud",
+        "category": "tools",
+        "service": "mesh-v6-shim-analytics"
+      }
+    },
+    {
+      "table": "module",
+      "id": "infra_net_mesh_v6_shim_mail",
+      "key": "module:infra_net_mesh_v6_shim_mail",
+      "properties": {
+        "name": "infra-net_mesh-v6-shim-mail",
+        "repo": "cloud",
+        "category": "tools",
+        "service": "mesh-v6-shim-mail"
+      }
+    },
+    {
+      "table": "module",
       "id": "infra_net_unbound_dns64",
       "key": "module:infra_net_unbound_dns64",
       "properties": {
@@ -6159,6 +6233,38 @@
       "from": "service:mesh_v6_shim",
       "to": "container:mesh_v6_shim",
       "key": "service:mesh_v6_shim->runs_container->container:mesh_v6_shim",
+      "properties": {
+        "role": "app"
+      }
+    },
+    {
+      "table": "hosted_on",
+      "from": "service:mesh_v6_shim_analytics",
+      "to": "vm:oci_analytics",
+      "key": "service:mesh_v6_shim_analytics->hosted_on->vm:oci_analytics",
+      "properties": {}
+    },
+    {
+      "table": "runs_container",
+      "from": "service:mesh_v6_shim_analytics",
+      "to": "container:mesh_v6_shim_analytics",
+      "key": "service:mesh_v6_shim_analytics->runs_container->container:mesh_v6_shim_analytics",
+      "properties": {
+        "role": "app"
+      }
+    },
+    {
+      "table": "hosted_on",
+      "from": "service:mesh_v6_shim_mail",
+      "to": "vm:oci_mail",
+      "key": "service:mesh_v6_shim_mail->hosted_on->vm:oci_mail",
+      "properties": {}
+    },
+    {
+      "table": "runs_container",
+      "from": "service:mesh_v6_shim_mail",
+      "to": "container:mesh_v6_shim_mail",
+      "key": "service:mesh_v6_shim_mail->runs_container->container:mesh_v6_shim_mail",
       "properties": {
         "role": "app"
       }
@@ -8977,6 +9083,34 @@
       "from": "module:infra_net_mesh_v6_shim",
       "to": "service:mesh_v6_shim",
       "key": "module:infra_net_mesh_v6_shim->implements->service:mesh_v6_shim",
+      "properties": {}
+    },
+    {
+      "table": "belongs_to_repo",
+      "from": "module:infra_net_mesh_v6_shim_analytics",
+      "to": "repo:cloud",
+      "key": "module:infra_net_mesh_v6_shim_analytics->belongs_to_repo->repo:cloud",
+      "properties": {}
+    },
+    {
+      "table": "implements",
+      "from": "module:infra_net_mesh_v6_shim_analytics",
+      "to": "service:mesh_v6_shim_analytics",
+      "key": "module:infra_net_mesh_v6_shim_analytics->implements->service:mesh_v6_shim_analytics",
+      "properties": {}
+    },
+    {
+      "table": "belongs_to_repo",
+      "from": "module:infra_net_mesh_v6_shim_mail",
+      "to": "repo:cloud",
+      "key": "module:infra_net_mesh_v6_shim_mail->belongs_to_repo->repo:cloud",
+      "properties": {}
+    },
+    {
+      "table": "implements",
+      "from": "module:infra_net_mesh_v6_shim_mail",
+      "to": "service:mesh_v6_shim_mail",
+      "key": "module:infra_net_mesh_v6_shim_mail->implements->service:mesh_v6_shim_mail",
       "properties": {}
     },
     {
