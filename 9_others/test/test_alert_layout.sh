@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Test (#2184): the declared alert layout (notify-policy.json#alert_layout).
+#  parity   : every message type seen in the 2026-12-18 P1 inventory classifies
+#             to a declared event type with a declared channel; every channel
+#             that existed keeps a destination (merge, never delete); only the
+#             alerts-page stream goes to Telegram
+#  per rule : a real error pages, a noise case does not, a retired peer is
+#             suppressed, an unknown message is routed to alerts-jobs 'unrouted'
+set -u
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+exec python3 -I - "$ROOT/1_cloud-configs/src/inputs/notify-policy.json" "$ROOT/1_cloud-configs/dist/_cloud-data-consolidated.json" <<'PY'
+import json, re, sys
+L = json.load(open(sys.argv[1]))["alert_layout"]
+ET, CH = L["event_types"], L["channels"]
+rules = [(re.compile(r["match"]), r["event"]) for r in L["classifiers"]["rules"]]
+fails = []
+def check(name, cond):
+    print(("  ok   " if cond else "  FAIL ") + name)
+    if not cond: fails.append(name)
+
+def classify(text):
+    for rx, ev in rules:
+        if rx.search(text): return ev
+    return "unrouted"
+
+# Legacy channels that existed on 2026-12-18 (mattermost.channels_grouped).
+LEGACY = """ci_dagu ci_gha ci_repos-commits deploy_containers deploy_dagu deploy_ship dev_commits dev_pull-requests
+dev_releases fleet_advisory health_containers health_dns health_endpoints health_mesh
+health_report_cloud-health-full-2 health_report_cloud-health-full-daily health_report_cloud-mail-health-full
+health_report_cloud-sec-data-report health_report_cloud-sec-network-report health_resources health_targets
+infra_mail-health logs_journal ops_backups ops_reports sec_audit sec_connections sec_tls sec_yara""".split()
+mapped = {}
+for name, c in CH.items():
+    for t in c["legacy_topics"]:
+        check(f"legacy channel {t} maps to one new channel", mapped.setdefault(t, name) == name)
+# every ntfy topic the fleet declares (configs.ntfy.topics) keeps a destination too
+decl = [t["name"] for t in json.load(open(sys.argv[2]))["configs"]["ntfy"]["topics"]]
+check("declared ntfy topics found (" + str(len(decl)) + ")", len(decl) >= 28)
+check("every declared ntfy topic keeps a destination: " + ",".join(t for t in decl if t not in mapped), all(t in mapped for t in decl))
+check("every legacy channel keeps a destination: " + ",".join(t for t in LEGACY if t not in mapped), all(t in mapped for t in LEGACY))
+check("every event type names a declared channel", all(e["channel"] in CH or e["channel"] == "app-<name>" for e in ET.values()))
+check("every channel event is a declared event type", all(ev in ET for c in CH.values() for ev in c["events"]))
+check("every event type is listed by its channel", all(n in CH[e["channel"]]["events"] for n, e in ET.items() if e["channel"] in CH))
+check("per-app and per-site channels cover the app and site event types", set(L["per_app_channels"]["event_types"]) <= set(ET))
+check("every classifier targets a declared event type", all(ev in ET for _, ev in rules))
+check("unrouted sink is a declared channel and event", L["unrouted_channel"] in CH and "unrouted" in ET)
+check("telegram only for alerts-page", L["telegram_channels"] == ["alerts-page"])
+check("paging events land on alerts-page or are the disk-over-90 exception",
+      all(e["channel"] == "alerts-page" or n == "host.disk_over_90" for n, e in ET.items() if e["page"]))
+check("every page event re-pages no sooner than 6 h", all(e.get("repage_secs", 21600) >= 21600 for e in ET.values() if e["page"]))
+
+# P1 inventory: (sample text from the channels, expected event type)
+P1 = [
+ ("[web-server] Tier-1 CIRCUIT OPEN: stalwart-sorter", "tier1.circuit_open"),
+ ("[web-server] Tier-1 restart: stalwart Attempt 1/3", "tier1.restart_attempt"),
+ ("[arm-server-1] disk-watchdog (err) Failed to start disk-watchdog.service", "disk_watchdog.failed"),
+ ("[arm-server-1] disk-watchdog resolved disk-watchdog.service is inactive; failure first seen", "journal.unit_resolved"),
+ ("[arm-server-1] rescue-ssh resolved rescue-ssh.service is active; failure first seen", "journal.unit_resolved"),
+ ("[arm-server-1] unknown (warning) systemd: rescue-ssh.service: Failed with result 'exit-code'", "journal.unit_failed"),
+ ("[services-server] unknown (warning) kernel: nf_conntrack: table full, dropping packet", "journal.kernel_warning"),
+ ("[services-server] unknown (warning) nat64-tayga.service:28: Ignoring unknown escape sequences", "journal.unit_failed"),
+ ("[services-server] Memory pressure WARN memPSI=37", "host.memory_pressure"),
+ ("Health: 7 down, 150 up Probe report", "probe.report"),
+ ("Service Endpoint DOWN DOWN endpoints: null (https://ide.diegonmarcos.com/)", "endpoint.down"),
+ ("Mesh Health FAILED Unreachable peers: gcp-t4", "mesh.peer_unreachable"),
+ ("Mail reconciliation could not read Stalwart", "mail.reconcile_unreadable"),
+ ("Mail auto-repair FAILED - 0 of 2 re-injected", "mail.autorepair_failed"),
+ ("Mail auto-repaired - 1 recovered, 2 deferred", "mail.autorepair_ok"),
+ ("Mail Health OK (67/79 passed)", "mail.health_ok"),
+ ("[oci-apps] Vault DB backup FAILED borg create failed", "backup.vault_failed"),
+ ("Daily DB Backup OK (13 dumps)", "backup.daily_ok"),
+ ("Daily Ops Summary", "report.daily_ops_summary"),
+ ("Weekly Capacity Review", "report.weekly_capacity"),
+ ("Sauron Scanner(s) Down 1/4 running", "sec.yara_scanner_down"),
+ ("Auth log analysis, last 24 h", "sec.auth_log_analysis"),
+ ("Daily Connection Report (Dec 18)", "sec.connection_report"),
+ ("Evidence Vault - 2026-12-18", "sec.evidence_vault"),
+ ("[Dagu FAIL] dev_gha-status DAG: dev_gha-status Status: failed", "dagu.failed"),
+ ("[tier1] Tier-1 resolved: stalwart is running again", "tier1.resolved"),
+ ("[web-server] Tier-1 config: stalwart not deployed here", "tier1.config_absent"),
+]
+for text, want in P1:
+    got = classify(text)
+    check(f"P1 '{text[:48]}' -> {want}", got == want and ET[got]["channel"] in CH)
+
+# Per-rule: a real error still pages; noise does not.
+def pages(ev): return ET[ev]["page"]
+check("real error: tier-1 circuit open pages", pages("tier1.circuit_open"))
+check("real error: stalwart down pages", pages("mail.stalwart_down"))
+check("real error: disk over 90 pages", pages("host.disk_over_90"))
+check("real error: 2nd consecutive vault backup failure pages", pages("backup.vault_failed_twice") and not pages("backup.vault_failed"))
+check("real error: reconcile unreadable pages only after more than 2 runs", pages("mail.reconcile_unreadable_over_2_runs") and not pages("mail.reconcile_unreadable") and ET["mail.reconcile_unreadable"]["escalate_after_runs"] == 2)
+check("real error: majority of mesh peers down pages", pages("mesh.majority_down"))
+check("noise: restart attempts do not page", not pages("tier1.restart_attempt"))
+check("noise: journal repeats do not page and carry a count", not pages("journal.unit_failed") and ET["journal.unit_failed"]["count"] and ET["journal.unit_failed"]["repeat_secs"] == 3600)
+check("noise: one mesh peer down does not page", not pages("mesh.peer_unreachable") and ET["mesh.peer_unreachable"]["on_change_only"])
+check("noise: probe report is change-only", not pages("probe.report") and ET["probe.report"]["on_change_only"])
+check("noise: dagu failure is one per streak, no page", not pages("dagu.failed") and ET["dagu.failed"]["one_per_streak"])
+check("noise: stalwart-sorter down does not page", not pages("mail.sorter_down"))
+check("deploy grace: 10 minutes, 3 failed restarts, 4 checks", L["deploy_grace"]["secs"] == 600 and L["deploy_grace"]["circuit_open_needs_failed_restarts"] == 3 and L["deploy_grace"]["checks_before_first_attempt"] == 4)
+check("retired peer gcp-t4 is declared and suppressed from probes and mesh", any(r["id"] == "gcp-t4" and set(r["suppress"]) >= {"probes", "mesh"} for r in L["retired"]) and ET["mesh.peer_unreachable"]["retired_suppressed"])
+check("unknown message is routed to alerts-jobs as unrouted", classify("something nobody declared") == "unrouted" and ET["unrouted"]["channel"] == "alerts-jobs" and ET["unrouted"]["tag"] == "unrouted")
+
+print("FAILED" if fails else "PASS", len(fails))
+sys.exit(1 if fails else 0)
+PY
