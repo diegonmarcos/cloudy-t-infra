@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26247,
+    "files": 26248,
     "by_lang": {
       "js": 604,
       "sh": 994,
       "py": 340,
-      "kotlin": 15032,
+      "kotlin": 15033,
       "ts": 8406,
       "java": 663,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 136,
       "module": 6496,
       "java": 662,
-      "kotlin": 15029,
+      "kotlin": 15030,
       "flake": 32,
       "rust-module": 172,
       "nix-module": 4,
@@ -123694,6 +123694,7 @@
         "ProjTileIcons",
         "drawBannerCropped",
         "LocalBannerLoadContext",
+        "LocalBannerFetch",
         "ProjHomeTags",
         "ProjHomeLeaf",
         "ProjHomeGroup",
@@ -155387,6 +155388,7 @@
         "categoryNow(decl: ContainerProjects.Decl, catSel: String, projSel: String, allLabel: String)",
         "mono(size: Float, c: androidx.compose.ui.graphics.Color, w: FontWeight = FontWeight.Normal)",
         "groups(docs: List<NavPage>)",
+        "banners(sectionsJson: String)",
         "tileIcons(sectionsJson: String)",
         "ProjectsHomeScreen(onOpen: (String)",
         "palette()",
@@ -155401,8 +155403,7 @@
         "class ProjectsNav",
         "class of",
         "class ProjectsFragment",
-        "class ProjectsApps",
-        "class State"
+        "class ProjectsApps"
       ]
     },
     {
@@ -158709,6 +158710,7 @@
         "com.diegonmarcos.cloudc3.pages.HomeGridTags",
         "com.diegonmarcos.cloudc3.pages.ProjectsHome",
         "com.diegonmarcos.cloudc3.pages.ProjectsHomeScreen",
+        "com.diegonmarcos.cloudlib.projhome.LocalBannerFetch",
         "com.diegonmarcos.cloudlib.projhome.LocalBannerLoadContext",
         "com.diegonmarcos.cloudlib.projhome.ProjHomeTags",
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
@@ -455739,70 +455741,26 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "ProjBanners",
         "ProjTileIcons",
-        "drawBannerCropped",
-        "LocalBannerLoadContext",
-        "ProjHomeTags",
         "ProjHomeScreen"
       ],
       "imports": [
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.PaddingValues",
         "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.lazy.grid.GridCells",
-        "androidx.compose.foundation.lazy.grid.GridItemSpan",
-        "androidx.compose.foundation.lazy.grid.LazyVerticalGrid",
-        "androidx.compose.foundation.lazy.grid.items",
-        "androidx.compose.foundation.Image",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Alignment",
+        "androidx.compose.runtime.remember",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.graphics.nativeCanvas",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.res.painterResource",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextAlign",
-        "androidx.compose.ui.unit.dp"
+        "com.diegonmarcos.cloudlib.projhome.ProjBanners",
+        "com.diegonmarcos.cloudlib.projhome.ProjHome",
+        "com.diegonmarcos.cloudlib.projhome.ProjHomeGroup",
+        "com.diegonmarcos.cloudlib.projhome.ProjHomeLeaf",
+        "com.diegonmarcos.cloudlib.projhome.ProjHomeScreen"
       ],
       "symbols": [
-        "parse(json: String)",
-        "entries(ctx: android.content.Context)",
-        "looksLikeImage(b: ByteArray?)",
-        "at(i: Int, s: String)",
-        "bytes(entry: Entry, open: (String)",
-        "decode(bytes: ByteArray)",
         "parse(sections: org.json.JSONArray)",
-        "walk(a: org.json.JSONArray?)",
         "plainLabel(label: String)",
-        "drawBannerCropped(canvas: android.graphics.Canvas, d: android.graphics.drawable.Drawable, width: Int, height: Int)",
-        "BannerImage(entry: ProjBanners.Entry, title: String, tag: String)",
-        "invalidateDrawable(who: android.graphics.drawable.Drawable)",
-        "scheduleDrawable(who: android.graphics.drawable.Drawable, what: Runnable, whenMs: Long)",
-        "unscheduleDrawable(who: android.graphics.drawable.Drawable, what: Runnable)",
-        "banner(id: String)",
-        "header(id: String)",
-        "tile(id: String)",
-        "icon(id: String)",
         "ProjHomeScreen(modifier: Modifier = Modifier)",
-        "class ProjBanners",
-        "class Entry",
-        "class ProjTileIcons",
-        "class ProjHomeTags"
+        "class ProjTileIcons"
       ]
     },
     {
@@ -460859,6 +460817,9 @@
         "ProjHome1937Test"
       ],
       "imports": [
+        "com.diegonmarcos.cloudlib.projhome.ProjBanners",
+        "com.diegonmarcos.cloudlib.projhome.ProjHomeTags",
+        "com.diegonmarcos.cloudlib.projhome.LocalBannerLoadContext",
         "android.app.Application",
         "android.content.ComponentName",
         "androidx.activity.ComponentActivity",
@@ -460896,6 +460857,48 @@
       ]
     },
     {
+      "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/ProjHomeParity2182Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ProjHomeParity2182Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.semantics.SemanticsProperties",
+        "androidx.compose.ui.test.SemanticsMatcher",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "com.diegonmarcos.cloudlib.projhome.LocalBannerFetch",
+        "com.diegonmarcos.cloudlib.projhome.LocalBannerLoadContext",
+        "com.diegonmarcos.cloudlib.projhome.ProjBanners",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode"
+      ],
+      "symbols": [
+        "evaluate()",
+        "tags(prefix: String)",
+        "class ProjHomeParity2182Test"
+      ]
+    },
+    {
       "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/ProjTabs1961Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -460928,6 +460931,8 @@
         "RenderBounds1937Test"
       ],
       "imports": [
+        "com.diegonmarcos.cloudlib.projhome.ProjBanners",
+        "com.diegonmarcos.cloudlib.projhome.drawBannerCropped",
         "android.app.Application",
         "android.graphics.Bitmap",
         "android.graphics.Canvas",
