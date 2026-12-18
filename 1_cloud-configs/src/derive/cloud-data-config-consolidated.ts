@@ -267,6 +267,8 @@ function main() {
       public_ports: loadVmPublicPorts(vm.ssh_alias, CLOUD_ROOT, vm.public_ports ?? []),
       is_public_ingress: loadVmIsPublicIngress(vm.ssh_alias, CLOUD_ROOT),
       gha: vm.gha ?? null,
+      // #2166: job images image-gc.sh keeps (vms.<id>.image_gc.job_images in config.json)
+      ...(vm.image_gc ? { image_gc: vm.image_gc } : {}),
       // Optional provider/provisioning fields
       ...(vm.provider ? { provider: vm.provider } : {}),
       ...(vm.provisioning ? { provisioning: vm.provisioning } : {}),
