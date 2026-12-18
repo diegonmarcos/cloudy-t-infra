@@ -479,6 +479,12 @@ PULL_GATE
         # file that does not resolve at all (config exits non-zero) is NOT this case and goes on to fail loudly.
         GATED_PROBE='_svcs="$(docker compose '"$CF"' $ENV_FILE_FLAG config --services 2>/dev/null)"; _crc=$?; if [ "$_crc" -eq 0 ] && [ -z "$_svcs" ]; then echo "compose: every service is profile-gated (served elsewhere, e.g. Cloud Run); nothing started or stopped on this VM"; exit 0; fi'
         log "Running docker compose up on $DEPLOY_HOST:$DEPLOY_PATH (compose=$REMOTE_COMPOSE_REL)"
+        # #2184: a planned recreate must not page. tier1-watchdog (tier1-apps.nix)
+        # stays silent while its hold file is younger than tier1_hold_max_secs
+        # (default 600 = the 10-minute deploy grace), so the deploy touches it
+        # before `down` and lets it expire by itself. Best effort: a VM without
+        # passwordless sudo just relies on the watchdog's own 4-check grace.
+        TIER1_HOLD_TOUCH="{ sudo -n touch /run/tier1-watchdog.hold 2>/dev/null || true; }"
         if [ "$COMPOSE_PULL_FIRST" = "true" ]; then
             # Pull-gate: obtain the new image BEFORE `down`. On pull failure,
             # proceed only if every image is already cached locally; otherwise
@@ -488,10 +494,10 @@ PULL_GATE
             # doesn't re-hit the failing pull.
             _STD_UP_FLAGS="${COMPOSE_UP_FLAGS/--pull always/--pull missing}"
             PULL_GATE="docker compose $CF \$ENV_FILE_FLAG pull || { for _img in \$(docker compose $CF \$ENV_FILE_FLAG config --images 2>/dev/null); do docker image inspect \"\$_img\" >/dev/null 2>&1 || { echo \"ERROR: \$_img neither pullable nor cached — refusing teardown\" >&2; exit 1; }; done; }"
-            PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
+            PAYLOAD="cd \"$DEPLOY_PATH\" && $TIER1_HOLD_TOUCH; $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
 ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $_STD_UP_FLAGS"
         else
-            PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
+            PAYLOAD="cd \"$DEPLOY_PATH\" && $TIER1_HOLD_TOUCH; $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
 ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $COMPOSE_UP_FLAGS"
         fi
         # Detached + poll, NOT one long-held ssh: the pull/extract can run for

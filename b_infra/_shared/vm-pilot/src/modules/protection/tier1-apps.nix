@@ -39,6 +39,15 @@ let
   tier1MaxRestarts   = prot "tier1_max_restarts"        3;
   tier1ResetWindow   = prot "tier1_reset_window_secs"   300;
   tier1CheckInterval = prot "tier1_check_interval_secs" 30;
+  # #2184: incident dedup. A container must stay down for tier1_grace_checks
+  # consecutive checks before any restart attempt (a deploy recreate is a
+  # 30-90 s gap, not an incident); a deploy can also hold the watchdog with
+  # the marker file (mtime younger than tier1_hold_max_secs = the 10-minute deploy grace, written by cloud-ship-container-step-deploy-compose.sh). One page per
+  # incident, a re-page only after tier1_repage_secs, one resolved post.
+  tier1GraceChecks   = prot "tier1_grace_checks"        4;
+  tier1RepageSecs    = prot "tier1_repage_secs"         21600;
+  tier1HoldFile      = prot "tier1_hold_file"           "/run/tier1-watchdog.hold";
+  tier1HoldMax       = prot "tier1_hold_max_secs"       600;
   ntfyBase           = consolidated.native.monitoring.ntfy_base or "https://rss.diegonmarcos.com";
   ntfyTopic          = prot "ntfy_topic" "health_resources";
 
@@ -86,6 +95,10 @@ lib.mkIf hasTier1 {
       TIER1="${tier1List}"
       MAX_RESTARTS=${toString tier1MaxRestarts}     # consecutive restarts before circuit-breaking
       CHECK_INTERVAL=${toString tier1CheckInterval} # seconds between health checks
+      GRACE_CHECKS=${toString tier1GraceChecks}     # consecutive down checks before attempt 1 (#2184)
+      REPAGE_SECS=${toString tier1RepageSecs}       # minimum seconds between pages of one service (#2184)
+      HOLD_FILE="${tier1HoldFile}"                  # deploy marker: planned recreate, do not act (#2184)
+      HOLD_MAX=${toString tier1HoldMax}             # marker older than this is ignored (stale marker)
       RESET_WINDOW=${toString tier1ResetWindow}     # seconds of clean health before reset restart counter
       NTFY_TOPIC="${ntfyTopic}"
       VM=$(hostname -s 2>/dev/null || echo unknown)
@@ -161,47 +174,74 @@ lib.mkIf hasTier1 {
         docker start "$_c" >/dev/null 2>&1 || true
       }
 
-      declare -A restarts last_fail
-      for svc in $TIER1; do restarts[$svc]=0; last_fail[$svc]=0; done
+      declare -A restarts last_fail miss paged_at absent_at
+      for svc in $TIER1; do restarts[$svc]=0; last_fail[$svc]=0; miss[$svc]=0; paged_at[$svc]=0; absent_at[$svc]=0; done
 
       while :; do
+        now=$(date +%s)
+        # #2184: a deploy holds the watchdog while it recreates containers.
+        hold=0
+        if [ -e "$HOLD_FILE" ]; then
+          _age=$((now - $(stat -c %Y "$HOLD_FILE" 2>/dev/null || echo 0)))
+          [ "$_age" -le "$HOLD_MAX" ] && hold=1
+        fi
         for svc in $TIER1; do
+          if [ "$hold" = 1 ]; then miss[$svc]=0; continue; fi
+
+          if docker inspect --format '{{.State.Running}}' "$svc" 2>/dev/null | grep -q "^true$"; then
+            # Healthy. A page was sent for this incident: say it is over, once.
+            if [ "''${paged_at[$svc]:-0}" -gt 0 ]; then
+              ntfy 2 "Tier-1 resolved: $svc" "$svc is running again." "$svc"
+            fi
+            restarts[$svc]=0; miss[$svc]=0; paged_at[$svc]=0
+            continue
+          fi
+
+          # Not running. Docker itself down (shed): nothing to restart into.
+          if ! systemctl is-active --quiet docker.service 2>/dev/null; then
+            continue
+          fi
+          miss[$svc]=$((''${miss[$svc]:-0} + 1))
+          # Grace: a recreate or a transient stop heals inside the window and
+          # never reaches the channel (no attempt message, no page).
+          if [ "''${miss[$svc]}" -lt "$GRACE_CHECKS" ]; then
+            continue
+          fi
+
+          # Declared but no such container on this host: a configuration
+          # error, not an outage. One warning a day, never a restart loop.
+          if ! docker inspect "$svc" >/dev/null 2>&1; then
+            if [ $((now - ''${absent_at[$svc]:-0})) -ge 86400 ]; then
+              absent_at[$svc]=$now
+              logger -t tier1-watchdog "[$svc] declared tier-1 on $VM but no such container exists here"
+              ntfy 3 "Tier-1 config: $svc not deployed here" "$svc is declared tier-1 on $VM but no container of that name exists on this host. Fix tier1_services in the VM build.json (no restart is attempted)." "$svc"
+            fi
+            continue
+          fi
+
           # Circuit breaker: stop trying if too many restarts
           if [ "''${restarts[$svc]:-0}" -ge "$MAX_RESTARTS" ]; then
-            # Check if circuit has been open long enough to reset
-            now=$(date +%s)
             gap=$((now - ''${last_fail[$svc]:-0}))
             if [ "$gap" -ge "$RESET_WINDOW" ]; then
               restarts[$svc]=0
               logger -t tier1-watchdog "[$svc] circuit reset after ''${RESET_WINDOW}s clean window"
             else
-              continue  # circuit open — skip until reset window
+              continue  # circuit open: skip until reset window
             fi
           fi
 
-          # Check if container is running
-          if ! docker inspect --format '{{.State.Running}}' "$svc" 2>/dev/null | grep -q "^true$"; then
-            # Container not running — is docker itself up?
-            if ! systemctl is-active --quiet docker.service 2>/dev/null; then
-              # Docker is down (shed) — don't try to restart, docker isn't there
-              continue
-            fi
-            restarts[$svc]=$((''${restarts[$svc]:-0} + 1))
-            last_fail[$svc]=$(date +%s)
-            logger -t tier1-watchdog "[$svc] not running — restart attempt ''${restarts[$svc]}/$MAX_RESTARTS"
+          restarts[$svc]=$((''${restarts[$svc]:-0} + 1))
+          last_fail[$svc]=$now
+          logger -t tier1-watchdog "[$svc] not running for ''${miss[$svc]} checks - restart attempt ''${restarts[$svc]}/$MAX_RESTARTS"
+          restart_tier1 "$svc"
 
-            if [ "''${restarts[$svc]}" -le "$MAX_RESTARTS" ]; then
-              restart_tier1 "$svc"
-              ntfy 4 "Tier-1 restart: $svc" "Attempt ''${restarts[$svc]}/$MAX_RESTARTS — $svc was not running." "$svc"
-            fi
-
-            if [ "''${restarts[$svc]:-0}" -ge "$MAX_RESTARTS" ]; then
-              logger -t tier1-watchdog "[$svc] CIRCUIT OPEN — $MAX_RESTARTS restarts exhausted; paging"
+          if [ "''${restarts[$svc]:-0}" -ge "$MAX_RESTARTS" ]; then
+            logger -t tier1-watchdog "[$svc] CIRCUIT OPEN - $MAX_RESTARTS restarts exhausted"
+            # One page per incident; re-page only after REPAGE_SECS.
+            if [ $((now - ''${paged_at[$svc]:-0})) -ge "$REPAGE_SECS" ] || [ "''${paged_at[$svc]:-0}" -eq 0 ]; then
+              paged_at[$svc]=$now
               ntfy 5 "Tier-1 CIRCUIT OPEN: $svc" "$svc failed to stay up after $MAX_RESTARTS restart attempts. MANUAL INTERVENTION REQUIRED. Check: docker logs $svc" "$svc"
             fi
-          else
-            # Container healthy — reset restart counter on clean check
-            restarts[$svc]=0
           fi
         done
         sleep "$CHECK_INTERVAL"

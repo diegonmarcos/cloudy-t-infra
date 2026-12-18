@@ -35,8 +35,9 @@
     "port": 7680
   },
   "protection": {
-    "_doc": "Per-VM overrides for the protection stack; merged over native.protection defaults (config.json). Mail stack: maddy+stalwart are tier-1 (survive graduated shed until last resort).",
-    "tier1_services": ["maddy", "stalwart", "stalwart-sorter", "mail-puller"],
+    "_doc": "Per-VM overrides for the protection stack; merged over native.protection defaults (config.json). Mail stack: maddy+mail-puller are tier-1 (survive graduated shed until last resort).",
+    "tier1_services": ["maddy", "mail-puller"],
+    "_tier1_doc": "#2184: stalwart and stalwart-sorter were removed. They moved to oci-apps in #1821 (user-comm_tools-stalwart deploy.host); while they stayed here tier1-watchdog restarted containers that do not exist and paged CIRCUIT OPEN every ~6 min. Guard: 9_others/test/test_tier1_names_are_containers.sh (a tier-1 name must not belong to a service pinned to another VM).",
     "mem_psi_warn": 30,
     "mem_psi_crit": 50,
     "mem_psi_page": 65,

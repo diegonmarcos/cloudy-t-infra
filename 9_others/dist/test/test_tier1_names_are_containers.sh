@@ -80,5 +80,25 @@ jq -e '.protection.tier1_services | index("cloudy-c3-api")' "$apps" >/dev/null \
   && echo "ok:   oci-apps keeps the C3 API (cloudy-c3-api) in tier-1" \
   || { echo "FAIL: oci-apps tier-1 lacks cloudy-c3-api"; fail=1; }
 
+# #2184: a tier-1 name must not belong to a service pinned to ANOTHER VM. On
+# 2026-12-18 oci-mail still listed stalwart and stalwart-sorter (moved to
+# oci-apps by #1821): the watchdog restarted containers that are not there and
+# paged CIRCUIT OPEN every ~6 minutes. The consolidated data pins each service
+# to a VM id (services.<svc>.vm). gcp-proxy is skipped: its edge containers are
+# declared in b_infra/nixhm-sudo-gcp-proxy, not in the services map.
+for f in "$ROOT"/b_infra/nixhm-sudo-*/build.json; do
+  vmid=$(jq -r '.vm.id // empty' "$f"); vm=$(jq -r '.vm.alias // empty' "$f")
+  case "$vmid" in gcp-*) continue ;; esac
+  for name in $(jq -r '(.protection.tier1_services // [])[]' "$f"); do
+    owners=$(jq -r --arg n "$name" '[.services | to_entries[] | .value.vm as $v
+      | (.value.containers // {}) | to_entries[] | select(.value.container_name == $n) | $v] | unique | join(" ")' "$CONS")
+    [ -n "$owners" ] || continue
+    case " $owners " in
+      *" $vmid "*|*" all "*|*" local "*) echo "ok:   $vm tier-1 '$name' is pinned to this VM ($owners)" ;;
+      *) echo "FAIL: $vm tier-1 '$name' is pinned to $owners, not to $vmid ($f)"; fail=1 ;;
+    esac
+  done
+done
+
 [ "$fail" -eq 0 ] && echo "PASS ($checked tier-1 names)" || echo "FAILED"
 exit "$fail"
