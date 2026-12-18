@@ -1,0 +1,64 @@
+name: Fleet liveness guard (#2178)
+
+# Fails when a declared, ACTIVE service has no running container or no reachable mesh endpoint. Live inputs over the declared mesh
+# transport (config.json native.ci_transport): the c3 API's /alerts/channels answer (oci-apps 10.0.0.6:8081, the mesh health probe's
+# own verdict) and `docker ps` of every VM that runs services. The judge is cloudy-u-containers _shared/test/service-liveness-guard.py
+# (held, disabled, on-demand and local services are exempt there; a "down" is never excused). Read-only: nothing is started or changed.
+# Source: 1_cicd/src/cicd (rendered by 9_others/build.sh).
+on:
+  schedule:
+    - cron: '47 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ship-wg-runner
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout cloudy-u-containers (declarations and the judge)
+        uses: actions/checkout@v4
+        with:
+          repository: diegonmarcos/cloudy-u-containers
+          path: containers
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fetch vault
+        uses: ./.github/actions/fetch-vault
+        with:
+          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+
+      - name: Mesh transport (config.json native.ci_transport)
+        env:
+          TUNNEL_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+        run: bash 1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh
+
+      - name: Judge
+        env:
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/id_c3 && chmod 600 ~/.ssh/id_c3
+          ssh_vm() { ip="$1"; shift; ssh -i ~/.ssh/id_c3 -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=15 "ubuntu@$ip" "$@"; }
+          # the VMs' login shell is fish: one quoted string, run under bash
+          ssh_vm 10.0.0.6 curl -sS -m 60 "'http://10.0.0.6:8081/alerts/channels?posts=0'" > channels.json
+          jq -e '.rows|length > 0' channels.json >/dev/null
+          printf '{}' > running.json
+          for pair in oci-apps:10.0.0.6 oci-analytics:10.0.0.4 oci-mail:10.0.0.3; do
+            vm=${pair%%:*}; ip=${pair##*:}
+            names=$(ssh_vm "$ip" "bash -c 'export PATH=\$HOME/.local/bin:\$PATH; docker ps --format {{.Names}}'" | jq -R . | jq -s .)
+            jq --arg vm "$vm" --argjson n "$names" '.[$vm]=$n' running.json > r.tmp && mv r.tmp running.json
+          done
+          jq -r 'to_entries[] | "\(.key): \(.value|length) running"' running.json
+          python3 containers/_shared/test/service-liveness-guard.py --self-test
+          python3 containers/_shared/test/service-liveness-guard.py --declared containers --running running.json --channels channels.json
