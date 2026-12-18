@@ -34,6 +34,22 @@ jobs:
           path: containers
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      # configs-sync runs on demand (GitHub Actions in the data repo, every 15 min), not as a container, so the liveness judge exempts
+      # it; its liveness is the FRESHNESS of the published containers-declared.json (what /configs/containers serves): the file
+      # the engine derives now from the checked-out declarations must equal the published one, unless cloudy-u-containers' head
+      # is younger than 60 min (the next 15-min run has not had time to publish it).
+      - name: Published containers-declared.json is fresh (configs-sync, #2178)
+        run: |
+          set -euo pipefail
+          node containers/infra-obs_configs-sync/src/code/containers-declared.mjs containers out.json
+          curl -fsS -m 60 https://raw.githubusercontent.com/diegonmarcos/cloudy_db_infra-ops-obsv_configs-sync/main/containers-declared.json -o published.json
+          if cmp -s out.json published.json; then echo "containers-declared.json is current ($(jq '.containers|length? // length' out.json 2>/dev/null || echo ?) entries)"; exit 0; fi
+          age_min=$(( ( $(date -u +%s) - $(git -C containers log -1 --format=%ct) ) / 60 ))
+          if [ "$age_min" -lt 60 ]; then echo "::notice::published containers-declared.json differs, but cloudy-u-containers head is only ${age_min} min old: not stale yet"; exit 0; fi
+          echo "::error::published containers-declared.json is stale: it differs from the fresh derivation and cloudy-u-containers head is ${age_min} min old (configs-sync did not publish)"
+          diff <(jq -S . out.json) <(jq -S . published.json) | head -20 || true
+          exit 1
+
       - name: Fetch vault
         uses: ./.github/actions/fetch-vault
         with:
