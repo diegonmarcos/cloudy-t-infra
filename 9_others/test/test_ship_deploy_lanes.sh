@@ -99,7 +99,11 @@ def ship_checks(path, text=None):
     mx = next(s for s in det["steps"] if s.get("id") == "matrix")["run"]
     out.append(("detect resolves the lane per VM with cloud-ship-deploy-lane.sh", "cloud-ship-deploy-lane.sh config.json" in mx))
     out.append(("detect puts deploy_group and deploy_profile on every matrix entry",
-                'deploy_group: ($lane_map[.vm].group // "ship-wg-runner")' in mx and 'deploy_profile: ($lane_map[.vm].profile // "")' in mx))
+                'deploy_profile: ($lane_map[.vm].profile // "")' in mx and 'deploy_group: (if $rl != "" then ("ship-deploy-" + .vm) else ($lane_map[.vm].group // "ship-wg-runner") end)' in mx))
+    # #2144 re-scoped by #2166: a leg that runs on a self-hosted ship runner (label set) has NO CI WireGuard identity to share,
+    # so its group is ship-deploy-<vm>; a hosted leg that still uses the shared identity (oci-apps) stays in ship-wg-runner
+    out.append(("a leg with a runner label queues in ship-deploy-<vm> (never the shared identity group)", '"ship-deploy-" + .vm' in mx and 'if $rl != ""' in mx))
+    out.append(("the shared group remains ONLY for legs without a label", mx.count('"ship-wg-runner"') >= 2 and 'else ($lane_map[.vm].group // "ship-wg-runner") end)' in mx))
     out.append(("a failed lane lookup falls back to the shared group", """'{"group":"ship-wg-runner","profile":""}'""" in mx))
     steps = d["steps"]; byid = {s.get("id"): s for s in steps if s.get("id")}
     out.append(("newest-wins step exists and runs after the checkout", "newest" in byid and
@@ -128,7 +132,8 @@ mutants = [
     ymut("cancel-in-progress", lambda y: y["jobs"]["deploy"]["concurrency"].update({"cancel-in-progress": True})),
     ymut("max-parallel-back", lambda y: y["jobs"]["deploy"]["strategy"].update({"max-parallel": 1})),
     ymut("no-actions-read", lambda y: y["jobs"]["deploy"]["permissions"].pop("actions")),
-    ("matrix-no-group", T.replace('deploy_group: ($lane_map[.vm].group // "ship-wg-runner")', 'deploy_group: "ship-wg-runner"')),
+    ("matrix-no-group", T.replace('deploy_group: (if $rl != "" then ("ship-deploy-" + .vm) else ($lane_map[.vm].group // "ship-wg-runner") end)', 'deploy_group: "ship-wg-runner"')),
+    ("labelled-leg-shares-group", T.replace('if $rl != "" then ("ship-deploy-" + .vm)', 'if false then ("ship-deploy-" + .vm)')),
     ("matrix-no-profile", T.replace('deploy_profile: ($lane_map[.vm].profile // "")', 'deploy_profile: ""')),
     ("no-lane-lookup", T.replace("cloud-ship-deploy-lane.sh config.json", "true config.json")),
     ymut("mesh-no-profile", lambda y: next(s for s in y["jobs"]["deploy"]["steps"] if s.get("id") == "mesh")["env"].pop("CI_TRANSPORT_PROFILE")),

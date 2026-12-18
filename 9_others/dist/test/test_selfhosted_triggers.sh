@@ -25,7 +25,8 @@ while [ ! -f "$ROOT/mesh.json" ] && [ "$ROOT" != "/" ]; do ROOT="$(dirname "$ROO
 pass=0; fail=0
 ck() { if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "  ok   $1"; else fail=$((fail+1)); echo "  FAIL $1 (want '$3', got '$2')"; fi; }
 chk() { python3 -I - "$@" <<'PY'
-import glob, sys, yaml
+import glob, re, sys, yaml
+DISPATCH_TYPES = {"containers-push"}
 files = []
 for d in sys.argv[1:]: files += sorted(glob.glob(d + "/*.yml"))
 ALLOWED = {"push", "workflow_dispatch", "schedule", "workflow_run", "repository_dispatch"}
@@ -74,6 +75,27 @@ for f in files:
     if not isinstance(d, dict): continue
     bad_jobs = [jn for jn, j in (d.get("jobs") or {}).items() if isinstance(j, dict) and "runs-on" in j and selfhosted(j["runs-on"])]
     if not bad_jobs: continue
+    # repository_dispatch is allowed on a self-hosted job ONLY when it is narrow (owner decision 2026-12-18):
+    #  1. `types:` is an explicit allowlisted list, no wildcard
+    #  2. no ${{ github.event.client_payload.* }} inside a `run:` block (the payload enters only through env)
+    #  3. a payload commit that is used is verified to exist in the checked-out repo first (git cat-file -e on the variable)
+    if "repository_dispatch" in triggers(docs[f]):
+        rd = triggers(docs[f])["repository_dispatch"]
+        ty = rd.get("types") if isinstance(rd, dict) else None
+        if not isinstance(ty, list) or not ty or any((not isinstance(x, str)) or "*" in x or x not in DISPATCH_TYPES for x in ty):
+            p.append("%s: repository_dispatch on a self-hosted workflow needs an explicit types: list drawn from %s, got %r" % (f, sorted(DISPATCH_TYPES), ty))
+        for jn, j in (docs[f].get("jobs") or {}).items():
+            for st in (j.get("steps") or []) if isinstance(j, dict) else []:
+                if not isinstance(st, dict): continue
+                run = st.get("run") or ""
+                if re.search(r"\$\{\{[^}]*client_payload", run):
+                    p.append("%s: job %s step %r uses client_payload inside run: (pass it through env)" % (f, jn, st.get("name", "?")))
+                for k, v in (st.get("env") or {}).items():
+                    if "client_payload" in str(v) and "after" in str(v):
+                        assigned = re.findall(r'(\w+)="?\$\{?%s\}?"?' % re.escape(k), run)
+                        ok = any(re.search(r'cat-file -e "\$\{?%s\}?\^\{commit\}"' % re.escape(a), run) for a in assigned)
+                        if not ok:
+                            p.append("%s: job %s step %r takes client_payload.after through %s but never verifies it with git cat-file -e before use" % (f, jn, st.get("name", "?"), k))
     for msg in trust_problems(f):
         p.append("%s (jobs %s can run self-hosted)" % (msg, bad_jobs))
 print("; ".join(p) or "ok")
@@ -117,10 +139,27 @@ m "an unpinned push" $'  push:'
 m "a push to another branch" $'  push:\n    branches: [main, dev]'
 m "workflow_run not pinned to main" $'  workflow_run:\n    workflows: [x]\n    types: [completed]'
 m "issue_comment" $'  issue_comment:'
-base $'  push:\n    branches: [main]\n  workflow_dispatch:\n  schedule:\n    - cron: "0 3 * * *"\n  workflow_run:\n    workflows: [x]\n    branches: [main]\n  repository_dispatch:' > "$W/w.yml"
+base $'  push:\n    branches: [main]\n  workflow_dispatch:\n  schedule:\n    - cron: "0 3 * * *"\n  workflow_run:\n    workflows: [x]\n    branches: [main]\n  repository_dispatch:\n    types: [containers-push]' > "$W/w.yml"
 ck "the allowed set passes" "$(chk "$W")" ok
 printf 'name: t\non:\n  pull_request:\njobs:\n  b:\n    runs-on: ubuntu-latest\n    steps: [{run: "true"}]\n' > "$W/w.yml"
 ck "a GitHub-hosted job may still run on pull_request" "$(chk "$W")" ok
+# repository_dispatch narrowing: one mutation per rule
+rdbase() { # rdbase <types-lines> <run-body> <env-lines>
+  printf 'name: t\non:\n  push:\n    branches: [main]\n  repository_dispatch:\n%b\njobs:\n  deploy:\n    runs-on: ${{ matrix.runner_label || '"'"'ubuntu-latest'"'"' }}\n    steps:\n      - name: s\n%b        run: |\n%b\n' "$1" "$3" "$2" > "$W/rd/w.yml"; }
+mkdir -p "$W/rd"
+GOODRUN='          NEW="${AFTER}"\n          git cat-file -e "${NEW}^{commit}" || exit 1'
+rdbase '    types: [containers-push]' "$GOODRUN" '        env:\n          AFTER: ${{ github.event.client_payload.after }}\n'
+ck "repository_dispatch: explicit types, payload via env and verified, passes" "$(chk "$W/rd")" ok
+rdbase '' "$GOODRUN" '        env:\n          AFTER: ${{ github.event.client_payload.after }}\n'
+ck "mutation: repository_dispatch without types is refused" "$([ "$(chk "$W/rd")" != ok ] && echo refused)" refused
+rdbase '    types: ["*"]' "$GOODRUN" '        env:\n          AFTER: ${{ github.event.client_payload.after }}\n'
+ck "mutation: a wildcard types entry is refused" "$([ "$(chk "$W/rd")" != ok ] && echo refused)" refused
+rdbase '    types: [anything-else]' "$GOODRUN" '        env:\n          AFTER: ${{ github.event.client_payload.after }}\n'
+ck "mutation: a type outside the allowlist is refused" "$([ "$(chk "$W/rd")" != ok ] && echo refused)" refused
+rdbase '    types: [containers-push]' '          echo "${{ github.event.client_payload.after }}"' ''
+ck "mutation: client_payload expression inside a run block is refused" "$([ "$(chk "$W/rd")" != ok ] && echo refused)" refused
+rdbase '    types: [containers-push]' '          NEW="${AFTER}"\n          git checkout "$NEW"' '        env:\n          AFTER: ${{ github.event.client_payload.after }}\n'
+ck "mutation: payload commit used without a git cat-file -e verification is refused" "$([ "$(chk "$W/rd")" != ok ] && echo refused)" refused
 # workflow_call: trusted only through its callers
 mkdir -p "$W/c"; printf 'name: r\non:\n  workflow_call:\njobs:\n  b:\n    runs-on: oci-apps-ship\n    steps: [{run: "true"}]\n' > "$W/c/r.yml"
 ck "mutation: a reusable self-hosted workflow with no caller is refused" "$([ "$(chk "$W/c")" != ok ] && echo refused)" refused

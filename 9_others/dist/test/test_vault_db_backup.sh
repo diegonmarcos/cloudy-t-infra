@@ -41,10 +41,30 @@ chmod +x "$W/sqlite3"
 cat > "$W/docker" <<'D'
 #!/bin/sh
 echo "$*" >> "$FAKE_LOG"
-case "$*" in *"borg create"*) [ -n "${FAKE_BORG_FAIL:-}" ] && exit 1; cat > "$FAKE_PAYLOAD";; esac
+case "$*" in
+  *"borg create"*) [ -n "${FAKE_BORG_FAIL:-}" ] && exit 1; cat > "$FAKE_PAYLOAD";;
+  *"borg extract"*) if [ -n "${FAKE_EXTRACT_MUTATE:-}" ]; then { cat "$FAKE_PAYLOAD"; printf x; }; else cat "$FAKE_PAYLOAD"; fi;;
+  *"borg list"*) cat "$FAKE_LIST" 2>/dev/null;;
+esac
 exit 0
 D
 chmod +x "$W/docker"
+# age shim: FAKE_AGE_MUTATE flips a byte of the ciphertext it writes; age-keygen shim: FAKE_LEAK copies the identity next to itself
+cat > "$W/age" <<'A'
+#!/bin/sh
+real=$(PATH="$REAL_PATH" command -v age); "$real" "$@" || exit $?
+if [ -n "${FAKE_AGE_MUTATE:-}" ]; then
+  for a in "$@"; do :; done; out=""; prev=""; for a in "$@"; do [ "$prev" = "-o" ] && out="$a"; prev="$a"; done
+  case " $* " in *" -d "*) ;; *) [ -n "$out" ] && printf 'Z' | dd of="$out" bs=1 seek=200 conv=notrunc 2>/dev/null;; esac
+fi
+A
+cat > "$W/age-keygen" <<'A'
+#!/bin/sh
+real=$(PATH="$REAL_PATH" command -v age-keygen); "$real" "$@" || exit $?
+if [ -n "${FAKE_LEAK:-}" ]; then prev=""; for a in "$@"; do [ "$prev" = "-o" ] && cp "$a" "$(dirname "$a")/leaked.txt"; prev="$a"; done; fi
+A
+chmod +x "$W/docker" "$W/age" "$W/age-keygen"
+export REAL_PATH="$PATH"
 mkvol() { rm -rf "$W/vol"; mkdir -p "$W/vol"; python3 - "$W/vol/db.sqlite3" "$1" "$2" <<'P'
 import sqlite3, sys
 c = sqlite3.connect(sys.argv[1]); c.execute("create table users(id)"); c.execute("create table ciphers(id)")
@@ -54,7 +74,7 @@ c.commit()
 P
 }
 run() { rm -f "$W/log" "$W/payload"; : > "$W/log"
-  env VOLUME="$W/vol" DOCKER="$W/docker" SQLITE3="$W/sqlite3" STATE="$W/state" NO_ALERT=1 FAKE_LOG="$W/log" FAKE_PAYLOAD="$W/payload" "$@" sh "$S" 2>&1; }
+  env VAULT_BACKUP_TEST=1 AGE="$W/age" AGE_KEYGEN="$W/age-keygen" VOLUME="$W/vol" DOCKER="$W/docker" SQLITE3="$W/sqlite3" STATE="$W/state" NO_ALERT=1 FAKE_LOG="$W/log" FAKE_PAYLOAD="$W/payload" "$@" sh "$S" 2>&1; }
 # real age identity for the round trip
 age-keygen -o "$W/id.txt" >/dev/null 2>&1; REC=$(age-keygen -y "$W/id.txt")
 
@@ -80,4 +100,39 @@ ck "failed borg create fails the run and alerts" "$(printf '%s' "$o" | grep -c '
 mkvol 1 1; o=$(run RECIPIENT="not-an-age-key")
 ck "failed encryption refuses and sends nothing to borg" "$(printf '%s' "$o" | grep -c '^vault-db-backup FAILED: age encryption failed')$(grep -c 'borg create' "$W/log")" 10
 ck "alert is priority 5" "$(grep -c 'alert 5 "Vault DB backup FAILED"' "$S")" 1
+
+# --- #2166 C: ephemeral-identity verification, read-back from borg, recipient source of truth ---
+mkvol 2 5; o=$(run RECIPIENT="$REC")
+ck "C ciphertext has TWO recipients (owner + ephemeral): the header lists two X25519 stanzas" "$(head -c 400 "$W/payload" | grep -ac '^-> X25519')" 2
+ck "C ephemeral identity decrypt-back is required: last.json records age_sha256 and the verification kind" "$(python3 -c "import json;d=json.load(open('$W/state/last.json'));print(len(d['age_sha256']),d['verified'])")" "64 decrypt+borg-extract"
+ck "C the borg archive comment carries age-sha256 equal to last.json" "$(grep -o 'age-sha256=[0-9a-f]*' "$W/log" | head -1 | cut -d= -f2)" "$(python3 -c "import json;print(json.load(open('$W/state/last.json'))['age_sha256'])")"
+ck "C borg extract --stdout read-back ran" "$(grep -c 'borg extract --stdout' "$W/log")" 1
+mkvol 2 5; o=$(run RECIPIENT="$REC" FAKE_AGE_MUTATE=1)
+ck "C mutated ciphertext: refused, never reaches borg" "$(printf '%s' "$o" | grep -c '^vault-db-backup FAILED: ciphertext does not decrypt')$(grep -c 'borg create' "$W/log")" 10
+mkvol 2 5; o=$(run RECIPIENT="")
+ck "C missing owner recipient: refused" "$(printf '%s' "$o" | grep -c '^vault-db-backup FAILED: no owner age recipient')$(grep -c 'borg create' "$W/log")" 10
+mkvol 2 5; o=$(run RECIPIENT="$REC" FAKE_LEAK=1)
+ck "C ephemeral identity left on disk: refused" "$(printf '%s' "$o" | grep -c '^vault-db-backup FAILED: an age identity is still on disk')" 1
+mkvol 2 5; o=$(run RECIPIENT="$REC" FAKE_EXTRACT_MUTATE=1)
+ck "C archive that reads back differently from what was encrypted: fails the run" "$(printf '%s' "$o" | grep -c '^vault-db-backup FAILED: borg extract sha256 differs')" 1
+ck "C the temp dir (identity included) is gone after a run" "$(ls -d "${TMPDIR:-/tmp}"/tmp.* 2>/dev/null | while read d; do [ "$d" = "$W" ] || grep -l AGE-SECRET-KEY "$d"/* 2>/dev/null; done | wc -l | tr -d ' ')" 0
+# without VAULT_BACKUP_TEST an environment RECIPIENT is ignored: the owner recipient constant is used
+mkvol 2 5; rm -f "$W/payload"; : > "$W/log"
+o=$(env AGE="$W/age" AGE_KEYGEN="$W/age-keygen" VOLUME="$W/vol" DOCKER="$W/docker" SQLITE3="$W/sqlite3" STATE="$W/state" NO_ALERT=1 FAKE_LOG="$W/log" FAKE_PAYLOAD="$W/payload" RECIPIENT="$REC" sh "$S" 2>&1)
+ck "C a stray RECIPIENT is ignored outside the harness (owner key, so the test identity cannot decrypt)" "$(age -d -i "$W/id.txt" "$W/payload" >/dev/null 2>&1 && echo decrypts || echo owner-only)" owner-only
+# source of truth: the owner recipient in the script equals .sops.yaml &diego; a differing copy is caught
+SOT=$(sed -n 's/.*&diego \(age1[a-z0-9]*\).*/\1/p' "$ROOT/.sops.yaml" | head -1)
+INS=$(sed -n 's/^OWNER_RECIPIENT="\(age1[a-z0-9]*\)"$/\1/p' "$S")
+ck "C OWNER_RECIPIENT equals the source of truth (.sops.yaml &diego)" "$INS" "$SOT"
+sed 's/^OWNER_RECIPIENT="age1/OWNER_RECIPIENT="age1x/' "$S" > "$W/mut.sh"
+INS2=$(sed -n 's/^OWNER_RECIPIENT="\(age1[a-z0-9]*\)"$/\1/p' "$W/mut.sh")
+ck "C mutation: a recipient that differs from the source of truth is caught" "$([ "$INS2" != "$SOT" ] && echo caught)" caught
+# --- weekly verify ---
+V="$ROOT/b_infra/_shared/vm-pilot/src/modules/scripts/vault-db-verify.sh"
+printf 'age-encryption.org/v1\npayload-a' > "$W/payload"; SA=$(sha256sum "$W/payload" | cut -d' ' -f1)
+printf 'vaultdb-2026-12-10T031700Z|plain-sha256=aa age-sha256=%s users=1 ciphers=1\nvaultdb-2026-12-17T031700Z|plain-sha256=aa age-sha256=%s users=1 ciphers=1\n' "$SA" "$SA" > "$W/list"
+vrun() { env DOCKER="$W/docker" STATE="$W/vstate" NO_ALERT=1 FAKE_LOG="$W/log" FAKE_PAYLOAD="$W/payload" FAKE_LIST="$W/list" "$@" sh "$V" 2>&1; }
+o=$(vrun); ck "C weekly verify: newest + one older archive both ok" "$(printf '%s' "$o" | grep -c '^vault-db-verify ok: OK .* OK ')" 1
+o=$(vrun FAKE_EXTRACT_MUTATE=1); ck "C weekly verify: a rotted archive alerts" "$(printf '%s' "$o" | grep -c '^ALERT Vault DB backup verify FAILED')" 1
+ck "C weekly verify: ops_backups topic and priority 5 and a weekly timer" "$(grep -c 'TOPIC:-ops_backups' "$V")$(grep -c 'alert 5' "$V")$(grep -c 'OnCalendar=Sun' "$ROOT/b_infra/_shared/vm-pilot/src/modules/agents/vault-backup.nix")" 111
 echo "vault-db-backup: passed $pass, failed $fail"; [ "$fail" -eq 0 ]
