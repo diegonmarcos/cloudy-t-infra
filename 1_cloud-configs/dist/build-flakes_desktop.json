@@ -235,14 +235,16 @@
       "termux": {
         "wg_ip": "10.0.0.9",
         "wg_ipv6": "fd0c:1d00::9",
-        "role": "client",
+        "role": "standby",
+        "_standby_doc": "#2166 (2026-12-18): this phone reaches the wg0 range through its wg-public hub peer (extra_allowed_ips on its wg_public row carries 10.0.0.9/32 and its v6), so the hub keeps NO wg0 peer for it: a second hub peer with the same AllowedIPs never handshook and split the identity's 10.0.0.x routes. role standby = the hub skips it (wireguard.nix) and the declared list drops it; the wg0 address stays declared for DNS and probes.",
         "name": "termux-galaxy",
         "wg_public_key": "Ke/zvGRI4Y5qUwnIyEfzog/UAw1olBUHRtvXZztztVA="
       },
       "samsung-a37": {
         "wg_ip": "10.0.0.10",
         "wg_ipv6": "fd0c:1d00::10",
-        "role": "client",
+        "role": "standby",
+        "_standby_doc": "#2166 (2026-12-18): this phone reaches the wg0 range through its wg-public hub peer (extra_allowed_ips on its wg_public row carries 10.0.0.10/32 and its v6), so the hub keeps NO wg0 peer for it: a second hub peer with the same AllowedIPs never handshook and split the identity's 10.0.0.x routes. role standby = the hub skips it (wireguard.nix) and the declared list drops it; the wg0 address stays declared for DNS and probes.",
         "name": "samsung-a37",
         "_doc": "#573 Diego's second phone (Samsung Galaxy A37), declared exactly like termux (the S21+): its own X25519 identity, keypair in cloud-vault A0_keys/providers/wireguard/samsung-a37/ (mirrored to samsung-a37-public/ for the wg-public mesh, same key). The public key is carried here as well because CI has no vault checkout when it derives, and a client whose key the consolidator cannot see is emitted with wg_public_key null and rejected by vm-pilot's wireguard.nix (see vault-backup).",
         "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="

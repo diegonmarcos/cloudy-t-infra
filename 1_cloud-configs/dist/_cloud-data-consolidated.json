@@ -545,14 +545,16 @@
         "termux": {
           "wg_ip": "10.0.0.9",
           "wg_ipv6": "fd0c:1d00::9",
-          "role": "client",
+          "role": "standby",
+          "_standby_doc": "#2166 (2026-12-18): this phone reaches the wg0 range through its wg-public hub peer (extra_allowed_ips on its wg_public row carries 10.0.0.9/32 and its v6), so the hub keeps NO wg0 peer for it: a second hub peer with the same AllowedIPs never handshook and split the identity's 10.0.0.x routes. role standby = the hub skips it (wireguard.nix) and the declared list drops it; the wg0 address stays declared for DNS and probes.",
           "name": "termux-galaxy",
           "wg_public_key": "Ke/zvGRI4Y5qUwnIyEfzog/UAw1olBUHRtvXZztztVA="
         },
         "samsung-a37": {
           "wg_ip": "10.0.0.10",
           "wg_ipv6": "fd0c:1d00::10",
-          "role": "client",
+          "role": "standby",
+          "_standby_doc": "#2166 (2026-12-18): this phone reaches the wg0 range through its wg-public hub peer (extra_allowed_ips on its wg_public row carries 10.0.0.10/32 and its v6), so the hub keeps NO wg0 peer for it: a second hub peer with the same AllowedIPs never handshook and split the identity's 10.0.0.x routes. role standby = the hub skips it (wireguard.nix) and the declared list drops it; the wg0 address stays declared for DNS and probes.",
           "name": "samsung-a37",
           "_doc": "#573 Diego's second phone (Samsung Galaxy A37), declared exactly like termux (the S21+): its own X25519 identity, keypair in cloud-vault A0_keys/providers/wireguard/samsung-a37/ (mirrored to samsung-a37-public/ for the wg-public mesh, same key). The public key is carried here as well because CI has no vault checkout when it derives, and a client whose key the consolidator cannot see is emitted with wg_public_key null and rejected by vm-pilot's wireguard.nix (see vault-backup).",
           "wg_public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8="
@@ -579,7 +581,7 @@
       "sot": {
         "file": "mesh.json",
         "schema": "wg-mesh-decl/v2",
-        "sha256": "ae198f468701cda0777f140c59e0f257ee6291b2cebf738c4fec6de4cb1241bf"
+        "sha256": "2260f100cd96baeeb250cff9b23bece8331e59f211f563a5ff99c9455d38eb1b"
       },
       "rule": "Only a peer declared in mesh.json (a reviewed commit) can be a peer. A token, an API or a CI secret never creates one.",
       "classes": [
@@ -1022,7 +1024,7 @@
           "note": null,
           "meshes": {
             "wg0": {
-              "role": "client",
+              "role": "standby",
               "ip4": "10.0.0.10",
               "ip6": "fd0c:1d00::10",
               "public_key": "QGsfrpC4acH0YRSyO5y1SiU+Du26glI9B3V8KwkTuz8=",
@@ -1035,7 +1037,7 @@
               "hubs": [
                 "oci-E2-f_1"
               ],
-              "peer": true,
+              "peer": false,
               "name": "samsung-a37"
             },
             "wg-public": {
@@ -1154,7 +1156,7 @@
           "note": null,
           "meshes": {
             "wg0": {
-              "role": "client",
+              "role": "standby",
               "ip4": "10.0.0.9",
               "ip6": "fd0c:1d00::9",
               "public_key": "Ke/zvGRI4Y5qUwnIyEfzog/UAw1olBUHRtvXZztztVA=",
@@ -1167,7 +1169,7 @@
               "hubs": [
                 "oci-E2-f_1"
               ],
-              "peer": true,
+              "peer": false,
               "name": "termux-galaxy"
             },
             "wg-public": {
