@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26352,
+    "files": 26367,
     "by_lang": {
       "js": 604,
-      "sh": 1012,
+      "sh": 1014,
       "py": 358,
-      "kotlin": 15097,
+      "kotlin": 15110,
       "ts": 8410,
       "java": 663,
       "nix": 36,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2281,
-      "shell": 803,
+      "shell": 805,
       "hook": 174,
       "script": 436,
       "python": 138,
       "module": 6500,
       "java": 662,
-      "kotlin": 15094,
+      "kotlin": 15107,
       "flake": 32,
       "rust-module": 172,
       "nix-module": 4,
@@ -152721,6 +152721,15 @@
         "secondOfDay(atMs: Long)",
         "hm(atMs: Long)",
         "hms(atMs: Long)",
+        "hms(atMs: Long, off: (Long)",
+        "civil(days: Long)",
+        "local(atMs: Long, off: (Long)",
+        "hm(atMs: Long, off: (Long)",
+        "ymdHms(atMs: Long, off: (Long)",
+        "compactStamp(atMs: Long, off: (Long)",
+        "dMonY(atMs: Long, off: (Long)",
+        "dMonYHm(atMs: Long, off: (Long)",
+        "parseHttpDate(s: String)",
         "class C3Clock"
       ]
     },
@@ -152739,6 +152748,57 @@
         "class C3Doc",
         "class C3DataSource",
         "class C3Data"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/cloud/C3Date.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "C3Date"
+      ],
+      "imports": [],
+      "symbols": [
+        "plusDays(n: Long)",
+        "minusDays(n: Long)",
+        "plusMonths(n: Long)",
+        "minusMonths(n: Long)",
+        "plusYears(n: Long)",
+        "minusYears(n: Long)",
+        "withDayOfMonth(d: Int)",
+        "withDayOfYear(d: Int)",
+        "isBefore(o: C3Date)",
+        "compareTo(other: C3Date)",
+        "equals(other: Any?)",
+        "hashCode()",
+        "toString()",
+        "leap(y: Int)",
+        "lengthOfMonth(y: Int, m: Int)",
+        "civilFromDays(days: Long)",
+        "of(year: Int, month: Int, day: Int)",
+        "ofEpochDay(d: Long)",
+        "now()",
+        "parse(s: String)",
+        "class C3Date",
+        "class DayOfWeek"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/cloud/C3Fmt.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "C3Fmt"
+      ],
+      "imports": [
+        "kotlin.math.abs",
+        "kotlin.math.floor",
+        "kotlin.math.pow"
+      ],
+      "symbols": [
+        "fixed(v: Double, n: Int)",
+        "grouped(v: Long)",
+        "class C3Fmt"
       ]
     },
     {
@@ -153471,14 +153531,17 @@
         "Services"
       ],
       "imports": [
-        "android.util.Base64",
-        "com.diegonmarcos.cloudc3.BuildConfig",
-        "org.json.JSONArray"
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
       ],
       "symbols": [
+        "str(k: String, fallback: String = \"\")",
+        "rows(doc: C3Doc)",
         "publicServices()",
         "privateServices()",
-        "decode(b64: String)",
         "class Services",
         "class PublicService",
         "class PrivateService"
@@ -153897,7 +153960,7 @@
         "markRead(reads: Map<String, Long>, c: Alerts.Channel, cache: AlertsFeed.Cache, nowS: Long)",
         "markAllRead(reads: Map<String, Long>, channels: List<Alerts.Channel>, cache: AlertsFeed.Cache, nowS: Long)",
         "page(posts: List<AlertsFeed.Post>, shown: Int)",
-        "asOf(epochS: Long?, zone: java.util.TimeZone = java.util.TimeZone.getDefault()",
+        "asOf(epochS: Long?, offsetMs: (Long)",
         "class AlertsFeed",
         "class Post",
         "class Cache",
@@ -154026,15 +154089,11 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "Analytics",
-        "AnalyticsMcp"
+        "Analytics"
       ],
       "imports": [
-        "java.net.HttpURLConnection",
-        "java.net.URL",
-        "java.time.LocalDate",
-        "java.time.ZoneId",
-        "java.time.temporal.ChronoUnit",
+        "com.diegonmarcos.cloudc3.cloud.C3Date",
+        "com.diegonmarcos.cloudc3.cloud.C3Fmt",
         "kotlinx.serialization.json.Json",
         "kotlinx.serialization.json.JsonArray",
         "kotlinx.serialization.json.JsonElement",
@@ -154055,14 +154114,15 @@
         "parse(opsMaps: JsonObject)",
         "endpoints(decl: Decl, routes: List<RoutesTableModel.Row>)",
         "join(base: String, scheme: String)",
+        "startOfDayMs(d: C3Date, offsetMs: (Long)",
         "previous()",
         "matomoPeriod()",
         "matomoDate()",
-        "startMs(zone: ZoneId)",
-        "endMs(zone: ZoneId)",
+        "startMs(offsetMs: (Long)",
+        "endMs(offsetMs: (Long)",
         "toString()",
         "periodWindow(period: String, w: Window)",
-        "window(range: String, today: LocalDate, from: LocalDate? = null, to: LocalDate? = null)",
+        "window(range: String, today: C3Date, from: C3Date? = null, to: C3Date? = null)",
         "toolText(text: String, via: String)",
         "num(e: JsonElement?)",
         "summaryObject(e: JsonElement?)",
@@ -154085,9 +154145,8 @@
         "series(e: JsonElement?)",
         "pts(k: String)",
         "format(v: Double?, kind: String)",
-        "args(source: String, tool: String, site: String, w: Window, zone: ZoneId, extra: Map<String, String> = emptyMap()",
-        "post(ep: Analytics.Endpoint, payload: String)",
-        "message(body: String)"
+        "args(source: String, tool: String, site: String, w: Window, offsetMs: (Long)",
+        "class Analytics"
       ]
     },
     {
@@ -154143,6 +154202,34 @@
         "class Val",
         "class Point",
         "class SiteChoice"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/AnalyticsMcp.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AnalyticsMcp"
+      ],
+      "imports": [
+        "java.net.HttpURLConnection",
+        "java.net.URL",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.put"
+      ],
+      "symbols": [
+        "post(ep: Analytics.Endpoint, payload: String)",
+        "message(body: String)",
+        "rpc(method: String, params: JsonObject?, notify: Boolean = false)",
+        "open()",
+        "call(tool: String, args: JsonObject)",
+        "class AnalyticsMcp",
+        "class Reply"
       ]
     },
     {
@@ -154225,7 +154312,7 @@
         "get(tool: String, args: JsonObject)",
         "drillable(breakdown: String)",
         "drill(src: Analytics.Source, mcp: AnalyticsMcp, site: String, w: Analytics.Window, breakdown: String, row: String)",
-        "window(today: LocalDate = LocalDate.now()",
+        "window(today: C3Date = C3Date.now()",
         "rememberConsoleState(console: AnalyticsConsole.Decl, wanted: String)",
         "AnalyticsConsoleBody( decl: Analytics.Decl, console: AnalyticsConsole.Decl, endpoints: List<Analytics.Endpoint>, st: AnalyticsConsoleState, window: Analytics.Window?, drill: (String, String, (AnalyticsDrillResult)",
         "pill(label: String, on: Boolean, tag: String, onClick: ()",
@@ -154273,12 +154360,11 @@
       ]
     },
     {
-      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/C3Kit.kt",
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/C3Card.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "android.content.Context",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.border",
         "androidx.compose.foundation.clickable",
@@ -154290,20 +154376,33 @@
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.uikit.KitDensity",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "C3Card(onClick: (()"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/C3Kit.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
         "androidx.compose.ui.viewinterop.AndroidView",
         "androidx.fragment.app.Fragment",
         "androidx.fragment.app.FragmentContainerView",
         "androidx.fragment.app.FragmentManager",
         "androidx.core.content.ContextCompat",
         "com.diegonmarcos.cloudc3.R",
-        "com.diegonmarcos.superapp.uikit.KitDensity",
-        "com.diegonmarcos.superapp.uikit.KitPalette",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+        "com.diegonmarcos.superapp.uikit.KitPalette"
       ],
       "symbols": [
         "c3KitPalette(ctx: Context)",
         "c(id: Int)",
-        "C3Card(onClick: (()",
         "C3FragmentHost( fm: FragmentManager, containerId: Int, key: Any?, modifier: Modifier = Modifier, create: ()"
       ]
     },
@@ -154873,9 +154972,11 @@
       "exports": [
         "daysUntil"
       ],
-      "imports": [],
+      "imports": [
+        "com.diegonmarcos.cloudc3.cloud.C3Date"
+      ],
       "symbols": [
-        "daysUntil(date: String, today: java.time.LocalDate)"
+        "daysUntil(date: String, today: C3Date)"
       ]
     },
     {
@@ -155372,11 +155473,11 @@
         "com.diegonmarcos.superapp.uikit.KitDensity",
         "com.diegonmarcos.superapp.uikit.KitPalette",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette",
-        "java.time.LocalDate",
+        "com.diegonmarcos.cloudc3.cloud.C3Date",
         "kotlinx.coroutines.launch"
       ],
       "symbols": [
-        "InfraSectionScreen( section: String, slice: FleetModel.Slice, live: FleetLiveState, today: LocalDate = LocalDate.now()",
+        "InfraSectionScreen( section: String, slice: FleetModel.Slice, live: FleetLiveState, today: C3Date = C3Date.now()",
         "ApiProvidersScreen(section: String, group: ApiProviders.Group, apis: ApiProviders.Decl)",
         "FleetEndpointsScreen(section: String, group: ApiProviders.Group, fleet: FleetEndpoints.Decl)",
         "FleetEndpointsRows(section: String, group: ApiProviders.Group, fleet: FleetEndpoints.Decl)",
@@ -155391,7 +155492,7 @@
         "PublicDomainsScreen(slice: FleetModel.Slice, identities: PrivateIdentitiesState = PrivateIdentitiesState()",
         "TokenField(onToken: (String)",
         "DevicesScreen(section: String, slice: FleetModel.Slice)",
-        "DomainsScreen(slice: FleetModel.Slice, live: FleetLiveState, today: LocalDate = LocalDate.now()",
+        "DomainsScreen(slice: FleetModel.Slice, live: FleetLiveState, today: C3Date = C3Date.now()",
         "LiveDnsBlock(live: FleetLiveState)",
         "Page(section: String, summary: String, content: @Composable ()",
         "GroupHeader(tag: String, title: String)",
@@ -156914,15 +157015,10 @@
       "exports": [
         "ReportMd"
       ],
-      "imports": [
-        "java.text.SimpleDateFormat",
-        "java.util.Date",
-        "java.util.Locale",
-        "java.util.TimeZone"
-      ],
+      "imports": [],
       "symbols": [
-        "fileName(kind: String, nowMs: Long, zone: TimeZone = TimeZone.getDefault()",
-        "stamp(ms: Long, zone: TimeZone = TimeZone.getDefault()",
+        "fileName(kind: String, nowMs: Long, offsetMs: (Long)",
+        "stamp(ms: Long, offsetMs: (Long)",
         "one(s: String?)",
         "cell(s: String?)",
         "scrub(text: String)",
@@ -157654,7 +157750,7 @@
         "log(o: JsonObject?)",
         "parse(body: String)",
         "duration(s: Long?)",
-        "dateTime(epochS: Long?, tz: java.util.TimeZone = java.util.TimeZone.getDefault()",
+        "dateTime(epochS: Long?, offsetMs: (Long)",
         "short(sha: String)",
         "buildHealth(s: BuildState)",
         "queuedBuildJobs(f: Feed)",
@@ -159261,7 +159357,7 @@
         "com.diegonmarcos.cloudc3.pages.AnalyticsRealtime",
         "com.diegonmarcos.cloudc3.pages.AnalyticsReport",
         "java.io.File",
-        "java.time.LocalDate",
+        "com.diegonmarcos.cloudc3.cloud.C3Date",
         "kotlinx.serialization.json.Json",
         "kotlinx.serialization.json.jsonObject"
       ],
@@ -159330,7 +159426,7 @@
         "com.diegonmarcos.cloudc3.pages.AnalyticsMcp",
         "com.diegonmarcos.cloudc3.pages.RoutesTableModel",
         "java.io.File",
-        "java.time.LocalDate",
+        "com.diegonmarcos.cloudc3.cloud.C3Date",
         "kotlinx.serialization.json.Json",
         "kotlinx.serialization.json.JsonObject",
         "kotlinx.serialization.json.jsonObject",
@@ -159419,6 +159515,25 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/C3DateParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "C3DateParityTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.cloud.C3Date",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.time.LocalDate"
+      ],
+      "symbols": [
+        "c(d: LocalDate)",
+        "class C3DateParityTest"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/C3DocParityTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -159435,6 +159550,29 @@
       ],
       "symbols": [
         "class C3DocParityTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/C3FmtParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "C3FmtParityTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.cloud.C3Clock",
+        "com.diegonmarcos.cloudc3.cloud.C3Fmt",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Test",
+        "java.text.SimpleDateFormat",
+        "java.util.Date",
+        "java.util.Locale",
+        "java.util.TimeZone"
+      ],
+      "symbols": [
+        "f(p: String, l: Locale, at: Long)",
+        "class C3FmtParityTest"
       ]
     },
     {
@@ -160008,7 +160146,7 @@
       "imports": [
         "com.diegonmarcos.cloudc3.pages.daysUntil",
         "com.diegonmarcos.cloudc3.pages.FleetModel",
-        "java.time.LocalDate",
+        "com.diegonmarcos.cloudc3.cloud.C3Date",
         "kotlinx.serialization.json.jsonArray",
         "kotlinx.serialization.json.jsonObject",
         "kotlinx.serialization.json.jsonPrimitive",
@@ -160431,7 +160569,7 @@
         "com.diegonmarcos.cloudc3.pages.InfraTags",
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
         "com.diegonmarcos.superapp.uikit.KitPalette",
-        "java.time.LocalDate",
+        "com.diegonmarcos.cloudc3.cloud.C3Date",
         "org.junit.Assert.assertEquals",
         "org.junit.Assert.assertTrue",
         "org.junit.Rule",
@@ -161341,7 +161479,7 @@
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
         "com.diegonmarcos.superapp.uikit.KitPalette",
         "java.io.File",
-        "java.time.LocalDate",
+        "com.diegonmarcos.cloudc3.cloud.C3Date",
         "kotlinx.serialization.json.Json",
         "kotlinx.serialization.json.jsonObject",
         "org.junit.Rule",
@@ -161440,7 +161578,6 @@
         "com.diegonmarcos.cloudc3.pages.VpnPeers",
         "com.diegonmarcos.cloudc3.pages.VpnReport",
         "java.io.File",
-        "java.util.TimeZone",
         "kotlinx.coroutines.CoroutineScope",
         "kotlinx.coroutines.Dispatchers",
         "kotlinx.serialization.json.Json",
@@ -161617,6 +161754,31 @@
         "decl()",
         "class RoutingModelTest",
         "class DeclEditFixtures"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/ServicesParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ServicesParityTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.cloud.Services",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "rows(n: String)",
+        "s(k: String, d: String = \"\")",
+        "file(n: String)",
+        "class ServicesParityTest"
       ]
     },
     {
@@ -175914,6 +176076,26 @@
       ]
     },
     {
+      "path": "ac_cloud-canvas/test/test-cloud-canvas-web.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ok()",
+        "bad()",
+        "check()",
+        "stage()",
+        "mutant()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "bad()",
+        "check()",
+        "stage()",
+        "mutant()"
+      ]
+    },
+    {
       "path": "ac_cloud-canvas/test/test-fleet-setup.sh",
       "lang": "sh",
       "role": "shell",
@@ -176048,6 +176230,98 @@
         "save()",
         "load(m)",
         "attach()"
+      ]
+    },
+    {
+      "path": "ac_cloud-canvas/web/build.gradle.kts",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "navResources",
+        "navJson",
+        "genNav",
+        "copyNav"
+      ],
+      "imports": [
+        "groovy.json.JsonOutput",
+        "groovy.json.JsonSlurper",
+        "org.jetbrains.kotlin.gradle.ExperimentalWasmDsl"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-canvas/web/src/wasmJsMain/kotlin/com/diegonmarcos/cloudcanvas/web/GenericIcons.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.PathFillType",
+        "androidx.compose.ui.graphics.SolidColor",
+        "androidx.compose.ui.graphics.vector.ImageVector",
+        "androidx.compose.ui.graphics.vector.addPathNodes",
+        "androidx.compose.ui.unit.dp"
+      ],
+      "symbols": [
+        "glyph(name: String, path: String)",
+        "of(name: String)",
+        "class GenericIcons"
+      ]
+    },
+    {
+      "path": "ac_cloud-canvas/web/src/wasmJsMain/kotlin/com/diegonmarcos/cloudcanvas/web/Main.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "main"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.ExperimentalComposeUiApi",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.vector.rememberVectorPainter",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.window.ComposeViewport",
+        "com.diegonmarcos.cloudcanvas.web.generated.Res",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavHost",
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "com.diegonmarcos.superapp.bottomnav.PageTabs",
+        "com.diegonmarcos.superapp.bottomnav.islandEntries",
+        "com.diegonmarcos.fleet.web.FleetWebTheme",
+        "com.diegonmarcos.superapp.uikit.KitEmptyState",
+        "com.diegonmarcos.superapp.uikit.KitCard",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.superapp.uikit.KitSectionHeader",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.browser.document",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive"
+      ],
+      "symbols": [
+        "main()",
+        "parseNav(text: String)",
+        "NavScreen()",
+        "NavShell(decl: NavDecl)",
+        "MockPage()",
+        "class MockRow"
       ]
     },
     {
@@ -606146,6 +606420,26 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/test/test-cloud-superintel-web.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ok()",
+        "bad()",
+        "check()",
+        "stage()",
+        "mutant()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "bad()",
+        "check()",
+        "stage()",
+        "mutant()"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/test/test-fleet-setup.sh",
       "lang": "sh",
       "role": "shell",
@@ -606371,6 +606665,98 @@
       "symbols": [
         "settings(name)",
         "payload(d)"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/web/build.gradle.kts",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "navResources",
+        "navJson",
+        "genNav",
+        "copyNav"
+      ],
+      "imports": [
+        "groovy.json.JsonOutput",
+        "groovy.json.JsonSlurper",
+        "org.jetbrains.kotlin.gradle.ExperimentalWasmDsl"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-superintel/web/src/wasmJsMain/kotlin/com/diegonmarcos/cloudsuperintel/web/GenericIcons.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.PathFillType",
+        "androidx.compose.ui.graphics.SolidColor",
+        "androidx.compose.ui.graphics.vector.ImageVector",
+        "androidx.compose.ui.graphics.vector.addPathNodes",
+        "androidx.compose.ui.unit.dp"
+      ],
+      "symbols": [
+        "glyph(name: String, path: String)",
+        "of(name: String)",
+        "class GenericIcons"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/web/src/wasmJsMain/kotlin/com/diegonmarcos/cloudsuperintel/web/Main.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "main"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.ExperimentalComposeUiApi",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.vector.rememberVectorPainter",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.window.ComposeViewport",
+        "com.diegonmarcos.cloudsuperintel.web.generated.Res",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavHost",
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "com.diegonmarcos.superapp.bottomnav.PageTabs",
+        "com.diegonmarcos.superapp.bottomnav.islandEntries",
+        "com.diegonmarcos.fleet.web.FleetWebTheme",
+        "com.diegonmarcos.superapp.uikit.KitEmptyState",
+        "com.diegonmarcos.superapp.uikit.KitCard",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.superapp.uikit.KitSectionHeader",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.browser.document",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive"
+      ],
+      "symbols": [
+        "main()",
+        "parseNav(text: String)",
+        "NavScreen()",
+        "NavShell(decl: NavDecl)",
+        "MockPage()",
+        "class MockRow"
       ]
     },
     {
