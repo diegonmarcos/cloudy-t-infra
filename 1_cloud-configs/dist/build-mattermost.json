@@ -2749,6 +2749,53 @@
     "health_report_cloud-sec-data-report",
     "health_report_cloud-sec-network-report"
   ],
+  "mesh_peers": [
+    {
+      "id": "gcp-proxy",
+      "class": "vm",
+      "status": "standby"
+    },
+    {
+      "id": "gha-runner",
+      "class": "device",
+      "status": "active"
+    },
+    {
+      "id": "health-runner",
+      "class": "device",
+      "status": "active"
+    },
+    {
+      "id": "oci-analytics",
+      "class": "hub",
+      "status": "active"
+    },
+    {
+      "id": "oci-apps",
+      "class": "vm",
+      "status": "active"
+    },
+    {
+      "id": "oci-mail",
+      "class": "vm",
+      "status": "active"
+    },
+    {
+      "id": "samsung-a37",
+      "class": "device",
+      "status": "active"
+    },
+    {
+      "id": "surface-pro8",
+      "class": "device",
+      "status": "active"
+    },
+    {
+      "id": "termux",
+      "class": "device",
+      "status": "active"
+    }
+  ],
   "taxonomy": {
     "group": "Cloud Apps",
     "category": "Inboxes"
@@ -2775,15 +2822,164 @@
     "sections": {
       "infra": "Infra",
       "websites": "Websites",
-      "apps": "Apps"
+      "apps": "Apps",
+      "hosts": "Hosts"
     },
     "order": [
       "infra",
       "websites",
-      "apps"
+      "apps",
+      "hosts"
+    ],
+    "declared_sections": [
+      "hosts"
     ],
     "legacy_categories": [
       "NTFY"
+    ]
+  },
+  "alert_routing": {
+    "apply_layout": true,
+    "layout_category": "Alerts",
+    "hosts": {
+      "prefix": "host-",
+      "split_topics": [
+        "health_resources",
+        "logs_journal",
+        "health_mesh",
+        "health_containers"
+      ],
+      "aliases": {
+        "web-server": "oci-mail",
+        "services-server": "oci-analytics",
+        "arm-server-1": "oci-apps"
+      }
+    },
+    "page_channel": "alerts-page",
+    "page_title": [
+      "CIRCUIT OPEN"
+    ],
+    "errors_only": {
+      "drop_priority_max": 2,
+      "resolve_title": [
+        "(?i)\\bresolved\\b",
+        "(?i)\\brecovered\\b",
+        "(?i)\\bis running again\\b",
+        "(?i)reachable again",
+        "(?i)auto-repaired"
+      ],
+      "ok_tags": [
+        "white_check_mark",
+        "heavy_check_mark"
+      ],
+      "informational_title": [
+        "(?i)daily ops summary",
+        "(?i)weekly capacity",
+        "(?i)daily connection report",
+        "(?i)auth log analysis",
+        "(?i)evidence vault",
+        "(?i)health: 0 down",
+        "(?i)\\bOK\\b"
+      ],
+      "open_body": [
+        "(?i)\\b(FAILED|UNREACHABLE|DOWN)\\b",
+        "CRIT=[1-9]",
+        "Disk: (9\\d|100)%"
+      ],
+      "subject_strip": [
+        "(?i)\\b(resolved|recovered|is running again|reachable again|ok|auto-repaired)\\b",
+        "\\([^)]*\\)",
+        "[:.,]"
+      ]
+    },
+    "topic_channels": {
+      "health_targets": "health-probes",
+      "health_endpoints": "health-probes",
+      "health_dns": "health-probes",
+      "health_resources": "health-hosts",
+      "logs_journal": "health-hosts",
+      "health_containers": "health-hosts",
+      "health_mesh": "health-mesh",
+      "infra_mail-health": "alerts-mail",
+      "ops_backups": "alerts-backup",
+      "ci_gha": "alerts-ci",
+      "ci_dagu": "alerts-ci",
+      "ci_repos-commits": "alerts-ci",
+      "ops_reports": "alerts-digest",
+      "health_report_cloud-health-full-2": "alerts-digest",
+      "health_report_cloud-health-full-daily": "alerts-digest",
+      "health_report_cloud-mail-health-full": "alerts-digest",
+      "health_report_cloud-sec-data-report": "alerts-digest",
+      "health_report_cloud-sec-network-report": "alerts-digest"
+    },
+    "extra_channels": [
+      {
+        "name": "alerts-page",
+        "display": "Alerts: page",
+        "purpose": "The only paging stream: Tier-1 CIRCUIT OPEN and the other page-level errors. Errors only."
+      }
+    ],
+    "moves": [
+      {
+        "to": "health-probes",
+        "display": "Health: probes",
+        "from": [
+          "health_targets",
+          "health_endpoints",
+          "health_dns"
+        ]
+      },
+      {
+        "to": "health-hosts",
+        "display": "Health: hosts",
+        "from": [
+          "health_resources",
+          "logs_journal",
+          "health_containers"
+        ]
+      },
+      {
+        "to": "health-mesh",
+        "display": "Health: mesh",
+        "from": [
+          "health_mesh"
+        ]
+      },
+      {
+        "to": "alerts-mail",
+        "display": "Alerts: mail",
+        "from": [
+          "infra_mail-health"
+        ]
+      },
+      {
+        "to": "alerts-backup",
+        "display": "Alerts: backup",
+        "from": [
+          "ops_backups"
+        ]
+      },
+      {
+        "to": "alerts-ci",
+        "display": "Alerts: ci",
+        "from": [
+          "ci_gha",
+          "ci_dagu",
+          "ci_repos-commits"
+        ]
+      },
+      {
+        "to": "alerts-digest",
+        "display": "Alerts: digest (only when something is open)",
+        "from": [
+          "ops_reports",
+          "health_report_cloud-health-full-2",
+          "health_report_cloud-health-full-daily",
+          "health_report_cloud-mail-health-full",
+          "health_report_cloud-sec-data-report",
+          "health_report_cloud-sec-network-report"
+        ]
+      }
     ]
   },
   "sidebar_reset": {
@@ -2928,6 +3124,10 @@
     },
     "alert-groups-parity": {
       "cmd": "python3 -I test-alert-groups.py",
+      "cwd": "src/code"
+    },
+    "alert-routing": {
+      "cmd": "python3 -I test-alert-routing.py",
       "cwd": "src/code"
     },
     "provision": {

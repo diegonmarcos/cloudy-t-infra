@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3109,
+    "files": 3110,
     "by_lang": {
       "sh": 268,
       "js": 173,
       "nix": 244,
-      "py": 568,
+      "py": 569,
       "ts": 1475,
       "rust": 381
     },
@@ -20,7 +20,7 @@
       "file": 395,
       "hook": 77,
       "nix-module": 20,
-      "python": 540,
+      "python": 541,
       "module": 960,
       "script": 12,
       "flake": 113,
@@ -57119,7 +57119,7 @@
       "exports": [
         "sanitize_channel(text)",
         "category_of(section, groups_cfg)",
-        "plan_channels(rows, groups_cfg)",
+        "plan_channels(rows, groups_cfg, routing=None)",
         "disambiguate_display(plan)",
         "plan_categories(plan, groups_cfg)",
         "purpose_lines(purpose)",
@@ -57131,17 +57131,22 @@
         "ws_origin(site_url, dial_url)",
         "chunk_text(text, size=POST_MAX_RUNES)",
         "fetch_catalogue(url, timeout=30, get=None)",
+        "host_channel(peer_id, routing)",
+        "plan_hosts(peers, routing, groups_cfg)",
+        "host_tokens(msg, routing, peers)",
+        "classify(msg, routing)",
+        "route_channels(topic, msg, routing, peers)",
+        "resolve_subject(title, routing)",
+        "find_open_post(posts, msg, routing)",
+        "apply_layout(prov, layout)",
         "format_message(msg)",
-        "mirror_loop(prov, ntfy_url, webhook_url_fn)",
+        "mirror_loop(prov, ntfy_url, webhook_url_fn, router=None)",
         "load_cfg(env=os.environ)",
         "load_state(path)",
         "save_state(path, state)",
         "reset_mode(cfg_reset, state)",
         "run_once(prov, cfg, rows, agents=None, state=None, state_path=\"\")",
-        "main()",
-        "class MM",
-        "class Provisioner",
-        "class AgentBots"
+        "main()"
       ],
       "imports": [
         "collections",
@@ -57151,7 +57156,7 @@
       "symbols": [
         "sanitize_channel(text)",
         "category_of(section, groups_cfg)",
-        "plan_channels(rows, groups_cfg)",
+        "plan_channels(rows, groups_cfg, routing=None)",
         "disambiguate_display(plan)",
         "plan_categories(plan, groups_cfg)",
         "purpose_lines(purpose)",
@@ -57163,8 +57168,16 @@
         "ws_origin(site_url, dial_url)",
         "chunk_text(text, size=POST_MAX_RUNES)",
         "fetch_catalogue(url, timeout=30, get=None)",
+        "host_channel(peer_id, routing)",
+        "plan_hosts(peers, routing, groups_cfg)",
+        "host_tokens(msg, routing, peers)",
+        "classify(msg, routing)",
+        "route_channels(topic, msg, routing, peers)",
+        "resolve_subject(title, routing)",
+        "find_open_post(posts, msg, routing)",
+        "apply_layout(prov, layout)",
         "format_message(msg)",
-        "mirror_loop(prov, ntfy_url, webhook_url_fn)",
+        "mirror_loop(prov, ntfy_url, webhook_url_fn, router=None)",
         "load_cfg(env=os.environ)",
         "load_state(path)",
         "save_state(path, state)",
@@ -57173,7 +57186,8 @@
         "main()",
         "class MM",
         "class Provisioner",
-        "class AgentBots"
+        "class AgentBots",
+        "class Router"
       ]
     },
     {
@@ -57188,10 +57202,13 @@
         "bootstrap_admin()",
         "ensure_team(headers)",
         "sanitize_channel(topic)",
+        "layout_channels()",
+        "topic_channel(topic)",
         "sync_channels(headers, team_id)",
         "sync_sidebar_category(headers, user_id, team_id, ntfy_channel_ids)",
         "ensure_webhook(headers, default_channel_id)",
         "format_message(msg)",
+        "alert_router(webhook_url)",
         "subscribe_and_bridge(webhook_url)",
         "c3_req(method, path, timeout=30)",
         "format_tier1(data)",
@@ -57207,10 +57224,7 @@
         "publish_post(channel_id, publish_id, message, file_ids=None, props=None)",
         "poll_sig(poll_id, option)",
         "poll_text(poll)",
-        "poll_attachments(poll)",
-        "poll_props(poll)",
-        "parse_poll(payload, publish_id)",
-        "apply_vote(poll, user, option)"
+        "poll_attachments(poll)"
       ],
       "imports": [
         "collections",
@@ -57230,10 +57244,13 @@
         "bootstrap_admin()",
         "ensure_team(headers)",
         "sanitize_channel(topic)",
+        "layout_channels()",
+        "topic_channel(topic)",
         "sync_channels(headers, team_id)",
         "sync_sidebar_category(headers, user_id, team_id, ntfy_channel_ids)",
         "ensure_webhook(headers, default_channel_id)",
         "format_message(msg)",
+        "alert_router(webhook_url)",
         "subscribe_and_bridge(webhook_url)",
         "c3_req(method, path, timeout=30)",
         "format_tier1(data)",
@@ -57259,10 +57276,7 @@
         "handle_publish(path, headers, body)",
         "register_slash_command(headers, team_id)",
         "create_bot(admin_headers, team_id)",
-        "add_bot_to_channels(headers, bot_user_id, channel_ids)",
-        "ws_listener(bot_user_id, bot_token)",
-        "setup_c3_sidebar(admin_headers, user_id, team_id, bot_user_id)",
-        "create_claude_users(admin_headers, team_id, all_channel_ids, ntfy_channel_ids=None)"
+        "add_bot_to_channels(headers, bot_user_id, channel_ids)"
       ]
     },
     {
@@ -57309,6 +57323,26 @@
         "check_agents(chat, agents_build, bots_json, hermes_cfg)",
         "check(name, ok, extra=\"\")",
         "planted(name, errs)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/test-alert-routing.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "check(name, cond)",
+        "router(posts)",
+        "class API",
+        "class Prov"
+      ],
+      "imports": [
+        "importlib.util"
+      ],
+      "symbols": [
+        "check(name, cond)",
+        "router(posts)",
+        "class API",
+        "class Prov"
       ]
     },
     {

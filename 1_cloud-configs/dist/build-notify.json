@@ -781,9 +781,8 @@
     "digest": {
       "time_local": "08:00",
       "channel": "alerts-digest",
-      "also_posts_to": [
-        "health-probes"
-      ]
+      "only_when_open": true,
+      "_note": "2026-12-19 owner: errors only. The digest posts only when something is open and is skipped when everything is green (overrides the always-on 08:00 digest)."
     },
     "deploy_grace": {
       "secs": 600,
@@ -1596,6 +1595,56 @@
           "disk_guard"
         ]
       }
-    ]
+    ],
+    "errors_only": {
+      "_comment": "2026-12-19 owner: channels get a post ONLY for an error. drop_when_clean = an all-good or informational message is never posted unless something it reports is open; resolve_in_place = a recovery never makes a new post, it threads under and marks the original error post [RESOLVED]. Applied by user-comm_chat-mattermost build.json#alert_routing (mm-provision.py / ntfy-bridge.py).",
+      "applies_to": "every channel",
+      "resolve_in_place": [
+        "tier1.resolved",
+        "journal.unit_resolved",
+        "dagu.recovered",
+        "ci.workflow_recovered",
+        "backup.first_success_after_failure",
+        "mail.autorepair_ok",
+        "mesh.peer_retired"
+      ],
+      "drop_when_clean": [
+        "probe.report_digest",
+        "mail.health_ok",
+        "backup.daily_ok",
+        "report.daily_ops_summary",
+        "report.weekly_capacity",
+        "report.health_full",
+        "report.sec_report",
+        "sec.auth_log_analysis",
+        "sec.connection_report",
+        "sec.evidence_vault"
+      ]
+    },
+    "hosts": {
+      "_comment": "2026-12-19 owner: one channel host-<peer> per DECLARED mesh peer (every non-retired entry of mesh.json: VMs, the hub, phones, desktops, gadgets), category Hosts, same pattern as app-<name> and web-<name>. Host-level events (resources, journal, tier1 restarts, disk, peer up/down) go to the host's channel; health_resources, logs_journal, health_mesh and health_containers are split per host. Never a hand list: the peers come from native.mesh_peers.peers (derived into build-mattermost.json#mesh_peers).",
+      "channel": "host-<peer id>",
+      "category": "Hosts",
+      "source": "mesh.json#entries (status != retired) -> consolidated native.mesh_peers.peers -> build-mattermost.json mesh_peers",
+      "split_topics": [
+        "health_resources",
+        "logs_journal",
+        "health_mesh",
+        "health_containers"
+      ],
+      "event_types": [
+        "tier1.restart_attempt",
+        "tier1.config_absent",
+        "host.disk_over_90",
+        "host.memory_pressure",
+        "journal.unit_failed",
+        "journal.unit_resolved",
+        "journal.kernel_warning",
+        "journal.systemd_warning",
+        "disk_watchdog.failed",
+        "mesh.peer_unreachable"
+      ],
+      "applied_by": "user-comm_chat-mattermost build.json alert_routing (hosts)"
+    }
   }
 }
