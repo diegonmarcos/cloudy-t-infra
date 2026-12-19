@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3118,
+    "files": 3122,
     "by_lang": {
       "sh": 268,
       "js": 175,
       "nix": 244,
       "py": 570,
-      "ts": 1480,
+      "ts": 1484,
       "rust": 381
     },
     "by_role": {
@@ -21,12 +21,12 @@
       "hook": 77,
       "nix-module": 20,
       "python": 542,
-      "module": 964,
+      "module": 967,
       "script": 12,
       "flake": 113,
       "compose": 111,
       "entrypoint": 73,
-      "mcp-tool": 182,
+      "mcp-tool": 183,
       "workflow-dag": 20,
       "rust-module": 377
     }
@@ -6891,10 +6891,13 @@
         "isSolutionTreeMissing",
         "serviceContainerNames",
         "getVmSshAlias",
+        "tryResolveVmId",
+        "hostKeysOf",
         "resolveVmId",
         "getServicesForVm"
       ],
       "imports": [
+        "./host-resolve.ts",
         "fs",
         "path",
         "./types.js",
@@ -6912,6 +6915,8 @@
         "serviceContainerNames(svc: unknown, serviceName: string)",
         "buildAliasMap()",
         "getVmSshAlias(vmId: string)",
+        "tryResolveVmId(nameOrAlias: string)",
+        "hostKeysOf(nameOrAlias: string)",
         "resolveVmId(nameOrAlias: string)",
         "getServicesForVm(vmId: string)"
       ]
@@ -7589,6 +7594,20 @@
         "phoneRegistry(host: string, apks: DeclaredApk[], rep: PhoneReport | null)",
         "vmHistory(vm: string, services: DeclaredService[], deploys: DeployRow[], feed: { ts: number; item: string; from: string | null; to: string; detail: string }[], limit = 100)",
         "phoneHistory(host: string, rep: PhoneReport | null, limit = 100)"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/host-resolve.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "resolveHostName",
+        "hostKeys"
+      ],
+      "imports": [],
+      "symbols": [
+        "resolveHostName(name: string, vmIds: string[], aliasToVm: Record<string, string>)",
+        "hostKeys(name: string, vmIds: string[], aliasToVm: Record<string, string>, vmToAlias: Record<string, string>)"
       ]
     },
     {
@@ -15688,6 +15707,7 @@
         "../../shared/libs/stores-mcp.ts",
         "../../shared/libs/stores-rpc.ts",
         "../../shared/libs/paths.js",
+        "../../shared/libs/config.js",
         "./shipProgress.js"
       ],
       "symbols": [
@@ -16354,10 +16374,13 @@
         "isSolutionTreeMissing",
         "serviceContainerNames",
         "getVmSshAlias",
+        "tryResolveVmId",
+        "hostKeysOf",
         "resolveVmId",
         "getServicesForVm"
       ],
       "imports": [
+        "./host-resolve.ts",
         "fs",
         "path",
         "./types.js",
@@ -16375,6 +16398,8 @@
         "serviceContainerNames(svc: unknown, serviceName: string)",
         "buildAliasMap()",
         "getVmSshAlias(vmId: string)",
+        "tryResolveVmId(nameOrAlias: string)",
+        "hostKeysOf(nameOrAlias: string)",
         "resolveVmId(nameOrAlias: string)",
         "getServicesForVm(vmId: string)"
       ]
@@ -17052,6 +17077,20 @@
         "phoneRegistry(host: string, apks: DeclaredApk[], rep: PhoneReport | null)",
         "vmHistory(vm: string, services: DeclaredService[], deploys: DeployRow[], feed: { ts: number; item: string; from: string | null; to: string; detail: string }[], limit = 100)",
         "phoneHistory(host: string, rep: PhoneReport | null, limit = 100)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/host-resolve.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "resolveHostName",
+        "hostKeys"
+      ],
+      "imports": [],
+      "symbols": [
+        "resolveHostName(name: string, vmIds: string[], aliasToVm: Record<string, string>)",
+        "hostKeys(name: string, vmIds: string[], aliasToVm: Record<string, string>, vmToAlias: Record<string, string>)"
       ]
     },
     {
@@ -18381,7 +18420,9 @@
       "path": "infra-api_cloudy-c3-api/src/test-host-factory.ts",
       "lang": "ts",
       "role": "module",
-      "exports": [],
+      "exports": [
+        "resolveVmId"
+      ],
       "imports": [
         "node:assert/strict",
         "node:fs",
@@ -18389,6 +18430,7 @@
         "node:path",
         "./code/shared/libs/fleet-resources.ts",
         "./code/shared/libs/host-factory.ts",
+        "./code/shared/libs/host-resolve.ts",
         "./code/shared/libs/phone-store.ts"
       ],
       "symbols": [
@@ -34872,10 +34914,13 @@
         "isSolutionTreeMissing",
         "serviceContainerNames",
         "getVmSshAlias",
+        "tryResolveVmId",
+        "hostKeysOf",
         "resolveVmId",
         "getServicesForVm"
       ],
       "imports": [
+        "./host-resolve.ts",
         "fs",
         "path",
         "./types.js",
@@ -34893,6 +34938,8 @@
         "serviceContainerNames(svc: unknown, serviceName: string)",
         "buildAliasMap()",
         "getVmSshAlias(vmId: string)",
+        "tryResolveVmId(nameOrAlias: string)",
+        "hostKeysOf(nameOrAlias: string)",
         "resolveVmId(nameOrAlias: string)",
         "getServicesForVm(vmId: string)"
       ]
@@ -35570,6 +35617,20 @@
         "phoneRegistry(host: string, apks: DeclaredApk[], rep: PhoneReport | null)",
         "vmHistory(vm: string, services: DeclaredService[], deploys: DeployRow[], feed: { ts: number; item: string; from: string | null; to: string; detail: string }[], limit = 100)",
         "phoneHistory(host: string, rep: PhoneReport | null, limit = 100)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/host-resolve.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "resolveHostName",
+        "hostKeys"
+      ],
+      "imports": [],
+      "symbols": [
+        "resolveHostName(name: string, vmIds: string[], aliasToVm: Record<string, string>)",
+        "hostKeys(name: string, vmIds: string[], aliasToVm: Record<string, string>, vmToAlias: Record<string, string>)"
       ]
     },
     {
@@ -37353,10 +37414,13 @@
         "isSolutionTreeMissing",
         "serviceContainerNames",
         "getVmSshAlias",
+        "tryResolveVmId",
+        "hostKeysOf",
         "resolveVmId",
         "getServicesForVm"
       ],
       "imports": [
+        "./host-resolve.ts",
         "fs",
         "path",
         "./types.js",
@@ -37374,6 +37438,8 @@
         "serviceContainerNames(svc: unknown, serviceName: string)",
         "buildAliasMap()",
         "getVmSshAlias(vmId: string)",
+        "tryResolveVmId(nameOrAlias: string)",
+        "hostKeysOf(nameOrAlias: string)",
         "resolveVmId(nameOrAlias: string)",
         "getServicesForVm(vmId: string)"
       ]
@@ -38051,6 +38117,20 @@
         "phoneRegistry(host: string, apks: DeclaredApk[], rep: PhoneReport | null)",
         "vmHistory(vm: string, services: DeclaredService[], deploys: DeployRow[], feed: { ts: number; item: string; from: string | null; to: string; detail: string }[], limit = 100)",
         "phoneHistory(host: string, rep: PhoneReport | null, limit = 100)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/host-resolve.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "resolveHostName",
+        "hostKeys"
+      ],
+      "imports": [],
+      "symbols": [
+        "resolveHostName(name: string, vmIds: string[], aliasToVm: Record<string, string>)",
+        "hostKeys(name: string, vmIds: string[], aliasToVm: Record<string, string>, vmToAlias: Record<string, string>)"
       ]
     },
     {
