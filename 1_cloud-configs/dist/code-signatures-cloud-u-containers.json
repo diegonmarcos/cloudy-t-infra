@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3122,
+    "files": 3131,
     "by_lang": {
       "sh": 268,
       "js": 175,
       "nix": 244,
       "py": 570,
-      "ts": 1484,
+      "ts": 1493,
       "rust": 381
     },
     "by_role": {
@@ -21,12 +21,12 @@
       "hook": 77,
       "nix-module": 20,
       "python": 542,
-      "module": 967,
+      "module": 974,
       "script": 12,
       "flake": 113,
       "compose": 111,
       "entrypoint": 73,
-      "mcp-tool": 183,
+      "mcp-tool": 185,
       "workflow-dag": 20,
       "rust-module": 377
     }
@@ -7015,6 +7015,8 @@
         "recordAudit",
         "getAuditLog",
         "recordDeploy",
+        "recordDeployAt",
+        "hasDeploy",
         "getDeployHistory",
         "getAlertState",
         "updateAlertState",
@@ -7029,9 +7031,7 @@
         "getAlertRule",
         "createAlertRule",
         "updateAlertRule",
-        "deleteAlertRule",
-        "getOpenAlertForRule",
-        "recordAlertFired"
+        "deleteAlertRule"
       ],
       "imports": [
         "better-sqlite3",
@@ -7058,6 +7058,8 @@
         "recordAudit(tool: string, target: string, result: string, source = \"mcp\")",
         "getAuditLog(query: AuditQuery = {})",
         "recordDeploy(\n  service: string,\n  step: string,\n  success: boolean,\n  durationMs?: number,\n  output?: string,\n)",
+        "recordDeployAt(ts: string, service: string, step: string, success: boolean, durationMs: number | null, output: string)",
+        "hasDeploy(service: string, step: string)",
         "getDeployHistory(query: DeployQuery = {})",
         "getAlertState(vm: string)",
         "updateAlertState(vm: string, status: string, notified: boolean)",
@@ -7079,9 +7081,7 @@
         "getOpenAlertForRule(ruleId: number)",
         "recordAlertFired(ruleId: number, target: string, metric: string, value: number)",
         "recordAlertResolved(id: number)",
-        "ackAlert(id: number)",
-        "getActiveAlerts()",
-        "getAlertHistory(limit = 100)"
+        "ackAlert(id: number)"
       ]
     },
     {
@@ -7935,7 +7935,8 @@
         "./incidents.js",
         "./alert-engine.js",
         "./service-events.js",
-        "./health-match.js"
+        "./health-match.js",
+        "./ship-ingest-live.ts"
       ],
       "symbols": [
         "getTickTimings(limit?: number)",
@@ -8229,6 +8230,47 @@
         "remoteShellWrap(command: string)",
         "dockerExecShell(container: string, command: string)",
         "sqliteReadonlyCmd(db: string, sql: string)"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/ship-ingest-live.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "runShipIngest",
+        "lastShipIngest"
+      ],
+      "imports": [
+        "./ship-ingest.ts",
+        "./db.js"
+      ],
+      "symbols": [
+        "get(path: string)",
+        "runShipIngest(opts: { pages?: number; maxRuns?: number } = {})"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/ship-ingest.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "deployVm",
+        "parseServiceResults",
+        "eventsOfRun",
+        "ingestShipRuns",
+        "RunIn",
+        "JobIn",
+        "DeployEvent",
+        "IngestDeps",
+        "SHIP_REPO",
+        "SHIP_WORKFLOWS"
+      ],
+      "imports": [],
+      "symbols": [
+        "deployVm(jobName: string | undefined)",
+        "parseServiceResults(log: string)",
+        "eventsOfRun(run: RunIn, jobs: JobIn[], logs: Map<number, string>)",
+        "ingestShipRuns(deps: IngestDeps, opts: { pages?: number; maxRuns?: number } = {})"
       ]
     },
     {
@@ -15532,6 +15574,7 @@
         "registerObservabilityRoutes"
       ],
       "imports": [
+        "../../shared/libs/ship-ingest-live.ts",
         "fastify",
         "zod",
         "zod-to-json-schema",
@@ -16500,6 +16543,8 @@
         "recordAudit",
         "getAuditLog",
         "recordDeploy",
+        "recordDeployAt",
+        "hasDeploy",
         "getDeployHistory",
         "getAlertState",
         "updateAlertState",
@@ -16514,9 +16559,7 @@
         "getAlertRule",
         "createAlertRule",
         "updateAlertRule",
-        "deleteAlertRule",
-        "getOpenAlertForRule",
-        "recordAlertFired"
+        "deleteAlertRule"
       ],
       "imports": [
         "better-sqlite3",
@@ -16543,6 +16586,8 @@
         "recordAudit(tool: string, target: string, result: string, source = \"mcp\")",
         "getAuditLog(query: AuditQuery = {})",
         "recordDeploy(\n  service: string,\n  step: string,\n  success: boolean,\n  durationMs?: number,\n  output?: string,\n)",
+        "recordDeployAt(ts: string, service: string, step: string, success: boolean, durationMs: number | null, output: string)",
+        "hasDeploy(service: string, step: string)",
         "getDeployHistory(query: DeployQuery = {})",
         "getAlertState(vm: string)",
         "updateAlertState(vm: string, status: string, notified: boolean)",
@@ -16564,9 +16609,7 @@
         "getOpenAlertForRule(ruleId: number)",
         "recordAlertFired(ruleId: number, target: string, metric: string, value: number)",
         "recordAlertResolved(id: number)",
-        "ackAlert(id: number)",
-        "getActiveAlerts()",
-        "getAlertHistory(limit = 100)"
+        "ackAlert(id: number)"
       ]
     },
     {
@@ -17420,7 +17463,8 @@
         "./incidents.js",
         "./alert-engine.js",
         "./service-events.js",
-        "./health-match.js"
+        "./health-match.js",
+        "./ship-ingest-live.ts"
       ],
       "symbols": [
         "getTickTimings(limit?: number)",
@@ -17714,6 +17758,47 @@
         "remoteShellWrap(command: string)",
         "dockerExecShell(container: string, command: string)",
         "sqliteReadonlyCmd(db: string, sql: string)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/ship-ingest-live.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "runShipIngest",
+        "lastShipIngest"
+      ],
+      "imports": [
+        "./ship-ingest.ts",
+        "./db.js"
+      ],
+      "symbols": [
+        "get(path: string)",
+        "runShipIngest(opts: { pages?: number; maxRuns?: number } = {})"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/ship-ingest.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "deployVm",
+        "parseServiceResults",
+        "eventsOfRun",
+        "ingestShipRuns",
+        "RunIn",
+        "JobIn",
+        "DeployEvent",
+        "IngestDeps",
+        "SHIP_REPO",
+        "SHIP_WORKFLOWS"
+      ],
+      "imports": [],
+      "symbols": [
+        "deployVm(jobName: string | undefined)",
+        "parseServiceResults(log: string)",
+        "eventsOfRun(run: RunIn, jobs: JobIn[], logs: Map<number, string>)",
+        "ingestShipRuns(deps: IngestDeps, opts: { pages?: number; maxRuns?: number } = {})"
       ]
     },
     {
@@ -18581,6 +18666,25 @@
         "./code/shared/libs/service-events.ts"
       ],
       "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-ship-ingest.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "recordDeployAt",
+        "hasDeploy"
+      ],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:url",
+        "node:path",
+        "./code/shared/libs/ship-ingest.ts"
+      ],
+      "symbols": [
+        "fakeDeps(over: { failJobs?: number[] } = {})"
+      ]
     },
     {
       "path": "infra-api_cloudy-c3-api/src/test-ship-progress.ts",
@@ -35042,6 +35146,8 @@
         "recordAudit",
         "getAuditLog",
         "recordDeploy",
+        "recordDeployAt",
+        "hasDeploy",
         "getDeployHistory",
         "getAlertState",
         "updateAlertState",
@@ -35056,9 +35162,7 @@
         "getAlertRule",
         "createAlertRule",
         "updateAlertRule",
-        "deleteAlertRule",
-        "getOpenAlertForRule",
-        "recordAlertFired"
+        "deleteAlertRule"
       ],
       "imports": [
         "better-sqlite3",
@@ -35085,6 +35189,8 @@
         "recordAudit(tool: string, target: string, result: string, source = \"mcp\")",
         "getAuditLog(query: AuditQuery = {})",
         "recordDeploy(\n  service: string,\n  step: string,\n  success: boolean,\n  durationMs?: number,\n  output?: string,\n)",
+        "recordDeployAt(ts: string, service: string, step: string, success: boolean, durationMs: number | null, output: string)",
+        "hasDeploy(service: string, step: string)",
         "getDeployHistory(query: DeployQuery = {})",
         "getAlertState(vm: string)",
         "updateAlertState(vm: string, status: string, notified: boolean)",
@@ -35106,9 +35212,7 @@
         "getOpenAlertForRule(ruleId: number)",
         "recordAlertFired(ruleId: number, target: string, metric: string, value: number)",
         "recordAlertResolved(id: number)",
-        "ackAlert(id: number)",
-        "getActiveAlerts()",
-        "getAlertHistory(limit = 100)"
+        "ackAlert(id: number)"
       ]
     },
     {
@@ -35962,7 +36066,8 @@
         "./incidents.js",
         "./alert-engine.js",
         "./service-events.js",
-        "./health-match.js"
+        "./health-match.js",
+        "./ship-ingest-live.ts"
       ],
       "symbols": [
         "getTickTimings(limit?: number)",
@@ -36256,6 +36361,47 @@
         "remoteShellWrap(command: string)",
         "dockerExecShell(container: string, command: string)",
         "sqliteReadonlyCmd(db: string, sql: string)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/ship-ingest-live.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "runShipIngest",
+        "lastShipIngest"
+      ],
+      "imports": [
+        "./ship-ingest.ts",
+        "./db.js"
+      ],
+      "symbols": [
+        "get(path: string)",
+        "runShipIngest(opts: { pages?: number; maxRuns?: number } = {})"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/ship-ingest.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "deployVm",
+        "parseServiceResults",
+        "eventsOfRun",
+        "ingestShipRuns",
+        "RunIn",
+        "JobIn",
+        "DeployEvent",
+        "IngestDeps",
+        "SHIP_REPO",
+        "SHIP_WORKFLOWS"
+      ],
+      "imports": [],
+      "symbols": [
+        "deployVm(jobName: string | undefined)",
+        "parseServiceResults(log: string)",
+        "eventsOfRun(run: RunIn, jobs: JobIn[], logs: Map<number, string>)",
+        "ingestShipRuns(deps: IngestDeps, opts: { pages?: number; maxRuns?: number } = {})"
       ]
     },
     {
@@ -37544,6 +37690,8 @@
         "recordAudit",
         "getAuditLog",
         "recordDeploy",
+        "recordDeployAt",
+        "hasDeploy",
         "getDeployHistory",
         "getAlertState",
         "updateAlertState",
@@ -37558,9 +37706,7 @@
         "getAlertRule",
         "createAlertRule",
         "updateAlertRule",
-        "deleteAlertRule",
-        "getOpenAlertForRule",
-        "recordAlertFired"
+        "deleteAlertRule"
       ],
       "imports": [
         "better-sqlite3",
@@ -37587,6 +37733,8 @@
         "recordAudit(tool: string, target: string, result: string, source = \"mcp\")",
         "getAuditLog(query: AuditQuery = {})",
         "recordDeploy(\n  service: string,\n  step: string,\n  success: boolean,\n  durationMs?: number,\n  output?: string,\n)",
+        "recordDeployAt(ts: string, service: string, step: string, success: boolean, durationMs: number | null, output: string)",
+        "hasDeploy(service: string, step: string)",
         "getDeployHistory(query: DeployQuery = {})",
         "getAlertState(vm: string)",
         "updateAlertState(vm: string, status: string, notified: boolean)",
@@ -37608,9 +37756,7 @@
         "getOpenAlertForRule(ruleId: number)",
         "recordAlertFired(ruleId: number, target: string, metric: string, value: number)",
         "recordAlertResolved(id: number)",
-        "ackAlert(id: number)",
-        "getActiveAlerts()",
-        "getAlertHistory(limit = 100)"
+        "ackAlert(id: number)"
       ]
     },
     {
@@ -38464,7 +38610,8 @@
         "./incidents.js",
         "./alert-engine.js",
         "./service-events.js",
-        "./health-match.js"
+        "./health-match.js",
+        "./ship-ingest-live.ts"
       ],
       "symbols": [
         "getTickTimings(limit?: number)",
@@ -38758,6 +38905,47 @@
         "remoteShellWrap(command: string)",
         "dockerExecShell(container: string, command: string)",
         "sqliteReadonlyCmd(db: string, sql: string)"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/ship-ingest-live.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "runShipIngest",
+        "lastShipIngest"
+      ],
+      "imports": [
+        "./ship-ingest.ts",
+        "./db.js"
+      ],
+      "symbols": [
+        "get(path: string)",
+        "runShipIngest(opts: { pages?: number; maxRuns?: number } = {})"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/ship-ingest.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "deployVm",
+        "parseServiceResults",
+        "eventsOfRun",
+        "ingestShipRuns",
+        "RunIn",
+        "JobIn",
+        "DeployEvent",
+        "IngestDeps",
+        "SHIP_REPO",
+        "SHIP_WORKFLOWS"
+      ],
+      "imports": [],
+      "symbols": [
+        "deployVm(jobName: string | undefined)",
+        "parseServiceResults(log: string)",
+        "eventsOfRun(run: RunIn, jobs: JobIn[], logs: Map<number, string>)",
+        "ingestShipRuns(deps: IngestDeps, opts: { pages?: number; maxRuns?: number } = {})"
       ]
     },
     {
