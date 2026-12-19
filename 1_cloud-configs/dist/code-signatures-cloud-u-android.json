@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26278,
+    "files": 26280,
     "by_lang": {
       "js": 604,
       "sh": 999,
-      "py": 347,
-      "kotlin": 15051,
+      "py": 348,
+      "kotlin": 15052,
       "ts": 8406,
       "java": 663,
       "nix": 36,
@@ -22,10 +22,10 @@
       "shell": 801,
       "hook": 174,
       "script": 415,
-      "python": 137,
+      "python": 138,
       "module": 6496,
       "java": 662,
-      "kotlin": 15048,
+      "kotlin": 15049,
       "flake": 32,
       "rust-module": 172,
       "nix-module": 4,
@@ -152794,15 +152794,18 @@
         "kotlinx.serialization.json.contentOrNull"
       ],
       "symbols": [
+        "destOf(name: String)",
         "s(k: String)",
         "sn(k: String)",
         "a(k: String)",
         "decl(uiSections: JsonElement?)",
         "sourcePath(d: Decl)",
         "messagesPath(d: Decl, id: String)",
-        "channel(o: JsonObject)",
+        "channel(o: JsonObject, layout: Layout)",
+        "layout(catalogue: JsonObject?)",
+        "dest(o: JsonObject)",
         "skipped(root: JsonObject)",
-        "parseLive(body: String)",
+        "parseLive(body: String, layout: Layout = Layout.NONE)",
         "parseBaked(catalogue: JsonObject?, why: String)",
         "inSection(s: Snapshot, section: String)",
         "age(nowS: Long, thenS: Long?)",
@@ -152811,6 +152814,8 @@
         "class Page",
         "class Decl",
         "class Channel",
+        "class Dest",
+        "class Layout",
         "class Skipped",
         "class Snapshot"
       ]
@@ -154051,6 +154056,7 @@
         "pager()",
         "Content()",
         "newInstance(page: String)",
+        "postChannels()",
         "class HealthPageTags",
         "class HealthPageUi",
         "class HealthActions",
@@ -157862,7 +157868,7 @@
       "symbols": [
         "res(name: String)",
         "thePageAndItsThreeSubPagesAreDeclaredInOrder()",
-        "obsvTabsAreHealthLogsAnalyticsAlertsInThatOrder()",
+        "obsvTabsAreAlertsHealthAnalyticsLogsInThatOrder()",
         "theLiveAnswerIsReadAsChannelsWithTheirTopics()",
         "theCatalogueReadAsksTheApiNotToReadNtfy()",
         "theChannelAndPostViewsAreDeclaredWithThePage()",
@@ -157870,6 +157876,9 @@
         "theChannelsPagesExposeNoUptimeColumns()",
         "theBakedCatalogueListsEveryChannelAndHoldsNoKeyedTopic()",
         "guardEveryDeclaredFleetAppHasAChannel()",
+        "merged()",
+        "everyChannelLandsInExactlyOneDeclaredGroup()",
+        "everyLegacyInfraChannelIsStillReachableUnderItsNewGroup()",
         "class AlertsModelTest"
       ]
     },
@@ -160911,6 +160920,22 @@
         "_strip_digest(image)",
         "build_declaration(row, services, vms)",
         "build_declarations(routes, services, vms)"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/data/gen_alert_layout.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "build(policy)",
+        "main(argv)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "build(policy)",
+        "main(argv)"
       ]
     },
     {
@@ -319674,11 +319699,11 @@
       ]
     },
     {
-      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/home/HomeSections2196Test.kt",
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/home/HomeSections2203Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "HomeSections2196Test"
+        "HomeSections2203Test"
       ],
       "imports": [
         "android.app.Application",
@@ -319713,7 +319738,7 @@
       ],
       "symbols": [
         "evaluate()",
-        "class HomeSections2196Test"
+        "class HomeSections2203Test"
       ]
     },
     {
@@ -327772,6 +327797,7 @@
         "LOCAL_READS_CREATE_SQL",
         "EMAILS_V41_SQL",
         "EMAILS_UNREAD_INDEX_SQL",
+        "EMAILS_EXTRA_SCOPES_INDEX_SQL",
         "LocalReadsDao",
         "enqueueFetch"
       ],
@@ -334246,11 +334272,11 @@
       ]
     },
     {
-      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/AuthRecovery2196Test.kt",
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/AuthRecovery2203Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "AuthRecovery2196Test"
+        "AuthRecovery2203Test"
       ],
       "imports": [
         "app.sterna.core.jmap.JmapException",
@@ -334264,7 +334290,7 @@
       "symbols": [
         "unauthorized()",
         "run( calls: Calls, refreshFails: Boolean = false, reauthFails: Boolean = false, refusals: Int, )",
-        "class AuthRecovery2196Test",
+        "class AuthRecovery2203Test",
         "class Calls"
       ]
     },
@@ -335766,6 +335792,33 @@
       "symbols": [
         "class EnqueueRollbackTest",
         "class StagingFailed"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/ExtraScopesPlan2203Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ExtraScopesPlan2203Test"
+      ],
+      "imports": [
+        "app.sterna.core.data.db.EMAILS_CREATE_SQL",
+        "app.sterna.core.data.db.EMAILS_EXTRA_SCOPES_INDEX_SQL",
+        "app.sterna.core.data.db.EMAILS_MAILBOX_INDEX_SQL",
+        "app.sterna.core.data.db.SternaDatabase",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Before",
+        "org.junit.Test",
+        "java.sql.Connection",
+        "java.sql.DriverManager"
+      ],
+      "symbols": [
+        "setUp()",
+        "tearDown()",
+        "scopes()",
+        "class ExtraScopesPlan2203Test"
       ]
     },
     {
@@ -338911,11 +338964,11 @@
       ]
     },
     {
-      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/RepresentativeCountPlan2196Test.kt",
+      "path": "ac_cloud-mail/core/data/src/test/kotlin/app/sterna/core/data/mail/RepresentativeCountPlan2203Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "RepresentativeCountPlan2196Test"
+        "RepresentativeCountPlan2203Test"
       ],
       "imports": [
         "app.sterna.core.data.db.EMAILS_CREATE_SQL",
@@ -338933,7 +338986,7 @@
         "setUp()",
         "tearDown()",
         "run(sql: Pair<String, List<String>>)",
-        "class RepresentativeCountPlan2196Test"
+        "class RepresentativeCountPlan2203Test"
       ]
     },
     {
@@ -344625,11 +344678,11 @@
       ]
     },
     {
-      "path": "ac_cloud-mail/core/jmap/src/test/kotlin/app/sterna/core/jmap/MailRequestCredential2196Test.kt",
+      "path": "ac_cloud-mail/core/jmap/src/test/kotlin/app/sterna/core/jmap/MailRequestCredential2203Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "MailRequestCredential2196Test"
+        "MailRequestCredential2203Test"
       ],
       "imports": [
         "com.diegonmarcos.superapp.fleetendpoints.EndpointRouter",
@@ -344654,7 +344707,7 @@
         "down()",
         "jwt(payload: String)",
         "refusedBeforeTheWire(auth: JmapAuth)",
-        "class MailRequestCredential2196Test"
+        "class MailRequestCredential2203Test"
       ]
     },
     {
@@ -345667,7 +345720,7 @@
       ]
     },
     {
-      "path": "ac_cloud-mail/test/emulator-walk-home-2196.sh",
+      "path": "ac_cloud-mail/test/emulator-walk-home-2203.sh",
       "lang": "sh",
       "role": "shell",
       "exports": [
