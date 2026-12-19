@@ -3,9 +3,9 @@
 #  parity   : every message type seen in the 2026-12-18 P1 inventory classifies
 #             to a declared event type with a declared channel; every channel
 #             that existed keeps a destination (merge, never delete); only the
-#             alerts-page stream goes to Telegram
+#             c3_obsv_health stream (the paging stream) goes to Telegram
 #  per rule : a real error pages, a noise case does not, a retired peer is
-#             suppressed, an unknown message is routed to alerts-jobs 'unrouted'
+#             suppressed, an unknown message is routed to c3_stores_dagu 'unrouted'
 set -u
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 exec python3 -I - "$ROOT/1_cloud-configs/src/inputs/notify-policy.json" "$ROOT/1_cloud-configs/dist/_cloud-data-consolidated.json" <<'PY'
@@ -45,6 +45,13 @@ if os.path.exists(cat_p):
     check("every infra channel of alert-channels.json (%d) has a layout destination: %s" % (len(infra), ",".join(t for t in infra if t not in mapped)), len(infra) >= 30 and all(t in mapped for t in infra))
 else:
     print("  skip a_solutions not checked out: infra catalogue parity not checked")
+chat_p = os.path.join(os.path.dirname(sys.argv[1]), "../../../a_solutions/user-comm_chat-mattermost/build.json")
+if os.path.exists(chat_p):
+    RT = json.load(open(chat_p))["alert_routing"]["topic_channels"]
+    want_t = {t: (n.replace("app-<name>", "app-cloud-superapp")) for n, c in CH.items() for t in c["legacy_topics"] if t != "all"}
+    check("Cloud Chat alert_routing.topic_channels equals the alert_layout topic mapping (names and topics)", RT == want_t)
+else:
+    print("  skip a_solutions not checked out: Cloud Chat routing parity not checked")
 check("every legacy channel keeps a destination: " + ",".join(t for t in LEGACY if t not in mapped), all(t in mapped for t in LEGACY))
 check("every event type names a declared channel", all(e["channel"] in CH or e["channel"] == "app-<name>" for e in ET.values()))
 check("every channel event is a declared event type", all(ev in ET for c in CH.values() for ev in c["events"]))
@@ -52,9 +59,9 @@ check("every event type is listed by its channel", all(n in CH[e["channel"]]["ev
 check("per-app and per-site channels cover the app and site event types", set(L["per_app_channels"]["event_types"]) <= set(ET))
 check("every classifier targets a declared event type", all(ev in ET for _, ev in rules))
 check("unrouted sink is a declared channel and event", L["unrouted_channel"] in CH and "unrouted" in ET)
-check("telegram only for alerts-page", L["telegram_channels"] == ["alerts-page"])
-check("paging events land on alerts-page or are the disk-over-90 exception",
-      all(e["channel"] == "alerts-page" or n == "host.disk_over_90" for n, e in ET.items() if e["page"]))
+check("telegram only for the paging stream c3_obsv_health", L["telegram_channels"] == ["c3_obsv_health"])
+check("paging events land on c3_obsv_health or are the disk-over-90 exception",
+      all(e["channel"] == "c3_obsv_health" or n == "host.disk_over_90" for n, e in ET.items() if e["page"]))
 check("every page event re-pages no sooner than 6 h", all(e.get("repage_secs", 21600) >= 21600 for e in ET.values() if e["page"]))
 
 # P1 inventory: (sample text from the channels, expected event type)
@@ -112,8 +119,8 @@ eo = L["errors_only"]
 check("errors only: every recovery and every all-clean event type is declared and exists", all(e in ET for e in eo["resolve_in_place"] + eo["drop_when_clean"]) and not set(eo["resolve_in_place"]) & set(eo["drop_when_clean"]))
 check("errors only: none of them can page", all(not ET[e]["page"] for e in eo["resolve_in_place"] + eo["drop_when_clean"]))
 check("errors only: the digest posts only when something is open", L["digest"].get("only_when_open") is True)
-check("hosts: one host-<peer> channel per declared peer, category Hosts, event types exist", L["hosts"]["category"] == "Hosts" and L["hosts"]["channel"] == "host-<peer id>" and all(e in ET for e in L["hosts"]["event_types"]) and set(L["hosts"]["split_topics"]) <= set(mapped))
-check("unknown message is routed to alerts-jobs as unrouted", classify("something nobody declared") == "unrouted" and ET["unrouted"]["channel"] == "alerts-jobs" and ET["unrouted"]["tag"] == "unrouted")
+check("hosts: one c3_infra_<peer> channel per declared peer, category C3 Infra, event types exist", L["hosts"]["category"] == "C3 Infra" and L["hosts"]["channel"] == "c3_infra_<peer>" and all(e in ET for e in L["hosts"]["event_types"]) and set(L["hosts"]["split_topics"]) <= set(mapped))
+check("unknown message is routed to c3_stores_dagu as unrouted", classify("something nobody declared") == "unrouted" and ET["unrouted"]["channel"] == "c3_stores_dagu" and ET["unrouted"]["tag"] == "unrouted")
 
 print("FAILED" if fails else "PASS", len(fails))
 sys.exit(1 if fails else 0)
