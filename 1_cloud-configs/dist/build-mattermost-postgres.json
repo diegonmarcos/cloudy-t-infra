@@ -2832,7 +2832,10 @@
       "c3"
     ],
     "legacy_categories": [
-      "NTFY"
+      "NTFY",
+      "Hosts",
+      "Alerts",
+      "Infra"
     ]
   },
   "alert_routing": {
@@ -2856,6 +2859,20 @@
         "web-server": "oci-mail",
         "services-server": "oci-analytics",
         "arm-server-1": "oci-apps"
+      },
+      "display": "C3 Infra: {peer}",
+      "host_level": {
+        "always_topics": [
+          "logs_journal",
+          "health_mesh"
+        ],
+        "match": [
+          "(?i)tier-?1",
+          "(?i)home-?manager|nix(os)?[- ]?(switch|rebuild)|nixos-rebuild|hm[- ]switch|activation (script|failed)",
+          "(?i)deploy(ment)?\\b.*\\b(fail|error|refus|timed? ?out)|\\b(fail|error)\\w*\\b.*\\bdeploy|ship\\b.*\\b(fail|error)|compose (up|down|pull)\\b.*\\b(fail|error)|provenance|cutover",
+          "(?i)drift|outdated (container|image)|stale image|missing container|declared.*not (present|running|deployed)|not deployed here",
+          "(?i)\\bdisk\\b|inode|\\bmemory\\b|\\bswap\\b|\\boom\\b|kernel|systemd|\\.service\\b|\\.timer\\b|journal|fsck|reboot|load average|filesystem|read-only file"
+        ]
       }
     },
     "page_channel": "c3_obsv_health",
