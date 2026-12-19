@@ -244,7 +244,7 @@
     ],
     "digest": {
       "time_local": "08:00",
-      "channel": "c3_obsv_engines_digest",
+      "channel": "c3_obsv_engines_ops-reports",
       "only_when_open": true,
       "_note": "Errors only: the digest posts only when something is open and is skipped when everything is green."
     },
@@ -367,16 +367,6 @@
           "vpn.peer_error"
         ]
       },
-      "c3_obsv_engines_digest": {
-        "category": "C3 Obsv",
-        "description": "The digest: only when something is open.",
-        "page": "no",
-        "dedup": "change-only; recoveries resolve the original post in place",
-        "legacy_topics": [],
-        "events": [
-          "digest.open_items"
-        ]
-      },
       "c3_obsv_engines_health-full": {
         "category": "C3 Obsv",
         "description": "c3_obsv_engines_health-full",
@@ -408,7 +398,7 @@
       },
       "c3_obsv_engines_ops-reports": {
         "category": "C3 Obsv",
-        "description": "c3_obsv_engines_ops-reports",
+        "description": "The ops reports and the digest: posted only when something is open, skipped when everything is green.",
         "page": "no",
         "dedup": "change-only; recoveries resolve the original post in place",
         "legacy_topics": [
@@ -416,7 +406,8 @@
         ],
         "events": [
           "report.daily_ops_summary",
-          "report.weekly_capacity"
+          "report.weekly_capacity",
+          "digest.open_items"
         ]
       },
       "c3_obsv_engines_sec-data": {
@@ -543,16 +534,6 @@
           "unrouted"
         ]
       },
-      "c3_stores_deploy-containers": {
-        "category": "C3 Stores",
-        "description": "Container deploys that failed.",
-        "page": "no",
-        "dedup": "change-only; recoveries resolve the original post in place",
-        "legacy_topics": [],
-        "events": [
-          "deploy.container_failed"
-        ]
-      },
       "c3_stores_deploy-dagu": {
         "category": "C3 Stores",
         "description": "Dagu deploys.",
@@ -617,14 +598,15 @@
       },
       "c3_stores_ship": {
         "category": "C3 Stores",
-        "description": "Ship runs.",
+        "description": "Ship runs and container deploys that failed. Errors only.",
         "page": "no",
         "dedup": "change-only; recoveries resolve the original post in place",
         "legacy_topics": [
           "deploy_ship"
         ],
         "events": [
-          "deploy.ship"
+          "deploy.ship",
+          "deploy.container_failed"
         ]
       },
       "web-<name>": {
@@ -1051,13 +1033,13 @@
         "on_change_only": true
       },
       "deploy.container_failed": {
-        "channel": "c3_stores_deploy-containers",
+        "channel": "c3_stores_ship",
         "page": false,
         "dedup_key": "{id}",
         "on_change_only": true
       },
       "digest.open_items": {
-        "channel": "c3_obsv_engines_digest",
+        "channel": "c3_obsv_engines_ops-reports",
         "page": false,
         "dedup_key": "{id}",
         "schedule": "digest",
