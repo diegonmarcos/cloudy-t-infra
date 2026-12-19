@@ -113,6 +113,11 @@ check("noise: stalwart-sorter down does not page", not pages("mail.sorter_down")
 check("deploy grace: 10 minutes, 3 failed restarts, 4 checks", L["deploy_grace"]["secs"] == 600 and L["deploy_grace"]["circuit_open_needs_failed_restarts"] == 3 and L["deploy_grace"]["checks_before_first_attempt"] == 4)
 check("retired peer gcp-t4 is declared and suppressed from probes and mesh", any(r["id"] == "gcp-t4" and set(r["suppress"]) >= {"probes", "mesh"} for r in L["retired"]) and ET["mesh.peer_unreachable"]["retired_suppressed"])
 check("gcp-proxy is HELD (unknown, never down, no page, reversible), not retired", any(h["id"] == "gcp-proxy" and h["probe_state"] == "unknown" and h["page"] is False and h["reversible"] and set(h["suppress"]) >= {"probes", "mesh", "disk_guard"} for h in L["held"]) and all(r["id"] != "gcp-proxy" for r in L["retired"]))
+eo = L["errors_only"]
+check("errors only: every recovery and every all-clean event type is declared and exists", all(e in ET for e in eo["resolve_in_place"] + eo["drop_when_clean"]) and not set(eo["resolve_in_place"]) & set(eo["drop_when_clean"]))
+check("errors only: none of them can page", all(not ET[e]["page"] for e in eo["resolve_in_place"] + eo["drop_when_clean"]))
+check("errors only: the digest posts only when something is open", L["digest"].get("only_when_open") is True)
+check("hosts: one host-<peer> channel per declared peer, category Hosts, event types exist", L["hosts"]["category"] == "Hosts" and L["hosts"]["channel"] == "host-<peer id>" and all(e in ET for e in L["hosts"]["event_types"]) and set(L["hosts"]["split_topics"]) <= set(mapped))
 check("unknown message is routed to alerts-jobs as unrouted", classify("something nobody declared") == "unrouted" and ET["unrouted"]["channel"] == "alerts-jobs" and ET["unrouted"]["tag"] == "unrouted")
 
 print("FAILED" if fails else "PASS", len(fails))

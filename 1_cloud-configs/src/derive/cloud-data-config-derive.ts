@@ -2070,6 +2070,15 @@ function deriveContainerConfigs(c: any): DerivedFile[] {
         ? (c.configs?.ntfy?.topics ?? []).map((t: any) => t.name)
         : undefined);
 
+    // mesh_peers propagation (#2184 #2201): chat-mattermost provisions one host-<peer> channel per DECLARED mesh peer (VMs, phones,
+    // desktops, gadgets: every non-retired entry of mesh.json, via native.mesh_peers.peers), never from a hand list.
+    const meshPeersForMattermost: Array<{ id: string; class: string; status: string }> | undefined =
+      (svcName === "chat-mattermost"
+        ? ((c.native?.mesh_peers?.peers ?? []) as any[])
+            .filter((p) => p && p.id && p.status !== "retired")
+            .map((p) => ({ id: String(p.id), class: String(p.class ?? ""), status: String(p.status ?? "") }))
+        : undefined);
+
     for (const [role, ct] of containerEntries) {
       const containerName = ct.container_name || svcName;
       if (SPECIAL_CASES.has(containerName)) continue;
@@ -2087,6 +2096,7 @@ function deriveContainerConfigs(c: any): DerivedFile[] {
         services: serviceConnections.services ?? {},
         ...(mailAccounts ? { mail_accounts: mailAccounts } : {}),
         ...(ntfyTopicsForMattermost ? { ntfy_topics: ntfyTopicsForMattermost } : {}),
+        ...(meshPeersForMattermost ? { mesh_peers: meshPeersForMattermost } : {}),
         // Forward any non-standard svc fields (came via entry.extra in the
         // source build.json) so per-service consumers can read their slice
         // from build-{containerName}.json instead of the global consolidated.
