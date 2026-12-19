@@ -106,6 +106,9 @@ P1 = [
  ("[Dagu FAIL] dev_gha-status DAG: dev_gha-status Status: failed", "dagu.failed"),
  ("[tier1] Tier-1 resolved: stalwart is running again", "tier1.resolved"),
  ("[web-server] Tier-1 config: stalwart not deployed here", "tier1.config_absent"),
+ ("[oci-apps] home-manager switch FAILED: activation script exited 1", "host.nix_switch_failed"),
+ ("[oci-mail] Container drift: 3 outdated containers (caddy, db, maddy)", "host.container_drift"),
+ ("[oci-apps] Deploy FAILED: compose up refused the stack", "host.deploy_failed"),
 ]
 for text, want in P1:
     got = classify(text)
@@ -133,6 +136,25 @@ check("errors only: every recovery and every all-clean event type is declared an
 check("errors only: none of them can page", all(not ET[e]["page"] for e in eo["resolve_in_place"] + eo["drop_when_clean"]))
 check("errors only: the digest posts only when something is open", L["digest"].get("only_when_open") is True)
 check("hosts: one c3_infra_<peer> channel per declared peer, category C3 Infra, event types exist", L["hosts"]["category"] == "C3 Infra" and L["hosts"]["channel"] == "c3_infra_<peer>" and all(e in ET for e in L["hosts"]["event_types"]) and set(L["hosts"]["split_topics"]) <= set(mapped))
+# #2211 P4a/P4b: a host channel carries ONLY host-level issues, its display name follows 'C3 Infra: <peer>'
+HL = L["hosts"]["host_level"]
+def rx(p): return re.compile(p[4:], re.I) if p.startswith("(?i)") else re.compile(p)
+def host_level(topic, title, body=""):
+    return topic in HL["always_topics"] or any(rx(p).search(title + "\n" + body) for p in HL["match"])
+check("hosts: display name is 'C3 Infra: <peer>'", L["hosts"]["display"] == "C3 Infra: {peer}")
+check("host-level: a nix / home-manager switch failure lands in the host channel", host_level("health_resources", "[oci-apps] home-manager switch FAILED", "activation script exited 1"))
+check("host-level: a container deployment error lands in the host channel", host_level("health_resources", "[oci-apps] Deploy FAILED", "compose up refused the stack"))
+check("host-level: an outdated / missing container (drift) item lands in the host channel", host_level("health_containers", "[oci-mail] Container drift", "3 outdated containers: caddy, db, maddy") and host_level("health_containers", "[oci-mail] missing container maddy", ""))
+check("host-level: OS issues (disk, memory, kernel, systemd, journal) and tier1 land in the host channel", all(host_level(t, ti, b) for t, ti, b in [("health_resources", "[oci-apps] Disk 94%", ""), ("health_resources", "[oci-apps] Memory pressure", ""), ("logs_journal", "[arm-server-1] unit failed", ""), ("health_resources", "[web-server] Tier-1 CIRCUIT OPEN: stalwart", ""), ("health_resources", "[oci-apps] kernel: oom-killer", "")]))
+check("host-level: a service error NEVER lands in a host channel (container unhealthy, endpoint down, app crash, http 5xx)", not any(host_level("health_containers" if i % 2 else "health_resources", ti, b) for i, (ti, b) in enumerate([("[oci-apps] Container webmail unhealthy", "healthcheck failing"), ("[oci-apps] Service Endpoint DOWN", "https://ide.diegonmarcos.com/ HTTP 502"), ("[oci-mail] stalwart crash loop", "panic in handler"), ("[oci-apps] mattermost-bots restarting", "exit 1")])))
+check("host-level: the service-error destination is the consolidated stream", HL["service_errors_route_to"] == "c3_obsv_health" and HL["service_errors_route_to"] in CH)
+check("host-level: the nix switch, deploy and drift events are declared host events on the host channel and none pages", {"host.nix_switch_failed", "host.deploy_failed", "host.container_drift"} <= set(L["hosts"]["event_types"]) and all(ET[e]["channel"] == "c3_infra_<peer>" and not ET[e]["page"] for e in ("host.nix_switch_failed", "host.deploy_failed", "host.container_drift")))
+chat_p2 = os.path.join(os.path.dirname(sys.argv[1]), "../../../a_solutions/user-comm_chat-mattermost/build.json")
+if os.path.exists(chat_p2):
+    CH_H = json.load(open(chat_p2))["alert_routing"]["hosts"]
+    check("host-level: Cloud Chat routes with exactly the declared host_level and display", CH_H.get("host_level") == {k: HL[k] for k in ("always_topics", "match")} and CH_H.get("display") == L["hosts"]["display"])
+else:
+    print("  skip a_solutions not checked out: Cloud Chat host-level parity not checked")
 check("unknown message is routed to c3_stores_dagu as unrouted", classify("something nobody declared") == "unrouted" and ET["unrouted"]["channel"] == "c3_stores_dagu" and ET["unrouted"]["tag"] == "unrouted")
 
 print("FAILED" if fails else "PASS", len(fails))
