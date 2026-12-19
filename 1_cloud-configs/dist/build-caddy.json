@@ -1365,10 +1365,23 @@
     },
     {
       "domain": "cloud-kg-store.diegonmarcos.com",
-      "landing_only": true,
+      "upstream": "https://diegonmarcos.github.io",
       "landing": "https://diegonmarcos.github.io/c__Cloud/",
       "apk": "cloud-kg-store",
-      "comment": "APK cloud-kg-store: no web target, landing redirect"
+      "web": {
+        "_doc": "#876 Cloud KG Store as a Kotlin/Wasm page (web/ is its own gradle root; the shared libs' pure-Compose sources arrive through the ab_cloud-libs-shared/web composite). Rendered into 1_cicd/src/cicd/ship-cloud-kg-store-wasm.yml by the workflow generator: `./gradlew wasmJsBrowserDistribution` in `dir`, tested by test/test-cloud-kg-store-web.sh, `build/dist/wasmJs/productionExecutable` zipped to `artifact` and attached to the rolling release as `gh_asset`. A mocked page: the island and tab strips are ui.bottom_nav / ui.sections as the Android shell reads them, the first section shows mock data and the rest say they live in the Android app. The APK's own ship ignores this directory.",
+        "dir": "web",
+        "host": "ubuntu-latest",
+        "artifact": "Cloud-KG-Store.wasm.zip",
+        "gh_asset": "Cloud-KG-Store.wasm.zip",
+        "portal_slug": "cloud-kg-store",
+        "entry": "index.html",
+        "tester": "test-cloud-kg-store-web.sh",
+        "size_budget_mb": 20,
+        "kind": "wasm",
+        "serve_path": "/cloud-web/apps/cloud-kg-store/"
+      },
+      "comment": "APK cloud-kg-store: web target wasm bundle cloud-kg-store (Authelia-gated)"
     },
     {
       "domain": "cloud-mail.diegonmarcos.com",
@@ -3916,7 +3929,7 @@
       {
         "host": "cloud-kg-store.diegonmarcos.com",
         "apk": "cloud-kg-store",
-        "web_kind": null,
+        "web_kind": "wasm",
         "private": null
       },
       {
@@ -6919,12 +6932,12 @@
     {
       "host": "cloud-kg-store.diegonmarcos.com",
       "path": null,
-      "upstream": "?",
+      "upstream": "https://diegonmarcos.github.io",
       "kind": "reverse_proxy",
       "tls": "public",
       "zone": "com",
       "service": null,
-      "notes": "APK cloud-kg-store: no web target, landing redirect"
+      "notes": "APK cloud-kg-store: web target wasm bundle cloud-kg-store (Authelia-gated)"
     },
     {
       "host": "cloud-mail.diegonmarcos.com",
