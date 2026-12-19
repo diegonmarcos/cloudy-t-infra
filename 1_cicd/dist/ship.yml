@@ -74,9 +74,31 @@ on:
         default: "all"
 
 jobs:
+  # ── Nix pre-build lint (#2208 P1c): the gate in front of detect, hence of build and deploy ──
+  # `nix flake check --no-build` over every VM flake plus statix against the shrink-only baseline
+  # (1_cicd/src/scripts/lint/nix-baseline.json). Runs on every trigger (a skipped lint would be a skipped gate), never
+  # continue-on-error; 8 minutes is the hard cap. The same script runs daily in nix-lint-check.yml.
+  lint:
+    name: Pre-build lint (nix flake check + statix)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: nix flake check --no-build over every VM flake, then statix (pinned) against the shrink-only baseline
+        run: sh 1_cicd/src/scripts/cloud-nix-prebuild-lint.sh
+
   # ── Detect which VMs have changed services ──────────────────
   detect:
     name: Detect changes
+    needs: [lint]
     runs-on: ubuntu-latest
     # No job-level `if:` on the upstream conclusion. It used to skip detect
     # whenever gen-configs did not succeed, and a skipped detect is exactly
