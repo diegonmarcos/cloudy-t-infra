@@ -2646,6 +2646,13 @@
         "oom_score_adj": -900,
         "_why_oom_score_adj": "#1659: every MCP server on oci-apps is in the last tier the kernel OOM killer picks (_shared/oom-priority.json, tier mcp). Restart policy is 'no' (owner rule), so a killed MCP stays down and its tools are gone until someone starts it by hand. -900 = the host's connectivity tier; not -1000, which would also exempt it from its own cgroup limit."
       },
+      "tests": {
+        "pick-user": {
+          "cmd": "node --experimental-strip-types test-pick-user.mts",
+          "cwd": "src/code",
+          "_doc": "#2201 a user search term names the exact username/email/id before a substring hit (mm_categories listed claude-haiku-ai's sidebar for 'diego'); both packages use users.ts."
+        }
+      },
       "api": {
         "has_api": false,
         "has_web_ui": false,
@@ -4697,6 +4704,16 @@
           "cmd": "node test-alert-open.ts",
           "cwd": "src",
           "_doc": "#2201 GET /alerts/open contract: the errors-only rule constants equal the Cloud Chat router's declaration, an error opens an item (since/last_event/severity), a recovery closes it, all-good opens nothing, host routing (title, alias, host field, body), unreadable ntfy is unread not clean, route wiring."
+        },
+        "db-persistence": {
+          "cmd": "node --no-warnings test-db-persistence.ts",
+          "cwd": "src",
+          "_doc": "#2201 c3.db (deploy history) lives on the declared named volume c3_data at /app/data: compose wiring, rows and ids survive a close and reopen (a restart), the ingest never writes a marked run twice."
+        },
+        "deploy-history-remote": {
+          "cmd": "node test-deploy-history-remote.ts",
+          "cwd": "src",
+          "_doc": "#2201 obs.debug.db_deploy (cloud-infra-mcp, observability-read.ts and meta.ts) returns the live rows of GET /db/deploy/history instead of its own empty sqlite; an unreachable API throws, never []."
         },
         "declared-containers": {
           "cmd": "node test-declared-containers.ts",

@@ -6,27 +6,27 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3136,
+    "files": 3145,
     "by_lang": {
       "sh": 268,
       "js": 175,
       "nix": 244,
       "py": 570,
-      "ts": 1498,
+      "ts": 1507,
       "rust": 381
     },
     "by_role": {
       "shell": 230,
-      "file": 397,
+      "file": 398,
       "hook": 77,
       "nix-module": 20,
       "python": 542,
-      "module": 978,
+      "module": 985,
       "script": 12,
       "flake": 113,
       "compose": 111,
       "entrypoint": 73,
-      "mcp-tool": 186,
+      "mcp-tool": 187,
       "workflow-dag": 20,
       "rust-module": 377
     }
@@ -5856,6 +5856,7 @@
         "../../shared/libs/tests.js",
         "../../shared/libs/files.js",
         "../../shared/libs/db.js",
+        "../../shared/libs/deploy-history-remote.js",
         "../../shared/libs/cloud/oci.js",
         "../../shared/libs/cloud/gcp.js",
         "../../shared/libs/cloud/aws.js",
@@ -5923,7 +5924,8 @@
         "../../shared/libs/tests.js",
         "../../shared/libs/files.js",
         "../../shared/libs/db.js",
-        "../../shared/libs/config.js"
+        "../../shared/libs/config.js",
+        "../../shared/libs/deploy-history-remote.js"
       ],
       "symbols": [
         "jsonText(label: string, data: unknown)",
@@ -7096,6 +7098,21 @@
       "imports": [],
       "symbols": [
         "declaredContainers(services: Record<string, DeclSvc>, now = Date.now()"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/deploy-history-remote.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "deployHistoryUrl",
+        "remoteDeployHistory",
+        "DeployHistoryQuery"
+      ],
+      "imports": [],
+      "symbols": [
+        "deployHistoryUrl(base: string, q: DeployHistoryQuery)",
+        "remoteDeployHistory(q: DeployHistoryQuery, opts: { base?: string; fetchImpl?: typeof fetch } = {})"
       ]
     },
     {
@@ -9715,6 +9732,7 @@
       "lang": "ts",
       "role": "module",
       "exports": [
+        "pickUser",
         "api",
         "ensureAuth",
         "resolveChannel",
@@ -9724,7 +9742,9 @@
         "userId",
         "MM_TEAM_ID"
       ],
-      "imports": [],
+      "imports": [
+        "./users.js"
+      ],
       "symbols": [
         "getUsername()",
         "login()",
@@ -9789,6 +9809,18 @@
       ]
     },
     {
+      "path": "infra-api_cloud-mattermost-mcp/src/code/test-pick-user.mts",
+      "lang": "ts",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "./users.ts"
+      ],
+      "symbols": []
+    },
+    {
       "path": "infra-api_cloud-mattermost-mcp/src/code/tools.ts",
       "lang": "ts",
       "role": "module",
@@ -9803,6 +9835,17 @@
       "symbols": [
         "registerTools(server: McpServer)"
       ]
+    },
+    {
+      "path": "infra-api_cloud-mattermost-mcp/src/code/users.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "pickUser",
+        "FoundUser"
+      ],
+      "imports": [],
+      "symbols": []
     },
     {
       "path": "infra-api_cloud-mattermost-mcp/src/compose.nix",
@@ -13924,6 +13967,7 @@
       "lang": "ts",
       "role": "module",
       "exports": [
+        "pickUser",
         "api",
         "ensureAuth",
         "resolveChannel",
@@ -13933,7 +13977,9 @@
         "userId",
         "MM_TEAM_ID"
       ],
-      "imports": [],
+      "imports": [
+        "./users.js"
+      ],
       "symbols": [
         "getUsername()",
         "login()",
@@ -13962,6 +14008,17 @@
         "getUserId()",
         "registerMattermostTool(server: McpServer)"
       ]
+    },
+    {
+      "path": "infra-api_cloudy-apps-communication-mcp/src/code/mcp/mattermost/users.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "pickUser",
+        "FoundUser"
+      ],
+      "imports": [],
+      "symbols": []
     },
     {
       "path": "infra-api_cloudy-apps-communication-mcp/src/code/mcp/shared/admin.ts",
@@ -16643,6 +16700,21 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/deploy-history-remote.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "deployHistoryUrl",
+        "remoteDeployHistory",
+        "DeployHistoryQuery"
+      ],
+      "imports": [],
+      "symbols": [
+        "deployHistoryUrl(base: string, q: DeployHistoryQuery)",
+        "remoteDeployHistory(q: DeployHistoryQuery, opts: { base?: string; fetchImpl?: typeof fetch } = {})"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/diagnostics.ts",
       "lang": "ts",
       "role": "module",
@@ -18405,6 +18477,21 @@
       "symbols": []
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/test-db-persistence.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:os",
+        "node:path",
+        "node:url",
+        "node:sqlite"
+      ],
+      "symbols": []
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/test-declared-containers.ts",
       "lang": "ts",
       "role": "module",
@@ -18415,6 +18502,21 @@
         "node:url",
         "node:path",
         "./code/shared/libs/declared-containers.ts"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-deploy-history-remote.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:http",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "./code/shared/libs/deploy-history-remote.ts"
       ],
       "symbols": []
     },
@@ -18924,6 +19026,7 @@
         "sendJson(res, status, obj)",
         "ghFetch(url, accept)",
         "cachedFeed(owner, repo, kind)",
+        "startJsonEntry(key, produce)",
         "cachedJson(key, produce)",
         "upstreamError(status, what)",
         "failUpstream(res, err)",
@@ -35274,6 +35377,21 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/deploy-history-remote.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "deployHistoryUrl",
+        "remoteDeployHistory",
+        "DeployHistoryQuery"
+      ],
+      "imports": [],
+      "symbols": [
+        "deployHistoryUrl(base: string, q: DeployHistoryQuery)",
+        "remoteDeployHistory(q: DeployHistoryQuery, opts: { base?: string; fetchImpl?: typeof fetch } = {})"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/diagnostics.ts",
       "lang": "ts",
       "role": "module",
@@ -37829,6 +37947,21 @@
       "imports": [],
       "symbols": [
         "declaredContainers(services: Record<string, DeclSvc>, now = Date.now()"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/deploy-history-remote.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "deployHistoryUrl",
+        "remoteDeployHistory",
+        "DeployHistoryQuery"
+      ],
+      "imports": [],
+      "symbols": [
+        "deployHistoryUrl(base: string, q: DeployHistoryQuery)",
+        "remoteDeployHistory(q: DeployHistoryQuery, opts: { base?: string; fetchImpl?: typeof fetch } = {})"
       ]
     },
     {
