@@ -9,7 +9,7 @@
 set -u
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 exec python3 -I - "$ROOT/1_cloud-configs/src/inputs/notify-policy.json" "$ROOT/1_cloud-configs/dist/_cloud-data-consolidated.json" <<'PY'
-import json, re, sys
+import json, os, re, sys
 L = json.load(open(sys.argv[1]))["alert_layout"]
 ET, CH = L["event_types"], L["channels"]
 rules = [(re.compile(r["match"]), r["event"]) for r in L["classifiers"]["rules"]]
@@ -37,6 +37,14 @@ for name, c in CH.items():
 decl = [t["name"] for t in json.load(open(sys.argv[2]))["configs"]["ntfy"]["topics"]]
 check("declared ntfy topics found (" + str(len(decl)) + ")", len(decl) >= 28)
 check("every declared ntfy topic keeps a destination: " + ",".join(t for t in decl if t not in mapped), all(t in mapped for t in decl))
+# every infra channel of the c3 alert catalogue (the list Cloud C3 > Alerts and Cloud Chat read) keeps a destination: a new infra
+# channel without a layout entry turns this red (cloud-sa-notifications was such a gap)
+cat_p = os.path.join(os.path.dirname(sys.argv[1]), "../../../a_solutions/infra-api_cloudy-c3-api/src/code/api/alert-channels.json")
+if os.path.exists(cat_p):
+    infra = [c.get("topic") or c["id"].split(":", 1)[1] for c in json.load(open(cat_p))["channels"] if c["section"] == "infra"]
+    check("every infra channel of alert-channels.json (%d) has a layout destination: %s" % (len(infra), ",".join(t for t in infra if t not in mapped)), len(infra) >= 30 and all(t in mapped for t in infra))
+else:
+    print("  skip a_solutions not checked out: infra catalogue parity not checked")
 check("every legacy channel keeps a destination: " + ",".join(t for t in LEGACY if t not in mapped), all(t in mapped for t in LEGACY))
 check("every event type names a declared channel", all(e["channel"] in CH or e["channel"] == "app-<name>" for e in ET.values()))
 check("every channel event is a declared event type", all(ev in ET for c in CH.values() for ev in c["events"]))
