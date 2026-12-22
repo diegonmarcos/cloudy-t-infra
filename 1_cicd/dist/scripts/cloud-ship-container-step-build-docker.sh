@@ -396,6 +396,9 @@ step_docker() {
             fi
             if [ "$_binaries_arch_match" = 1 ]; then
                 log "Docker src unchanged ($LOCAL_HASH), $BINARIES_IMG covers arch=$ARCH — skipping build"
+                # record this source's tag on the image that already carries it, so a later :latest move cannot lose it
+                docker buildx imagetools create -t "${BINARIES_IMG%:latest}:src-$LOCAL_HASH" "$BINARIES_IMG" >/dev/null 2>&1 \
+                    || log_warn "could not tag $BINARIES_IMG as src-$LOCAL_HASH (deploy falls back to :latest when it carries the source)"
                 # Public visibility is a DEPLOY precondition, not a build
                 # artifact: even when we skip the rebuild, the package must be
                 # anonymously pullable or the VM's compose-pull fails
@@ -1012,6 +1015,8 @@ NEOF
             # extra tags: sha12 alongside the primary tag, both image + binaries
             _EXTRA_TAGS=()
             [ -n "$GIT_SHA12" ] && _EXTRA_TAGS=(--tag "$FULL_IMAGE:$GIT_SHA12" --tag "$BINARIES_IMAGE:$GIT_SHA12")
+            # src-<source hash>: the tag a deploy pins by, so it pulls the image of ITS source, never :latest
+            _EXTRA_TAGS+=(--tag "$FULL_IMAGE:src-$LOCAL_HASH" --tag "$BINARIES_IMAGE:src-$LOCAL_HASH")
 
             _PUSHED_DIGEST=""
             _local_buildx_ok=0
@@ -1105,6 +1110,12 @@ NEOF
                 fi
                 _PUSHED_DIGEST="$(grep -oE 'sha256:[0-9a-f]{64}' "$_PUSHLOG" 2>/dev/null | tail -1)"
                 rm -f "$_PUSHLOG"
+                if [ -n "${LOCAL_HASH:-}" ]; then
+                    for _st in "$FULL_IMAGE:src-$LOCAL_HASH" "$BINARIES_IMAGE:src-$LOCAL_HASH"; do
+                        docker tag "$FULL_IMAGE:$_ptag" "$_st" && docker push "$_st" >/dev/null \
+                            || { log_error "docker push $_st failed: the deploy could not pin this build"; return 1; }
+                    done
+                fi
             fi
             ;;
 
@@ -1344,6 +1355,10 @@ REMOTE_REPAIR
                 _REMOTE_SHA_TAG_CMD="docker tag $FULL_IMAGE:$_ptag $FULL_IMAGE:$GIT_SHA12 && docker tag $FULL_IMAGE:$_ptag $BINARIES_IMAGE:$GIT_SHA12 && \\"
                 _REMOTE_SHA_PUSH_CMD="docker push $FULL_IMAGE:$GIT_SHA12 && docker push $BINARIES_IMAGE:$GIT_SHA12 && \\"
             fi
+
+            for _st in "$FULL_IMAGE:src-$LOCAL_HASH" "$BINARIES_IMAGE:src-$LOCAL_HASH"; do
+                _REMOTE_SHA_PUSH_CMD="docker tag $FULL_IMAGE:$_ptag $_st && docker push $_st && $_REMOTE_SHA_PUSH_CMD"
+            done
 
             # Write the build command to a remote script via heredoc — no
             # quoting nightmare with the giant docker-run inline string.

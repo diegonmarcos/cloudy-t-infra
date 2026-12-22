@@ -447,12 +447,22 @@ ship_one() {
       return 0
     fi
 
+    # A delayed run must not put its older compose and secrets over a newer deploy of this service.
+    if [ "$SHIP_VERB" != "ship-build" ] && [ "${SHIP_NO_COALESCE:-}" != "true" ] && [ -n "$_MARKERS" ]; then
+      if _why="$(bash "$_DS_HELPER" superseded "$REPO_ROOT/a_solutions" "$(bash "$_DS_HELPER" lookup "$_MARKERS" "$dir")" \
+            "$_DEPLOY_HEAD" "$(bash "$_DS_HELPER" lookup "$_MARKERS" ".run/$dir")" "${GITHUB_RUN_ID:-}")"; then
+        echo "SKIP $name (superseded: $_why)"
+        echo "skip" > "$RESULTS_DIR/${name}.status"
+        return 0
+      fi
+    fi
+
     if bash "$BUILD_SH" "$SHIP_VERB"; then
       echo "OK $name"
       echo "ok" > "$RESULTS_DIR/${name}.status"
       # Record the deployed sha only after a green deploy, so a failure is retried.
       if [ "$SHIP_VERB" != "ship-build" ] && [ -n "$_DEPLOY_HEAD" ]; then
-        ssh $SSH_OPTS "$VM" "mkdir -p ~/.ship-deployed && printf %s '$_DEPLOY_HEAD' > ~/.ship-deployed/$dir" 2>/dev/null || true
+        ssh $SSH_OPTS "$VM" "mkdir -p ~/.ship-deployed/.run && printf %s '$_DEPLOY_HEAD' > ~/.ship-deployed/$dir && printf %s '${GITHUB_RUN_ID:-}' > ~/.ship-deployed/.run/$dir" 2>/dev/null || true
       fi
     else
       echo "FAIL $name (exit $?)"

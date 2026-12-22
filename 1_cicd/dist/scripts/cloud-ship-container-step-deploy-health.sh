@@ -198,43 +198,19 @@ assert_declared_containers_live() {
 #   stdin  "<container>|<image ref>|<src-hash label>|<image created RFC3339>"
 #   stdout "STALE <container> <why>" per finding
 #   rc     1 iff any container running one of those repos is stale
-#   optional 5th stdin field: the image's org.opencontainers.image.revision
-#   stdout "NEWER <container> <why>" for an image that carries a later commit's source (rc stays 0)
 _deployed_image_verdict() {
-    local repos="$1" want="$2" srcep="$3" bad=0 name ref label created rev repo why
-    while IFS='|' read -r name ref label created rev; do
+    local repos="$1" want="$2" srcep="$3" bad=0 name ref label created repo why
+    while IFS='|' read -r name ref label created; do
         [ -n "$name" ] || continue
         repo="${ref%%@*}"
         case "${repo##*/}" in *:*) repo="${repo%:*}" ;; esac
         case " $repos " in *" $repo "*) ;; *) continue ;; esac
         case "$label" in "<no value>") label="" ;; esac
         if why="$(image_stale_reason "$label" "$want" "$(image_iso_epoch "$created")" "$srcep")"; then
-            if [ -n "$label" ] && _image_carries_newer_source "$rev"; then
-                echo "NEWER ${name#/} carries the source of ${rev}, a commit that landed after the one this run ships"
-            else
-                echo "STALE ${name#/} $why"; bad=1
-            fi
+            echo "STALE ${name#/} $why"; bad=1
         fi
     done
     return "$bad"
-}
-
-# A newer commit landed while this run waited its turn: a later Ship pushed :latest and this deploy pulled it
-# (Ship 51135031592). The check still judges against THIS run's source; this only tells that case apart from a
-# real mismatch, and only when both hold: the image's revision label is a strict descendant of the commit this
-# run has checked out, and the service's sources (src/, build.json, _shared/) changed between the two. Older,
-# equal, unrelated, unknown or unlabelled revisions, or a descendant that changed nothing here, stay STALE.
-#   $1 image revision label
-_image_carries_newer_source() {
-    local rev="$1" top rel head
-    case "$rev" in ""|*[!0-9a-f]*) return 1 ;; esac
-    top="$(git -C "$SERVICE_DIR" rev-parse --show-toplevel 2>/dev/null)" || return 1
-    rel="$(git -C "$SERVICE_DIR" rev-parse --show-prefix 2>/dev/null)" || return 1
-    head="$(git -C "$top" rev-parse HEAD 2>/dev/null)" || return 1
-    git -C "$top" cat-file -e "${rev}^{commit}" 2>/dev/null || git -C "$top" fetch -q origin "$rev" 2>/dev/null || return 1
-    rev="$(git -C "$top" rev-parse "${rev}^{commit}" 2>/dev/null)" || return 1
-    [ "$rev" != "$head" ] && git -C "$top" merge-base --is-ancestor "$head" "$rev" 2>/dev/null || return 1
-    ! git -C "$top" diff --quiet "$head" "$rev" -- "${rel}src" "${rel}build.json" _shared 2>/dev/null
 }
 
 assert_deployed_image_carries_source() {
@@ -249,7 +225,7 @@ assert_deployed_image_carries_source() {
     want="$(docker_src_hash "${DOCKER_ARCH:-amd64}")"
     probe='for n in '"$names"'; do
   r=$(docker inspect -f "{{.Config.Image}}|{{.Image}}" "$n" 2>/dev/null) || continue
-  m=$(docker image inspect -f "{{index .Config.Labels \"'"$IMAGE_SRC_HASH_LABEL"'\"}}|{{.Created}}|{{index .Config.Labels \"'"$IMAGE_REVISION_LABEL"'\"}}" "${r#*|}" 2>/dev/null) || continue
+  m=$(docker image inspect -f "{{index .Config.Labels \"'"$IMAGE_SRC_HASH_LABEL"'\"}}|{{.Created}}" "${r#*|}" 2>/dev/null) || continue
   echo "$n|${r%%|*}|$m"
 done
 echo __provenance_probed__'

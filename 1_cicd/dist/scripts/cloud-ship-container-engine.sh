@@ -252,6 +252,49 @@ rewrite_compose_image_refs() {
     # else: no-op — :latest unchanged, identical to today.
 }
 
+# ── A deploy pulls the image of ITS OWN source, never whatever :latest became ──
+# A run can wait hours for its lane; by then newer runs have moved :latest. Pulling it put a newer image next to
+# this run's older compose and secrets. So the compose is pinned to the digest of the image built from this run's
+# source (tag src-<docker_src_hash>, set by the build), or of :latest while it still carries that source.
+#   _registry_image_info <ref>  stdout "<src-hash label> <digest>"; rc 1 = not in the registry, rc 2 = cannot ask
+_registry_image_info() {
+    local ref="$1" err img man a="${DOCKER_ARCH:-amd64}"
+    err="$(mktemp)"
+    if ! img="$(docker buildx imagetools inspect --format '{{json .Image}}' "$ref" 2>"$err")"; then
+        if grep -qiE 'not found|404|manifest unknown|no such manifest|name unknown' "$err"; then rm -f "$err"; return 1; fi
+        rm -f "$err"; return 2
+    fi
+    man="$(docker buildx imagetools inspect --format '{{json .Manifest}}' "$ref" 2>"$err")" || { rm -f "$err"; return 2; }
+    rm -f "$err"
+    printf '%s %s\n' "$(printf '%s' "$img" | jq -r --arg a "$a" --arg l "$IMAGE_SRC_HASH_LABEL" \
+        '[.. | objects | select(has("config"))] as $c | ([$c[] | select(.architecture == $a)] + $c)[0].config.Labels[$l] // "-"')" \
+        "$(printf '%s' "$man" | jq -r '.digest // empty')"
+}
+
+pin_source_image() {
+    [ -f "$COMPOSE_FILE" ] || return 0
+    case "${DOCKER_IMAGE:-}" in ""|null) return 0 ;; esac
+    local full want repo tag info rc label digest found
+    full="${DOCKER_REGISTRY:+$DOCKER_REGISTRY/}$DOCKER_IMAGE"
+    want="$(docker_src_hash "${DOCKER_ARCH:-amd64}")"
+    for repo in "${full}-binaries" "$full"; do
+        grep -qF -- "$repo:latest" "$COMPOSE_FILE" || continue
+        found=""
+        for tag in "src-$want" latest; do
+            rc=0; info="$(_registry_image_info "$repo:$tag")" || rc=$?
+            if [ "$rc" -eq 2 ]; then log_warn "pin: cannot read $repo:$tag from the registry; leaving :latest (the provenance check still judges the result)"; return 0; fi
+            [ "$rc" -eq 0 ] || continue
+            label="${info%% *}"; digest="${info#* }"
+            # an unlabelled legacy image cannot be matched by source; the provenance check judges it by date
+            if [ "$label" = "-" ]; then log_warn "pin: $repo:$tag has no source label; leaving :latest"; return 0; fi
+            if [ "$label" = "$want" ] && [ -n "$digest" ]; then found="$digest"; break; fi
+        done
+        [ -n "$found" ] || { log_error "pin: no image of $repo carries this run's source ($want); refusing to deploy a different one"; return 1; }
+        sed -i "s#${repo}:latest#${repo}@${found}#g" "$COMPOSE_FILE"
+        log "pin: $repo@${found} (source $want)"
+    done
+}
+
 # SSH multiplexing: one connection reused across all steps, kept alive 120s
 SSH_OPTS="-o ControlMaster=auto -o ControlPath=/tmp/ssh-mux-%r@%h:%p -o ControlPersist=120 -o ServerAliveInterval=15 -o ServerAliveCountMax=8"
 # ponytail: ConnectTimeout+BatchMode were missing here while the home-manager
@@ -1037,7 +1080,7 @@ case "${1:-all}" in
         # item 3 pins by digest (DEPLOY_IMAGE_DIGEST) this is what makes the
         # split deploy actually deploy what build just built.
         DOCKER_IMAGE_CHANGED=1; export DOCKER_IMAGE_CHANGED
-        step_build; step_secrets; rewrite_compose_image_refs
+        step_build; step_secrets; rewrite_compose_image_refs; pin_source_image || exit 1
         CUTOVER_ARMED=1; step_deploy; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""
         step_retire_moved_hosts
         step_image_gc

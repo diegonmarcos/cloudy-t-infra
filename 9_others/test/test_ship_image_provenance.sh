@@ -87,28 +87,38 @@ ck "health step runs the running-image guard" "$(grep -c '^            assert_de
 ck "buildx pipeline cannot hide a failure behind pipefail-off" "$(grep -c 'if ( set -o pipefail; docker buildx build' "$BUILD")" "1"
 
 
-# ── a newer commit landed during the run (Ship 51135031592): real git repo ──
-awk '/^_image_carries_newer_source\(\) \{/,/^}$/' "$HEALTH" > "$T/newer.sh"
-G="$T/repo"; mkdir -p "$G/svc/src" "$G/other"; git -C "$G" init -q
-gc() { git -C "$G" add svc other && git -C "$G" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm "$1" && git -C "$G" rev-parse HEAD; }
-echo v0 > "$G/svc/src/app"; echo '{}' > "$G/svc/build.json"; echo a > "$G/other/f"; C0=$(gc c0)
-echo v1 > "$G/svc/src/app"; C1=$(gc c1)
-echo b > "$G/other/f";      C2=$(gc c2-unrelated-to-svc)
-echo v3 > "$G/svc/src/app"; C3=$(gc c3)
-git -C "$G" checkout -q "$C1"   # the run ships C1; C2 and C3 landed while it waited
-SIDE=$(git -C "$G" -c user.name=t -c user.email=t@t commit-tree "$C0^{tree}" -p "$C0" -m side)
-newer() { # $1 = revision label
-  ( . "$T/prov.sh"; . "$T/newer.sh"; . "$T/verdict.sh"; log() { :; }
-    image_iso_epoch() { date -u -d "$1" +%s 2>/dev/null; }; SERVICE_DIR="$G/svc"
-    printf 'x|ghcr.io/o/x:latest|h-other|2026-12-22T19:00:00Z|%s\n' "$1" | _deployed_image_verdict ghcr.io/o/x h-run ''; echo "rc=$?" ) | tr '\n' ' ' | awk '{print $1, $NF}'
+# ── a delayed run (Ship 51135031592): it deploys ITS source or nothing; a newer deploy is never overwritten ──
+ENGINE="$ROOT/1_cicd/src/scripts/cloud-ship-container-engine.sh"
+DSHA="$ROOT/1_cicd/src/scripts/cloud-ship-deployed-sha.sh"
+awk '/^pin_source_image\(\) \{/,/^}$/' "$ENGINE" > "$T/pin.sh"
+pin() { # $1 = registry table "ref label digest" lines; prints "rc image"
+  printf 'image: ghcr.io/o/x-binaries:latest\n' > "$T/c.yml"; printf '%s\n' "$1" > "$T/reg"
+  ( . "$T/pin.sh"; log() { :; }; log_warn() { :; }; log_error() { :; }; docker_src_hash() { echo h-run; }
+    _registry_image_info() { awk -v r="$1" '$1==r {print $2, $3; f=1} END {exit !f}' "$T/reg"; }
+    COMPOSE_FILE="$T/c.yml" DOCKER_IMAGE=x DOCKER_REGISTRY=ghcr.io/o
+    rc=0; pin_source_image || rc=$?; echo "$rc $(sed 's/^image: //' "$T/c.yml")" )
 }
-ck "newer commit landed during the run -> NEWER, green"   "$(newer "$C3")" "NEWER rc=0"
-ck "older image (the #1872 shape) -> STALE, red"          "$(newer "$C0")" "STALE rc=1"
-ck "this run's own commit, wrong hash -> red"             "$(newer "$C1")" "STALE rc=1"
-ck "later commit that changed nothing of the service -> red" "$(newer "$C2")" "STALE rc=1"
-ck "revision off this history -> red"                     "$(newer "$SIDE")" "STALE rc=1"
-ck "no revision label -> red"                             "$(newer "")" "STALE rc=1"
-ck "unknown revision -> red"                              "$(newer deadbeefdeadbeef)" "STALE rc=1"
+R=ghcr.io/o/x-binaries
+ck "delayed older run: :latest is newer -> pins ITS OWN build, no downgrade of its pairing" \
+   "$(pin "$R:latest h-new sha256:new"$'\n'"$R:src-h-run h-run sha256:run")" "0 $R@sha256:run"
+ck "not built by this run: :latest still carries the source -> its digest" "$(pin "$R:latest h-run sha256:last")" "0 $R@sha256:last"
+ck "provenance mismatch: no image carries this run's source -> red, compose untouched" \
+   "$(pin "$R:latest h-new sha256:new")" "1 $R:latest"
+ck "the deploy verb pins before it touches the VM" "$(grep -c 'pin_source_image || exit 1' "$ENGINE")" "1"
+ck "every build path tags src-<hash>" "$([ "$(grep -c 'src-\$LOCAL_HASH' "$BUILD")" -ge 4 ] && echo yes)" "yes"
+
+sup() { bash "$DSHA" superseded "$@" >/dev/null && echo skip || echo deploy; }
+G="$T/repo"; mkdir -p "$G"; git -C "$G" init -q
+gc() { echo "$1" > "$G/f"; git -C "$G" add f && git -C "$G" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm "$1" && git -C "$G" rev-parse HEAD; }
+C1=$(gc c1); C2=$(gc c2)
+ck "older run than the last successful deploy -> skipped" "$(sup "$G" "$C2" "$C1" 200 100)" "skip"
+ck "newer run -> deploys"                                 "$(sup "$G" "$C1" "$C2" 100 200)" "deploy"
+ck "re-run of the same run -> deploys"                    "$(sup "$G" "$C1" "$C1" 200 200)" "deploy"
+ck "same commit, older run (config only) -> skipped"      "$(sup "$G" "$C1" "$C1" 200 100)" "skip"
+ck "old marker without a run id: newer commit deployed -> skipped" "$(sup "$G" "$C2" "$C1" '' 100)" "skip"
+ck "old marker without a run id: older commit deployed -> deploys" "$(sup "$G" "$C1" "$C2" '' 100)" "deploy"
+ck "never deployed -> deploys"                            "$(sup "$G" '' "$C1" '' 100)" "deploy"
+ck "the dispatcher asks before every deploy"              "$(grep -c '"\$_DS_HELPER" superseded' "$ROOT/1_cicd/src/scripts/cloud-ship-ci-builder-dispatch.sh")" "1"
 
 echo "--- $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

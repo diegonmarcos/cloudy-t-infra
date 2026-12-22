@@ -64,5 +64,17 @@ case "${1:-}" in
       0) exit 1 ;;
       *) echo "::warning::registry provenance of $(basename "$(dirname "$bs")") could not be checked (exit $_rc: $last); not rebuilding on a guess, Deploy provenance still guards it" >&2; exit 1 ;;
     esac ;;
-  *) echo "usage: $0 retry|lookup|read|registry-stale ..." >&2; exit 2 ;;
+  superseded)
+    # <a_solutions> <marker-sha> <head-sha> <marker-run-id> <this-run-id>: rc 0 (prints why) when this run is OLDER
+    # than the service's last successful deploy. Run ids order runs; without both, only a marker commit that is a
+    # strict descendant of this run's commit proves it. Unknown is never superseded.
+    as="${2:?}" marker="${3:-}" head="${4:-}" mrun="${5:-}" run="${6:-}"
+    case "$mrun:$run" in
+      *[!0-9:]*|:*|*:) ;;
+      *) [ "$mrun" -gt "$run" ] || exit 1; echo "run $mrun deployed it, newer than this run $run"; exit 0 ;;
+    esac
+    [ -n "$marker" ] && [ -n "$head" ] && [ "$marker" != "$head" ] || exit 1
+    git -C "$as" merge-base --is-ancestor "$head" "$marker" 2>/dev/null || exit 1
+    echo "commit ${marker} is already deployed, newer than this run's ${head}" ;;
+  *) echo "usage: $0 retry|lookup|read|registry-stale|superseded ..." >&2; exit 2 ;;
 esac
