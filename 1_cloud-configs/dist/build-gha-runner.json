@@ -97,6 +97,32 @@
         "auth": "bearer"
       }
     },
+    "c3-ml-routing-api": {
+      "ip": "10.0.0.6",
+      "ports": {
+        "app": 4190
+      },
+      "vm": "oci-apps",
+      "healthcheck": "/health",
+      "description": "C3 ML Routing API (#2217): the fleet's one AI gateway. OpenAI-compatible chat front door (whole and SSE), Decisions passthrough, model catalogue and key test in OpenRouter's shapes, and a typed POST /v1/route to self-hosted tiny and lite experts (language detection, PII redaction, prompt guard, a linear classifier trained in the gateway, an escalation gate). OpenRouter is the external escalation: every external call passes the service switch, the budget pre-check (every cap starts at 0 USD), PII redaction and the prompt guard, and lands in a per-service, per-model cost ledger. The provider key is entered once on the phone and sealed at rest under a SOPS key; it never appears in a log, an error or a response. One Rust binary, no model baked into the image. Mesh only; the public address is /ai/ml behind cloudy-ai-api (slice G5).",
+      "api": {
+        "has_api": true,
+        "has_web_ui": false,
+        "api_path": "/openapi.json",
+        "api_url": null,
+        "healthcheck_paths": [
+          "/health"
+        ],
+        "type": "openapi",
+        "spec_path": "/openapi.json",
+        "base_path": "/",
+        "display_name": "C3 ML Routing API",
+        "description": "OpenAI-compatible chat, OpenRouter Decisions, catalogue and key shapes; typed /v1/route to local tiny and lite experts; /v1/train; usage ledger; owner admin plane (keys, budgets, switches, classifiers) behind a fleet bearer.",
+        "auth": "none",
+        "_doc_auth": "Data plane: no auth on the mesh; the public path (G5) takes the fleet bearer at the edge. Admin plane: a fleet bearer always, checked by the service.",
+        "endpoint_count": 21
+      }
+    },
     "cloudy-ai-api": {
       "ip": "10.0.0.6",
       "ports": {

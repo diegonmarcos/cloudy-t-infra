@@ -83,6 +83,7 @@
       },
       "containers": [
         "am-api",
+        "c3-ml-routing-api",
         "cloudy-ai-api",
         "cloudy-ai-embeddings-front",
         "cloudy-ai-embeddings-api",
@@ -679,6 +680,12 @@
         "service": "am-api"
       },
       {
+        "name": "c3-ml-routing-api.mesh.diegonmarcos.com",
+        "type": "A",
+        "value": "10.0.0.6",
+        "service": "c3-ml-routing-api"
+      },
+      {
         "name": "cloudy-ai-api.mesh.diegonmarcos.com",
         "type": "A",
         "value": "10.0.0.6",
@@ -1261,6 +1268,62 @@
         "endpoint_check": true
       },
       "flake": "infra-ai_am-api"
+    },
+    "c3-ml-routing-api": {
+      "category": "agi",
+      "vm": "oci-A1-f_0",
+      "folder": "infra-ai_c3-ml-routing-api",
+      "description": "C3 ML Routing API (#2217): the fleet's one AI gateway. OpenAI-compatible chat front door (whole and SSE), Decisions passthrough, model catalogue and key test in OpenRouter's shapes, and a typed POST /v1/route to self-hosted tiny and lite experts (language detection, PII redaction, prompt guard, a linear classifier trained in the gateway, an escalation gate). OpenRouter is the external escalation: every external call passes the service switch, the budget pre-check (every cap starts at 0 USD), PII redaction and the prompt guard, and lands in a per-service, per-model cost ledger. The provider key is entered once on the phone and sealed at rest under a SOPS key; it never appears in a log, an error or a response. One Rust binary, no model baked into the image. Mesh only; the public address is /ai/ml behind cloudy-ai-api (slice G5).",
+      "port": 4190,
+      "dns": "c3-ml-routing-api.mesh.diegonmarcos.com",
+      "upstream": "10.0.0.6:4190",
+      "containers": {
+        "app": {
+          "container_name": "c3-ml-routing-api",
+          "image": "ghcr.io/diegonmarcos/c3-ml-routing-api:latest",
+          "port": 4190,
+          "port_env": "PORT",
+          "dns": "c3-ml-routing-api.mesh.diegonmarcos.com",
+          "public": false,
+          "healthcheck": "/health",
+          "monitoring": null,
+          "env_file": true,
+          "depends_on": [],
+          "resources": null,
+          "read_only": false,
+          "protocol": "http"
+        }
+      },
+      "container_names": [
+        "c3-ml-routing-api"
+      ],
+      "all_ports": [
+        "4190"
+      ],
+      "all_dns": [
+        "c3-ml-routing-api.mesh.diegonmarcos.com"
+      ],
+      "compose": {
+        "containers": [],
+        "ports": [],
+        "networks": []
+      },
+      "proxy": {
+        "_doc": "No route of its own (#2217 plan section 3): mesh first at http://c3-ml-routing-api.mesh.diegonmarcos.com:4190 (owned Hickory row, wg0 bind). The public address is one ROUTES row in cloudy-ai-api (/ai/ml on c3-pvt, cookie or bearer at the hub Caddy), added in slice G5. The admin plane checks a fleet bearer itself on the mesh too.",
+        "app_hub": false
+      },
+      "declared_ports": {
+        "app": 4190
+      },
+      "health": {
+        "path": "/health"
+      },
+      "monitoring": {
+        "tls_check": false,
+        "dns_check": true,
+        "endpoint_check": true
+      },
+      "flake": "infra-ai_c3-ml-routing-api"
     },
     "cloudy-ai-api": {
       "category": "sec",

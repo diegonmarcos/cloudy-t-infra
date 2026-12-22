@@ -6,29 +6,29 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3151,
+    "files": 3185,
     "by_lang": {
-      "sh": 272,
+      "sh": 273,
       "js": 175,
-      "nix": 244,
-      "py": 571,
+      "nix": 246,
+      "py": 572,
       "ts": 1507,
-      "rust": 382
+      "rust": 412
     },
     "by_role": {
-      "shell": 234,
+      "shell": 235,
       "file": 398,
       "hook": 77,
       "nix-module": 20,
-      "python": 542,
+      "python": 543,
       "module": 985,
       "script": 12,
-      "flake": 113,
-      "compose": 111,
+      "flake": 114,
+      "compose": 112,
+      "rust-module": 408,
       "entrypoint": 73,
       "mcp-tool": 187,
-      "workflow-dag": 21,
-      "rust-module": 378
+      "workflow-dag": 21
     }
   },
   "files": [
@@ -2951,6 +2951,1148 @@
       "role": "flake",
       "exports": [
         "description",
+        "nixpkgs"
+      ],
+      "imports": [
+        "../../_shared/engine.nix",
+        "./compose.nix",
+        "../_shared/engine.nix",
+        "compose.nix"
+      ],
+      "symbols": [
+        "description",
+        "outputs",
+        "forAllSystems",
+        "buildJson",
+        "container",
+        "engine",
+        "nb",
+        "packages",
+        "pkgs",
+        "default",
+        "srcDir",
+        "templates",
+        "composeSpec",
+        "nativeBuild",
+        "cmd",
+        "binary",
+        "baseImage",
+        "apt",
+        "title"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/build.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "get_config()",
+        "get_config_array()",
+        "get_lifecycle()",
+        "detect_layout()",
+        "rewrite_compose_image_refs()",
+        "log()",
+        "log_warn()",
+        "log_error()",
+        "declared_container_names()",
+        "ssh_with_retry()",
+        "ssh_run_detached()",
+        "rsync_with_retry()",
+        "_engine_on_exit()",
+        "_ship_build_phase()",
+        "service_retired_on_host()",
+        "step_retire_from_host()",
+        "retired_other_hosts()",
+        "retired_host_ssh_opts()",
+        "host_is_standby()",
+        "step_retire_moved_hosts()"
+      ],
+      "imports": [],
+      "symbols": [
+        "get_config()",
+        "get_config_array()",
+        "get_lifecycle()",
+        "detect_layout()",
+        "rewrite_compose_image_refs()",
+        "log()",
+        "log_warn()",
+        "log_error()",
+        "declared_container_names()",
+        "ssh_with_retry()",
+        "ssh_run_detached()",
+        "rsync_with_retry()",
+        "_engine_on_exit()",
+        "_ship_build_phase()",
+        "service_retired_on_host()",
+        "step_retire_from_host()",
+        "retired_other_hosts()",
+        "retired_host_ssh_opts()",
+        "host_is_standby()",
+        "step_retire_moved_hosts()"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/compose.nix",
+      "lang": "nix",
+      "role": "compose",
+      "exports": [
+        "buildJson",
+        "container"
+      ],
+      "imports": [],
+      "symbols": [
+        "app",
+        "svc",
+        "wgIp",
+        "port",
+        "binary",
+        "jevGate",
+        "binariesImage",
+        "res",
+        "services",
+        "c3-ml-routing-api",
+        "image",
+        "container_name",
+        "network_mode",
+        "env_file",
+        "environment",
+        "PORT",
+        "BIND_HOST",
+        "C3ML_DATA",
+        "C3ML_MODELS",
+        "C3ML_CONFIG",
+        "C3ML_REDACT_JSON",
+        "RUST_LOG",
+        "volumes",
+        "healthcheck",
+        "test",
+        "interval",
+        "timeout",
+        "retries",
+        "start_period",
+        "limits",
+        "reservations",
+        "c3_ml_data",
+        "c3_ml_models"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/src/classifier.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "artifact_bytes_for",
+        "train",
+        "predict_sparse",
+        "predict",
+        "to_bytes",
+        "from_bytes",
+        "to_device_bytes",
+        "TrainRow",
+        "TrainOptions",
+        "LabelMetrics",
+        "Metrics",
+        "Header",
+        "Model",
+        "Prediction",
+        "TrainError",
+        "DeviceModel"
+      ],
+      "imports": [
+        "crate::featurizer::",
+        "serde::",
+        "serde_json::",
+        "std::collections::BTreeMap"
+      ],
+      "symbols": [
+        "one()",
+        "default()",
+        "next(&mut self)",
+        "unit(&mut self)",
+        "below(&mut self, n: usize)",
+        "softmax(logits: &[f64], t: f64)",
+        "logits(weights: &[f32], bias: &[f32], nl: usize, x: &Sparse)",
+        "artifact_bytes_for(labels: usize)",
+        "train(\n    name: &str,\n    version: u64,\n    labels: &[String],\n    rows: &[TrainRow],\n    opts: &TrainOptions,\n    created_unix: u64,\n    max_bytes: usize,\n)",
+        "round6(x: f64)",
+        "threshold_for_precision(preds: &[(usize, f64, usize)",
+        "predict_sparse(&self, x: &Sparse)",
+        "predict(&self, fields: &Map<String, Value>)",
+        "to_bytes(&self)",
+        "from_bytes(b: &[u8])",
+        "to_device_bytes(&self, max_bytes: usize)",
+        "device_header(&self, scales: &[f32])",
+        "prediction(labels: &[String], p: &[f64])"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/src/featurizer.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "normalize",
+        "words",
+        "field_grams",
+        "bucket_of",
+        "featurize"
+      ],
+      "imports": [
+        "their",
+        "crate::murmur::murmur3_x86_32",
+        "serde_json::Value",
+        "std::collections::BTreeMap",
+        "unicode_normalization::UnicodeNormalization",
+        "super::",
+        "serde_json::json"
+      ],
+      "symbols": [
+        "normalize(s: &str)",
+        "value_text(v: &Value)",
+        "words(s: &str)",
+        "field_grams(field: &str, raw: &str)",
+        "bucket_of(feature: &str)",
+        "featurize(fields: &serde_json::Map<String, Value>)",
+        "nfkc_then_lowercase()",
+        "word_grams()",
+        "domain_char_grams()",
+        "fixed_buckets()",
+        "vector_is_log_scaled_and_unit_length()",
+        "empty_and_non_text_fields()"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/src/guard.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "from_declaration",
+        "from_json",
+        "score",
+        "Guard",
+        "Verdict"
+      ],
+      "imports": [
+        "base64::alphabet",
+        "base64::engine::",
+        "base64::Engine",
+        "regex::Regex",
+        "serde::"
+      ],
+      "symbols": [
+        "from_declaration()",
+        "from_json(s: &str)",
+        "rule_hits(&self, text: &str)",
+        "score(&self, text: &str)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/src/lang.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "detect",
+        "Detected"
+      ],
+      "imports": [
+        "serde::Serialize"
+      ],
+      "symbols": [
+        "iso1(code: &str)",
+        "detect(text: &str)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/src/metagate.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "decide",
+        "Thresholds",
+        "Features",
+        "Decision"
+      ],
+      "imports": [
+        "serde::"
+      ],
+      "symbols": [
+        "decide(t: &Thresholds, f: &Features)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/src/murmur.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "murmur3_x86_32"
+      ],
+      "imports": [
+        "super::murmur3_x86_32"
+      ],
+      "symbols": [
+        "murmur3_x86_32(data: &[u8], seed: u32)",
+        "reference_vectors()"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/src/pii.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "parse",
+        "new",
+        "detect",
+        "is_placeholder",
+        "placeholder_re",
+        "redact",
+        "restore",
+        "map",
+        "push",
+        "flush",
+        "has_pending",
+        "luhn_ok",
+        "iban_ok",
+        "dni_ok",
+        "nie_ok",
+        "de_tax_ok",
+        "Policy",
+        "SecretRule",
+        "SecretRules",
+        "Found",
+        "Redactor",
+        "Session",
+        "Rehydrator"
+      ],
+      "imports": [
+        "when",
+        "regex::Regex",
+        "serde::",
+        "std::collections::HashMap",
+        "std::net::",
+        "super::"
+      ],
+      "symbols": [
+        "parse(s: &str)",
+        "convert_sub(s: &str)",
+        "new(rules: &SecretRules)",
+        "detect(&self, text: &str, known: &[String])",
+        "is_placeholder(&self, s: &str)",
+        "placeholder_re(&self)",
+        "inside_digit_run(text: &str, s: usize, e: usize)",
+        "new()",
+        "redact(&mut self, r: &Redactor, text: &str, known: &[String])",
+        "restore(&self, r: &Redactor, text: &str)",
+        "map(&self)",
+        "could_be_placeholder_prefix(s: &str)",
+        "push(&mut self, r: &Redactor, session: &Session, chunk: &str)",
+        "flush(&mut self, r: &Redactor, session: &Session)",
+        "has_pending(&self)",
+        "luhn_ok(d: &[u32])",
+        "iban_ok(s: &str)",
+        "dni_ok(s: &str)",
+        "nie_ok(s: &str)",
+        "de_tax_ok(d: &[u32])",
+        "jev_rules()",
+        "every_fleet_secret_pattern_compiles_in_rust()",
+        "validators()",
+        "convert_backrefs()"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/src/registry.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "declared",
+        "by_task",
+        "total_bytes",
+        "Expert",
+        "Registry"
+      ],
+      "imports": [
+        "serde::"
+      ],
+      "symbols": [
+        "declared()",
+        "by_task(&self, task: &str)",
+        "total_bytes(&self)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/src/route.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "run",
+        "RouteRequest",
+        "RouteError",
+        "Experts"
+      ],
+      "imports": [
+        "crate::classifier::Model",
+        "crate::guard::Guard",
+        "crate::metagate::",
+        "crate::pii::",
+        "serde::Deserialize",
+        "serde_json::",
+        "std::sync::Arc"
+      ],
+      "symbols": [
+        "text_of(payload: &Value)",
+        "strings(v: Option<&Value>)",
+        "run(\n        &self,\n        task: &str,\n        payload: &Value,\n        classifier: &dyn Fn(&str, Option<u64>)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/tests/common.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "repo_root",
+        "jev_rules",
+        "build_json",
+        "experts",
+        "at",
+        "same"
+      ],
+      "imports": [
+        "c3_ml_core::guard::Guard",
+        "c3_ml_core::metagate::Thresholds",
+        "c3_ml_core::pii::",
+        "c3_ml_core::route::Experts",
+        "serde_json::Value",
+        "std::sync::Arc"
+      ],
+      "symbols": [
+        "repo_root()",
+        "jev_rules()",
+        "build_json()",
+        "experts()",
+        "same(a: &Value, b: &Value)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/tests/route_cases.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "c3_ml_core::route::",
+        "serde_json::Value"
+      ],
+      "symbols": [
+        "err_type(e: &RouteError)",
+        "every_route_case_holds()",
+        "every_declared_tiny_expert_has_cases()"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-core/tests/train.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "c3_ml_core::classifier::",
+        "serde_json::Value"
+      ],
+      "symbols": [
+        "fixture()",
+        "same_rows_and_options_reproduce_metrics_and_bytes()",
+        "class_balanced_training_finds_the_minority_labels()",
+        "artifact_round_trip_and_device_export()",
+        "bad_training_requests_are_refused()",
+        "disk_budget_holds_for_every_declared_model()"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/admin.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "keys_get",
+        "keys_put",
+        "keys_delete",
+        "budgets_get",
+        "budgets_put",
+        "switches_get",
+        "switches_put",
+        "ledger_recent",
+        "classifier_rollback"
+      ],
+      "imports": [
+        "crate::errors::ApiError",
+        "crate::state::AppState",
+        "crate::util::now_unix",
+        "axum::body::Bytes",
+        "axum::extract::",
+        "axum::http::",
+        "axum::response::",
+        "axum::Json",
+        "serde::Deserialize",
+        "serde_json::",
+        "std::collections::HashMap",
+        "std::sync::Arc",
+        "zeroize::"
+      ],
+      "symbols": [
+        "guard(st: &AppState, h: &HeaderMap)",
+        "json_body(b: &Bytes)",
+        "keys_get(State(st)",
+        "keys_put(State(st)",
+        "keys_delete(State(st)",
+        "budgets_get(State(st)",
+        "budgets_put(State(st)",
+        "switches_get(State(st)",
+        "switches_put(State(st)",
+        "ledger_recent(State(st)",
+        "classifier_rollback(State(st)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/api.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "health",
+        "expert_state",
+        "ready",
+        "experts",
+        "usage",
+        "route",
+        "train_handler",
+        "artifact",
+        "openapi",
+        "UsageQ"
+      ],
+      "imports": [
+        "crate::chat::",
+        "crate::errors::ApiError",
+        "crate::ledger::Row",
+        "crate::state::",
+        "crate::util::",
+        "axum::body::",
+        "axum::extract::",
+        "axum::http::",
+        "axum::response::",
+        "axum::Json",
+        "c3_ml_core::classifier::",
+        "c3_ml_core::registry::Expert",
+        "c3_ml_core::route::",
+        "serde::Deserialize",
+        "serde_json::",
+        "std::collections::HashMap",
+        "std::sync::Arc",
+        "std::time::Instant",
+        "sha2::Digest"
+      ],
+      "symbols": [
+        "health(State(st)",
+        "expert_state(st: &AppState, e: &Expert)",
+        "ready(State(st)",
+        "experts(State(st)",
+        "usage(State(st)",
+        "route_error(e: RouteError)",
+        "local_row(rid: &str, service: &str, purpose: &str, model: &str, t0: Instant, status: &str)",
+        "route(State(st)",
+        "train_handler(State(st)",
+        "artifact(State(st)",
+        "openapi()"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/budgets.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "new",
+        "global",
+        "service",
+        "model",
+        "reserve",
+        "apply",
+        "report",
+        "Overrides",
+        "Budgets",
+        "Reservation"
+      ],
+      "imports": [
+        "crate::config::",
+        "crate::errors::ApiError",
+        "crate::ledger::Ledger",
+        "crate::util::",
+        "serde::",
+        "serde_json::",
+        "std::collections::",
+        "std::path::PathBuf",
+        "std::sync::"
+      ],
+      "symbols": [
+        "drop(&mut self)",
+        "merge(base: Cap, over: Option<&Cap>)",
+        "valid(c: &Cap)",
+        "new(declared: BudgetDecl, path: Option<PathBuf>)",
+        "global(&self)",
+        "service(&self, id: &str)",
+        "model(&self, slug: &str)",
+        "reserve(&self, ledger: &Ledger, service: &str, model: &str, estimate: f64)",
+        "apply(&self, body: &Value)",
+        "report(&self, ledger: &Ledger, services: &[String])"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/chat.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "service_of",
+        "purpose_of",
+        "chat",
+        "new",
+        "with_session",
+        "line",
+        "flush_all",
+        "decisions",
+        "key",
+        "models",
+        "SseRewriter"
+      ],
+      "imports": [
+        "crate::errors::ApiError",
+        "crate::ledger::Row",
+        "crate::redact",
+        "crate::state::",
+        "crate::upstream::transport",
+        "crate::util::",
+        "axum::body::",
+        "axum::extract::State",
+        "axum::http::",
+        "axum::response::",
+        "axum::Json",
+        "c3_ml_core::pii::",
+        "futures_util::StreamExt",
+        "serde_json::",
+        "std::collections::BTreeMap",
+        "std::sync::Arc",
+        "std::time::Instant"
+      ],
+      "symbols": [
+        "service_of(st: &AppState, h: &HeaderMap, required: bool)",
+        "purpose_of(h: &HeaderMap, default: &str)",
+        "hv(s: &str)",
+        "row(&self, status: &str)",
+        "known_entities(c3: Option<&Value>)",
+        "upstream_error(st: &AppState, resp: reqwest::Response)",
+        "usage_of(v: &Value)",
+        "cost(actual: Option<f64>, pt: u64, ct: u64, price: (f64, f64)",
+        "chat(State(st)",
+        "with_rid(mut r: Response, rid: &str)",
+        "chat_inner(st: &Arc<AppState>, call: &mut Call, body: Bytes)",
+        "new(restore: bool)",
+        "with_session(mut self, s: Arc<Session>)",
+        "line(&mut self, st: &AppState, l: &str)",
+        "flush_all(&mut self, st: &AppState)",
+        "decisions(State(st)",
+        "decisions_inner(st: &Arc<AppState>, call: &mut Call, body: Bytes)",
+        "mask_label(s: &str)",
+        "key(State(st)",
+        "models(State(st)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/classifiers.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "new",
+        "max_bytes",
+        "device_max_bytes",
+        "names",
+        "versions",
+        "current",
+        "load",
+        "next_version",
+        "save",
+        "rollback",
+        "Store"
+      ],
+      "imports": [
+        "crate::config::Classifiers",
+        "crate::errors::ApiError",
+        "c3_ml_core::classifier::Model",
+        "std::collections::HashMap",
+        "std::path::PathBuf",
+        "std::sync::"
+      ],
+      "symbols": [
+        "valid_name(n: &str)",
+        "new(root: PathBuf, decl: Decl)",
+        "max_bytes(&self)",
+        "device_max_bytes(&self)",
+        "names(&self)",
+        "versions(&self, name: &str)",
+        "current(&self, name: &str)",
+        "load(&self, name: &str, version: Option<u64>)",
+        "next_version(&self, name: &str)",
+        "save(&self, m: &Model, promote: bool)",
+        "set_current(&self, name: &str, v: u64)",
+        "retain(&self, name: &str)",
+        "rollback(&self, name: &str)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/config.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "parse",
+        "alias",
+        "service",
+        "policy",
+        "media_allowed",
+        "free_allowed",
+        "Upstream",
+        "Admin",
+        "Lanes",
+        "Cap",
+        "BudgetDecl",
+        "SwitchDecl",
+        "DefaultFlag",
+        "DefaultMedia",
+        "Classifiers",
+        "Models",
+        "ServiceDecl",
+        "Config"
+      ],
+      "imports": [
+        "c3_ml_core::metagate::Thresholds",
+        "c3_ml_core::pii::Policy",
+        "serde::Deserialize",
+        "serde_json::Value",
+        "std::collections::BTreeMap"
+      ],
+      "symbols": [
+        "parse(s: &str)",
+        "validate(&self)",
+        "alias(&self, model: &str)",
+        "service(&self, id: &str)",
+        "policy(&self, id: &str)",
+        "media_allowed(&self, id: &str)",
+        "free_allowed(&self, id: &str)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/errors.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "kind",
+        "status",
+        "message",
+        "body",
+        "ApiError"
+      ],
+      "imports": [
+        "axum::http::StatusCode",
+        "axum::response::",
+        "axum::Json",
+        "serde_json::"
+      ],
+      "symbols": [
+        "kind(&self)",
+        "status(&self)",
+        "message(&self)",
+        "body(&self)",
+        "into_response(self)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/keys.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "parse_kek",
+        "open",
+        "has_kek",
+        "get",
+        "status",
+        "put",
+        "delete",
+        "KeyStore"
+      ],
+      "imports": [
+        "crate::errors::ApiError",
+        "base64::engine::general_purpose::STANDARD",
+        "base64::Engine",
+        "chacha20poly1305::aead::",
+        "chacha20poly1305::",
+        "rand::RngCore",
+        "serde::",
+        "serde_json::",
+        "std::collections::BTreeMap",
+        "std::path::PathBuf",
+        "std::sync::Mutex",
+        "zeroize::",
+        "std::os::unix::fs::PermissionsExt"
+      ],
+      "symbols": [
+        "last4(k: &str)",
+        "parse_kek(b64: &str)",
+        "open(kek: Option<Zeroizing<[u8; 32]>>, path: Option<PathBuf>, bootstrap: BTreeMap<String, Zeroizing<String>>)",
+        "has_kek(&self)",
+        "get(&self, provider: &str)",
+        "status(&self)",
+        "persist(&self, app: &BTreeMap<String, Held>)",
+        "put(&self, provider: &str, key: Zeroizing<String>, now: u64)",
+        "delete(&self, provider: &str)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/ledger.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "open",
+        "memory",
+        "insert",
+        "spent",
+        "ok",
+        "usage",
+        "recent",
+        "Row",
+        "Ledger"
+      ],
+      "imports": [
+        "rusqlite::",
+        "serde::Serialize",
+        "serde_json::",
+        "std::path::Path",
+        "std::sync::Mutex"
+      ],
+      "symbols": [
+        "open(path: &Path)",
+        "memory()",
+        "init(conn: Connection)",
+        "insert(&self, r: &Row)",
+        "spent(&self, scope: &str, from: u64)",
+        "ok(&self)",
+        "usage(&self, group: &str, from: u64, to: u64)",
+        "recent(&self, limit: usize)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/lib.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "build_state",
+        "router",
+        "Settings"
+      ],
+      "imports": [
+        "axum::routing::",
+        "axum::Router",
+        "c3_ml_core::guard::Guard",
+        "c3_ml_core::pii::",
+        "c3_ml_core::registry::Registry",
+        "c3_ml_core::route::Experts",
+        "std::collections::",
+        "std::path::PathBuf",
+        "std::sync::",
+        "std::time::",
+        "tokio::sync::Semaphore",
+        "zeroize::Zeroizing"
+      ],
+      "symbols": [
+        "build_state(s: Settings)",
+        "router(st: Arc<state::AppState>)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/log.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "stdout",
+        "to",
+        "event",
+        "text",
+        "Logger",
+        "Capture"
+      ],
+      "imports": [
+        "serde_json::",
+        "std::io::Write",
+        "std::sync::"
+      ],
+      "symbols": [
+        "stdout()",
+        "to(w: Box<dyn Write + Send>)",
+        "event(&self, event: &str, mut fields: Value)",
+        "write(&mut self, b: &[u8])",
+        "flush(&mut self)",
+        "text(&self)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/main.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "c3_ml_routing_api::",
+        "std::io::",
+        "std::net::",
+        "std::time::Duration",
+        "zeroize::Zeroizing"
+      ],
+      "symbols": [
+        "healthcheck(url: &str)",
+        "take_env(name: &str)",
+        "main()"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/redact.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "chat_request",
+        "all_strings",
+        "restore_all",
+        "chat_answer",
+        "Walk"
+      ],
+      "imports": [
+        "c3_ml_core::pii::",
+        "serde_json::Value"
+      ],
+      "symbols": [
+        "redact_str(s: &mut String, r: &Redactor, sess: &mut Session, known: &[String], w: &mut Walk)",
+        "chat_request(body: &mut Value, r: &Redactor, sess: &mut Session, known: &[String])",
+        "all_strings(v: &mut Value, r: &Redactor, sess: &mut Session, known: &[String], w: &mut Walk)",
+        "restore_all(v: &mut Value, r: &Redactor, sess: &Session)",
+        "chat_answer(v: &mut Value, r: &Redactor, sess: &Session)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/state.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "acquire",
+        "check",
+        "service_ids",
+        "expert_ids",
+        "record",
+        "Lanes",
+        "Lane",
+        "AdminAuth",
+        "AppState"
+      ],
+      "imports": [
+        "crate::budgets::Budgets",
+        "crate::classifiers::Store",
+        "crate::config::Config",
+        "crate::errors::ApiError",
+        "crate::keys::KeyStore",
+        "crate::ledger::",
+        "crate::log::Logger",
+        "crate::switches::Switches",
+        "crate::upstream::Upstream",
+        "c3_ml_core::guard::Guard",
+        "c3_ml_core::pii::Redactor",
+        "c3_ml_core::registry::Registry",
+        "c3_ml_core::route::Experts",
+        "serde_json::json",
+        "sha2::",
+        "std::collections::HashMap",
+        "std::sync::",
+        "std::time::",
+        "tokio::sync::"
+      ],
+      "symbols": [
+        "acquire(&self, lane: Lane)",
+        "check(&self, authorization: Option<&str>)",
+        "service_ids(&self)",
+        "expert_ids(&self)",
+        "record(&self, row: &Row)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/switches.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "new",
+        "external",
+        "service",
+        "expert",
+        "check_external",
+        "check_local",
+        "apply",
+        "report",
+        "Overrides",
+        "Switches"
+      ],
+      "imports": [
+        "crate::config::SwitchDecl",
+        "crate::errors::ApiError",
+        "serde::",
+        "serde_json::",
+        "std::collections::BTreeMap",
+        "std::path::PathBuf",
+        "std::sync::Mutex"
+      ],
+      "symbols": [
+        "new(declared: SwitchDecl, path: Option<PathBuf>)",
+        "external(&self)",
+        "service(&self, id: &str)",
+        "expert(&self, id: &str)",
+        "check_external(&self, service: &str)",
+        "check_local(&self, service: &str, expert: &str)",
+        "apply(&self, body: &Value, services: &[String], experts: &[String])",
+        "report(&self, services: &[String], experts: &[String])"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/upstream.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "new",
+        "url",
+        "catalogue",
+        "price",
+        "transport",
+        "Upstream"
+      ],
+      "imports": [
+        "crate::config::Upstream",
+        "crate::errors::ApiError",
+        "serde_json::Value",
+        "std::path::PathBuf",
+        "std::sync::Arc",
+        "std::time::",
+        "tokio::sync::RwLock"
+      ],
+      "symbols": [
+        "new(d: &Decl, cache_path: Option<PathBuf>)",
+        "url(&self, path: &str)",
+        "catalogue(&self)",
+        "stale_or(&self, e: ApiError)",
+        "price(&self, model: &str)",
+        "transport(e: &reqwest::Error)"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/util.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "now_unix",
+        "request_id",
+        "civil_from_days",
+        "days_from_civil",
+        "day_start",
+        "month_start",
+        "date_of",
+        "parse_date"
+      ],
+      "imports": [
+        "rand::RngCore",
+        "std::time::",
+        "super::"
+      ],
+      "symbols": [
+        "now_unix()",
+        "request_id()",
+        "civil_from_days(z: i64)",
+        "days_from_civil(y: i64, m: u32, d: u32)",
+        "day_start(ts: u64)",
+        "month_start(ts: u64)",
+        "date_of(ts: u64)",
+        "parse_date(s: &str)",
+        "calendar()"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/tests/gateway.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "axum::body::Body",
+        "axum::extract::State",
+        "axum::http::",
+        "axum::response::",
+        "axum::routing::",
+        "axum::",
+        "base64::Engine",
+        "c3_ml_routing_api::log::",
+        "c3_ml_routing_api::state::AppState",
+        "c3_ml_routing_api::",
+        "serde_json::",
+        "std::path::PathBuf",
+        "std::sync::",
+        "zeroize::Zeroizing"
+      ],
+      "symbols": [
+        "repo_root()",
+        "fake_upstream()",
+        "models()",
+        "chat(State(seen)",
+        "decisions(State(seen)",
+        "key(h: HeaderMap)",
+        "auth(h: HeaderMap)",
+        "config(upstream: &str)",
+        "redact_json()",
+        "tmpdir()",
+        "start_with(upstream: &str, seen: Arc<Seen>, dir: PathBuf, kek: String)",
+        "start()",
+        "req(&self, m: reqwest::Method, path: &str, svc: Option<&str>, bearer: Option<&str>, body: Option<Value>)",
+        "post(&self, path: &str, svc: &str, body: Value)",
+        "admin(&self, m: reqwest::Method, path: &str, body: Option<Value>)",
+        "allow_spend(&self)",
+        "put_key(&self)",
+        "chat_calls(&self)",
+        "last_row(&self)",
+        "chat_body(model: &str, text: &str, stream: bool)",
+        "g1_health_ready_experts_and_openapi()",
+        "g1_every_spend_is_attributed()",
+        "g2_cap_zero_refuses_before_any_byte_leaves()",
+        "g2_no_key_is_424()",
+        "g2_whole_chat_redacts_upstream_and_restores_answer()",
+        "g2_mask_and_block_policies()",
+        "g2_sse_keepalive_split_placeholders_and_midstream_error()",
+        "g2_the_key_never_appears_in_logs_files_or_responses()",
+        "g2_sealed_key_survives_a_restart_and_needs_the_same_kek()",
+        "g2_admin_plane_needs_a_fleet_bearer_fail_closed()",
+        "g2_switches_free_models_and_media()",
+        "g2_spend_meets_the_cap()",
+        "g2_lanes_isolate_bulk_from_interactive()",
+        "g2_decisions_redacts_state_and_ledgers_cost()",
+        "g3_route_train_classify_rollback_and_device_export()",
+        "g3_every_route_case_holds_over_http()",
+        "g2_models_and_usage()"
+      ]
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/data/gen-train-fixture.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [],
+      "imports": [
+        "json"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-ai_c3-ml-routing-api/src/flake.nix",
+      "lang": "nix",
+      "role": "flake",
+      "exports": [
+        "description",
+        "dist",
+        "own",
         "nixpkgs"
       ],
       "imports": [
@@ -6705,6 +7847,7 @@
       "imports": [
         "./async-exec.js",
         "./config.js",
+        "./ssh-argv.js",
         "./shell-quote.js"
       ],
       "symbols": [
@@ -8425,6 +9568,7 @@
       "exports": [
         "sshArgv",
         "vmMeshAddress",
+        "SSH_MUX_OPTS",
         "SSH_BASE_OPTS"
       ],
       "imports": [],
@@ -16314,6 +17458,7 @@
       "imports": [
         "./async-exec.js",
         "./config.js",
+        "./ssh-argv.js",
         "./shell-quote.js"
       ],
       "symbols": [
@@ -18034,6 +19179,7 @@
       "exports": [
         "sshArgv",
         "vmMeshAddress",
+        "SSH_MUX_OPTS",
         "SSH_BASE_OPTS"
       ],
       "imports": [],
@@ -35039,6 +36185,7 @@
       "imports": [
         "./async-exec.js",
         "./config.js",
+        "./ssh-argv.js",
         "./shell-quote.js"
       ],
       "symbols": [
@@ -36759,6 +37906,7 @@
       "exports": [
         "sshArgv",
         "vmMeshAddress",
+        "SSH_MUX_OPTS",
         "SSH_BASE_OPTS"
       ],
       "imports": [],
@@ -37621,6 +38769,7 @@
       "imports": [
         "./async-exec.js",
         "./config.js",
+        "./ssh-argv.js",
         "./shell-quote.js"
       ],
       "symbols": [
@@ -39341,6 +40490,7 @@
       "exports": [
         "sshArgv",
         "vmMeshAddress",
+        "SSH_MUX_OPTS",
         "SSH_BASE_OPTS"
       ],
       "imports": [],

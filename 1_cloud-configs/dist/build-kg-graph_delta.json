@@ -33,15 +33,15 @@
   "_generated": "",
   "_source": "_cloud-data-consolidated.json via cloud-data-config-derive.ts/kg-delta",
   "counts": {
-    "nodes": 461,
-    "edges": 629,
+    "nodes": 464,
+    "edges": 633,
     "by_table": {
       "vm": 3,
-      "service": 115,
-      "container": 153,
+      "service": 116,
+      "container": 154,
       "domain": 44,
       "repo": 3,
-      "module": 115,
+      "module": 116,
       "package": 28
     }
   },
@@ -150,6 +150,32 @@
         "role": "app",
         "port": 3114,
         "public": true
+      }
+    },
+    {
+      "table": "service",
+      "id": "c3_ml_routing_api",
+      "key": "service:c3_ml_routing_api",
+      "properties": {
+        "name": "c3-ml-routing-api",
+        "category": "agi",
+        "description": "C3 ML Routing API (#2217): the fleet's one AI gateway. OpenAI-compatible chat front door (whole and SSE), Decisions passthrough, model catalogue and key test in OpenRouter's shapes, and a typed POST /v1/route to self-hosted tiny and lite experts (language detection, PII redaction, prompt guard, a linear classifier trained in the gateway, an escalation gate). OpenRouter is the external escalation: every external call passes the service switch, the budget pre-check (every cap starts at 0 USD), PII redaction and the prompt guard, and lands in a per-service, per-model cost ledger. The provider key is entered once on the phone and sealed at rest under a SOPS key; it never appears in a log, an error or a response. One Rust binary, no model baked into the image. Mesh only; the public address is /ai/ml behind cloudy-ai-api (slice G5).",
+        "domain": null,
+        "port": 4190,
+        "vm": "oci-apps",
+        "folder": "infra-ai_c3-ml-routing-api"
+      }
+    },
+    {
+      "table": "container",
+      "id": "c3_ml_routing_api",
+      "key": "container:c3_ml_routing_api",
+      "properties": {
+        "name": "c3-ml-routing-api",
+        "image": "ghcr.io/diegonmarcos/c3-ml-routing-api:latest",
+        "role": "app",
+        "port": 4190,
+        "public": false
       }
     },
     {
@@ -3931,6 +3957,17 @@
     },
     {
       "table": "module",
+      "id": "infra_ai_c3_ml_routing_api",
+      "key": "module:infra_ai_c3_ml_routing_api",
+      "properties": {
+        "name": "infra-ai_c3-ml-routing-api",
+        "repo": "cloud",
+        "category": "agi",
+        "service": "c3-ml-routing-api"
+      }
+    },
+    {
+      "table": "module",
       "id": "infra_ai_cloudy_ai_api",
       "key": "module:infra_ai_cloudy_ai_api",
       "properties": {
@@ -5554,6 +5591,22 @@
       "from": "service:am_api",
       "to": "container:am_api",
       "key": "service:am_api->runs_container->container:am_api",
+      "properties": {
+        "role": "app"
+      }
+    },
+    {
+      "table": "hosted_on",
+      "from": "service:c3_ml_routing_api",
+      "to": "vm:oci_apps",
+      "key": "service:c3_ml_routing_api->hosted_on->vm:oci_apps",
+      "properties": {}
+    },
+    {
+      "table": "runs_container",
+      "from": "service:c3_ml_routing_api",
+      "to": "container:c3_ml_routing_api",
+      "key": "service:c3_ml_routing_api->runs_container->container:c3_ml_routing_api",
       "properties": {
         "role": "app"
       }
@@ -8537,6 +8590,20 @@
       "from": "module:infra_ai_am_api",
       "to": "service:am_api",
       "key": "module:infra_ai_am_api->implements->service:am_api",
+      "properties": {}
+    },
+    {
+      "table": "belongs_to_repo",
+      "from": "module:infra_ai_c3_ml_routing_api",
+      "to": "repo:cloud",
+      "key": "module:infra_ai_c3_ml_routing_api->belongs_to_repo->repo:cloud",
+      "properties": {}
+    },
+    {
+      "table": "implements",
+      "from": "module:infra_ai_c3_ml_routing_api",
+      "to": "service:c3_ml_routing_api",
+      "key": "module:infra_ai_c3_ml_routing_api->implements->service:c3_ml_routing_api",
       "properties": {}
     },
     {
