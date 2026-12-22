@@ -86,5 +86,29 @@ ck "step_docker hash is the shared function" "$(grep -c 'LOCAL_HASH="\$(docker_s
 ck "health step runs the running-image guard" "$(grep -c '^            assert_deployed_image_carries_source || return 1' "$HEALTH")" "1"
 ck "buildx pipeline cannot hide a failure behind pipefail-off" "$(grep -c 'if ( set -o pipefail; docker buildx build' "$BUILD")" "1"
 
+
+# ── a newer commit landed during the run (Ship 51135031592): real git repo ──
+awk '/^_image_carries_newer_source\(\) \{/,/^}$/' "$HEALTH" > "$T/newer.sh"
+G="$T/repo"; mkdir -p "$G/svc/src" "$G/other"; git -C "$G" init -q
+gc() { git -C "$G" add svc other && git -C "$G" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm "$1" && git -C "$G" rev-parse HEAD; }
+echo v0 > "$G/svc/src/app"; echo '{}' > "$G/svc/build.json"; echo a > "$G/other/f"; C0=$(gc c0)
+echo v1 > "$G/svc/src/app"; C1=$(gc c1)
+echo b > "$G/other/f";      C2=$(gc c2-unrelated-to-svc)
+echo v3 > "$G/svc/src/app"; C3=$(gc c3)
+git -C "$G" checkout -q "$C1"   # the run ships C1; C2 and C3 landed while it waited
+SIDE=$(git -C "$G" -c user.name=t -c user.email=t@t commit-tree "$C0^{tree}" -p "$C0" -m side)
+newer() { # $1 = revision label
+  ( . "$T/prov.sh"; . "$T/newer.sh"; . "$T/verdict.sh"; log() { :; }
+    image_iso_epoch() { date -u -d "$1" +%s 2>/dev/null; }; SERVICE_DIR="$G/svc"
+    printf 'x|ghcr.io/o/x:latest|h-other|2026-12-22T19:00:00Z|%s\n' "$1" | _deployed_image_verdict ghcr.io/o/x h-run ''; echo "rc=$?" ) | tr '\n' ' ' | awk '{print $1, $NF}'
+}
+ck "newer commit landed during the run -> NEWER, green"   "$(newer "$C3")" "NEWER rc=0"
+ck "older image (the #1872 shape) -> STALE, red"          "$(newer "$C0")" "STALE rc=1"
+ck "this run's own commit, wrong hash -> red"             "$(newer "$C1")" "STALE rc=1"
+ck "later commit that changed nothing of the service -> red" "$(newer "$C2")" "STALE rc=1"
+ck "revision off this history -> red"                     "$(newer "$SIDE")" "STALE rc=1"
+ck "no revision label -> red"                             "$(newer "")" "STALE rc=1"
+ck "unknown revision -> red"                              "$(newer deadbeefdeadbeef)" "STALE rc=1"
+
 echo "--- $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
