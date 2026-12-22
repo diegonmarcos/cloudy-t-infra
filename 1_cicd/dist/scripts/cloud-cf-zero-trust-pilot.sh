@@ -65,7 +65,8 @@ cf_put() { # cf_put <path> <json body file> → JSON body (never echoed raw by c
 
 # #2009 owner-only WARP enrolment (cloud-cf-zt-warp-enrol.sh). The v4 provider cannot import the
 # Cloudflare-managed warp app, so this rule is declared in terraform.json and kept here through the API.
-ENROL="$(dirname "$0")/cloud-cf-zt-warp-enrol.sh"
+ENROL="$(cd "$(dirname "$0")" && pwd)/cloud-cf-zt-warp-enrol.sh"  # absolute: the pilot cd's into TF_DIR
+[ -f "$ENROL" ] || { echo "::error::missing $ENROL"; exit 1; }
 dm_enabled() { [ "$(jq -r '.zero_trust.device_mesh.enabled // false' "$CFG")" = "true" ]; }
 dm_owner_id() { # needs the decrypted state (between tf_prepare and tf_cleanup)
   jq -r '[.resources[]? | select(.type == "cloudflare_zero_trust_access_policy" and .name == "zt_owner") | .instances[0].attributes.id] | first // empty' "$TF_DIR/terraform.tfstate"
