@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26478,
+    "files": 26489,
     "by_lang": {
       "js": 604,
-      "sh": 1027,
-      "py": 368,
-      "kotlin": 15198,
+      "sh": 1028,
+      "py": 369,
+      "kotlin": 15207,
       "ts": 8410,
       "java": 663,
       "nix": 36,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2281,
-      "shell": 811,
+      "shell": 812,
       "hook": 176,
       "script": 449,
-      "python": 140,
+      "python": 141,
       "module": 6500,
       "java": 662,
-      "kotlin": 15195,
+      "kotlin": 15204,
       "flake": 32,
       "rust-module": 172,
       "nix-module": 4,
@@ -54736,12 +54736,14 @@
         "encode()",
         "decode(row: String?)",
         "decodeAll(rows: Array<String>?)",
+        "routeRefusal(type: String, message: String)",
         "onChunk(text: String)",
         "onDone(usageJson: String)",
         "onError(reason: String)",
         "class AiEngine",
         "class ProviderInfo",
         "class ModelInfo",
+        "class SpecialistInfo",
         "class Listener"
       ]
     },
@@ -54782,6 +54784,12 @@
         "onDone(usageJson: String?)",
         "onError(reason: String?)",
         "cancel(requestId: String)",
+        "v2()",
+        "specialists()",
+        "route(requestJson: String)",
+        "routeFd(requestJson: String, input: android.os.ParcelFileDescriptor)",
+        "install(id: String, listener: AiEngine.Listener)",
+        "uninstall(id: String)",
         "class AiEngineClient"
       ]
     },
@@ -605744,6 +605752,7 @@
         "mode(id: String)",
         "parse(body: String)",
         "claudeMode(cat: AgentCatalogue.Catalogue?)",
+        "local(specialists: List<AiEngine.SpecialistInfo>)",
         "rows(gw: GatewayState, cat: AgentCatalogue.Catalogue?, openRouterKey: Boolean?, orCatalogue: Boolean?, orDefault: String)",
         "per(s: String?)",
         "openRouter(models: List<OrModel>)",
@@ -605788,12 +605797,17 @@
         "com.diegonmarcos.superapp.aiengine.IAiEngine",
         "com.diegonmarcos.superapp.aiengine.IAiEngineCallback",
         "com.diegonmarcos.superapp.modelcatalogue.AgentCatalogue",
+        "com.diegonmarcos.cloudsuperintel.specialists.DeviceSpecialists",
+        "com.diegonmarcos.cloudsuperintel.specialists.SpecialistsCore",
         "java.io.File",
         "java.util.concurrent.ConcurrentHashMap",
         "java.util.concurrent.Executors",
         "java.util.concurrent.atomic.AtomicBoolean"
       ],
       "symbols": [
+        "specialistInfos()",
+        "requestId()",
+        "meterLocal(answer: String)",
         "gateway()",
         "providerRows()",
         "modelRows(provider: String)",
@@ -605807,6 +605821,11 @@
         "onDone(usageJson: String)",
         "onError(reason: String)",
         "cancel(requestId: String?)",
+        "specialists()",
+        "route(requestJson: String?)",
+        "routeFd(requestJson: String?, input: android.os.ParcelFileDescriptor?)",
+        "install(specialistId: String?, progress: IAiEngineCallback?)",
+        "uninstall(specialistId: String?)",
         "onBind(intent: Intent?)",
         "onDestroy()",
         "class only",
@@ -606247,17 +606266,230 @@
         "java.net.URL"
       ],
       "symbols": [
-        "gatewayRows(experts: JSONObject?)",
+        "gatewayRows(experts: JSONObject?, device: Map<String, String> = emptyMap()",
         "storeRows(fleet: JSONObject, installed: (String)",
-        "page(tier: String, experts: JSONObject?, fleet: JSONObject?, installed: (String)",
+        "page(tier: String, experts: JSONObject?, fleet: JSONObject?, device: Map<String, String> = emptyMap()",
+        "action(r: Row, device: Map<String, String>)",
         "fetchExperts(base: String, connectMs: Int = 3000, readMs: Int = 8000)",
         "cacheFile(ctx: Context)",
         "experts(ctx: Context, base: String = BuildConfig.ML_ROUTING_URL)",
+        "cachedExperts(ctx: Context)",
         "installed(ctx: Context)",
         "size(bytes: Long?)",
         "class Specialists",
         "class State",
         "class Row"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/specialists/DeviceSpecialists.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DeviceSpecialists"
+      ],
+      "imports": [
+        "android.content.Context",
+        "com.diegonmarcos.cloudsuperintel.BuildConfig",
+        "com.diegonmarcos.cloudsuperintel.Specialists",
+        "org.json.JSONObject",
+        "java.io.File",
+        "java.net.HttpURLConnection",
+        "java.net.URL"
+      ],
+      "symbols": [
+        "bundle()",
+        "localExperts()",
+        "get(path: String, connectMs: Int = 3000, readMs: Int = 8000)",
+        "installBundle()",
+        "quotaBytes()",
+        "installer()",
+        "install(id: String, progress: SpecialistsCore.Installer.Progress)",
+        "uninstall(id: String)",
+        "rows()",
+        "class DeviceSpecialists"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/specialists/LangDetect.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LangDetect"
+      ],
+      "imports": [
+        "java.util.Locale"
+      ],
+      "symbols": [
+        "trigrams(s: String)",
+        "pack(a: Int, b: Int, c: Int)",
+        "invert(alphabets: List<Pair<String, String>>)",
+        "isStop(cp: Int)",
+        "inScript(ranges: IntArray, cp: Int)",
+        "scriptCounts(text: String)",
+        "lower(text: String)",
+        "confidence(highest: Double, second: Double, count: Int)",
+        "alphabetScores(script: String, map: Inverted, text: String)",
+        "alphabet(script: String, text: String)",
+        "trigramScores(script: String, text: String)",
+        "combined(script: String, text: String)",
+        "mandarin(counts: List<Pair<String, Int>>)",
+        "detect(text: String)",
+        "class LangDetect",
+        "class Detected",
+        "class Inverted",
+        "class Alphabet",
+        "class Trigrams"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/specialists/LocalExperts.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LocalExperts",
+        "LinearClassifier"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "parse(s: String)",
+        "textOf(p: JSONObject)",
+        "strings(v: Any?)",
+        "run(task: String, payload: JSONObject, classifier: (String, Long?)",
+        "optNum(k: String)",
+        "optCount(k: String)",
+        "predict(fields: JSONObject)",
+        "class LocalExperts",
+        "class Bundle",
+        "class RouteError",
+        "class LinearClassifier"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/specialists/PiiRedactor.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PiiRedactor"
+      ],
+      "imports": [
+        "org.json.JSONObject",
+        "java.util.regex.Pattern"
+      ],
+      "symbols": [
+        "compile(p: String)",
+        "fromRedactJson(redact: JSONObject)",
+        "luhnOk(d: List<Int>)",
+        "ibanOk(s: String)",
+        "dniOk(s: String)",
+        "nieOk(s: String)",
+        "deTaxOk(d: List<Int>)",
+        "ipv4Ok(s: String)",
+        "ipv6Ok(s: String)",
+        "groups(part: String)",
+        "isAsciiDigit(c: Int)",
+        "insideDigitRun(text: String, s: Int, e: Int)",
+        "near(v: List<Int>)",
+        "expand(sub: String, m: MatchResult)",
+        "byteOffset(text: String, i: Int)",
+        "detect(text: String, known: List<String>)",
+        "push(s: Int, e: Int, k: String, rep: String? = null)",
+        "redact(r: PiiRedactor, text: String, known: List<String>)",
+        "restore(r: PiiRedactor, text: String)",
+        "map()",
+        "class RustRegex",
+        "class PiiRedactor",
+        "class Span",
+        "class Found",
+        "class Session"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/specialists/PromptGuard.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PromptGuard",
+        "MetaGate"
+      ],
+      "imports": [
+        "org.json.JSONObject",
+        "java.nio.ByteBuffer",
+        "java.nio.charset.CodingErrorAction",
+        "java.util.Base64"
+      ],
+      "symbols": [
+        "fromJson(s: String)",
+        "wc(k: String, n: String)",
+        "strictUtf8(b: ByteArray)",
+        "lenientB64(s: String)",
+        "ruleHits(text: String)",
+        "score(text: String)",
+        "fromJson(o: JSONObject)",
+        "f3(x: Double)",
+        "decide(t: Thresholds, f: Features)",
+        "class PromptGuard",
+        "class Verdict",
+        "class MetaGate",
+        "class Thresholds",
+        "class Features",
+        "class Decision"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/specialists/SpecialistsCore.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SpecialistsCore"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "java.io.File",
+        "java.io.InputStream",
+        "java.security.MessageDigest"
+      ],
+      "symbols": [
+        "encode()",
+        "files(expert: JSONObject)",
+        "installed(root: File, id: String, files: List<FileDecl>)",
+        "rows(experts: JSONObject?, bundle: Boolean, root: File)",
+        "error(type: String, message: String, extra: JSONObject.()",
+        "route(requestJson: String?, experts: LocalExperts?, requestId: String, now: ()",
+        "routeFd(requestJson: String?, input: InputStream, experts: LocalExperts?, requestId: String)",
+        "open(url: String, from: Long)",
+        "step(line: String)",
+        "usedBytes()",
+        "install(id: String, files: List<FileDecl>, progress: Progress)",
+        "one(dir: File, f: FileDecl, progress: Progress)",
+        "uninstall(id: String)",
+        "sha256(f: File)",
+        "mb(b: Long)",
+        "encodeAll(rows: List<Row>)",
+        "expert(experts: JSONObject?, id: String)",
+        "withUrls(base: String, id: String, files: List<FileDecl>)",
+        "strings()",
+        "class SpecialistsCore",
+        "class Row",
+        "class FileDecl",
+        "class Fetch",
+        "class Response",
+        "class Installer",
+        "class Progress"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/main/java/com/diegonmarcos/cloudsuperintel/specialists/WhatlangData.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "class WhatlangData"
       ]
     },
     {
@@ -607157,6 +607389,12 @@
       "imports": [
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.material3.TextButton",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.ui.Alignment",
+        "kotlinx.coroutines.launch",
+        "com.diegonmarcos.cloudsuperintel.specialists.DeviceSpecialists",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.verticalScroll",
@@ -607185,6 +607423,7 @@
         "spHead(col: String)",
         "spWidth(col: String)",
         "SpecialistsPage(tier: String, theme: AiTheme, modifier: Modifier = Modifier)",
+        "act(r: Specialists.Row, what: String)",
         "class SpecialistsTags"
       ]
     },
@@ -608494,6 +608733,66 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/specialists/SpecialistsCoreTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SpecialistsCoreTest"
+      ],
+      "imports": [
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.ByteArrayInputStream",
+        "java.io.File",
+        "java.nio.file.Files",
+        "java.security.MessageDigest"
+      ],
+      "symbols": [
+        "tmp()",
+        "rowsAreTheDeviceExpertsWithThisPhonesState()",
+        "routeAnswersTheGatewaysEnvelope()",
+        "err(s: String)",
+        "routeFdReadsTheTextFromTheDescriptor()",
+        "open(url: String, from: Long)",
+        "decl(sha256: String = sha, bytes: Long = payload.size.toLong()",
+        "installVerifiesResumesAndRefuses()",
+        "downloadUrlsAreTheGatewaysFileRoute()",
+        "class SpecialistsCoreTest",
+        "class FakeGateway"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/specialists/SpecialistsRouteCasesTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SpecialistsRouteCasesTest"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "at(v: Any?, path: String)",
+        "same(a: Any?, b: Any?)",
+        "failures(ex: LocalExperts, all: JSONArray)",
+        "everyGatewayCaseHoldsOnThePhone()",
+        "everyBuiltInSpecialistHasCases()",
+        "everyFleetSecretPatternCompilesHere()",
+        "validatorsMatchTheGateway()",
+        "offsetsAreUtf8BytesAsOnTheGateway()",
+        "languageScoresAreWhatlangs()",
+        "plantedDefectsAreCaught()",
+        "class SpecialistsRouteCasesTest"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/test/java/com/diegonmarcos/cloudsuperintel/SpecialistsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -608515,6 +608814,7 @@
         "eachPageIsOneTierGatewayFirstThenStore()",
         "thePagesComeRightAfterTasksAndJoinTheGroup()",
         "aPlantedLossIsCaught()",
+        "thePhonesStateAndActions()",
         "sizesPrintAsTheStorePrintsThem()",
         "class SpecialistsTest"
       ]
@@ -609189,6 +609489,22 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/test/test-superintel-c3ml-sync.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "fetch()",
+        "check()",
+        "mutant()"
+      ],
+      "imports": [],
+      "symbols": [
+        "fetch()",
+        "check()",
+        "mutant()"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/test/test-superintel-cgcs-parity.sh",
       "lang": "sh",
       "role": "shell",
@@ -609342,6 +609658,24 @@
       "symbols": [
         "settings(name)",
         "payload(d)"
+      ]
+    },
+    {
+      "path": "ac_cloud-superintel/tools/gen-whatlang-kt.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "rust_char(tok)",
+        "kt_str(s)",
+        "alphabets(p, table)"
+      ],
+      "imports": [
+        "re"
+      ],
+      "symbols": [
+        "rust_char(tok)",
+        "kt_str(s)",
+        "alphabets(p, table)"
       ]
     },
     {
