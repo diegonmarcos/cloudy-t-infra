@@ -381,7 +381,7 @@ in {
         return 1
       }
 
-      logger -t load-shedder "armed: warn>=${toString memPsiWarn}%% crit>=${toString memPsiCrit}%% page>=${toString memPsiPage}%% tier1=[${tier1List}]"
+      logger -t load-shedder "armed: warn>=${toString memPsiWarn}% crit>=${toString memPsiCrit}% page>=${toString memPsiPage}% tier1=[${tier1List}]"
 
       breaches_crit=0
       breaches_page=0
@@ -413,7 +413,7 @@ in {
           # then made the phone mail client crawl. Re-arms on recovery below.
           if [ "''${warned:-0}" -eq 0 ]; then
             warned=1
-            ntfy_send 3 "warn" "Memory pressure WARN" "memPSI=''${MEM}%% cpuPSI=''${CPU}%% ioPSI=''${IO}%%"
+            ntfy_send 3 "warn" "Memory pressure WARN" "memPSI=''${MEM}% cpuPSI=''${CPU}% ioPSI=''${IO}%"
             snapshot "WARN"
           fi
         fi
@@ -472,7 +472,7 @@ in {
               # spanning a deploy leaves stale containers until the next ship.
               _shed_list=/run/load-shedder.shed-list
               if [ ! -s "$_shed_list" ]; then
-                ntfy_send 4 "warn" "Memory pressure RESOLVED" "memPSI now ''${MEM}%% (was shed_level=$shed_level). docker up; nothing recorded as shed."
+                ntfy_send 4 "warn" "Memory pressure RESOLVED" "memPSI now ''${MEM}% (was shed_level=$shed_level). docker up; nothing recorded as shed."
               elif [ "''${unshed_failed:-0}" -ne 0 ]; then
                 logger -p daemon.err -t load-shedder "UNSHED: already attempted and failed — not retrying (manual action required)"
               else
@@ -508,11 +508,11 @@ in {
                 if [ -z "$_still" ]; then
                   rm -f "$_shed_list" /run/load-shedder.fired 2>/dev/null || true
                   logger -t load-shedder "UNSHED: all shed containers restarted"
-                  ntfy_send 4 "warn" "RECOVERY — shed containers restarted" "memPSI cleared to ''${MEM}%% (was shed_level=$shed_level). Single-shot restart of the shed list SUCCEEDED: $_n_want shed containers back, $_n_up running now. Retried after the waves: ''${_retried:-none}."
+                  ntfy_send 4 "warn" "RECOVERY — shed containers restarted" "memPSI cleared to ''${MEM}% (was shed_level=$shed_level). Single-shot restart of the shed list SUCCEEDED: $_n_want shed containers back, $_n_up running now. Retried after the waves: ''${_retried:-none}."
                 else
                   unshed_failed=1
                   logger -p daemon.err -t load-shedder "UNSHED FAILED: still down: $_still— NOT retrying"
-                  ntfy_send 5 "page" "UNSHED FAILED — containers still down" "memPSI cleared to ''${MEM}%% but these did not restart (after one retry): $_still. $_n_up containers running now. NOT retrying. Ship the VM or start them by hand."
+                  ntfy_send 5 "page" "UNSHED FAILED — containers still down" "memPSI cleared to ''${MEM}% but these did not restart (after one retry): $_still. $_n_up containers running now. NOT retrying. Ship the VM or start them by hand."
                 fi
               fi
             elif [ "''${recovery_failed:-0}" -ne 0 ]; then
@@ -532,11 +532,11 @@ in {
                 rm -f /run/load-shedder.fired 2>/dev/null || true
                 logger -t load-shedder "RECOVERY: docker.service started (live-restore reattaches containers)"
                 start_missing_core
-                ntfy_send 4 "warn" "RECOVERY — docker restarted" "memPSI cleared to ''${MEM}%% (was shed_level=$shed_level). Single-shot auto-start of docker.service SUCCEEDED. Verify containers, then ship if any are missing."
+                ntfy_send 4 "warn" "RECOVERY — docker restarted" "memPSI cleared to ''${MEM}% (was shed_level=$shed_level). Single-shot auto-start of docker.service SUCCEEDED. Verify containers, then ship if any are missing."
               else
                 recovery_failed=1
                 logger -p daemon.err -t load-shedder "RECOVERY FAILED: docker.service did not start — NOT retrying; manual intervention required"
-                ntfy_send 5 "page" "RECOVERY FAILED — docker did NOT start" "memPSI cleared to ''${MEM}%% but the single-shot start of docker.service FAILED. NOT retrying. VM IS DOWN — manual action required: systemctl status docker.service."
+                ntfy_send 5 "page" "RECOVERY FAILED — docker did NOT start" "memPSI cleared to ''${MEM}% but the single-shot start of docker.service FAILED. NOT retrying. VM IS DOWN — manual action required: systemctl status docker.service."
               fi
             fi
             shed_level=0
@@ -547,7 +547,7 @@ in {
         # ── Page-level shed: stop everything ─────────────────────────────
         if [ "$breaches_page" -ge "$NEED" ] && [ "$shed_level" -lt 2 ]; then
           logger -t load-shedder "SHED-PAGE: memPSI=''${MEM} — stopping ALL docker (last resort)"
-          ntfy_send 5 "page" "LOAD SHED — ALL DOCKER STOPPED" "LAST RESORT: memPSI=''${MEM}%% ≥ $MEM_PSI_PAGE%% × $NEED checks. ALL containers stopped. docker auto-starts once pressure clears (single-shot); if that fails you get a PAGE."
+          ntfy_send 5 "page" "LOAD SHED — ALL DOCKER STOPPED" "LAST RESORT: memPSI=''${MEM}% ≥ $MEM_PSI_PAGE% × $NEED checks. ALL containers stopped. docker auto-starts once pressure clears (single-shot); if that fails you get a PAGE."
           : > /run/load-shedder.fired 2>/dev/null || true
           systemctl stop docker.socket 2>/dev/null || true
           systemctl stop docker.service 2>/dev/null || true
@@ -561,13 +561,13 @@ in {
           # episode must not leave this one's containers down for good.
           unshed_failed=0
           if shed_non_tier1; then
-            ntfy_send 4 "crit" "LOAD SHED — non-tier1 stopped" "memPSI=''${MEM}%% ≥ $MEM_PSI_CRIT%% × $NEED. Stopped non-tier1. Tier1 [${tier1List}] still running. Recover: build.sh ship."
+            ntfy_send 4 "crit" "LOAD SHED — non-tier1 stopped" "memPSI=''${MEM}% ≥ $MEM_PSI_CRIT% × $NEED. Stopped non-tier1. Tier1 [${tier1List}] still running. Recover: build.sh ship."
             : > /run/load-shedder.fired 2>/dev/null || true
             shed_level=1
           else
             # No non-tier1 to stop — escalate immediately to full shed
             logger -t load-shedder "SHED-PAGE (escalated): no non-tier1 containers to shed"
-            ntfy_send 5 "page" "LOAD SHED — ALL DOCKER (escalated)" "No sheddable containers (tier1 list is [${tier1List}]); stopping everything. memPSI=''${MEM}%%. An EMPTY tier1 list here means this VM has no graduated shed — populate .protection.tier1_services in b_infra/nixhm-sudo-<alias>/build.json."
+            ntfy_send 5 "page" "LOAD SHED — ALL DOCKER (escalated)" "No sheddable containers (tier1 list is [${tier1List}]); stopping everything. memPSI=''${MEM}%. An EMPTY tier1 list here means this VM has no graduated shed — populate .protection.tier1_services in b_infra/nixhm-sudo-<alias>/build.json."
             : > /run/load-shedder.fired 2>/dev/null || true
             systemctl stop docker.socket 2>/dev/null || true
             systemctl stop docker.service 2>/dev/null || true
@@ -642,10 +642,10 @@ in {
     # report surfaces.
     $SUDO rm -f /run/load-shedder.deploy-failed 2>/dev/null || true
     if $SUDO sh "$SRC/load-shedder-arm-check.sh" ${toString armCheckAttempts} ${toString armCheckTimeoutSecs} ${toString armCheckPauseSecs}; then
-      echo "[load-shedder] ARMED ✓ (MEMORY-PSI-ONLY: mem>=${toString memPsiCrit}%% sustained → stop docker)"
+      echo "[load-shedder] ARMED ✓ (MEMORY-PSI-ONLY: mem>=${toString memPsiCrit}% sustained → stop docker)"
     else
       echo "[load-shedder] ✗✗✗ FAILED TO ARM — VM UNPROTECTED against memory thrash ✗✗✗" >&2
-      $SUDO sh -c 'echo "load-shedder inactive after HM activation $(date -u +%%FT%%TZ)" > /run/load-shedder.deploy-failed' 2>/dev/null || true
+      $SUDO sh -c 'echo "load-shedder inactive after HM activation $(date -u +%FT%TZ)" > /run/load-shedder.deploy-failed' 2>/dev/null || true
       logger -p daemon.err -t load-shedder "DEPLOY FAILED — service inactive after activation; VM UNPROTECTED against memory thrash" 2>/dev/null || true
     fi
     ) || echo "[load-shedder] activation error (see above) — check 'systemctl status load-shedder'"
