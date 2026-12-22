@@ -136,17 +136,19 @@ in {
     # like installLayer2Identity / installObsoleteSystemdUnitsCleanup ever
     # run. systemd-run --on-active queues the restart on the host's systemd
     # so it fires once the activation is well past completion.
+    # >>> sshd-restart
+    # #2233 the unit is `ssh` on Ubuntu, `sshd` elsewhere. systemd-run succeeds whatever the name, so a wrong name only failed
+    # 20 s later (exit 5) and no fallback ran; the failed transient unit then stayed loaded and blocked every later schedule.
+    SSHD_UNIT=sshd
+    $SUDO systemctl cat sshd.service >/dev/null 2>&1 || SSHD_UNIT=ssh
+    $SUDO systemctl reset-failed sshd-scheduler-restart.service sshd-scheduler-restart.timer 2>/dev/null || true
     $SUDO ${pkgs.systemd}/bin/systemd-run \
       --on-active=20 \
       --unit=sshd-scheduler-restart.service \
       --description="Deferred sshd restart to apply scheduler.conf drop-in" \
-      systemctl restart sshd 2>/dev/null \
-    || $SUDO ${pkgs.systemd}/bin/systemd-run \
-      --on-active=20 \
-      --unit=sshd-scheduler-restart.service \
-      --description="Deferred sshd restart to apply scheduler.conf drop-in" \
-      systemctl restart ssh 2>/dev/null \
-    || true
+      systemctl restart "$SSHD_UNIT" \
+    || echo "[scheduler] WARNING: the deferred restart of $SSHD_UNIT could not be scheduled"
+    # <<< sshd-restart
 
     echo "[scheduler] deployed: connectivity.slice=${toString connectivityReserveMB}MB | docker.slice=${toString dockerMaxMB}MB | slices-only (no FIFO/RR) | sshd-restart deferred 20s"
     ) || echo "[scheduler] FAILED — activation continues"

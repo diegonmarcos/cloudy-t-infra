@@ -31,5 +31,34 @@ else
     nope "valid /usr/local/bin cleanup loop missing"
 fi
 
+# 4. #2233 the deferred restart names a unit that exists (ssh on Ubuntu, sshd elsewhere) and clears a previously failed one
+T=$(mktemp -d)
+cat > "$T/systemctl" <<'STUB'
+#!/bin/sh
+case "$1" in
+  cat) [ "$HAS_SSHD" = 1 ] ;;
+  *) echo "systemctl $*" >> "$LOG" ;;
+esac
+STUB
+cat > "$T/systemd-run" <<'STUB'
+#!/bin/sh
+echo "run $*" >> "$LOG"
+STUB
+chmod +x "$T/systemctl" "$T/systemd-run"
+sed -n '/# >>> sshd-restart/,/# <<< sshd-restart/p' "$SRC" | sed "s|\${pkgs.systemd}/bin/||" > "$T/block.sh"
+restart_case() { : > "$T/log"; PATH="$T:$PATH" LOG="$T/log" HAS_SSHD="$1" SUDO= sh -eu "$2" >/dev/null 2>&1; }
+restart_case 0 "$T/block.sh"
+if grep -q 'run .*systemctl restart ssh$' "$T/log" && head -1 "$T/log" | grep -q 'reset-failed sshd-scheduler-restart'; then
+    ok "Ubuntu: clears the failed unit, then restarts ssh"
+else
+    nope "Ubuntu: the deferred restart does not target ssh: $(cat "$T/log")"
+fi
+restart_case 1 "$T/block.sh"
+if grep -q 'run .*systemctl restart sshd$' "$T/log"; then ok "sshd hosts: restarts sshd"; else nope "sshd host: $(cat "$T/log")"; fi
+sed 's/SSHD_UNIT=ssh$/SSHD_UNIT=sshd/' "$T/block.sh" > "$T/mutant.sh"
+restart_case 0 "$T/mutant.sh"
+if grep -q 'run .*systemctl restart ssh$' "$T/log"; then nope "mutant not caught"; else ok "mutation: without the unit choice the Ubuntu check fails"; fi
+rm -rf "$T"
+
 [ $fail -eq 0 ] && { echo "[test] ALL CHECKS PASSED"; exit 0; }
 echo "[test] FAILED"; exit 1
