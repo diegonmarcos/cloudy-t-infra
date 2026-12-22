@@ -105,7 +105,7 @@ suite() {  # $1 = the script under test; returns the number of failed checks
   chk "switch: key + on" 'FLEET_SSH_KEY=k FLEET_SIGNALS=on bash "$S" switch cloud-web-refresh'
   chk "switch: key + all" 'FLEET_SSH_KEY=k FLEET_SIGNALS=all bash "$S" switch cloud-web-refresh'
   chk "switch: key + list containing the event" 'FLEET_SSH_KEY=k FLEET_SIGNALS=webapps-bump,cloud-web-refresh bash "$S" switch cloud-web-refresh'
-  chk "switch: off without the key" '! FLEET_SSH_KEY= FLEET_SIGNALS=on bash "$S" switch cloud-web-refresh'
+  chk "switch: off without the key" '! env -u FLEET_SSH_KEY FLEET_SIGNALS=on bash "$S" switch cloud-web-refresh'
   chk "switch: off by declaration" '! FLEET_SSH_KEY=k FLEET_SIGNALS=off bash "$S" switch cloud-web-refresh'
   chk "switch: off when unset" '! env -u FLEET_SIGNALS FLEET_SSH_KEY=k bash "$S" switch cloud-web-refresh'
   chk "switch: a list without the event" '! FLEET_SSH_KEY=k FLEET_SIGNALS=webapps-bump bash "$S" switch cloud-web-refresh'
@@ -128,9 +128,9 @@ STUB
                     --ok-note "WebApps bump-pages dispatched for cloud-notes (0123abc)"
                     --failed-note "WebApps redeploy was not dispatched (HTTP {code}); cloud-notes is on the release and WebApps takes it at its next deploy")
   local L="$T/curl.log"; rm -f "$L" "$L.h"
-  out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" FLEET_LEGACY_TOKEN= bash "$S" "${PORTAL[@]}" 2>&1)"
+  out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" env -u FLEET_LEGACY_TOKEN bash "$S" "${PORTAL[@]}" 2>&1)"
   chk "legacy: no token = today's warning, exit 0, no request" '[ "$out" = "::warning::PORTAL_DISPATCH_TOKEN is not set: cloud-notes is on the release; the portal takes it at its next build" ] && [ ! -e "$L" ]'
-  out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" FLEET_LEGACY_TOKEN=tok-FIXTURE FLEET_SSH_KEY= FLEET_SIGNALS=on bash "$S" "${PORTAL[@]}" 2>&1)"
+  out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" env -u FLEET_SSH_KEY FLEET_LEGACY_TOKEN=tok-FIXTURE FLEET_SIGNALS=on bash "$S" "${PORTAL[@]}" 2>&1)"
   chk "legacy: repository_dispatch = today's request, byte for byte" \
     '[ "$(cat "$L")" = "ARGV -fsS -X POST -H @FILE https://api.github.com/repos/diegonmarcos/diegonmarcos.github.io/dispatches -d {\"event_type\":\"cloud-web-refresh\",\"client_payload\":{\"slug\":\"cloud-notes\",\"asset\":\"Cloud-Notes.wasm.zip\"}}" ] && [ -z "$out" ]'
   chk "legacy: the token reaches curl only in the header file" '[ "$(cat "$L.h")" = "$(printf "Authorization: Bearer tok-FIXTURE\nAccept: application/vnd.github+json")" ] && ! grep -q tok-FIXTURE "$L"'
@@ -141,7 +141,7 @@ STUB
     '[ "$(cat "$L")" = "ARGV -sS -o /dev/null -w %{http_code} -X POST -H @FILE https://api.github.com/repos/diegonmarcos/cloudy-h-webapps-mob/actions/workflows/bump-pages.yml/dispatches -d {\"ref\":\"main\"}" ] && [ "$out" = "WebApps bump-pages dispatched for cloud-notes (0123abc)" ]'
   out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" STUB_CODE=404 STUB_RC=0 FLEET_LEGACY_TOKEN=tok-FIXTURE bash "$S" "${WEBAPPS[@]}" 2>&1)"; local wrc=$?
   chk "legacy: a refused workflow_dispatch is today's warning, exit 0" '[ $wrc = 0 ] && [ "$out" = "::warning::WebApps redeploy was not dispatched (HTTP 404); cloud-notes is on the release and WebApps takes it at its next deploy" ]'
-  out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" FLEET_LEGACY_TOKEN= bash "$S" "${WEBAPPS[@]}" 2>&1)"
+  out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" env -u FLEET_LEGACY_TOKEN bash "$S" "${WEBAPPS[@]}" 2>&1)"
   chk "legacy: workflow_dispatch without a token is today's warning" '[ "$out" = "::warning::PORTAL_DISPATCH_TOKEN is not set: WebApps redeploys at its next push or the daily Pages sync" ]'
 
   # signal-path
