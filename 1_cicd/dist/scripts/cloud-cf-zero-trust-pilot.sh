@@ -100,6 +100,8 @@ tf_prepare() {
   export TF_VAR_cloudflare_api_key="$CLOUDFLARE_API_KEY"
   export TF_IN_AUTOMATION=1
   export TF_VAR_zt_adopt_settings="${ZT_ADOPT_SETTINGS:-false}"
+  # #2009 device-mesh preview (zero-trust-device-mesh.tf): "true" only from workflow_dispatch device_mesh=true.
+  export TF_VAR_zt_device_mesh="${ZT_DEVICE_MESH:-false}"
   terraform init -input=false -no-color >/dev/null
 }
 
@@ -208,6 +210,10 @@ reconcile_orphan_tunnel() {
 }
 
 do_apply() {
+  # #2009 a device-mesh PREVIEW is plan-only: applying it needs .zero_trust.device_mesh.enabled=true in code.
+  if [ "${ZT_DEVICE_MESH:-false}" = "true" ] && [ "$(jq -r '.zero_trust.device_mesh.enabled // false' "$CFG")" != "true" ]; then
+    echo "REFUSING: device_mesh=true is a plan-only preview while .zero_trust.device_mesh.enabled is false"; return 1
+  fi
   tf_prepare
   reconcile_orphan_tunnel
   do_plan

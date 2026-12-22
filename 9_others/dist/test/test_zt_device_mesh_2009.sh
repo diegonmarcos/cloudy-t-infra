@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 9_others/src/../test/test_zt_device_mesh_2009.sh
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+# #2009: the Cloudflare One device mesh (c_vps/ba-clo_cloudflare/src/zero-trust-device-mesh.tf) is ADDITIVE.
+# Rules:
+#  1. the account's default WARP profile, its split-tunnel excludes and the default fallback domains are
+#     byte-for-byte what was adopted (pinned at dfd9a5243): the new profile never edits them;
+#  2. every device-mesh resource is counted by local.zt_dm_n, which is 0 unless the declaration is
+#     enabled or a plan previews it (var.zt_device_mesh default ""), and warp-routing on zt_fleet is gated
+#     the same way, so ship-terraform (defaults) changes nothing while it is off;
+#  3. the new split tunnel and fallback list are bound to the new profile (policy_id) in include mode;
+#  4. the pilot refuses mode=apply with the preview flag while the declaration is disabled.
+# Each rule is proven by a mutation of a copy.
+set -eu
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+while [ ! -d "$ROOT/c_vps/ba-clo_cloudflare/src" ] && [ "$ROOT" != "/" ]; do ROOT="$(dirname "$ROOT")"; done
+SRC="$ROOT/c_vps/ba-clo_cloudflare/src"; PILOT="$ROOT/1_cicd/src/scripts/cloud-cf-zero-trust-pilot.sh"
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+pass=0; fail=0
+ok() { pass=$((pass+1)); echo "  ok   $1"; }
+bad() { fail=$((fail+1)); echo "  FAIL $1"; }
+
+rules() { python3 -I - "$1" <<'PY'
+import hashlib, json, re, sys, os
+d = sys.argv[1]
+rd = lambda f: open(os.path.join(d, f)).read()
+ad, dm, zt, tfj, pilot = rd("zero-trust-adopted.tf"), rd("zero-trust-device-mesh.tf"), rd("zero-trust.tf"), json.loads(rd("terraform.json")), rd("pilot.sh")
+out = []
+def block(src, name):
+    m = re.search(r'resource "[a-z_]+" "%s" \{.*?\n\}\n' % name, src, re.S)
+    return m.group(0) if m else ""
+h = lambda x: hashlib.sha256(x.encode()).hexdigest()
+a = tfj["zero_trust"]["adopted"]
+if (h(block(ad, "zt_warp_default")) == "2a7ae564996798111111e51272ceb1e8277b97a382d517de1398fce81480b201"
+    and h(block(ad, "zt_warp_exclude")) == "f294f0c153d50e2eec9b6f93478ab92e27fa9b94e89cae0604d2eed07f1dd788"
+    and h(json.dumps(a["warp_split_exclude"])) == "be5bee270768207317b03aeb13e0859e2b7265ba405d650eddf671f0571ca5a5"
+    and h(json.dumps(a["fallback_domains"])) == "1d2e1b04f7e0a0c3c2c30fdbe42b972f9f86be318e731e5f4ae39bae7f995391"
+    and not re.search(r'^[^#\n]*zt_warp_(default|exclude)', dm, re.M)):
+    out.append("default-untouched")
+res = re.findall(r'^(resource|data) "[a-z_]+" "(zt_dm_[a-z_]+)" \{\n\s*(count|for_each)\s*=\s*([^\n]+)', dm, re.M)
+names = re.findall(r'^(?:resource|data) "[a-z_]+" "(zt_dm_[a-z_]+)"', dm, re.M)
+gate = re.search(r'zt_dm_n\s*=\s*\(local\.zt_n == 1 && \(try\(local\.zt_dm\.enabled, false\) \|\| var\.zt_device_mesh == "true"\)\) \? 1 : 0', dm)
+vdef = re.search(r'variable "zt_device_mesh" \{\s*type\s*=\s*string\s*default\s*=\s*""\s*\}', dm)
+wr = re.search(r'dynamic "warp_routing" \{\s*for_each = local\.zt_dm_n == 1 \? \[1\] : \[\]', zt)
+if gate and vdef and wr and names and len(res) == len(names) and all("zt_dm_n" in r[3] for r in res): out.append("gated")
+st, fb = block(dm, "zt_dm_include"), block(dm, "zt_dm_fallback")
+if ('policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id' in st and 'mode       = "include"' in st
+    and 'policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id' in fb): out.append("bound-to-new-profile")
+if re.search(r'do_apply\(\) \{\n(?:\s*#[^\n]*\n)*\s*if \[ "\$\{ZT_DEVICE_MESH:-false\}" = "true" \] && \[ "\$\(jq -r \'\.zero_trust\.device_mesh\.enabled // false\' "\$CFG"\)" != "true" \]; then\n\s*echo "REFUSING[^\n]*"; return 1', pilot): out.append("apply-refused")
+print(" ".join(out))
+PY
+}
+prep() { mkdir -p "$TMP/c"; cp "$SRC"/zero-trust-adopted.tf "$SRC"/zero-trust-device-mesh.tf "$SRC"/zero-trust.tf "$SRC"/terraform.json "$TMP/c/"; cp "$PILOT" "$TMP/c/pilot.sh"; }
+WANT="default-untouched gated bound-to-new-profile apply-refused"
+prep; got="$(rules "$TMP/c")"
+[ "$got" = "$WANT" ] && ok "real sources: $WANT" || bad "real sources: want '$WANT', got '$got'"
+
+mut() { # name, file, python expression on s, token that must disappear
+  prep
+  python3 -I - "$TMP/c/$2" "$3" <<'PY'
+import sys
+p, code = sys.argv[1:3]
+s = open(p).read(); n = eval(code, {"s": s})
+assert n != s, "mutation changed nothing"
+open(p, "w").write(n)
+PY
+  g="$(rules "$TMP/c")"
+  case " $g " in *" $4 "*) bad "mutation '$1' not caught ($4 still holds)";; *) ok "mutation RED: $1";; esac
+}
+mut "default profile switched to include" zero-trust-adopted.tf 's.replace("mode       = \"exclude\"", "mode       = \"include\"")' default-untouched
+mut "an exclude dropped from the default list" terraform.json 's.replace("\"100.64.0.0/10\",", "", 1)' default-untouched
+mut "device mesh on without a decision (var default true)" zero-trust-device-mesh.tf 's.replace("default = \"\"", "default = \"true\"", 1)' gated
+mut "a resource outside the gate" zero-trust-device-mesh.tf 's.replace("count      = local.zt_dm_n\n  account_id = local.config.account_id\n  policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id\n  mode", "count      = 1\n  account_id = local.config.account_id\n  policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id\n  mode", 1)' gated
+mut "warp-routing always on" zero-trust.tf 's.replace("for_each = local.zt_dm_n == 1 ? [1] : []", "for_each = [1]")' gated
+mut "split tunnel lands on the default profile" zero-trust-device-mesh.tf 's.replace("  policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id\n  mode       = \"include\"", "  mode       = \"include\"", 1)' bound-to-new-profile
+mut "pilot applies a preview" pilot.sh 's.replace("echo \"REFUSING: device_mesh=true", "true || echo \"REFUSING: device_mesh=true")' apply-refused
+
+echo "zt device mesh guard: $pass ok, $fail failed"
+[ "$fail" -eq 0 ]

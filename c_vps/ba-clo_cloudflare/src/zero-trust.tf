@@ -55,6 +55,14 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "zt_fleet" {
     ingress_rule {
       service = local.zt.tunnel.catchall_service
     }
+    # #2009 warp-routing: WARP clients on the owner profile reach the routed meshes through this
+    # tunnel (zero-trust-device-mesh.tf). Absent while the device mesh is off, as before.
+    dynamic "warp_routing" {
+      for_each = local.zt_dm_n == 1 ? [1] : []
+      content {
+        enabled = true
+      }
+    }
   }
 }
 

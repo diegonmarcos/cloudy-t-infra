@@ -43,6 +43,11 @@ on:
         required: false
         default: "false"
         type: string
+      device_mesh:
+        description: "true = preview the #2009 device-mesh resources in a plan (refused by apply while the declaration is disabled)"
+        required: false
+        default: "false"
+        type: string
 
 concurrency:
   # Same group as ship-terraform: never two writers of terraform.tfstate.enc.
@@ -59,6 +64,7 @@ jobs:
       CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
       CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
       ZT_ADOPT_SETTINGS: ${{ inputs.adopt_settings }}
+      ZT_DEVICE_MESH: ${{ inputs.device_mesh }}
     steps:
       - uses: actions/checkout@v4
         with:
