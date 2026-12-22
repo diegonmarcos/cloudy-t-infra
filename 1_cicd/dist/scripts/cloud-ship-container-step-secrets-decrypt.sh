@@ -28,11 +28,47 @@
 # compose/ would only work if --project-directory pointed at the compose-file
 # directory; it doesn't. Verified 2026-04-27 (ship run 24998852451).
 
+# #2214 declared per-KEY import from another service's secrets (least privilege, no second copy in the
+# vault). build.json:
+#   "secrets_from": [{"service": "<other service dir>", "keys": {"<SOURCE_KEY>": "<KEY_HERE>", ...}}]
+# The source service's sops file is in the checkout already (overlay-private-secrets.sh puts every vault
+# file at <svc>/src/secrets.yaml); it is decrypted here, in the job, and ONLY the listed keys are written,
+# under their declared names. A missing file or key fails the step. Values never reach a log: only the
+# service and key NAMES are logged. Prints the imported object as JSON on stdout.
+secrets_import_json() {
+    local imports="$1" root out n i svc src keys k as v
+    root="$(dirname "$SERVICE_DIR")"
+    out='{}'
+    n=$(printf '%s' "$imports" | jq 'length')
+    i=0
+    while [ "$i" -lt "$n" ]; do
+        svc=$(printf '%s' "$imports" | jq -r ".[$i].service // empty")
+        printf '%s' "$svc" | grep -Eq '^[a-z0-9][a-z0-9_-]{1,80}$' || { log "FATAL: secrets_from[$i]: invalid service name" >&2; return 1; }
+        src="$root/$svc/src/secrets.yaml"
+        [ -f "$src" ] || { log "FATAL: secrets_from $svc: no secrets.yaml in the checkout" >&2; return 1; }
+        keys=$(printf '%s' "$imports" | jq -c ".[$i].keys // {}")
+        [ "$(printf '%s' "$keys" | jq 'type == "object" and length > 0')" = true ] || { log "FATAL: secrets_from $svc: keys must be a non-empty {SOURCE: NAME} object" >&2; return 1; }
+        v=$(sops -d --output-type json "$src") || { log "FATAL: secrets_from $svc: decrypt failed" >&2; return 1; }
+        for k in $(printf '%s' "$keys" | jq -r 'keys[]'); do
+            as=$(printf '%s' "$keys" | jq -r --arg k "$k" '.[$k]')
+            printf '%s' "$as" | grep -Eq '^[A-Z][A-Z0-9_]*$' || { log "FATAL: secrets_from $svc: target name for $k is not an env name" >&2; unset v; return 1; }
+            case "$k" in _*) log "FATAL: secrets_from $svc: $k is metadata, not a secret" >&2; unset v; return 1;; esac
+            printf '%s' "$v" | jq -e --arg k "$k" 'has($k)' >/dev/null || { log "FATAL: secrets_from $svc: key $k is not in its secrets" >&2; unset v; return 1; }
+            out=$(jq -n --argjson o "$out" --argjson s "$v" --arg k "$k" --arg as "$as" '$o + {($as): $s[$k]}')
+            log "Imported $svc:$k as $as" >&2
+        done
+        unset v
+        i=$((i+1))
+    done
+    printf '%s' "$out"
+}
+
 step_secrets() {
     CURRENT_STEP="secrets"
     secrets_file="$SRC_DIR/secrets.yaml"
+    _imports=$(jq -c '.secrets_from // []' "$SERVICE_DIR/build.json" 2>/dev/null || echo '[]')
 
-    if [ ! -f "$secrets_file" ]; then
+    if [ ! -f "$secrets_file" ] && [ "$_imports" = "[]" ]; then
         log "No secrets.yaml -- skipping"
         return 0
     fi
@@ -43,7 +79,24 @@ step_secrets() {
     log "Decrypting secrets -> dist/.secrets{,.d/,.json}"
 
     # Decrypt once to JSON — all extraction done by jq, never parse secret values as text
-    _secrets_json=$(sops -d --output-type json "$secrets_file")
+    if [ -f "$secrets_file" ]; then
+        _secrets_json=$(sops -d --output-type json "$secrets_file")
+    else
+        _secrets_json='{}'
+    fi
+    # #2214 declared per-key imports, merged like a fragment: a name defined twice fails the step.
+    if [ "$_imports" != "[]" ]; then
+        _imp_json=$(secrets_import_json "$_imports") || { unset _secrets_json _imp_json; return 1; }
+        _dup=$(jq -rn --argjson a "$_secrets_json" --argjson b "$_imp_json" \
+            '[($b | keys[]) as $k | select($a | has($k)) | $k] | join(" ")')
+        if [ -n "$_dup" ]; then
+            log "FATAL: secrets_from redefines key(s) already set: $_dup"
+            unset _secrets_json _imp_json
+            return 1
+        fi
+        _secrets_json=$(jq -n --argjson a "$_secrets_json" --argjson b "$_imp_json" '$a + $b')
+        unset _imp_json _dup
+    fi
 
     # Fragments: src/secrets.<name>.yaml, merged into the same three outputs.
     # Adding a key to secrets.yaml needs its sops data key, i.e. the PRIVATE age
