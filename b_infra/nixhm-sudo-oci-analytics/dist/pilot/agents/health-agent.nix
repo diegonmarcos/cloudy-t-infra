@@ -41,7 +41,8 @@ in
     text = ''
       #!/bin/bash
       set -euo pipefail
-      VM=$(hostname -s 2>/dev/null || echo "unknown")
+      # #2198 the declared peer id, not the OS hostname: one name per host in every alert
+      VM="${vmName}"
       OUT="/opt/health/latest.json"
       mkdir -p /opt/health
 

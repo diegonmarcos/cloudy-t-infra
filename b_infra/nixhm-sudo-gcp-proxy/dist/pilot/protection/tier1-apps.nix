@@ -113,7 +113,7 @@ lib.mkIf hasTier1 {
       HOLD_MAX=${toString tier1HoldMax}             # marker older than this is ignored (stale marker)
       RESET_WINDOW=${toString tier1ResetWindow}     # seconds of clean health before reset restart counter
       NTFY_TOPIC="${ntfyTopic}"
-      VM=$(hostname -s 2>/dev/null || echo unknown)
+      VM="${vmName}"  # #2198 declared peer id
 
       # Same helper pattern as watchdog-petter.sh / load-shedder.sh: WG-direct
       # ntfy first (fast, survives edge outage), then public edge fallback.

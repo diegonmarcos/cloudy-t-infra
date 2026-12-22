@@ -95,7 +95,7 @@ in {
     ./packages/ghcr-hygiene.nix
 
     # ── Agents (new in vm-pilot)
-    ./agents/journal-ntfy.nix
+    (import ./agents/journal-ntfy.nix { inherit vmName; })
     # Go host daemon, SHADOW stage (#1876): records decisions next to the shell units, acts on nothing
     (import ./agents/vm-pilotd.nix { inherit vmName; })
     # c3-store pull agent (#2150): Fetch/Download/Report per host, never installs; per-VM override in build.json protection (c3_store_*)

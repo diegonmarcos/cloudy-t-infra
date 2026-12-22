@@ -26,7 +26,8 @@ dcli() { timeout 15 docker "$@" 2>/dev/null; }
 DOCKER_FAIL_THRESHOLD=${DOCKER_FAIL_THRESHOLD:-120}
 LOW_MEM_PRUNE_MB=${LOW_MEM_PRUNE_MB:-50}
 CTR_RESTART_TRACK=""
-HOSTNAME=$(hostname -s 2>/dev/null || cat /etc/hostname 2>/dev/null || echo "unknown")
+# #2198 VM = declared peer id (the unit sets it); the OS hostname only for a hand run
+HOSTNAME=${VM:-$(hostname -s 2>/dev/null || cat /etc/hostname 2>/dev/null || echo "unknown")}
 LOG=/var/log/watchdog-petter.log
 # NTFY base + topic data-driven (native.monitoring.ntfy_base + protection.ntfy_topic).
 NTFY="${NTFY:-http://10.0.0.1:8090/watchdog-dropbear}"

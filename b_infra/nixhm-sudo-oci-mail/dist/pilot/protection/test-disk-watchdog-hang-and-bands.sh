@@ -42,6 +42,7 @@ t = s[a:b]
 t = t.replace("'''", "''").replace("''${", "${")
 t = t.replace("${ntfyBase}", "http://ntfy.test").replace("${ntfyTopic}", "topic")
 t = re.sub(r"\$\{toString journalFloorDays\}", "14", t)
+t = t.replace("${vmName}", "oci-test")  # #2198 the nix-substituted peer id
 open(sys.argv[2], "w").write("\n".join(l[6:] if l.startswith("      ") else l for l in t.split("\n")).lstrip("\n"))
 PY
 }

@@ -14,6 +14,8 @@
 # Long-running: tails journalctl -p err, publishes to ntfy health_resources topic
 # Rate-limited: 1 message per service per 5 minutes
 #
+{ vmName }:
+
 { config, pkgs, lib, ... }:
 {
   home.file.".local/share/vm-pilot/journal-ntfy.sh" = {
@@ -29,6 +31,7 @@
     [Service]
     Type=simple
     ExecStart=/opt/scripts/journal-ntfy.sh
+    Environment=VM=${vmName}
     Restart=always
     RestartSec=30
     MemoryMax=16M

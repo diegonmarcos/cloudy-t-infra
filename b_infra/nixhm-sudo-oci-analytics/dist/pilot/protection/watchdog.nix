@@ -236,7 +236,7 @@ in {
         echo "[disk-watchdog] Root: ''${USAGE}% | swap=''${SWAP_SIZE_MB}MB"
         if [ -f "$BAND_FILE" ]; then
           _was=$(cut -d' ' -f1 "$BAND_FILE" 2>/dev/null || echo "?")
-          if curl -fsS -m 10 -H "Title: $(hostname -s): root disk resolved, ''${USAGE}% used" \
+          if curl -fsS -m 10 -H "Title: ${vmName}: root disk resolved, ''${USAGE}% used" \
                -H "Priority: low" -H "Tags: floppy_disk,white_check_mark" \
                -d "root disk back to ''${USAGE}% (below WARN $WARN; was in band $_was)." \
                "$NTFY_URL" >/dev/null 2>&1; then
@@ -279,7 +279,7 @@ in {
       if [ "$(_rank "$_band")" -gt "$(_rank "$_prev")" ] || [ "$(_age "$BAND_FILE")" -gt 86400 ]; then
         _freeGB=$(( $(df -P / | awk 'NR==2{print $4}') / 1048576 ))
         _why="entered $_band"; [ "$(_rank "$_band")" -gt "$(_rank "$_prev")" ] || _why="daily reminder, still $_band"
-        if curl -fsS -m 10 -H "Title: $(hostname -s): root disk ''${_used_before}% used ($_band)" \
+        if curl -fsS -m 10 -H "Title: ${vmName}: root disk ''${_used_before}% used ($_band)" \
           -H "Priority: high" -H "Tags: floppy_disk,warning" \
           -d "root ''${_used_before}% -> ''${USAGE}% after cleanup (''${_freeGB} GB free). $_why. janitor aggressive: $_ran_janitor. Tiers: WARN 85, CRIT 90, EMERG 95. Next post: on a higher band, a daily reminder, or resolved below WARN." \
           "$NTFY_URL" >/dev/null 2>&1; then
@@ -496,6 +496,7 @@ in {
     Environment=LOW_MEM_PRUNE_MB=${toString lowMemPrune}
     Environment=JOURNAL_FLOOR_DAYS=${toString journalFloorDays}
     Environment=NTFY=${ntfyBase}/${ntfyTopic}
+    Environment=VM=${vmName}
     OOMScoreAdjust=-999
     MemoryMax=32M
     MemoryMin=10M

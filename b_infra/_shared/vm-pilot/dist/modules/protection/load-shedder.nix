@@ -137,7 +137,7 @@ in {
       TIER1_SERVICES="${tier1List}"    # space-separated container names to protect
       NTFY_TOPIC="${ntfyTopic}"        # data-driven topic (default health_resources)
       NTFY_BASE="${ntfyBase}"          # public-edge fallback base
-      VM=$(hostname -s 2>/dev/null || echo unknown)
+      VM="${vmName}"  # #2198 declared peer id
 
       # $1 = cpu|memory|io, $2 = some|full — integer part of avg10, 0 if unavailable
       psi_avg10() {

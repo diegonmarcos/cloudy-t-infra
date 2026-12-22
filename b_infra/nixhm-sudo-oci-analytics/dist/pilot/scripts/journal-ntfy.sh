@@ -38,7 +38,8 @@ set -eu
 
 NTFY_BASE="${NTFY_BASE:-https://rss.diegonmarcos.com}"
 NTFY_WG_BASE="${NTFY_WG_BASE:-http://10.0.0.6:8090}"
-VM=$(hostname -s 2>/dev/null || echo "unknown")
+# #2198 the declared peer id comes from the unit (Environment=VM); the OS hostname only for a hand run
+VM=${VM:-$(hostname -s 2>/dev/null || echo "unknown")}
 RATE_DIR="/tmp/journal-ntfy-rate"
 RATE_SECONDS="${RATE_SECONDS:-300}"
 DEDUP_SECONDS="${DEDUP_SECONDS:-21600}"
