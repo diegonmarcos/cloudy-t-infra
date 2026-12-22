@@ -88,6 +88,12 @@ let
     ExecStart=${pkgs.tayga}/bin/tayga -d --config /etc/tayga.conf
     # Bring up the tun, add routes, install MASQUERADE after Tayga creates the
     # tun device. $(ip …) probes which outbound iface is default-routed.
+    # #2192 systemd escapes: "\\$$5" reaches sh as \$5, so awk sees $5 with no warning; the former
+    # bare "\$" was an unknown escape logged on every daemon-reload (370 times in 6 h). "$''${OIFACE:-eth0}"
+    # hands sh its own default. Both forms resolved ens3 in a transient unit on services-server
+    # (2026-12-22), so the egress NIC was never the defect: the firewall's table flush was. The
+    # firewall (firewall.nix nat64Enabled) owns the same rules now; these lines only cover a tayga
+    # restart, and -C keeps them from duplicating the firewall's.
     ExecStartPost=${pkgs.iproute2}/bin/ip link set ${tunDevice} mtu ${nat64Mtu}
     ExecStartPost=${pkgs.iproute2}/bin/ip link set ${tunDevice} up
     # #2052 systemd runs Exec lines WITHOUT a shell: "2>/dev/null || true" reached ip as three
@@ -98,8 +104,8 @@ let
     ExecStartPost=-${pkgs.iproute2}/bin/ip route replace ${nat64Prefix} dev ${tunDevice}
     ExecStartPost=-${pkgs.iproute2}/bin/ip route replace ${xlatePool} dev ${tunDevice}
     ExecStartPost=/bin/sh -c ' \
-      OIFACE=$(${pkgs.iproute2}/bin/ip route show default | awk "/default/ {print \$$5; exit}"); \
-      OIFACE=''${OIFACE:-eth0}; \
+      OIFACE=$(${pkgs.iproute2}/bin/ip route show default | awk "/default/ {print \\$$5; exit}"); \
+      OIFACE=$''${OIFACE:-eth0}; \
       ${pkgs.iptables}/bin/iptables -t nat -C POSTROUTING \
         -s ${xlatePool} -o "$$OIFACE" -j MASQUERADE 2>/dev/null || \
       ${pkgs.iptables}/bin/iptables -t nat -A POSTROUTING \

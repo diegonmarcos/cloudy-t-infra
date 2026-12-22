@@ -66,6 +66,18 @@ let
        && (cloudData.wireguardPublic.port_fallback_proto or "udp") == "udp";
   emitWg0Fallback = isWgHub && !wgpFallbackOnThisHost;
 
+  # #2192 (2026-12-22): NAT64 (network/nat64-tayga.nix, oci-analytics only) put its pool MASQUERADE
+  # and its tun FORWARD accepts in place only from the tayga unit's ExecStartPost. This firewall
+  # flushes every table on each run (by design, it is the single owner), so the first firewall run
+  # after a tayga start deleted them: live on 2026-12-22 tayga had been active since 12-05 with no
+  # 192.168.255.0/24 MASQUERADE and no nat64 FORWARD rule, i.e. NAT64 egress dead while every unit
+  # reported healthy. The firewall owns those rules now. Gate and constants are the ones of
+  # nat64-tayga.nix (enabled = vmName == "oci-analytics", xlatePool, tunDevice); the guard
+  # 9_others/test/test_nat64_firewall_2192.sh fails when the two modules disagree.
+  nat64Enabled = vmName == "oci-analytics";
+  nat64Pool = "192.168.255.0/24";
+  nat64Tun = "nat64";
+
   # ── Phase 6/7: wg-public mesh membership + DOCKER-USER chain ───────────
   # Data-driven from consolidated.native.wireguard_public.{subnet,port,hub,peers}.
   # If this VM peers in wg-public, the wg-public interface is trusted (wg-public
@@ -241,7 +253,11 @@ ${lib.optionalString isWgPublicPeer ''
     iptables -A FORWARD -i wg-public -j ACCEPT
     iptables -A FORWARD -o wg-public -j ACCEPT
 ''}
-
+${lib.optionalString nat64Enabled ''
+    # #2192 NAT64 tun forwarding (see nat64Enabled): client -> tun and translated tun -> internet.
+    iptables -A FORWARD -i ${nat64Tun} -j ACCEPT
+    iptables -A FORWARD -o ${nat64Tun} -j ACCEPT
+''}
     # ══════════════════════════════════════════════════════════════
     # PHASE 3: NAT TABLE — MASQUERADE only, zero DNAT
     # ══════════════════════════════════════════════════════════════
@@ -279,6 +295,13 @@ ${lib.optionalString (isWgPublicPeer && wgPublicSubnet != null) ''
     # wg-public subnet, so wg0 callers (the router on oci-apps, 10.0.0.6) are source-NATed to this hub's
     # wg-public address on the way out. Harmless once a phone carries one peer for both meshes.
     iptables -t nat -A POSTROUTING -s ${wgSubnet} -o wg-public -j MASQUERADE
+''}${lib.optionalString nat64Enabled ''
+    # #2192 NAT64 translated pool -> internet, same runtime egress NIC as above (see nat64Enabled).
+    if [ -n "''${EGRESS_IF:-}" ]; then
+      iptables -t nat -A POSTROUTING -s ${nat64Pool} -o "$EGRESS_IF" -j MASQUERADE
+    else
+      iptables -t nat -A POSTROUTING -s ${nat64Pool} ! -d ${nat64Pool} -j MASQUERADE
+    fi
 ''}
 
     # ══════════════════════════════════════════════════════════════
@@ -341,6 +364,8 @@ ${lib.optionalString (isWgPublicHub && wgPublicPort != null) ''      ip6tables -
       ip6tables -A FORWARD -o wg0 -j ACCEPT
 ${lib.optionalString isWgPublicPeer ''      ip6tables -A FORWARD -i wg-public -j ACCEPT
       ip6tables -A FORWARD -o wg-public -j ACCEPT
+''}${lib.optionalString nat64Enabled ''      ip6tables -A FORWARD -i ${nat64Tun} -j ACCEPT
+      ip6tables -A FORWARD -o ${nat64Tun} -j ACCEPT
 ''}      ip6tables -P FORWARD DROP 2>/dev/null || true
       # ── NAT: MASQUERADE v6 egress to the internet (mirror of the v4 rules) ──
       # Same runtime-resolved egress NIC as the v4 block — see the long comment

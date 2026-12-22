@@ -69,6 +69,15 @@ let
   zramSizeMB = clamp 256 16384 (if lowRam then safeRamMB * 3 / 4 else safeRamMB / 2);
   zramSizeBytes = toString (zramSizeMB * 1024 * 1024);
 
+  # #2191 (2026-12-22): services-server (oci-analytics, 1 GB, the wg-public hub and NAT64 egress) ran
+  # the kernel default nf_conntrack_max = 7680 and logged "nf_conntrack: table full, dropping packet"
+  # 635 times in 24 h: every new flow through the hub was dropped in those bursts while ~600 entries
+  # sat in the table at rest. An entry is ~320 bytes and only costs memory while it exists, so the
+  # ceiling is raised (32768 = ~10 MB worst case on the 1 GB boxes, 131072 above 2 GB). The key only
+  # exists once nf_conntrack is loaded: the module is listed in modules-load.d (activation below),
+  # and systemd-sysctl runs after systemd-modules-load, so the value also lands at boot.
+  conntrackMax = if safeRamMB <= 2048 then 32768 else 131072;
+
   # Docker memory cap: RAM minus OS overhead, min 256MB, max 32GB
   dockerMaxMB = clamp 256 32768 (
     if safeRamMB <= 1024 then safeRamMB - 350
@@ -120,6 +129,8 @@ in {
     fs.inotify.max_user_watches = 524288
     fs.inotify.max_user_instances = 1024
     kernel.pid_max = 262144
+    # #2191 conntrack ceiling (see the conntrackMax let)
+    net.netfilter.nf_conntrack_max = ${toString conntrackMax}
   '';
 
   # ── Journald → volatile (RAM) ─────────────────────────────────────────
@@ -252,6 +263,12 @@ in {
         $SUDO sed -i "s|^ *$k *=|# superseded by 99-system-protection.conf: &|" /etc/sysctl.conf
       done
     fi
+
+    # #2191 nf_conntrack loaded before systemd-sysctl at boot, so net.netfilter.nf_conntrack_max
+    # exists when 99-system-protection.conf is applied (not only at the next activation).
+    $SUDO mkdir -p /etc/modules-load.d
+    echo nf_conntrack | $SUDO tee /etc/modules-load.d/99-system-protection-conntrack.conf > /dev/null
+    $SUDO modprobe nf_conntrack 2>/dev/null || true
 
     $SUDO sysctl --system > /dev/null 2>&1 || true
 
