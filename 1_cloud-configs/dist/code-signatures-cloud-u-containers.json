@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3150,
+    "files": 3151,
     "by_lang": {
       "sh": 272,
       "js": 175,
       "nix": 244,
       "py": 571,
       "ts": 1507,
-      "rust": 381
+      "rust": 382
     },
     "by_role": {
       "shell": 234,
@@ -28,7 +28,7 @@
       "entrypoint": 73,
       "mcp-tool": 187,
       "workflow-dag": 21,
-      "rust-module": 377
+      "rust-module": 378
     }
   },
   "files": [
@@ -951,7 +951,9 @@
         "toMaddyJson",
         "checkedSenderTags",
         "toLegacyJson",
-        "PATTERN_AXIS_ENGINES"
+        "withPreviewNext",
+        "PATTERN_AXIS_ENGINES",
+        "NEXT_GENERAL"
       ],
       "imports": [
         "fs",
@@ -966,7 +968,7 @@
         "loadAndMerge(generalPath: string, profilePath: string | null)",
         "resolveViews(predicates: Record<string, Json>, filters: Json)",
         "resolvePredicate(predicates: Record<string, Json>, pred: Json)",
-        "authAxisViews(pat: Json)",
+        "authAxisViews(pat: Json, folders: Record<string, string> = {})",
         "expandPatternAxes(filters: Json)",
         "sieveList(vs: string[])",
         "sieveAtom(account: string, p: Json)",
@@ -986,6 +988,8 @@
         "toMaddyJson(merged: Merged)",
         "checkedSenderTags(merged: Merged)",
         "toLegacyJson(merged: Merged)",
+        "loadNext()",
+        "withPreviewNext(live: Json, next: Merged | null)",
         "artifacts()",
         "emitForTests(dir: string)",
         "main()",
@@ -76000,7 +76004,13 @@
         "retain_ids",
         "missing",
         "uses_attach_type",
+        "uses_atom",
+        "uses_recipients",
+        "uses_first_time",
+        "fill_sender_seen",
+        "sender_tag_counts",
         "headers_referenced",
+        "body_attachment_types",
         "email_matches",
         "maintain_filters",
         "AttachTypeCache"
@@ -76022,6 +76032,11 @@
         "len(&self)",
         "retain_ids(&mut self, live: &[String])",
         "uses_attach_type(node: &PredicateNode)",
+        "uses_atom(node: &PredicateNode, f: &dyn Fn(&Predicate)",
+        "uses_recipients(node: &PredicateNode)",
+        "uses_first_time(node: &PredicateNode)",
+        "fill_sender_seen(em: &mut Email, counts: &HashMap<String, u64>, st: &crate::rules::SenderTags)",
+        "sender_tag_counts(mailboxes: &[Mailbox], group_names: &[&str])",
         "from_email(em: &Email)",
         "from_domain(em: &Email)",
         "walk(node: &PredicateNode, out: &mut HashSet<String>)",
@@ -76051,11 +76066,7 @@
         "from_domain_atoms()",
         "combinators_recurse()",
         "empty_any_of_is_always_false_placeholder()",
-        "all_of_not_over_many_children_is_the_complement()",
-        "unknown_combinator_key_falls_through_to_atom_error()",
-        "attachment_falls_back_to_body_structure()",
-        "attach_type_matches_case_insensitively()",
-        "unknown_predicate_type_is_a_load_error()"
+        "all_of_not_over_many_children_is_the_complement()"
       ]
     },
     {
@@ -76176,7 +76187,8 @@
         "tree_drift_is_empty_on_the_declared_tree()",
         "cyclic_parents_terminate()",
         "depth_sort_puts_every_parent_before_its_children()",
-        "depth_sort_is_stable_within_a_level()"
+        "depth_sort_is_stable_within_a_level()",
+        "internal_views_are_not_valid_mailbox_names()"
       ]
     },
     {
@@ -76199,6 +76211,49 @@
         "one_poll(\n    client: &jmap::Client,\n    rules: &Rules,\n    attach_cache: &mut filters::AttachTypeCache,\n    poll: u64,\n)",
         "apply_renames_step(client: &jmap::Client, rules: &Rules)",
         "main()"
+      ]
+    },
+    {
+      "path": "user-comm_tools-stalwart/src/crate/src/preview_next.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "label",
+        "rename_plan",
+        "fate_of",
+        "axis_verdict",
+        "in_scope",
+        "run",
+        "Fate"
+      ],
+      "imports": [
+        "anyhow::Result",
+        "regex::Regex",
+        "std::collections::",
+        "crate::filters::",
+        "crate::jmap::",
+        "crate::rules::",
+        "crate::senders::",
+        "super::",
+        "serde_json::json"
+      ],
+      "symbols": [
+        "label(&self)",
+        "rename_plan(map: &BTreeMap<String, String>, live_names: &HashSet<&str>)",
+        "fate_of(\n    name: &str,\n    has_role: bool,\n    is_sender_tag: bool,\n    plan: &BTreeMap<String, (String, bool)",
+        "axis_verdict(axis_hits: &HashMap<String, usize>, members: &[&str])",
+        "in_scope(name: &str, next: &Rules, src: &Regex)",
+        "path_of(m: &Mailbox, by_id: &HashMap<&str, &Mailbox>)",
+        "run(client: &Client, live: &Rules, next: &Rules, attach_cache: &mut AttachTypeCache)",
+        "next_rules()",
+        "rename_plan_is_in_place_first_then_merges_like_apply_renames()",
+        "rename_onto_an_existing_folder_is_a_merge_and_absent_olds_are_skipped()",
+        "every_live_mailbox_gets_exactly_one_fate()",
+        "scope_follows_the_name_or_the_declared_parent()",
+        "axis_verdict_sums_the_member_axes()",
+        "committed_asset()",
+        "the_committed_asset_and_its_candidate_load()",
+        "the_candidate_maps_every_declared_live_folder_and_tiles_size()"
       ]
     },
     {
@@ -76310,7 +76365,8 @@
         "a_new_sender_is_tagged_and_an_existing_tag_is_left_alone()",
         "regrouping_moves_the_tag_and_never_touches_inbox()",
         "exclusivity_counts_orphans_and_double_filed()",
-        "tag_index_finds_only_children_of_a_group()"
+        "tag_index_finds_only_children_of_a_group()",
+        "a_group_can_claim_through_its_own_predicate()"
       ]
     },
     {
