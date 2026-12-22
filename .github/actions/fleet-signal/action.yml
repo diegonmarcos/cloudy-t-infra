@@ -1,0 +1,195 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/actions/fleet-signal/action.yml
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+name: "Fleet signal (#2220)"
+description: |
+  Cross-repo trigger without an API token (cloud-me-pvt-tasks 4___ASSETS___/2220/plan.md s5). One composite action over
+  1_cicd/dist/scripts/fleet-signal.sh of this repo, usable from every fleet repo because this repo is public:
+    uses: diegonmarcos/cloudy-t-infra/.github/actions/fleet-signal@main
+  mode: dispatch (default)  the SENDER behind the declared switch. When fleet_ssh_key is set AND fleet_signals enables
+                            signal_event (FLEET_SIGNALS = on | all | a comma list, distributed from fleet_signals of the
+                            vault declaration github-actions-secrets.json), it pushes ONE annotated tag
+                            fleet-signal/<signal_event>/<id> to `target` over SSH. Otherwise, and when the signal fails, it runs
+                            the OLD API dispatch with legacy_token, exactly the request and the messages of today's
+                            ship-*-wasm steps (repository_dispatch: curl -fsS, a failure is red; workflow_dispatch:<file>: a
+                            refused dispatch is a warning). Switch off = today's behaviour, byte for byte (9_others/test/fleet-signal.test.sh).
+        send                one signal, no fallback (red when it cannot be sent)
+        read                in a receiver started by `on: push: tags: ['fleet-signal/<event>/**']`: outputs id/event/payload
+        result              in the receiver's last `if: always()` step: verdict tag fleet-result/<id>/<workflow>/<verdict>
+                            (own GITHUB_TOKEN, starts nothing) and the signal tag deleted; a no-op when not started by a signal
+        wait                poll the target's verdict for `id` (git ls-remote over SSH): success 0, failure red, timeout red
+        sweep               in a receiver: delete fleet-signal/** and fleet-result/** older than 24 h, red on a lost signal
+  Secrets (fleet_ssh_key, legacy_token) reach the script by environment only, never as an argument, and are never printed.
+  Payloads are public in public repos: names and SHAs only (a credential-shaped value is refused).
+inputs:
+  mode:
+    description: "dispatch | send | read | result | wait | sweep"
+    required: false
+    default: dispatch
+  target:
+    description: "owner/repo that receives the signal (dispatch, send, wait)"
+    required: false
+    default: ""
+  event:
+    description: "legacy event_type (repository_dispatch) or the event name of the signal when signal_event is empty"
+    required: false
+    default: ""
+  payload:
+    description: "compact JSON object: the legacy client_payload, verbatim, and the signal payload when signal_payload is empty"
+    required: false
+    default: "{}"
+  signal_event:
+    description: "fleet-signal event name, when it differs from event (e.g. webapps-bump for workflow_dispatch bump-pages.yml)"
+    required: false
+    default: ""
+  signal_payload:
+    description: "signal payload JSON, when it differs from payload"
+    required: false
+    default: ""
+  legacy:
+    description: "the old path: repository_dispatch | workflow_dispatch:<workflow file>"
+    required: false
+    default: ""
+  legacy_body:
+    description: "workflow_dispatch body (default {\"ref\":\"main\"})"
+    required: false
+    default: ""
+  legacy_token:
+    description: "the old dispatch token (e.g. secrets.PORTAL_DISPATCH_TOKEN); empty = today's 'not set' warning"
+    required: false
+    default: ""
+  legacy_token_name:
+    description: "its secret NAME, for the messages"
+    required: false
+    default: ""
+  missing_note:
+    description: "text after '<legacy_token_name> is not set: ' in the no-token warning"
+    required: false
+    default: ""
+  ok_note:
+    description: "line printed after an accepted legacy dispatch (empty = nothing, as today's repository_dispatch step)"
+    required: false
+    default: ""
+  failed_note:
+    description: "workflow_dispatch: the warning on a refused dispatch; {code} = the HTTP status"
+    required: false
+    default: ""
+  strict:
+    description: "legacy failure is red (default: true for repository_dispatch, false for workflow_dispatch)"
+    required: false
+    default: ""
+  fleet_ssh_key:
+    description: "secrets.FLEET_SSH_KEY (empty until the fleet identity is live: then the legacy path runs)"
+    required: false
+    default: ""
+  fleet_signals:
+    description: "secrets.FLEET_SIGNALS, the declared switch (on | all | comma list of events; empty or off = legacy)"
+    required: false
+    default: ""
+  id:
+    description: "wait: the signal id"
+    required: false
+    default: ""
+  workflow:
+    description: "result / wait: the receiving workflow's name in the verdict tag"
+    required: false
+    default: ""
+  verdict:
+    description: "result: success | failure (pass job.status)"
+    required: false
+    default: ""
+  field:
+    description: "read: print one payload field instead of the whole signal"
+    required: false
+    default: ""
+  timeout:
+    description: "wait: seconds"
+    required: false
+    default: "1800"
+  max_age_hours:
+    description: "sweep: age limit"
+    required: false
+    default: "24"
+outputs:
+  sent:
+    description: "dispatch: signal | legacy | none"
+    value: ${{ steps.run.outputs.sent }}
+  id:
+    description: "dispatch/send: the signal id; read: the id of the consumed signal"
+    value: ${{ steps.run.outputs.id }}
+  event:
+    description: "read: the event"
+    value: ${{ steps.run.outputs.event }}
+  payload:
+    description: "read: the payload, compact JSON"
+    value: ${{ steps.run.outputs.payload }}
+  source_repo:
+    description: "read: the sender repo"
+    value: ${{ steps.run.outputs.source_repo }}
+  source_sha:
+    description: "read: the sender commit"
+    value: ${{ steps.run.outputs.source_sha }}
+  known_hosts:
+    description: "path of the pinned github.com host keys (for actions/checkout ssh-known-hosts)"
+    value: ${{ steps.run.outputs.known_hosts }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        FLEET_SSH_KEY: ${{ inputs.fleet_ssh_key }}
+        FLEET_SIGNALS: ${{ inputs.fleet_signals }}
+        FLEET_LEGACY_TOKEN: ${{ inputs.legacy_token }}
+        FS_MODE: ${{ inputs.mode }}
+        FS_TARGET: ${{ inputs.target }}
+        FS_EVENT: ${{ inputs.event }}
+        FS_PAYLOAD: ${{ inputs.payload }}
+        FS_SIGNAL_EVENT: ${{ inputs.signal_event }}
+        FS_SIGNAL_PAYLOAD: ${{ inputs.signal_payload }}
+        FS_LEGACY: ${{ inputs.legacy }}
+        FS_LEGACY_BODY: ${{ inputs.legacy_body }}
+        FS_TOKEN_NAME: ${{ inputs.legacy_token_name }}
+        FS_MISSING: ${{ inputs.missing_note }}
+        FS_OK: ${{ inputs.ok_note }}
+        FS_FAILED: ${{ inputs.failed_note }}
+        FS_STRICT: ${{ inputs.strict }}
+        FS_ID: ${{ inputs.id }}
+        FS_WORKFLOW: ${{ inputs.workflow }}
+        FS_VERDICT: ${{ inputs.verdict }}
+        FS_FIELD: ${{ inputs.field }}
+        FS_TIMEOUT: ${{ inputs.timeout }}
+        FS_MAX_AGE: ${{ inputs.max_age_hours }}
+      run: |
+        set -euo pipefail
+        # the real file of this repo's tree (.github/workflows/scripts is a symlink to 1_cicd/dist/scripts)
+        S="$GITHUB_ACTION_PATH/../../../1_cicd/dist/scripts/fleet-signal.sh"
+        [ -f "$S" ] || { echo "::error::fleet-signal action: $S missing"; exit 1; }
+        echo "known_hosts=$(bash "$S" known-hosts)" >> "$GITHUB_OUTPUT"
+        case "$FS_MODE" in
+          dispatch)
+            a=(dispatch --target "$FS_TARGET" --event "$FS_EVENT" --payload "$FS_PAYLOAD" --legacy "$FS_LEGACY"
+               --legacy-token-name "$FS_TOKEN_NAME" --missing-note "$FS_MISSING")
+            [ -z "$FS_SIGNAL_EVENT" ]   || a+=(--signal-event "$FS_SIGNAL_EVENT")
+            [ -z "$FS_SIGNAL_PAYLOAD" ] || a+=(--signal-payload "$FS_SIGNAL_PAYLOAD")
+            [ -z "$FS_LEGACY_BODY" ]    || a+=(--legacy-body "$FS_LEGACY_BODY")
+            [ -z "$FS_STRICT" ]         || a+=(--strict "$FS_STRICT")
+            [ -z "$FS_OK" ]             || a+=(--ok-note "$FS_OK")
+            [ -z "$FS_FAILED" ]         || a+=(--failed-note "$FS_FAILED")
+            bash "$S" "${a[@]}" ;;
+          send)   unset FLEET_LEGACY_TOKEN; bash "$S" send "$FS_TARGET" "${FS_SIGNAL_EVENT:-$FS_EVENT}" "${FS_SIGNAL_PAYLOAD:-$FS_PAYLOAD}" >/dev/null ;;
+          read)   unset FLEET_SSH_KEY FLEET_LEGACY_TOKEN; bash "$S" read ${FS_FIELD:+"$FS_FIELD"} ;;
+          result) unset FLEET_SSH_KEY FLEET_LEGACY_TOKEN; bash "$S" result "$FS_WORKFLOW" "$FS_VERDICT" ;;
+          wait)   unset FLEET_LEGACY_TOKEN; bash "$S" wait "$FS_TARGET" "$FS_ID" "$FS_WORKFLOW" "$FS_TIMEOUT" ;;
+          sweep)  unset FLEET_SSH_KEY FLEET_LEGACY_TOKEN; bash "$S" sweep "$FS_MAX_AGE" ;;
+          *) echo "::error::fleet-signal action: unknown mode $FS_MODE"; exit 1 ;;
+        esac
