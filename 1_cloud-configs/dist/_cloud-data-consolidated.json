@@ -1899,7 +1899,18 @@
           "models": {
             "disk_budget_mb": 400,
             "ceiling_mb": 1000,
-            "min_free_gb": 6
+            "min_free_gb": 6,
+            "idle_unload_s": 900,
+            "intra_threads": 2,
+            "max_tokens": 512,
+            "max_inputs": 256,
+            "auto_pull": true,
+            "embeddings_api": {
+              "base": "http://cloudy-ai-embeddings-api.mesh.diegonmarcos.com:7997",
+              "timeout_s": 480,
+              "_doc": "bge-m3 and the reranker are proxied to the fleet embeddings service (6.9 GB already on disk there, 0 new here). Its front wakes the model container on a request (up to 420 s), so the timeout covers a cold wake."
+            },
+            "_doc": "disk_budget_mb (release 1) and ceiling_mb (all releases) bound the declared bytes of data/models.json (test). A pull is refused under min_free_gb free on the volume filesystem. A loaded session is dropped after idle_unload_s without a call; files stay. auto_pull: the first call to a model that is not installed starts its pull in the background and answers expert_not_installed."
           },
           "aliases": {
             "c3/cheap-json": "mistralai/mistral-small-3.2-24b-instruct",
@@ -2017,14 +2028,14 @@
         "description": "OpenAI-compatible chat, OpenRouter Decisions, catalogue and key shapes; typed /v1/route to local tiny and lite experts; /v1/train; usage ledger; owner admin plane (keys, budgets, switches, classifiers) behind a fleet bearer.",
         "auth": "none",
         "_doc_auth": "Data plane: no auth on the mesh; the public path (G5) takes the fleet bearer at the edge. Admin plane: a fleet bearer always, checked by the service.",
-        "endpoint_count": 21
+        "endpoint_count": 26
       }
     },
     "cloudy-ai-api": {
       "category": "sec",
       "vm": "oci-A1-f_0",
       "folder": "infra-ai_cloudy-ai-api",
-      "description": "AI gateway: /ai/{tokens,embeddings,agents,claude,memory} -> separate backend containers (cloudy-ai-*-api); legacy /<old-name>/ paths kept for one release.",
+      "description": "AI gateway: /ai/{tokens,embeddings,agents,claude,memory,ml} -> separate backend containers (cloudy-ai-*-api); legacy /<old-name>/ paths kept for one release.",
       "enabled": true,
       "flake": "infra-ai_cloudy-ai-api",
       "port": 4185,
@@ -2289,14 +2300,14 @@
       "description": "Jev decisions sidecar on oci-apps (#881) — `jev-gate serve`: POST /decide/<use> with {state, questions} on the WireGuard mesh for the sites that cannot carry a gate of their own (Dagu DAGs, journal-ntfy.sh, maddy post-hoc). One OPENROUTER_API_KEY, one answer cache, one daily USD cap and per-use hourly limits, one journal on stdout for the fleet's log-shipper (OpenObserve). Jev only suggests: every failure answers {ok:false, reason} and the caller keeps today's behaviour. Uses are declared in _shared/jev-gate/jev-gate.json, the same file the agent CLIs' gate reads. WG-only, never public.",
       "enabled": true,
       "flake": "infra-ai_jev-sidecar",
-      "port": 3110,
+      "port": 3147,
       "dns": "jev-sidecar.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.6:3110",
+      "upstream": "10.0.0.6:3147",
       "containers": {
         "app": {
           "container_name": "jev-sidecar",
           "image": "ghcr.io/diegonmarcos/jev-sidecar:latest",
-          "port": 3110,
+          "port": 3147,
           "port_env": "JEV_GATE_PORT",
           "dns": "jev-sidecar.mesh.diegonmarcos.com",
           "public": false,
@@ -2313,7 +2324,7 @@
         "jev-sidecar"
       ],
       "all_ports": [
-        "3110"
+        "3147"
       ],
       "all_dns": [
         "jev-sidecar.mesh.diegonmarcos.com"
@@ -2327,7 +2338,7 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 3110
+        "app": 3147
       },
       "health": {
         "path": "/health"
@@ -2361,24 +2372,24 @@
       "category": "tools",
       "vm": "oci-A1-f_0",
       "folder": "infra-ai_jev-sidecar-go",
-      "description": "Go port of jev-gate (the Jev pre-flight gate: agent hooks, decide/outcome/precision and the sidecar `serve` with POST /decide/<use>, POST /outcome/<use>, GET /health, GET /precision), shadow stage: runs next to the Python jev-sidecar on its own port with no key, outcome journal and budget of its own, outside every request path (ticket #1879)",
+      "description": "Go jev-gate sidecar, live since the #1879 cutover: POST /decide/<use>, POST /outcome/<use>, GET /health, GET /precision on the WireGuard mesh :3110, on the jev-sidecar-data volume (journal, answer cache, budget ledger). The Python jev-sidecar is the rollback on :3147",
       "enabled": true,
       "flake": "infra-ai_jev-sidecar-go",
-      "port": 3143,
+      "port": 3110,
       "dns": "jev-sidecar-go.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.6:3143",
+      "upstream": "10.0.0.6:3110",
       "containers": {
         "app": {
           "container_name": "jev-sidecar-go",
           "image": "ghcr.io/diegonmarcos/jev-sidecar-go:latest",
-          "port": 3143,
+          "port": 3110,
           "port_env": "PORT",
           "public": false,
           "proxy": null,
           "healthcheck": "/health",
           "monitoring": null,
           "volumes": [],
-          "env_file": false,
+          "env_file": true,
           "depends_on": [],
           "resources": null,
           "read_only": true,
@@ -2389,7 +2400,7 @@
         "jev-sidecar-go"
       ],
       "all_ports": [
-        "3143"
+        "3110"
       ],
       "all_dns": [],
       "compose": {
@@ -2401,7 +2412,7 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 3143
+        "app": 3110
       },
       "health": {
         "path": "/health"
@@ -2432,9 +2443,8 @@
           "_doc": "Mutation proof: the mock Decisions server skews its noul answers for the Go run only; the harness must report differing scenarios (the grep passes only then, not on a build error)."
         }
       },
-      "_doc_shadow": "Shadow stage (#1879). The live Python jev-sidecar (port 3110, OPENROUTER_API_KEY, volume jev-sidecar-data) and every in-image jev-gate (claude, goose, hermes) are untouched; hermes keeps the Python module as its plugin shim (select_tools and route_context stay in jev_gate.py). The config is embedded in the binary (a unit test keeps it identical to _shared/jev-gate/jev-gate.json). Known dialect notes: \\\\s and \\\\S follow Python's Unicode whitespace; \\\\b and \\\\w stay ASCII (a non-ASCII letter before a secret prefix counts as a boundary, so Go redacts slightly more, never less).",
       "_doc_mirror": "Mirrored parity (#1879, started 2026-12-14): the live Python sidecar (jev-sidecar, :3110) replays every answered POST /decide/<use> and /outcome/<use> to this shadow's POST /mirror/<kind>/<use> AFTER the caller has its answer, together with the Decisions answers it got from Jev. This container runs the same decision code (RunUse / Outcome) on those answers with a stub in place of the Decisions call, so it needs no OPENROUTER_API_KEY and spends nothing; both decisions are compared (verdict, reason, call, scores, picks, threshold, class; the final result too) and the Python sidecar journals one 'mirror' line per request (MATCH, DIFF, GATE-STATE = same decision but the two journals' evidence gate differs, UNCOMPARABLE = Python answered from its cache, GO-DOWN) and keeps the tally on GET http://10.0.0.6:3110/mirror (started_at, clean_since, clean_days, counts, cutover_ready). A DIFF restarts the clean clock; 7 clean days (cutover_ready=true) is the gate. The Go answer is never returned to a caller and a dead or slow shadow changes nothing: the gate keeps failing closed exactly as today (sidecar unreachable = deny; no fail-open path exists in either implementation).",
-      "_doc_cutover": "Cutover (not yet taken; decision 2026-12-14): a PORT SWAP on 10.0.0.6:3110 in a quiet window (no Dagu run in flight), after GET :3110/mirror reports cutover_ready=true. One change: this container takes the app port 3110 plus the env_file secret (OPENROUTER_API_KEY, same mounts as jev-sidecar) and the Python container moves to 3111 as the 14-day rollback; ship only this service so the engine parks the displaced Python container and restores it when the fail-closed cutover gate (deploy.cutover_probe) or the health check fails. The Python jev_gate.py stays as the hermes plugin shim and the CLI hook; rollback is the swap back.",
+      "_doc_cutover": "Cutover TAKEN 2026-12-22 (#1879, decision 2026-12-14 port swap; GET :3110/mirror read cutover_ready=true, 55/55 MATCH, 8.4 clean days): this container holds 10.0.0.6:3110 and the jev-sidecar-data volume (uid 10001:999, the owner of the files the Python sidecar wrote). The Python jev-sidecar stays declared on 10.0.0.6:3147 as the rollback until 2027-01-05 (14 days; 3111 of the decision is taken by cloud-vault-mcp on the same host). Rollback = swap the two ports back. The Python jev_gate.py stays as the hermes plugin shim and the CLI hook.",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -2446,7 +2456,7 @@
         "type": "custom-rest",
         "base_path": "/",
         "endpoint_count": 4,
-        "display_name": "Jev gate sidecar (Go, shadow)",
+        "display_name": "Jev gate sidecar (Go)",
         "description": "Same contract as jev-sidecar: POST /decide/<use>, POST /outcome/<use>, GET /health, GET /precision.",
         "auth": "none"
       }
@@ -9638,6 +9648,7 @@
         }
       },
       "_doc_live_2026-12-14": "#1878: notify-broker and topic-scanner are live (notify-broker without NTFY_DRY_RUN): the Python notify-broker.py and topic-scanner.py are not running on any VM (confirmed on oci-apps, oci-analytics, oci-mail, gcp-proxy: no container, process or systemd unit; both files are only assets mounted for the ntfy image). github-rss and syslog-bridge stay NTFY_DRY_RUN=1 beside their live Python twins; the 7-day clean side-by-side run restarted 2026-12-14 (Python is the contract: the Go log line is 'Sent [other] -> dev_releases: ...' and a dry-run records one publish per event, the topic=all inbox copy as a mirror).",
+      "_doc_live_2026-12-22": "#1878: syslog-bridge is live too (no NTFY_DRY_RUN; the Python one cannot deliver its emoji title, so nothing is sent twice; it stays declared until 2027-01-05). github-rss stays dry-run: the Python classifier changed on 2026-12-14 (#2117) and the Go one followed only on 2026-12-22, so its 7-day run starts again with that deploy (earliest switch 2026-12-29). Both keep state on a named volume.",
       "_doc_cutover": "#1878 2026-11-25: rss-gateway cut over. The Go gateway listens on 10.0.0.6:8091 (the Caddy /feed upstream, unchanged); the Python gateway container stays declared in infra-obs_ntfy and republishes on :8092 for rollback (stop ntfy-go-rss-gateway, start capital-stack-news-rss-api with host port 8091 by reverting this change). Parity: every route (health, profiles.json, channels.json, 5 profile atoms, 15 channel atoms, 404s, trailing slash, query strings) byte-identical live. Senders stay dry-run: only the read-only gateway took over.",
       "_doc_shadow": "Shadow stage (#1878). The live Python sidecars (containers syslog-bridge, rss-gateway, github-rss of the ntfy service) are untouched. These containers run the Go binary with NTFY_DRY_RUN=1: every sender logs what it WOULD publish and never reaches a ntfy topic, so no notification is duplicated. rss-gateway and topic-scanner only READ (ntfy poll, cache.db) on their own ports. The broker keeps its state on a tmpfs, never in the live notify state file. Switch-over (real publishing, public route for the gateway) is a separate step after the shadow has run clean next to the Python sidecars.",
       "_doc_addressing": "No mesh name, no Caddy route and no client wiring on purpose during the shadow stage: only the containers themselves and operators on the mesh dial the bind addresses (10.0.0.6:8191 gateway, :8192 scanner, :8193 broker), so no Hickory row and no Caddy fallback-map entry are needed.",
@@ -16112,7 +16123,7 @@
           "_doc": "#1883: `maddy-sorter integrity-check` (read-only, rusqlite) must print the same report as the shell `mail-sieve-subset-post-hoc integrity-check` (sqlite3 CLI + sort/comm/awk) on clean, broken and empty databases, and must not modify the database."
         }
       },
-      "_doc_shadow_timebox": "#1883 (decision 2026-12-14): DELIVER_ENGINE=shadow is time-boxed to 7 days from the day the recorder is confirmed live (/data/deliver-shadow/summary counting). Read: docker exec maddy cat /data/deliver-shadow/summary | sh src/deliver-shadow-gate.sh - <start date>. SWITCH = set DELIVER_ENGINE=rust (mismatch=0, rust_missing=0, ok >= 500 compared messages); TURN-OFF on day 7 without that evidence = DELIVER_ENGINE=shell until the mismatches are fixed. Rollback after a switch is the same switch; the shell scripts stay in the image. The shadow runs every message twice on the 1 GB mail VM (a suspect in #2067), which is why it is time-boxed.",
+      "_doc_shadow_timebox": "#1883 (decision 2026-12-14): DELIVER_ENGINE=shadow is time-boxed to 7 days from the day the recorder is confirmed live (/data/deliver-shadow/summary counting). Read: docker exec maddy cat /data/deliver-shadow/summary | sh src/deliver-shadow-gate.sh - <start date>. SWITCH = set DELIVER_ENGINE=rust (mismatch=0, rust_missing=0, ok >= 500 compared messages); TURN-OFF on day 7 without that evidence = DELIVER_ENGINE=shell until the mismatches are fixed. Rollback after a switch is the same switch; the shell scripts stay in the image. The shadow runs every message twice on the 1 GB mail VM (a suspect in #2067), which is why it is time-boxed. BOX 1 (2026-12-14 to 2026-12-21) ended ok=2985 mismatch=3 rust_missing=0: the 3 were the SHELL failing (exit 126, jq argv over 128 KiB) where Rust answered; fixed with --rawfile on 2026-12-22, its counters are kept as summary.box1 / compare.log.box1 and BOX 2 starts with that deploy.",
       "api": {
         "has_api": false,
         "has_web_ui": true,

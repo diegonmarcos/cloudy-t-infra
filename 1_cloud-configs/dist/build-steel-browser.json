@@ -116,7 +116,7 @@
         "description": "OpenAI-compatible chat, OpenRouter Decisions, catalogue and key shapes; typed /v1/route to local tiny and lite experts; /v1/train; usage ledger; owner admin plane (keys, budgets, switches, classifiers) behind a fleet bearer.",
         "auth": "none",
         "_doc_auth": "Data plane: no auth on the mesh; the public path (G5) takes the fleet bearer at the edge. Admin plane: a fleet bearer always, checked by the service.",
-        "endpoint_count": 21
+        "endpoint_count": 26
       }
     },
     "cloudy-ai-api": {
@@ -126,7 +126,7 @@
       },
       "vm": "oci-apps",
       "healthcheck": "/health",
-      "description": "AI gateway: /ai/{tokens,embeddings,agents,claude,memory} -> separate backend containers (cloudy-ai-*-api); legacy /<old-name>/ paths kept for one release.",
+      "description": "AI gateway: /ai/{tokens,embeddings,agents,claude,memory,ml} -> separate backend containers (cloudy-ai-*-api); legacy /<old-name>/ paths kept for one release.",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -172,7 +172,7 @@
     "jev-sidecar": {
       "ip": "10.0.0.6",
       "ports": {
-        "app": 3110
+        "app": 3147
       },
       "vm": "oci-apps",
       "healthcheck": "/health",
@@ -190,11 +190,11 @@
     "jev-sidecar-go": {
       "ip": "10.0.0.6",
       "ports": {
-        "app": 3143
+        "app": 3110
       },
       "vm": "oci-apps",
       "healthcheck": "/health",
-      "description": "Go port of jev-gate (the Jev pre-flight gate: agent hooks, decide/outcome/precision and the sidecar `serve` with POST /decide/<use>, POST /outcome/<use>, GET /health, GET /precision), shadow stage: runs next to the Python jev-sidecar on its own port with no key, outcome journal and budget of its own, outside every request path (ticket #1879)",
+      "description": "Go jev-gate sidecar, live since the #1879 cutover: POST /decide/<use>, POST /outcome/<use>, GET /health, GET /precision on the WireGuard mesh :3110, on the jev-sidecar-data volume (journal, answer cache, budget ledger). The Python jev-sidecar is the rollback on :3147",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -206,7 +206,7 @@
         "type": "custom-rest",
         "base_path": "/",
         "endpoint_count": 4,
-        "display_name": "Jev gate sidecar (Go, shadow)",
+        "display_name": "Jev gate sidecar (Go)",
         "description": "Same contract as jev-sidecar: POST /decide/<use>, POST /outcome/<use>, GET /health, GET /precision.",
         "auth": "none"
       }

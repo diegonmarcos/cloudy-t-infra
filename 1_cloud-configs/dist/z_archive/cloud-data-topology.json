@@ -1336,7 +1336,7 @@
       "category": "sec",
       "vm": "oci-A1-f_0",
       "folder": "infra-ai_cloudy-ai-api",
-      "description": "AI gateway: /ai/{tokens,embeddings,agents,claude,memory} -> separate backend containers (cloudy-ai-*-api); legacy /<old-name>/ paths kept for one release.",
+      "description": "AI gateway: /ai/{tokens,embeddings,agents,claude,memory,ml} -> separate backend containers (cloudy-ai-*-api); legacy /<old-name>/ paths kept for one release.",
       "port": 4185,
       "dns": "cloudy-ai-api.mesh.diegonmarcos.com",
       "upstream": "10.0.0.6:4185",
@@ -1481,14 +1481,14 @@
       "vm": "oci-A1-f_0",
       "folder": "infra-ai_jev-sidecar",
       "description": "Jev decisions sidecar on oci-apps (#881) — `jev-gate serve`: POST /decide/<use> with {state, questions} on the WireGuard mesh for the sites that cannot carry a gate of their own (Dagu DAGs, journal-ntfy.sh, maddy post-hoc). One OPENROUTER_API_KEY, one answer cache, one daily USD cap and per-use hourly limits, one journal on stdout for the fleet's log-shipper (OpenObserve). Jev only suggests: every failure answers {ok:false, reason} and the caller keeps today's behaviour. Uses are declared in _shared/jev-gate/jev-gate.json, the same file the agent CLIs' gate reads. WG-only, never public.",
-      "port": 3110,
+      "port": 3147,
       "dns": "jev-sidecar.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.6:3110",
+      "upstream": "10.0.0.6:3147",
       "containers": {
         "app": {
           "container_name": "jev-sidecar",
           "image": "ghcr.io/diegonmarcos/jev-sidecar:latest",
-          "port": 3110,
+          "port": 3147,
           "port_env": "JEV_GATE_PORT",
           "dns": "jev-sidecar.mesh.diegonmarcos.com",
           "public": false,
@@ -1505,7 +1505,7 @@
         "jev-sidecar"
       ],
       "all_ports": [
-        "3110"
+        "3147"
       ],
       "all_dns": [
         "jev-sidecar.mesh.diegonmarcos.com"
@@ -1519,7 +1519,7 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 3110
+        "app": 3147
       },
       "health": {
         "path": "/health"
@@ -1530,22 +1530,22 @@
       "category": "tools",
       "vm": "oci-A1-f_0",
       "folder": "infra-ai_jev-sidecar-go",
-      "description": "Go port of jev-gate (the Jev pre-flight gate: agent hooks, decide/outcome/precision and the sidecar `serve` with POST /decide/<use>, POST /outcome/<use>, GET /health, GET /precision), shadow stage: runs next to the Python jev-sidecar on its own port with no key, outcome journal and budget of its own, outside every request path (ticket #1879)",
-      "port": 3143,
+      "description": "Go jev-gate sidecar, live since the #1879 cutover: POST /decide/<use>, POST /outcome/<use>, GET /health, GET /precision on the WireGuard mesh :3110, on the jev-sidecar-data volume (journal, answer cache, budget ledger). The Python jev-sidecar is the rollback on :3147",
+      "port": 3110,
       "dns": "jev-sidecar-go.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.6:3143",
+      "upstream": "10.0.0.6:3110",
       "containers": {
         "app": {
           "container_name": "jev-sidecar-go",
           "image": "ghcr.io/diegonmarcos/jev-sidecar-go:latest",
-          "port": 3143,
+          "port": 3110,
           "port_env": "PORT",
           "public": false,
           "proxy": null,
           "healthcheck": "/health",
           "monitoring": null,
           "volumes": [],
-          "env_file": false,
+          "env_file": true,
           "depends_on": [],
           "resources": null,
           "read_only": true,
@@ -1556,7 +1556,7 @@
         "jev-sidecar-go"
       ],
       "all_ports": [
-        "3143"
+        "3110"
       ],
       "all_dns": [],
       "compose": {
@@ -1568,7 +1568,7 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 3143
+        "app": 3110
       },
       "health": {
         "path": "/health"
