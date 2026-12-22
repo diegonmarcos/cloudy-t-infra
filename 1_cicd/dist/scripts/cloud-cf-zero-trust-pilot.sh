@@ -58,6 +58,51 @@ cf() { # cf <path> → JSON body (never echoed raw by callers)
        -H "Content-Type: application/json" "$API$1"
 }
 
+cf_put() { # cf_put <path> <json body file> → JSON body (never echoed raw by callers)
+  curl -sS --max-time 30 -X PUT -H "X-Auth-Email: $CLOUDFLARE_EMAIL" -H "X-Auth-Key: $CLOUDFLARE_API_KEY" \
+       -H "Content-Type: application/json" --data @"$2" "$API$1"
+}
+
+# #2009 owner-only WARP enrolment (cloud-cf-zt-warp-enrol.sh). The v4 provider cannot import the
+# Cloudflare-managed warp app, so this rule is declared in terraform.json and kept here through the API.
+ENROL="$(dirname "$0")/cloud-cf-zt-warp-enrol.sh"
+dm_enabled() { [ "$(jq -r '.zero_trust.device_mesh.enabled // false' "$CFG")" = "true" ]; }
+dm_owner_id() { # needs the decrypted state (between tf_prepare and tf_cleanup)
+  jq -r '[.resources[]? | select(.type == "cloudflare_zero_trust_access_policy" and .name == "zt_owner") | .instances[0].attributes.id] | first // empty' "$TF_DIR/terraform.tfstate"
+}
+dm_app_get() { # dm_app_get <out file>
+  cf "/accounts/$ACCT/access/apps/$(jq -r '.zero_trust.device_mesh.enrolment_app.id' "$CFG")" > "$1"
+}
+enrol_report() { # plan: what the gated apply would set on the enrolment app (read-only)
+  dm_enabled || [ "${ZT_DEVICE_MESH:-false}" = "true" ] || return 0
+  local owner app; owner="$(dm_owner_id)"; app="$(mktemp)"; dm_app_get "$app"
+  echo "── #2009 WARP enrolment app (Access API, not terraform) ──"
+  echo "  current policies: $(bash "$ENROL" show "$app")"
+  if [ -n "$owner" ] && bash "$ENROL" check "$app" "$owner"; then echo "  declared: owner only (zt_owner) — no change"
+  else echo "  declared: owner only (zt_owner $owner) — the gated apply would PUT policies=[zt_owner]"; fi
+  rm -f "$app"
+}
+enrol_drift() { # drift: red when the enrolment app's policies are not exactly the owner policy (only once enabled)
+  dm_enabled || { echo "  #2009 enrolment: device_mesh disabled, not asserted"; return 0; }
+  local owner app; owner="$(dm_owner_id)"; app="$(mktemp)"; dm_app_get "$app"
+  if [ -n "$owner" ] && bash "$ENROL" check "$app" "$owner"; then echo "  asserted #2009 WARP enrolment app policies = [zt_owner]"
+  else echo "DRIFT: #2009 WARP enrolment app policies are $(bash "$ENROL" show "$app"), code declares [zt_owner $owner]"; DRIFT=1; fi
+  rm -f "$app"
+}
+do_enrol() { # apply: set the declared enrolment rule once (only when device_mesh is enabled in code)
+  dm_enabled || { echo "#2009 enrolment: device_mesh disabled, nothing set"; return 0; }
+  tf_prepare; local owner; owner="$(dm_owner_id)"; tf_cleanup
+  [ -n "$owner" ] || { echo "REFUSING: zt_owner policy not in state"; return 1; }
+  local app body res; app="$(mktemp)"; body="$(mktemp)"; res="$(mktemp)"; dm_app_get "$app"
+  if bash "$ENROL" check "$app" "$owner"; then echo "#2009 enrolment already owner-only"; rm -f "$app" "$body" "$res"; return 0; fi
+  bash "$ENROL" body "$app" "$owner" > "$body"
+  cf_put "/accounts/$ACCT/access/apps/$(jq -r '.zero_trust.device_mesh.enrolment_app.id' "$CFG")" "$body" > "$res"
+  jq -e '.success == true' "$res" >/dev/null || { echo "enrolment PUT failed: $(jq -c '[.errors[]? | {code, message}]' "$res")"; rm -f "$app" "$body" "$res"; return 1; }
+  dm_app_get "$app"
+  bash "$ENROL" check "$app" "$owner" && echo "#2009 enrolment set: owner only" || { echo "enrolment not owner-only after PUT"; rm -f "$app" "$body" "$res"; return 1; }
+  rm -f "$app" "$body" "$res"
+}
+
 probe_one() { # probe_one <label> <path> <jq-summary>
   local label="$1" path="$2" summary="$3" body ok
   body="$(cf "$path" || echo '{}')"
@@ -313,14 +358,15 @@ do_drift() {
     got="$(cf "/accounts/$ACCT/$path" | jq -r "$jqx")"
     if [ "$got" = "$want" ]; then echo "  asserted $path $jqx = $got"; else echo "DRIFT: $path $jqx is '$got', code pins '$want'"; DRIFT=1; fi
   done < <(jq -r '.zero_trust.adopted.asserted_settings[]|[.path,.jq,.equals]|@tsv' "$CFG")
+  enrol_drift
   tf_cleanup
   [ "$DRIFT" -eq 0 ] && echo "no drift: live Cloudflare One == repo" || return 1
 }
 
 case "$MODE" in
   probe)  do_probe ;;
-  plan)   do_probe; do_plan; tf_cleanup ;;
-  apply)  do_apply ;;
+  plan)   do_probe; do_plan; enrol_report; tf_cleanup ;;
+  apply)  do_apply && do_enrol ;;
   verify) do_probe; do_verify ;;
   export) do_export ;;
   drift)  do_probe; do_drift ;;

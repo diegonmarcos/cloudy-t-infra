@@ -7,7 +7,11 @@
 #     enabled or a plan previews it (var.zt_device_mesh default ""), and warp-routing on zt_fleet is gated
 #     the same way, so ship-terraform (defaults) changes nothing while it is off;
 #  3. the new split tunnel and fallback list are bound to the new profile (policy_id) in include mode;
-#  4. the pilot refuses mode=apply with the preview flag while the declaration is disabled.
+#  4. the pilot refuses mode=apply with the preview flag while the declaration is disabled;
+#  5. owner-only enrolment is not a terraform import (the v4 provider cannot import the warp app): the pilot
+#     reports it in plan, asserts it in drift and sets it only from apply, all gated on the declaration;
+#  6. the enrolment check (1_cicd/src/scripts/cloud-cf-zt-warp-enrol.sh) is green only when the warp app's
+#     policies are exactly the owner policy, so drift goes red on any other set (fixtures below).
 # Each rule is proven by a mutation of a copy.
 set -eu
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -45,11 +49,19 @@ st, fb = block(dm, "zt_dm_include"), block(dm, "zt_dm_fallback")
 if ('policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id' in st and 'mode       = "include"' in st
     and 'policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id' in fb): out.append("bound-to-new-profile")
 if re.search(r'do_apply\(\) \{\n(?:\s*#[^\n]*\n)*\s*if \[ "\$\{ZT_DEVICE_MESH:-false\}" = "true" \] && \[ "\$\(jq -r \'\.zero_trust\.device_mesh\.enabled // false\' "\$CFG"\)" != "true" \]; then\n\s*echo "REFUSING[^\n]*"; return 1', pilot): out.append("apply-refused")
+if ('import {' not in dm and "zt_dm_warp" not in dm
+    and re.search(r'^\s*enrol_drift\n\s*tf_cleanup\n\s*\[ "\$DRIFT" -eq 0 \]', pilot, re.M)
+    and "plan)   do_probe; do_plan; enrol_report; tf_cleanup ;;" in pilot
+    and "apply)  do_apply && do_enrol ;;" in pilot
+    and re.search(r'do_enrol\(\) \{[^\n]*\n\s*dm_enabled \|\| \{', pilot)
+    and re.search(r'enrol_drift\(\) \{[^\n]*\n\s*dm_enabled \|\| \{', pilot)
+    and tfj["zero_trust"]["device_mesh"]["enrolment_app"].get("policies") == ["zt_owner"]):
+    out.append("enrolment-via-api")
 print(" ".join(out))
 PY
 }
 prep() { mkdir -p "$TMP/c"; cp "$SRC"/zero-trust-adopted.tf "$SRC"/zero-trust-device-mesh.tf "$SRC"/zero-trust.tf "$SRC"/terraform.json "$TMP/c/"; cp "$PILOT" "$TMP/c/pilot.sh"; }
-WANT="default-untouched gated bound-to-new-profile apply-refused"
+WANT="default-untouched gated bound-to-new-profile apply-refused enrolment-via-api"
 prep; got="$(rules "$TMP/c")"
 [ "$got" = "$WANT" ] && ok "real sources: $WANT" || bad "real sources: want '$WANT', got '$got'"
 
@@ -72,6 +84,26 @@ mut "a resource outside the gate" zero-trust-device-mesh.tf 's.replace("count   
 mut "warp-routing always on" zero-trust.tf 's.replace("for_each = local.zt_dm_n == 1 ? [1] : []", "for_each = [1]")' gated
 mut "split tunnel lands on the default profile" zero-trust-device-mesh.tf 's.replace("  policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id\n  mode       = \"include\"", "  mode       = \"include\"", 1)' bound-to-new-profile
 mut "pilot applies a preview" pilot.sh 's.replace("echo \"REFUSING: device_mesh=true", "true || echo \"REFUSING: device_mesh=true")' apply-refused
+mut "drift no longer asserts the enrolment" pilot.sh 's.replace("  enrol_drift\n  tf_cleanup\n  [ \"$DRIFT\" -eq 0 ]", "  tf_cleanup\n  [ \"$DRIFT\" -eq 0 ]")' enrolment-via-api
+mut "enrolment set even while disabled" pilot.sh 's.replace("do_enrol() { # apply: set the declared enrolment rule once (only when device_mesh is enabled in code)\n  dm_enabled || {", "do_enrol() { # apply: set the declared enrolment rule once (only when device_mesh is enabled in code)\n  true || {")' enrolment-via-api
+mut "warp app back as a terraform import" zero-trust-device-mesh.tf 's + "\nimport {\n  to = cloudflare_zero_trust_access_application.zt_dm_warp[0]\n  id = \"x\"\n}\n"' enrolment-via-api
+
+# Rule 6: the drift check on fixtures (a saved GET /access/apps/<id> body).
+ENROL="$ROOT/1_cicd/src/scripts/cloud-cf-zt-warp-enrol.sh"
+fx() { printf '%s' "$1" > "$TMP/app.json"; }
+fx '{"success":true,"result":{"id":"a","type":"warp","name":"Warp Login App","policies":[{"id":"OWNER","name":"zt owner (human SSO)"}]}}'
+bash "$ENROL" check "$TMP/app.json" OWNER && ok "check: owner-only policy set is green" || bad "check: owner-only set is red"
+fx '{"success":true,"result":{"id":"a","type":"warp","policies":[{"id":"OWNER"},{"id":"EVERYONE"}]}}'
+bash "$ENROL" check "$TMP/app.json" OWNER && bad "check: owner + another policy passed" || ok "check RED: owner plus another policy"
+fx '{"success":true,"result":{"id":"a","type":"warp","policies":[{"id":"EMAILS"}]}}'
+bash "$ENROL" check "$TMP/app.json" OWNER && bad "check: a foreign policy passed" || ok "check RED: a different policy"
+fx '{"success":true,"result":{"id":"a","type":"warp","policies":[]}}'
+bash "$ENROL" check "$TMP/app.json" OWNER && bad "check: no policy passed" || ok "check RED: no policy"
+fx '{"success":true,"result":{"id":"a","type":"self_hosted","policies":[{"id":"OWNER"}]}}'
+bash "$ENROL" check "$TMP/app.json" OWNER && bad "check: a non-warp app passed" || ok "check RED: not the warp app"
+fx '{"success":true,"result":{"id":"a","type":"warp","name":"Warp Login App","session_duration":"24h","allowed_idps":["i"],"policies":[{"id":"E"}],"aud":"x"}}'
+[ "$(bash "$ENROL" body "$TMP/app.json" OWNER)" = '{"type":"warp","name":"Warp Login App","session_duration":"24h","allowed_idps":["i"],"policies":["OWNER"]}' ] \
+  && ok "body: keeps the app, sets policies=[owner], drops read-only fields" || bad "body: unexpected PUT body"
 
 echo "zt device mesh guard: $pass ok, $fail failed"
 [ "$fail" -eq 0 ]

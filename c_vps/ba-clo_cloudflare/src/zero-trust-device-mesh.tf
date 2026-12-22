@@ -7,9 +7,8 @@
 # else leaves locally. Those networks are routed into tunnel fleet-edge (warp-
 # routing on, cloudflared on oci-apps reaches them over WireGuard). The three
 # fleet zones resolve on the mesh resolver (local-domain fallback). Enrolment is
-# limited to the owner: the Cloudflare-managed WARP enrolment app (created by
-# Cloudflare, never by code) is adopted by import (id pinned in the declaration)
-# and given the owner policy.
+# limited to the owner on the Cloudflare-managed WARP enrolment app, through the
+# Access API (see the end of this file).
 #
 # NOT touched: the default profile (zt_warp_default) and its excludes
 # (zt_warp_exclude) in zero-trust-adopted.tf. Free plan only.
@@ -33,7 +32,6 @@ locals {
     description = length(split("|", s)) > 1 ? split("|", s)[1] : null
   }]
   zt_dm_nets = { for i in local.zt_dm_inc : i.address => i }
-  zt_dm_imp  = { for i in range(local.zt_dm_n) : tostring(i) => i }
 }
 
 # Owner-only profile. match = Cloudflare wirefilter on the enrolled identity.
@@ -96,19 +94,8 @@ resource "cloudflare_zero_trust_tunnel_route" "zt_dm_route" {
   virtual_network_id = cloudflare_zero_trust_tunnel_virtual_network.zt_vnet[0].id
 }
 
-# Owner-only enrolment: adopt the Cloudflare-managed WARP app (domain <auth_domain>/warp) by its pinned id.
-resource "cloudflare_zero_trust_access_application" "zt_dm_warp" {
-  count            = local.zt_dm_n
-  account_id       = local.config.account_id
-  name             = local.zt_dm.enrolment_app.name
-  type             = "warp"
-  session_duration = local.zt.identity.session_duration
-  allowed_idps     = [cloudflare_zero_trust_access_identity_provider.zt_otp[0].id]
-  policies         = [cloudflare_zero_trust_access_policy.zt_owner[0].id]
-}
-
-import {
-  for_each = local.zt_dm_imp
-  to       = cloudflare_zero_trust_access_application.zt_dm_warp[each.value]
-  id       = "account/${local.config.account_id}/${local.zt_dm.enrolment_app.id}"
-}
+# Owner-only enrolment is NOT a terraform resource: the v4 provider cannot import the Cloudflare-managed
+# warp app (plan runs 51162357857, 51173103840: "missing an identifier during ImportResourceState") and a
+# second one cannot exist. It is declared in terraform.json .zero_trust.device_mesh.enrolment_app and kept by
+# the pilot through the Access API (1_cicd/src/scripts/cloud-cf-zt-warp-enrol.sh): plan reports it, drift
+# asserts policies == [zt_owner], apply (only once enabled) sets it.
