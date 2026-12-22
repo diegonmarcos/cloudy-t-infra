@@ -109,9 +109,11 @@ jobs:
             for id in $RUN_IDS; do
               case "$id" in *[!0-9]*) echo "::error::not a run id: $id"; exit 1 ;; esac
               jobs=$(gh_api "$api/actions/runs/$id/jobs?filter=latest&per_page=100")
-              flight=$(echo "$jobs" | jq -r 'if has("jobs") then [.jobs[] | select(.status != "completed")] | length else "unknown" end')
+              # In flight = running, holding a runner, or queued for under 30 min. A job "pending" behind a concurrency
+              # group, or queued for 30+ min with no runner (#2138: it keeps the group and never starts), is not.
+              flight=$(echo "$jobs" | jq -r --argjson now "$now" 'if has("jobs") then [.jobs[] | select(.status != "completed" and .status != "pending" and ((.status == "queued" and ((.runner_id // 0) == 0) and ($now - (.created_at | fromdateiso8601)) >= 1800) | not))] | length else "unknown" end')
               if [ "$flight" != "0" ]; then
-                echo "::error::run $id refused: jobs not completed = $flight"; failed=1; continue
+                echo "::error::run $id refused: jobs in flight = $flight"; failed=1; continue
               fi
               st=$(run_status "$id")
               if [ "$st" = "completed" ]; then echo "run $id already completed"; continue; fi
