@@ -35,6 +35,8 @@
 # file at <svc>/src/secrets.yaml); it is decrypted here, in the job, and ONLY the listed keys are written,
 # under their declared names. A missing file or key fails the step. Values never reach a log: only the
 # service and key NAMES are logged. Prints the imported object as JSON on stdout.
+# #2235 {"shared": "<file>.yaml", "keys": ...} imports from a vault _shared/ sops file (a value with no service of its own);
+# overlay-private-secrets.sh puts exactly the declared files at <service>/.imports/.
 secrets_import_json() {
     local imports="$1" root out n i svc src keys k as v
     root="$(dirname "$SERVICE_DIR")"
@@ -42,10 +44,17 @@ secrets_import_json() {
     n=$(printf '%s' "$imports" | jq 'length')
     i=0
     while [ "$i" -lt "$n" ]; do
-        svc=$(printf '%s' "$imports" | jq -r ".[$i].service // empty")
-        printf '%s' "$svc" | grep -Eq '^[a-z0-9][a-z0-9_-]{1,80}$' || { log "FATAL: secrets_from[$i]: invalid service name" >&2; return 1; }
-        src="$root/$svc/src/secrets.yaml"
-        [ -f "$src" ] || { log "FATAL: secrets_from $svc: no secrets.yaml in the checkout" >&2; return 1; }
+        svc=$(printf '%s' "$imports" | jq -r ".[$i].shared // empty")
+        if [ -n "$svc" ]; then
+            printf '%s' "$svc" | grep -Eq '^[a-z0-9][a-z0-9_-]{1,80}\.yaml$' || { log "FATAL: secrets_from[$i]: invalid shared file name" >&2; return 1; }
+            src="$SERVICE_DIR/.imports/$svc"
+            [ -f "$src" ] || { log "FATAL: secrets_from $svc: the overlay did not provide the shared file" >&2; return 1; }
+        else
+            svc=$(printf '%s' "$imports" | jq -r ".[$i].service // empty")
+            printf '%s' "$svc" | grep -Eq '^[a-z0-9][a-z0-9_-]{1,80}$' || { log "FATAL: secrets_from[$i]: invalid service name" >&2; return 1; }
+            src="$root/$svc/src/secrets.yaml"
+            [ -f "$src" ] || { log "FATAL: secrets_from $svc: no secrets.yaml in the checkout" >&2; return 1; }
+        fi
         keys=$(printf '%s' "$imports" | jq -c ".[$i].keys // {}")
         [ "$(printf '%s' "$keys" | jq 'type == "object" and length > 0')" = true ] || { log "FATAL: secrets_from $svc: keys must be a non-empty {SOURCE: NAME} object" >&2; return 1; }
         v=$(sops -d --output-type json "$src") || { log "FATAL: secrets_from $svc: decrypt failed" >&2; return 1; }

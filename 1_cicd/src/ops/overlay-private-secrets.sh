@@ -66,6 +66,22 @@ while IFS= read -r rel; do
   fi
 done < "$list"
 
+# #2235 a _shared/ vault file is copied ONLY for a service whose build.json declares it (secrets_from[].shared), to
+# <service>/.imports/ (never staged, never into the public _shared/); the step then imports the listed keys alone.
+m=0
+for bj in "$DEST"/*/build.json; do
+  [ -f "$bj" ] || continue
+  for name in $(jq -r '.secrets_from[]?.shared // empty' "$bj" 2>/dev/null); do
+    case "$name" in */*|*..*) echo "overlay-private-secrets: ERROR invalid shared import name $name" >&2; exit 1 ;; esac
+    [ -f "$SRC/_shared/$name" ] || { echo "overlay-private-secrets: ERROR declared shared file _shared/$name is not in the vault" >&2; exit 1; }
+    grep -q '^sops:' "$SRC/_shared/$name" || { echo "overlay-private-secrets: ERROR _shared/$name is not sops-encrypted; refusing" >&2; exit 1; }
+    mkdir -p "$(dirname "$bj")/.imports"
+    cp -f "$SRC/_shared/$name" "$(dirname "$bj")/.imports/$name"
+    m=$((m+1))
+  done
+done
+[ "$m" -eq 0 ] || echo "overlay-private-secrets: provided $m declared shared import(s)"
+
 echo "overlay-private-secrets: overlaid $n sops file(s) from the private vault into $DEST ($skipped skipped: no service dir)"
 if [ "$n" -lt "$MIN" ]; then
   echo "overlay-private-secrets: ERROR only $n file(s) overlaid, expected >= $MIN (OVERLAY_MIN)" >&2

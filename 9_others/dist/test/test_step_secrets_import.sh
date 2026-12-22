@@ -82,5 +82,20 @@ if run_step "$C"; then bad "dup: step exited 0"; else ok "dup: an import redefin
 C=$(mkcase seven '{}')
 run_step "$C" && grep -q 'No secrets.yaml -- skipping' "$C/out" && [ ! -e "$C/dist/.secrets" ] && ok "none: unchanged skip" || bad "none: behaviour changed"
 
+# 7 (#2235): a declared _shared/ file, brought by the overlay only for the declaring service
+V="$TMP/vault/Linux-Containers/_shared"; mkdir -p "$V"
+printf '{"RESTIC_PASSWORD":"s3cr3t-repo","BORG_PASSPHRASE":"s3cr3t-borg","sops":{}}\n' > "$V/legacy.yaml"
+printf 'sops:\n' >> "$V/legacy.yaml"
+C=$(mkcase eight '{"secrets_from":[{"shared":"legacy.yaml","keys":{"RESTIC_PASSWORD":"RUSTIC_PASSWORD"}}]}')
+OVERLAY_MIN=0 sh "$ROOT/1_cicd/src/ops/overlay-private-secrets.sh" "$TMP/vault" "$(dirname "$C")" > "$TMP/overlay.out" 2>&1
+[ -f "$C/.imports/legacy.yaml" ] && [ ! -e "$(dirname "$C")/stalwart/.imports" ] && [ ! -e "$(dirname "$C")/_shared" ] \
+    && ok "shared: the overlay provides the file to the declaring service only" || { bad "shared: overlay wrong"; sed 's/^/    /' "$TMP/overlay.out"; }
+sed -i '$d' "$C/.imports/legacy.yaml"   # the stub sops prints the file: keep the JSON part
+run_step "$C" && [ "$(cat "$C/dist/.secrets")" = 'RUSTIC_PASSWORD=s3cr3t-repo' ] && ! grep -rq 's3cr3t-borg' "$C/dist" \
+    && ok "shared: only the listed key arrives, renamed" || { bad "shared: import wrong"; sed 's/^/    /' "$C/out"; }
+! grep -q 's3cr3t' "$C/out" "$TMP/overlay.out" && ok "shared: no value is logged" || bad "shared: a value reached the log"
+C=$(mkcase nine '{"secrets_from":[{"shared":"../x.yaml","keys":{"A":"B"}}]}')
+if run_step "$C"; then bad "shared: a path accepted"; else ok "shared: a path as file name is refused"; fi
+
 echo "test_step_secrets_import: $PASSES passed, $FAILS failed"
 [ "$FAILS" -eq 0 ]
