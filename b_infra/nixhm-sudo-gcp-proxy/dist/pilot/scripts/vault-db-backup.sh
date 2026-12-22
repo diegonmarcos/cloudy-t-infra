@@ -4,8 +4,8 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : src/modules/scripts/vault-db-backup.sh
-# ║   Engine : b_infra/_shared/vm-pilot/build.sh
+# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-gcp-proxy/src/pilot/scripts/vault-db-backup.sh
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
 # ║   Manual edits will be overwritten on next build.                ║
@@ -56,7 +56,19 @@ die() { echo "vault-db-backup FAILED: $1" >&2
   alert 5 "Vault DB backup FAILED" "$1. Until it succeeds the only copies of the vault DB are the live instance and the GHCR snapshots up to the last CI run."
   exit 1; }
 
+# #2201 free-space pre-checks: a full disk must fail LOUDLY here (alert to ops_backups, last.json ok:false), never leave a half-written archive
+# or a truncated working copy. local: the temp copies (db + snapshot + decrypted copy + ciphertext, about 4x the db) ; borg: the new archive plus
+# the repository's segment and prune headroom (2x the ciphertext + 64 MB) on the borg server's filesystem.
+free_kb_local() { if [ -n "${VAULT_BACKUP_TEST:-}" ] && [ -n "${FAKE_LOCAL_FREE_KB:-}" ]; then echo "$FAKE_LOCAL_FREE_KB"; else df -Pk "$T" | awk 'NR==2{print $4}'; fi; }
+free_kb_borg() { "$DOCKER" exec $BORGENV "$CONTAINER" df -Pk "$(dirname "$REPO")" 2>/dev/null | awk 'NR==2{print $4}'; }
+need_free() { # need_free <what> <free_kb> <need_kb>
+  case "$2" in ''|*[!0-9]*) die "cannot read the free space of the $1 filesystem (got '$2'): refusing to write blind";; esac
+  [ "$2" -ge "$3" ] || die "not enough free space on the $1 filesystem: $2 KB free, $3 KB needed (disk full: no archive was written)"
+}
+
 [ -f "$VOLUME/db.sqlite3" ] || die "no $VOLUME/db.sqlite3"
+DBKB=$(( ( $(wc -c < "$VOLUME/db.sqlite3") + 1023 ) / 1024 ))
+need_free working-copy "$(free_kb_local)" $(( DBKB * 4 + 51200 ))
 $SUDO cp "$VOLUME/db.sqlite3" "$T/" || die "copy of db.sqlite3 failed"
 for x in -wal -shm; do [ -f "$VOLUME/db.sqlite3$x" ] && { $SUDO cp "$VOLUME/db.sqlite3$x" "$T/" || die "copy of db.sqlite3$x failed"; }; done
 $SUDO chown -R "$(id -u):$(id -g)" "$T"
@@ -80,6 +92,7 @@ if grep -rl "AGE-SECRET-KEY" "$T" >/dev/null 2>&1; then die "an age identity is 
 SIZE=$(wc -c < "$T/db.sqlite3.age" | tr -d ' ')
 AGE_SHA=$(sha256sum "$T/db.sqlite3.age" | cut -d' ' -f1)
 ARCH="vaultdb-$(date -u +%Y-%m-%dT%H%M%SZ)"
+need_free borg-repository "$(free_kb_borg)" $(( ( SIZE + 1023 ) / 1024 * 2 + 65536 ))
 "$DOCKER" exec $BORGENV "$CONTAINER" sh -c "[ -d '$REPO' ] || borg init --encryption=none '$REPO'" || die "borg init failed"
 "$DOCKER" exec $BORGENV -i "$CONTAINER" borg create --stdin-name db.sqlite3.age --comment "plain-sha256=$SHA age-sha256=$AGE_SHA users=$USERS ciphers=$CIPHERS" --stats "$REPO::$ARCH" - < "$T/db.sqlite3.age" || die "borg create failed"
 # read the archive back out of borg: the stored bytes must be the bytes we encrypted and verified
