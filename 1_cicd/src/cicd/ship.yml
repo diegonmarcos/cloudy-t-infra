@@ -1147,6 +1147,9 @@ jobs:
           if [ -n "$CHANGED" ]; then
             for d in $CHANGED; do
               if printf '%s\n' "$OK" | grep -qxF "$d"; then DIRS="$DIRS $d"
+              elif jq -e --arg d "$d" '[.services[]? | select(.dir==$d)] | length == 0' "$TRACE" >/dev/null 2>&1; then
+                # #2201 a dir with NO trace entry never reached the build: a HELD service (retired / superseded, Build skips it) is not a failed build
+                echo "::notice::Deploy → $VM: skipping $d (not in the build trace: held or not built here)"
               else echo "::error::Deploy → $VM: SKIPPING $d (its build did not succeed)"; fi
             done
           else

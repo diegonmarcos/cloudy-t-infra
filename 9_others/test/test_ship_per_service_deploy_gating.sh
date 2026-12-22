@@ -35,6 +35,10 @@ for s in yaml.safe_load(open(sys.argv[1]))["jobs"]["deploy"]["steps"]:
   ck "$f: failed b skipped, a+c deploy" "$(run 'a b c' "$TR")" "dirs=a c go=true "
   ck "$f: empty CHANGED -> only ok services" "$(run '' "$TR")" "dirs=a c go=true "
   ck "$f: exact match (a != a2)" "$(run 'a2' "$TR")" "dirs= go=false "
+  # #2201 a HELD service (no trace entry) is a notice, a failed build (status fail) is still an error
+  out() { rm -f "$T/out" "$T/t.json"; : > "$T/out"; printf '%s' "$2" > "$T/t.json"; VM=v CHANGED="$1" TRACE="$T/t.json" GITHUB_OUTPUT="$T/out" sh "$T/step.sh" 2>&1 | tr '\n' '|'; }
+  ck "$f: a held dir (no trace entry) is a notice, not an error" "$(out 'a held' "$TR" | grep -c '::notice::Deploy → v: skipping held')$(out 'a held' "$TR" | grep -c '::error::.*held')" "10"
+  ck "$f: a failed build is still an error" "$(out 'a b' "$TR" | grep -c '::error::Deploy → v: SKIPPING b')" "1"
   ck "$f: all failed -> no deploy" "$(run 'b' "$TR")" "dirs= go=false "
   ck "$f: no trace -> no deploy" "$(run 'a' '')" "go=false "
 done
