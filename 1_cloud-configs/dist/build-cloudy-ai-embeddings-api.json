@@ -120,7 +120,7 @@
         "description": "OpenAI-compatible chat, OpenRouter Decisions, catalogue and key shapes; typed /v1/route to local tiny and lite experts; /v1/train; usage ledger; owner admin plane (keys, budgets, switches, classifiers) behind a fleet bearer.",
         "auth": "none",
         "_doc_auth": "Data plane: no auth on the mesh; the public path (G5) takes the fleet bearer at the edge. Admin plane: a fleet bearer always, checked by the service.",
-        "endpoint_count": 21
+        "endpoint_count": 26
       }
     },
     "cloudy-ai-api": {
@@ -130,7 +130,7 @@
       },
       "vm": "oci-apps",
       "healthcheck": "/health",
-      "description": "AI gateway: /ai/{tokens,embeddings,agents,claude,memory} -> separate backend containers (cloudy-ai-*-api); legacy /<old-name>/ paths kept for one release.",
+      "description": "AI gateway: /ai/{tokens,embeddings,agents,claude,memory,ml} -> separate backend containers (cloudy-ai-*-api); legacy /<old-name>/ paths kept for one release.",
       "api": {
         "has_api": true,
         "has_web_ui": false,
@@ -2799,7 +2799,10 @@
   },
   "models": {
     "embed": "BAAI/bge-m3",
+    "embed_revision": "9a0624b896d81da7492a910ffa53731274b6cf3d",
     "rerank": "BAAI/bge-reranker-v2-m3",
+    "rerank_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "_doc_revision": "#2232 pinned Hugging Face commits that carry model.safetensors: the start downloads exactly these (no pytorch_model.bin) and deletes every other cached revision of the two models, so the volume holds one copy of each (about 4.6 GB). Unpinned, bge-m3 held its weights twice (main has only pytorch_model.bin; the loader then fetched safetensors from a PR revision). Moving a pin is the way to upgrade a model.",
     "batch_size": 8,
     "_doc": "Downloaded from Hugging Face on first start into the embeddings_api_hf volume (6.9 GB on disk, kept across stops: an on-demand start loads from disk; about 1.7 GB resident measured 2026-12, mem_limit 6G stays as the ceiling). gate.py answers /health at once (liveness) and /ready only once both are loaded; until then every other path is 503."
   },
