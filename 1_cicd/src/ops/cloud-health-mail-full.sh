@@ -189,6 +189,12 @@ if [ "$LIVENESS_STATUS" -ne 0 ]; then
 fi
 rm -f "$LIVENESS_STDERR"
 
+# The headline carries the failures (#2067): a run with no critical finding and no lost mail but failed checks is
+# DEGRADED, never OK. Pure; extracted and driven by 9_others/test/mail-health-failure-classifier.test.sh.
+mail_health_headline() { # passed total failed
+  if [ "${3:-0}" -gt 0 ]; then echo "Mail Health DEGRADED ($1/$2 passed, $3 failed)"; else echo "Mail Health OK ($1/$2 passed)"; fi
+}
+FAILED_LIST=""
 CRITICAL=0; FAILED=0; PASSED=0; WARNINGS=0; TOTAL=0
 if [ -n "$RESULT_JSON" ] && echo "$RESULT_JSON" | jq -e . >/dev/null 2>&1; then
   CRITICAL=$(echo "$RESULT_JSON" | jq -r '.summary.critical // 0')
@@ -197,6 +203,9 @@ if [ -n "$RESULT_JSON" ] && echo "$RESULT_JSON" | jq -e . >/dev/null 2>&1; then
   WARNINGS=$(echo "$RESULT_JSON" | jq -r '.summary.warnings // 0')
   TOTAL=$(echo "$RESULT_JSON" | jq -r '.summary.total_checks // 0')
   echo "PASS=$PASSED · FAIL=$FAILED · CRIT=$CRITICAL · WARN=$WARNINGS · TOTAL=$TOTAL"
+  # every failed check by name, whatever its severity and section (the log used to show critical ones only)
+  FAILED_LIST=$(echo "$RESULT_JSON" | jq -r '[.. | objects | select(.passed == false and has("name")) | "  \(.severity // "?"): \(.name) — \(.details)"] | unique[]')
+  [ -n "$FAILED_LIST" ] && { echo "Failed checks:"; echo "$FAILED_LIST"; }
   if [ "$CRITICAL" != "0" ]; then
     FAIL_DETAILS=$(echo "$RESULT_JSON" | jq -r '.path_checks[]?, .containers[]?, .network[]?, .dns_auth[]?, .internals[]?, .e2e_delivery[]? | select(.passed == false) | "  \(.severity // "?"): \(.name) — \(.details)"' | head -15)
     echo "::error::$CRITICAL critical liveness finding(s):"
@@ -379,12 +388,18 @@ if [ ${#TRANSPORT_FAILURES[@]} -gt 0 ]; then
 fi
 
 if [ ${#FAIL_REASONS[@]} -eq 0 ]; then
-  echo "Mail Health OK ($PASSED/$TOTAL liveness checks passed; $RECON_STATUS; round-trip delivered to both stores)"
+  HEADLINE=$(mail_health_headline "$PASSED" "$TOTAL" "$FAILED")
+  echo "$HEADLINE: $PASSED/$TOTAL liveness checks passed; $RECON_STATUS; round-trip delivered to both stores"
+  PRIORITY=2; TAGS=white_check_mark,email; BODY="Liveness OK; $RECON_STATUS; round-trip delivered to both stores"
+  if [ "$FAILED" -gt 0 ]; then
+    PRIORITY=3; TAGS=warning,email
+    BODY="No critical finding, mail delivered; $RECON_STATUS. Failed checks: $(printf '%s' "$FAILED_LIST" | sed 's/ — .*//' | tr '\n' ';')"
+  fi
   timeout 60 ssh -n $SSH_OPTS oci-apps "curl -s --max-time 15 -X POST '$NTFY_URL/$NTFY_TOPIC' \
-    -H 'Title: Mail Health OK ($PASSED/$TOTAL passed)' \
-    -H 'Priority: 2' \
-    -H 'Tags: white_check_mark,email' \
-    -d 'Liveness OK; $RECON_STATUS; round-trip delivered to both stores'" || echo "::warning::ntfy notification failed or timed out (best-effort — result above stands)"
+    -H 'Title: $HEADLINE' \
+    -H 'Priority: $PRIORITY' \
+    -H 'Tags: $TAGS' \
+    -d '$(printf '%s' "$BODY" | sed "s/'/'\\\\''/g")'" || echo "::warning::ntfy notification failed or timed out (best-effort — result above stands)"
   exit 0
 fi
 

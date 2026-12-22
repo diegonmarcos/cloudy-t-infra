@@ -132,6 +132,13 @@ ck "unparseable report -> exit 1, FAILED" \
    "$(run_reporter '' 'not json' 0)" \
    "exit=1 verdict=Mail Health FAILED"
 
+# #2067: the headline must carry the failed checks.
+eval "$(awk '/^mail_health_headline\(\) \{/,/^}$/' "$REPORTER")"
+ck "no failed check  -> OK"                  "$(mail_health_headline 79 79 0)"  "Mail Health OK (79/79 passed)"
+ck "failed checks    -> DEGRADED, not OK"    "$(mail_health_headline 64 79 15)" "Mail Health DEGRADED (64/79 passed, 15 failed)"
+ck "the OK branch titles from the headline"  "$(grep -c "Title: \$HEADLINE" "$REPORTER")" "1"
+ck "no hard-coded OK title is left"          "$(grep -c "Title: Mail Health OK" "$REPORTER")" "0"
+
 # The named cause must reach the report text, not just the exit code.
 ck "the report names the broken pipe by cause" \
    "$(PATH="$T/bin:$PATH" GITHUB_WORKSPACE="$T/emptyrepo" \
