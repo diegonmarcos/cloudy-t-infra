@@ -55,6 +55,10 @@ on:
         description: "Cancel in-progress WG-holding runs older than this many minutes"
         required: false
         default: "25"
+      run_ids:
+        description: "Named ghost runs to clear (space separated, any workflow). Each is refused while it has a job in flight. When set, only these are touched."
+        required: false
+        default: ""
   push:
     paths:
       - "1_cicd/src/cicd/unjam-ship.yml"
@@ -75,6 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           STALE_MINUTES: ${{ github.event.inputs.stale_minutes || '25' }}
+          RUN_IDS: ${{ github.event.inputs.run_ids || '' }}
           # A graceful cancel is a REQUEST the runner may ignore, and a wedged
           # runner is precisely the case where it does. 2026-09-09: this
           # workflow logged `cancelling run 34329534560 (in_progress 91m) ->
@@ -108,6 +113,33 @@ jobs:
           run_status() {
             gh_api "$api/actions/runs/$1" | jq -r '.status // "gone"'
           }
+
+          # #2138: NAMED ghost runs (a run stuck in_progress/pending with nothing running, in any workflow,
+          # WG group or not: the age pass below never sees them). Never a run with a job in flight.
+          if [ -n "${RUN_IDS:-}" ]; then
+            failed=0
+            for id in $RUN_IDS; do
+              case "$id" in *[!0-9]*) echo "::error::not a run id: $id"; exit 1 ;; esac
+              jobs=$(gh_api "$api/actions/runs/$id/jobs?filter=latest&per_page=100")
+              flight=$(echo "$jobs" | jq -r 'if has("jobs") then [.jobs[] | select(.status != "completed")] | length else "unknown" end')
+              if [ "$flight" != "0" ]; then
+                echo "::error::run $id refused: jobs not completed = $flight"; failed=1; continue
+              fi
+              st=$(run_status "$id")
+              if [ "$st" = "completed" ]; then echo "run $id already completed"; continue; fi
+              echo "run $id is $st with no job in flight: cancelling"
+              gh_api -X POST "$api/actions/runs/$id/cancel" -o /dev/null -w '    -> cancel HTTP %{http_code}\n'
+              sleep 15
+              if [ "$(run_status "$id")" != "completed" ]; then
+                gh_api -X POST "$api/actions/runs/$id/force-cancel" -o /dev/null -w '    -> force-cancel HTTP %{http_code}\n'
+                sleep 20
+              fi
+              st=$(run_status "$id")
+              echo "run $id -> $st"
+              [ "$st" = "completed" ] || { echo "::error::run $id is still $st"; failed=1; }
+            done
+            exit "$failed"
+          fi
 
           # Every workflow whose RUNS can hold ship-wg-runner. Kept in sync by
           # 9_others/test/test_unjam_covers_wg_group.sh (Phase 46). Note this is
