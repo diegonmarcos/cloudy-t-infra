@@ -93,6 +93,14 @@ in {
     SRC="$HOME/.local/share/system-protection"
 
     $SUDO mkdir -p /opt/scripts /etc/dropbear
+    # #2189 dropbear exits 1 when systemd stops it, so every restart is logged as "Failed with result
+    # 'exit-code'" and journal-ntfy pages it (rescue-ssh err, then resolved, dozens a day on all VMs).
+    # Activation used to restart the unit on every run; it now restarts it only when the unit or one
+    # of its scripts changed, or when it is not running. A real crash still fails the unit.
+    CHANGED=0
+    $SUDO cmp -s "$SRC/rescue-ssh-setup.sh" /opt/scripts/rescue-ssh-setup.sh 2>/dev/null || CHANGED=1
+    $SUDO cmp -s "$SRC/rescue-ssh-bind.sh" /opt/scripts/rescue-ssh-bind.sh 2>/dev/null || CHANGED=1
+    $SUDO cmp -s "$SRC/rescue-ssh.service" /etc/systemd/system/rescue-ssh.service 2>/dev/null || CHANGED=1
     $SUDO cp -f "$SRC/rescue-ssh-setup.sh" /opt/scripts/rescue-ssh-setup.sh
     $SUDO cp -f "$SRC/rescue-ssh-bind.sh" /opt/scripts/rescue-ssh-bind.sh
     $SUDO chmod +x /opt/scripts/rescue-ssh-setup.sh /opt/scripts/rescue-ssh-bind.sh
@@ -100,7 +108,11 @@ in {
 
     $SUDO systemctl daemon-reload
     $SUDO systemctl enable rescue-ssh.service 2>/dev/null || true
-    $SUDO systemctl restart rescue-ssh.service 2>/dev/null || true
+    if [ "$CHANGED" = 1 ] || ! $SUDO systemctl is-active --quiet rescue-ssh.service; then
+      $SUDO systemctl restart rescue-ssh.service 2>/dev/null || true
+    else
+      echo "[rescue-ssh] unchanged and active, not restarted"
+    fi
 
     echo "[rescue-ssh] deployed: port=${toString rescuePort}"
     ) || echo "[rescue-ssh] FAILED — activation continues"
