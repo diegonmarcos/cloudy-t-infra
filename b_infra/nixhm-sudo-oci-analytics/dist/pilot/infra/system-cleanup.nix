@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : b_infra/nixhm-sudo-oci-analytics/src/pilot/infra/system-cleanup.nix
+# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-oci-analytics/src/pilot/infra/system-cleanup.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -63,6 +63,10 @@ in {
     (
     trap 'echo "[system-cleanup] FAILED at line $LINENO (''${FUNCNAME[0]:-main}): $BASH_COMMAND" >&2' ERR
     CLEANUP_PREFIX="[system-cleanup]"
+    # #2190 #2112 the activation runs with a nix PATH (busybox rm, no awk, no dpkg): `command -v dpkg` and `command -v rpm` both failed, so the package
+    # block was SKIPPED SILENTLY on oci-apps (run 51118955768: no "removing conflicting system packages" and no "no conflicting" line) and the
+    # unified-monitoring-agent deb stayed installed. The system tools are on the PATH for this block.
+    PATH="$PATH:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"; export PATH
     SUDO=""
     for p in /usr/bin/sudo /run/wrappers/bin/sudo; do
       [ -x "$p" ] && SUDO="$p" && break

@@ -88,12 +88,20 @@ LOG="$(mktemp)"; trap 'rm -f "$LOG"' EXIT   # findings, one per line — counted
 # note <state> <repo> <path>
 note() { printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$LOG"; }
 
+# same_but_banner <a> <b> — equal when only the generated-file banner differs. A repo that regenerates a mirrored file with its OWN
+# engine (cloudy-u-desktop's leak-scan.yml) stamps its own Source/Engine lines into the banner; those name who renders the copy, not
+# what the file does, and comparing them made the fleet check and that repo's engine fight forever (lint-pipeline red, #2178 sweep).
+same_but_banner() {
+    cmp -s "$1" "$2" && return 0
+    [ "$(grep -Ev '^(#|//) [╔║╚]' "$1" | cksum)" = "$(grep -Ev '^(#|//) [╔║╚]' "$2" | cksum)" ]
+}
+
 # sync <src-file> <dest-file> <repo> <label>
 sync() {
     _s="$1"; _d="$2"; _r="$3"; _l="$4"
     if [ -L "$_d" ]; then _st=SYMLINK
     elif [ ! -e "$_d" ]; then _st=MISSING
-    elif ! cmp -s "$_s" "$_d"; then _st=DRIFT
+    elif ! same_but_banner "$_s" "$_d"; then _st=DRIFT
     else return 0; fi
     if [ "$CHECK" = 1 ]; then
         note "$_st" "$_r" "$_l"

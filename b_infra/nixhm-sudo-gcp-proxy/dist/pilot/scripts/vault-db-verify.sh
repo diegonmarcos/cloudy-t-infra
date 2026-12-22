@@ -1,10 +1,11 @@
 #!/bin/sh
+
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : src/modules/scripts/vault-db-verify.sh
-# ║   Engine : b_infra/_shared/vm-pilot/build.sh
+# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-gcp-proxy/src/pilot/scripts/vault-db-verify.sh
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
 # ║   Manual edits will be overwritten on next build.                ║

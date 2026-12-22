@@ -72,7 +72,9 @@ while IFS=$'\t' read -r name status reason path; do
     [ -x "$tester" ] || chmod +x "$tester" 2>/dev/null || true
 
     out="$(mktemp)"
-    "$tester" >"$out" 2>&1; rc=$?
+    # stdin from /dev/null: this loop reads the registry from its own stdin, and a tester that reads stdin (test_hm_split_delivery.sh)
+    # swallowed the rest of the stream, so the 28 entries after it never ran in CI (#2178 sweep).
+    "$tester" >"$out" 2>&1 </dev/null; rc=$?
     ran=$((ran + 1))
 
     case "$status" in
@@ -108,6 +110,13 @@ while IFS=$'\t' read -r name status reason path; do
 done < <(jq -r '.testers | to_entries[] | [.key, .value.status, (.value.reason // "-"), (.value.path // "-")] | @tsv' "$REGISTRY")
 
 echo "── registered testers: $ran ran, $failed failed, $quarantined quarantined, $revived revived, $missing missing ──"
+
+# Every registry entry must have been reached: a tester that ate the loop's stdin once hid 28 entries behind a clean summary.
+expected="$(jq '.testers | length' "$REGISTRY")"
+if [ $((ran + missing)) -ne "$expected" ]; then
+    echo "::error::the registry names $expected testers but only $((ran + missing)) were reached: a tester consumed the runner's input or the loop stopped early"
+    failed=$((failed + 1))
+fi
 
 # A registry that resolved to nothing would print a clean summary and pass.
 [ "$ran" -gt 0 ] || { echo "::error::the registry executed no testers at all — that is a broken registry, not a green run"; exit 1; }

@@ -54,9 +54,17 @@ mkdir -p "$B/r-none"
 # r-src: generates its root dotfiles from assets/cfg (the cloud-data-my-ai-memory case) — sources are stale
 mkdir -p "$B/r-src/assets/cfg/claude"; echo old > "$B/r-src/assets/cfg/mcp.json"; echo old > "$B/r-src/assets/cfg/claude/helper.sh"
 
+# r-ok also holds a generated file whose banner names ANOTHER renderer: same body = in sync (cloudy-u-desktop's leak-scan.yml case)
+printf '# ╔══╗\n# ║ Source : a/src.yml\n# ║ Engine : a/engine.sh\n# ╚══╝\nname: x\non: push\n' > "$D/claude/gen.yml"
+printf '# ╔══╗\n# ║ Source : b/own.yml\n# ║ Engine : b/own-engine.sh\n# ╚══╝\nname: x\non: push\n' > "$B/r-ok/.claude/gen.yml"
+
 run() { sh "$FLEET" "$@" "$S" "$D" "$B"; }
 
 expect C1 1 'SYMLINK.*r-bad.*\.mcp\.json'            -- run --check
+c1b=$(run --check 2>&1); if grep -q 'r-ok' <<<"$c1b"; then bad "C1b a copy that differs only in its generated banner is DRIFT"; else ok "C1b a copy that differs only in its generated banner is in sync"; fi
+echo 'on: pull_request' >> "$B/r-ok/.claude/gen.yml"
+c1c=$(run --check 2>&1); if grep -Eq 'DRIFT.*r-ok.*\.claude/gen\.yml' <<<"$c1c"; then ok "C1c mutation: a real body change under another banner is still DRIFT"; else bad "C1c a body change was hidden by the banner rule"; fi
+cp -p "$D/claude/gen.yml" "$B/r-ok/.claude/gen.yml"
 expect C2 1 'DRIFT.*r-bad.*\.claude/helper\.sh'      -- run --check
 expect C3 1 'DRIFT.*r-bad.*_dotfiles/apps/src/root/mcp\.json' -- run --check
 expect C4 1 'MISSING.*r-none.*\.mcp\.json'           -- run --check

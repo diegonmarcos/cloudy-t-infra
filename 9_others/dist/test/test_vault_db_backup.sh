@@ -45,6 +45,7 @@ case "$*" in
   *"borg create"*) [ -n "${FAKE_BORG_FAIL:-}" ] && exit 1; cat > "$FAKE_PAYLOAD";;
   *"borg extract"*) if [ -n "${FAKE_EXTRACT_MUTATE:-}" ]; then { cat "$FAKE_PAYLOAD"; printf x; }; else cat "$FAKE_PAYLOAD"; fi;;
   *"borg list"*) cat "$FAKE_LIST" 2>/dev/null;;
+  *"df -Pk"*) printf 'Filesystem 1024-blocks Used Available Capacity Mounted\nfake 1 1 %s 1%% /\n' "${FAKE_BORG_FREE_KB-100000000}";;
 esac
 exit 0
 D
@@ -100,6 +101,17 @@ ck "failed borg create fails the run and alerts" "$(printf '%s' "$o" | grep -c '
 mkvol 1 1; o=$(run RECIPIENT="not-an-age-key")
 ck "failed encryption refuses and sends nothing to borg" "$(printf '%s' "$o" | grep -c '^vault-db-backup FAILED: age encryption failed')$(grep -c 'borg create' "$W/log")" 10
 ck "alert is priority 5" "$(grep -c 'alert 5 "Vault DB backup FAILED"' "$S")" 1
+
+# --- #2201 full disk: a loud failure before anything is written ---
+mkvol 2 5; o=$(run RECIPIENT="$REC" FAKE_BORG_FREE_KB=100)
+ck "D borg filesystem too full: fails loudly, alert sent, no borg create" "$(printf '%s' "$o" | grep -c '^vault-db-backup FAILED: not enough free space on the borg-repository filesystem')$(printf '%s' "$o" | grep -c '^ALERT Vault DB backup FAILED')$(grep -c 'borg create' "$W/log")" 110
+ck "D a full disk leaves last.json ok:false" "$(grep -c '"ok":false' "$W/state/last.json")" 1
+mkvol 2 5; o=$(run RECIPIENT="$REC" FAKE_LOCAL_FREE_KB=10)
+ck "D working filesystem too full: fails before any copy, nothing sent to borg" "$(printf '%s' "$o" | grep -c '^vault-db-backup FAILED: not enough free space on the working-copy filesystem')$(grep -c 'borg create' "$W/log")" 10
+mkvol 2 5; o=$(run RECIPIENT="$REC" FAKE_BORG_FREE_KB=)
+ck "D unreadable free space refuses to write blind" "$(printf '%s' "$o" | grep -c '^vault-db-backup FAILED: cannot read the free space')" 1
+mkvol 2 5; o=$(run RECIPIENT="$REC")
+ck "D enough space: the run still succeeds" "$(printf '%s' "$o" | grep -c '^vault-db-backup ok: vaultdb-')" 1
 
 # --- #2166 C: ephemeral-identity verification, read-back from borg, recipient source of truth ---
 mkvol 2 5; o=$(run RECIPIENT="$REC")
