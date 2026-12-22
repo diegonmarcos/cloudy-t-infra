@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26493,
+    "files": 26510,
     "by_lang": {
       "js": 604,
       "sh": 1028,
-      "py": 369,
-      "kotlin": 15211,
+      "py": 372,
+      "kotlin": 15225,
       "ts": 8410,
       "java": 663,
       "nix": 36,
@@ -21,11 +21,11 @@
       "file": 2281,
       "shell": 812,
       "hook": 176,
-      "script": 449,
-      "python": 141,
+      "script": 451,
+      "python": 142,
       "module": 6500,
       "java": 662,
-      "kotlin": 15208,
+      "kotlin": 15222,
       "flake": 32,
       "rust-module": 172,
       "nix-module": 4,
@@ -956,6 +956,27 @@
         "scenarios_table(root, wf_dir, path)",
         "changed(spec, root)",
         "main(argv)"
+      ]
+    },
+    {
+      "path": ".github/workflows/scripts/cloud_android_fleet_configs.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "app_build_json(start_dir)",
+        "derive(app_file, libs_dir, sha, build_date, public_only=True)",
+        "b64(app_file, libs_dir, sha, when=None, public_only=True)"
+      ],
+      "imports": [
+        "datetime",
+        "base64"
+      ],
+      "symbols": [
+        "_load(path)",
+        "app_build_json(start_dir)",
+        "_bgnet_jobs(app, libs_dir)",
+        "derive(app_file, libs_dir, sha, build_date, public_only=True)",
+        "b64(app_file, libs_dir, sha, when=None, public_only=True)"
       ]
     },
     {
@@ -3876,6 +3897,7 @@
         "code(text)",
         "kotlin_files(base)",
         "lines_of(path)",
+        "lib_allowances(root, lib, shim)",
         "generated_root_libs(root)",
         "web_roots(root)",
         "main(root)"
@@ -3888,6 +3910,7 @@
         "code(text)",
         "kotlin_files(base)",
         "lines_of(path)",
+        "lib_allowances(root, lib, shim)",
         "generated_root_libs(root)",
         "web_roots(root)",
         "main(root)"
@@ -3935,6 +3958,7 @@
         "kt(base)",
         "no_comments(text)",
         "code_only(text)",
+        "_split_top(text, sep=\",\")",
         "twins(base)",
         "module_dirs(root, app)",
         "leaf_pages(ui)",
@@ -3974,16 +3998,17 @@
         "source_time(root)",
         "version(root, cfg)",
         "short_sha(root)",
-        "buildconfig(root, app, cfg)",
+        "buildconfig(root, app, cfg, module_dir=None)",
+        "lib_buildconfigs(root, dirs, app=None, cfg=None)",
+        "code_text(text)",
+        "write_buildconfig(path, ns, fields, origin)",
         "referenced(root, app, typ)",
-        "render(root, app, out)",
-        "inputs(root, app)",
-        "shared_apps(root)",
-        "main(argv)"
+        "render(root, app, out)"
       ],
       "imports": [
         "datetime",
         "base64",
+        "cloud_android_fleet_configs",
         "androidx.compose.ui.geometry.Offset",
         "androidx.compose.ui.graphics.Brush",
         "androidx.compose.ui.graphics.Color",
@@ -4021,9 +4046,13 @@
         "source_time(root)",
         "version(root, cfg)",
         "short_sha(root)",
-        "buildconfig(root, app, cfg)",
+        "buildconfig(root, app, cfg, module_dir=None)",
+        "lib_buildconfigs(root, dirs, app=None, cfg=None)",
+        "code_text(text)",
+        "write_buildconfig(path, ns, fields, origin)",
         "referenced(root, app, typ)",
         "render(root, app, out)",
+        "libgen(root, out, lib_dirs)",
         "inputs(root, app)",
         "shared_apps(root)",
         "main(argv)",
@@ -5240,6 +5269,27 @@
         "scenarios_table(root, wf_dir, path)",
         "changed(spec, root)",
         "main(argv)"
+      ]
+    },
+    {
+      "path": "1_cicd/src/scripts/cloud_android_fleet_configs.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "app_build_json(start_dir)",
+        "derive(app_file, libs_dir, sha, build_date, public_only=True)",
+        "b64(app_file, libs_dir, sha, when=None, public_only=True)"
+      ],
+      "imports": [
+        "datetime",
+        "base64"
+      ],
+      "symbols": [
+        "_load(path)",
+        "app_build_json(start_dir)",
+        "_bgnet_jobs(app, libs_dir)",
+        "derive(app_file, libs_dir, sha, build_date, public_only=True)",
+        "b64(app_file, libs_dir, sha, when=None, public_only=True)"
       ]
     },
     {
@@ -8160,6 +8210,7 @@
         "code(text)",
         "kotlin_files(base)",
         "lines_of(path)",
+        "lib_allowances(root, lib, shim)",
         "generated_root_libs(root)",
         "web_roots(root)",
         "main(root)"
@@ -8172,6 +8223,7 @@
         "code(text)",
         "kotlin_files(base)",
         "lines_of(path)",
+        "lib_allowances(root, lib, shim)",
         "generated_root_libs(root)",
         "web_roots(root)",
         "main(root)"
@@ -8219,6 +8271,7 @@
         "kt(base)",
         "no_comments(text)",
         "code_only(text)",
+        "_split_top(text, sep=\",\")",
         "twins(base)",
         "module_dirs(root, app)",
         "leaf_pages(ui)",
@@ -8258,16 +8311,17 @@
         "source_time(root)",
         "version(root, cfg)",
         "short_sha(root)",
-        "buildconfig(root, app, cfg)",
+        "buildconfig(root, app, cfg, module_dir=None)",
+        "lib_buildconfigs(root, dirs, app=None, cfg=None)",
+        "code_text(text)",
+        "write_buildconfig(path, ns, fields, origin)",
         "referenced(root, app, typ)",
-        "render(root, app, out)",
-        "inputs(root, app)",
-        "shared_apps(root)",
-        "main(argv)"
+        "render(root, app, out)"
       ],
       "imports": [
         "datetime",
         "base64",
+        "cloud_android_fleet_configs",
         "androidx.compose.ui.geometry.Offset",
         "androidx.compose.ui.graphics.Brush",
         "androidx.compose.ui.graphics.Color",
@@ -8305,9 +8359,13 @@
         "source_time(root)",
         "version(root, cfg)",
         "short_sha(root)",
-        "buildconfig(root, app, cfg)",
+        "buildconfig(root, app, cfg, module_dir=None)",
+        "lib_buildconfigs(root, dirs, app=None, cfg=None)",
+        "code_text(text)",
+        "write_buildconfig(path, ns, fields, origin)",
         "referenced(root, app, typ)",
         "render(root, app, out)",
+        "libgen(root, out, lib_dirs)",
         "inputs(root, app)",
         "shared_apps(root)",
         "main(argv)",
@@ -11483,14 +11541,16 @@
         "ok()",
         "fail()",
         "stage()",
-        "mutate()"
+        "mutate()",
+        "green()"
       ],
       "imports": [],
       "symbols": [
         "ok()",
         "fail()",
         "stage()",
-        "mutate()"
+        "mutate()",
+        "green()"
       ]
     },
     {
@@ -64933,6 +64993,50 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/AccountLaunch.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AccountLaunch",
+        "rememberAccountLauncher"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.content.Intent",
+        "android.widget.Toast",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberUpdatedState",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.res.stringResource"
+      ],
+      "symbols": [
+        "intent()",
+        "newIntent()",
+        "open(ctx: Context)",
+        "rememberAccountLauncher(onMissing: (()",
+        "class AccountLaunch"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/AppProfileTags.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AppProfileTags"
+      ],
+      "imports": [],
+      "symbols": [
+        "card(id: String)",
+        "fingerprint(id: String)",
+        "state(id: String)",
+        "class AppProfileTags"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/AppTopBar.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -65125,6 +65229,97 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/BottomNavSearchHtml.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SearchHtmlTokens",
+        "SearchHtmlIsland"
+      ],
+      "imports": [
+        "androidx.compose.animation.core.animateDpAsState",
+        "androidx.compose.animation.core.animateFloatAsState",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.interaction.MutableInteractionSource",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.WindowInsetsSides",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.offset",
+        "androidx.compose.foundation.layout.only",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.widthIn",
+        "androidx.compose.foundation.layout.windowInsetsPadding",
+        "androidx.compose.foundation.selection.selectable",
+        "androidx.compose.foundation.selection.selectableGroup",
+        "androidx.compose.foundation.interaction.collectIsFocusedAsState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.LocalTextStyle",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.draw.drawWithContent",
+        "androidx.compose.ui.graphics.BlendMode",
+        "androidx.compose.ui.graphics.Brush",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.CompositingStrategy",
+        "androidx.compose.ui.graphics.graphicsLayer",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.CollectionInfo"
+      ],
+      "symbols": [
+        "fill(dark: Boolean)",
+        "border(dark: Boolean)",
+        "accent(dark: Boolean)",
+        "idle(dark: Boolean)",
+        "SearchHtmlIsland( entries: List<BottomNavEntry>, selectedId: String?, onSelect: (BottomNavEntry)",
+        "class SearchHtmlTokens"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/BottomNavTags.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BottomNavTags"
+      ],
+      "imports": [],
+      "symbols": [
+        "item(id: String)",
+        "icon(id: String)",
+        "label(id: String)",
+        "class BottomNavTags"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/CatalogEntries.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "navEntry",
+        "islandEntries"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "com.diegonmarcos.superapp.uiicons.UiIcons"
+      ],
+      "symbols": [
+        "navEntry(id: String, label: String, icon: String)",
+        "islandEntries()"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/ChromeHide.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -65288,6 +65483,37 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/NavChromeScroll.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CHROME_SINK_TAG",
+        "LocalNavBottomClearance",
+        "NavChromeScroll",
+        "PublishChromeHide",
+        "ChromeBarVisibility",
+        "chromeScroll"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.ProvidableCompositionLocal",
+        "androidx.compose.runtime.staticCompositionLocalOf",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.input.nestedscroll.nestedScroll",
+        "androidx.compose.ui.input.pointer.PointerEventPass",
+        "androidx.compose.ui.input.pointer.pointerInput"
+      ],
+      "symbols": [
+        "NavChromeScroll(modifier: Modifier = Modifier, content: @Composable (BottomNavCollapse)",
+        "PublishChromeHide(collapse: BottomNavCollapse)",
+        "ChromeBarVisibility( modifier: Modifier = Modifier, hidden: Boolean = chromeHidden()",
+        "chromeScroll(collapse: BottomNavCollapse)"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/NavDecl.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -65366,6 +65592,37 @@
         "scrolls(contentPx: Int, capPx: Int)",
         "topPx(anchorBottomPx: Int, popupPx: Int, windowHeightPx: Int, barBottomPx: Int, marginPx: Int)",
         "class NavDropdownSizing"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/NavModePrefs.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NavModePrefs",
+        "LocalNavModeStore",
+        "rememberNavModePrefs"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateMapOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.runtime.staticCompositionLocalOf",
+        "androidx.compose.ui.platform.LocalContext"
+      ],
+      "symbols": [
+        "mode(sectionId: String)",
+        "setMode(sectionId: String, mode: SecondRowMode?)",
+        "sideExpanded()",
+        "setSideExpanded(expanded: Boolean)",
+        "of(context: Context)",
+        "rememberNavModePrefs()",
+        "class config",
+        "class NavModePrefs"
       ]
     },
     {
@@ -65535,6 +65792,46 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/NavUiPrefs.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NavUiPrefs",
+        "rememberNavUiPrefs",
+        "rememberNavUiSettings",
+        "currentNavUi",
+        "currentScrollPolicy",
+        "ProvideNavUi",
+        "navTopRowFill"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.LocalContext"
+      ],
+      "symbols": [
+        "mode()",
+        "setMode(mode: NavUiMode?)",
+        "scrollHide()",
+        "setScrollHide(on: Boolean?)",
+        "of(context: Context)",
+        "rememberNavUiPrefs()",
+        "rememberNavUiSettings()",
+        "currentNavUi()",
+        "currentScrollPolicy()",
+        "ProvideNavUi(content: @Composable ()",
+        "navTopRowFill()",
+        "class config",
+        "class NavUiPrefs"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/PageTabs.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -65625,32 +65922,57 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/AccountLaunch.kt",
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/commonMain/kotlin/com/diegonmarcos/superapp/bottomnav/UrlUri.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "AccountLaunch",
-        "rememberAccountLauncher"
+        "UrlUriIds",
+        "UrlUriItem",
+        "UrlUriDecl",
+        "UrlUriEntry",
+        "UrlUriModel",
+        "urlUriModel",
+        "UrlUriSystem",
+        "UrlUriBuildConfig"
       ],
       "imports": [
-        "android.content.Context",
-        "android.content.Intent",
-        "android.widget.Toast",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.rememberUpdatedState",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.res.stringResource"
+        "android.content.Context"
       ],
       "symbols": [
-        "intent()",
-        "newIntent()",
-        "open(ctx: Context)",
-        "rememberAccountLauncher(onMissing: (()",
-        "class AccountLaunch"
+        "section(id: String)",
+        "pageSlot(id: String)",
+        "toolSlot(id: String)",
+        "problems()",
+        "items(o: Any?)",
+        "parse(json: String)",
+        "urlUriModel(sections: List<NavSection>, currentSectionId: String?, decl: UrlUriDecl, canUp: Boolean)",
+        "back(ctx: Context)",
+        "toBackground(ctx: Context)",
+        "forceClose(ctx: Context)",
+        "restart(ctx: Context)",
+        "field(ctx: Context, name: String)",
+        "decl(ctx: Context)",
+        "defaultSection(ctx: Context)",
+        "bottomPages(ctx: Context)",
+        "class UrlUriIds",
+        "class UrlUriItem",
+        "class UrlUriDecl",
+        "class UrlUriEntry",
+        "class UrlUriModel",
+        "class UrlUriSystem",
+        "class UrlUriBuildConfig"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/AccountLaunchAndroid.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.runtime.Composable"
+      ],
+      "symbols": [
+        "platformAppProfileDialog(onClose: ()"
       ]
     },
     {
@@ -65676,7 +65998,6 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "AppProfileTags",
         "AppProfileFormat",
         "AppProfileView",
         "AppProfileDialog"
@@ -65721,9 +66042,6 @@
         "kotlinx.coroutines.withContext"
       ],
       "symbols": [
-        "card(id: String)",
-        "fingerprint(id: String)",
-        "state(id: String)",
         "ago(ms: Long, now: Long)",
         "expiry(ms: Long, now: Long)",
         "created(ms: Long, now: Long)",
@@ -65731,7 +66049,6 @@
         "AppProfileView( onClose: ()",
         "CredCard(c: AppProfileContract.Cred, now: Long)",
         "AppProfileDialog(onClose: ()",
-        "class AppProfileTags",
         "class AppProfileFormat"
       ]
     },
@@ -65768,7 +66085,6 @@
       "role": "kotlin",
       "exports": [
         "BottomNavIslandView",
-        "BottomNavTags",
         "slideChromeBar"
       ],
       "imports": [
@@ -65816,89 +66132,9 @@
         "onDetachedFromWindow()",
         "Content()",
         "scrolledOffset(root: View)",
-        "item(id: String)",
-        "icon(id: String)",
-        "label(id: String)",
         "navIcon(id: Int)",
         "slideChromeBar(bar: View, away: Boolean)",
-        "class BottomNavIslandView",
-        "class BottomNavTags"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/BottomNavSearchHtml.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SearchHtmlTokens",
-        "SearchHtmlIsland"
-      ],
-      "imports": [
-        "androidx.compose.animation.core.animateDpAsState",
-        "androidx.compose.animation.core.animateFloatAsState",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.interaction.MutableInteractionSource",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.WindowInsetsSides",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.offset",
-        "androidx.compose.foundation.layout.only",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.widthIn",
-        "androidx.compose.foundation.layout.windowInsetsPadding",
-        "androidx.compose.foundation.selection.selectable",
-        "androidx.compose.foundation.selection.selectableGroup",
-        "androidx.compose.foundation.interaction.collectIsFocusedAsState",
-        "androidx.compose.foundation.shape.CircleShape",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.LocalTextStyle",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.CompositionLocalProvider",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.draw.drawWithContent",
-        "androidx.compose.ui.graphics.BlendMode",
-        "androidx.compose.ui.graphics.Brush",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.CompositingStrategy",
-        "androidx.compose.ui.graphics.graphicsLayer",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.CollectionInfo"
-      ],
-      "symbols": [
-        "fill(dark: Boolean)",
-        "border(dark: Boolean)",
-        "accent(dark: Boolean)",
-        "idle(dark: Boolean)",
-        "SearchHtmlIsland( entries: List<BottomNavEntry>, selectedId: String?, onSelect: (BottomNavEntry)",
-        "class SearchHtmlTokens"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/CatalogEntries.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "navEntry",
-        "islandEntries"
-      ],
-      "imports": [
-        "androidx.compose.runtime.Composable",
-        "com.diegonmarcos.superapp.uiicons.UiIcons"
-      ],
-      "symbols": [
-        "navEntry(id: String, label: String, icon: String)",
-        "islandEntries()"
+        "class BottomNavIslandView"
       ]
     },
     {
@@ -66003,68 +66239,6 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/NavChromeScroll.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "CHROME_SINK_TAG",
-        "LocalNavBottomClearance",
-        "NavChromeScroll",
-        "PublishChromeHide",
-        "ChromeBarVisibility",
-        "chromeScroll"
-      ],
-      "imports": [
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.CompositionLocalProvider",
-        "androidx.compose.runtime.ProvidableCompositionLocal",
-        "androidx.compose.runtime.staticCompositionLocalOf",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.input.nestedscroll.nestedScroll",
-        "androidx.compose.ui.input.pointer.PointerEventPass",
-        "androidx.compose.ui.input.pointer.pointerInput"
-      ],
-      "symbols": [
-        "NavChromeScroll(modifier: Modifier = Modifier, content: @Composable (BottomNavCollapse)",
-        "PublishChromeHide(collapse: BottomNavCollapse)",
-        "ChromeBarVisibility( modifier: Modifier = Modifier, hidden: Boolean = chromeHidden()",
-        "chromeScroll(collapse: BottomNavCollapse)"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/NavModePrefs.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "NavModePrefs",
-        "LocalNavModeStore",
-        "rememberNavModePrefs"
-      ],
-      "imports": [
-        "android.content.Context",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateMapOf",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.runtime.staticCompositionLocalOf",
-        "androidx.compose.ui.platform.LocalContext"
-      ],
-      "symbols": [
-        "mode(sectionId: String)",
-        "setMode(sectionId: String, mode: SecondRowMode?)",
-        "sideExpanded()",
-        "setSideExpanded(expanded: Boolean)",
-        "of(context: Context)",
-        "rememberNavModePrefs()",
-        "class config",
-        "class NavModePrefs"
-      ]
-    },
-    {
       "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/NavPlatformAndroid.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -66113,48 +66287,24 @@
         "chromeHideState()",
         "platformTopBarLabels()",
         "platformTopBarIcons()",
-        "platformBackHandler(onBack: ()"
+        "platformBackHandler(onBack: ()",
+        "platformPublishChromeSink(own: BottomNavCollapse)",
+        "platformWindowChromeHideState()"
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/NavUiPrefs.kt",
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/NavPrefsAndroid.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "NavUiPrefs",
-        "rememberNavUiPrefs",
-        "rememberNavUiSettings",
-        "currentNavUi",
-        "currentScrollPolicy",
-        "ProvideNavUi",
-        "navTopRowFill"
-      ],
+      "exports": [],
       "imports": [
         "android.content.Context",
-        "android.provider.Settings",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.CompositionLocalProvider",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.platform.LocalContext"
+        "android.provider.Settings"
       ],
       "symbols": [
-        "mode()",
-        "setMode(mode: NavUiMode?)",
-        "scrollHide()",
-        "setScrollHide(on: Boolean?)",
-        "of(context: Context)",
-        "rememberNavUiPrefs()",
-        "rememberNavUiSettings()",
-        "currentNavUi()",
-        "currentScrollPolicy()",
-        "ProvideNavUi(content: @Composable ()",
-        "navTopRowFill()",
-        "class config",
-        "class NavUiPrefs"
+        "platformBackground(name: String, block: ()",
+        "platformGlobalSetting(ctx: Context, key: String)",
+        "platformNavLocked(lock: Any, block: ()"
       ]
     },
     {
@@ -66182,19 +66332,10 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/UrlUri.kt",
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/UrlUriAndroid.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "UrlUriIds",
-        "UrlUriItem",
-        "UrlUriDecl",
-        "UrlUriEntry",
-        "UrlUriModel",
-        "urlUriModel",
-        "UrlUriSystem",
-        "UrlUriBuildConfig"
-      ],
+      "exports": [],
       "imports": [
         "android.app.Activity",
         "android.app.AlarmManager",
@@ -66205,30 +66346,13 @@
         "androidx.activity.ComponentActivity"
       ],
       "symbols": [
-        "section(id: String)",
-        "pageSlot(id: String)",
-        "toolSlot(id: String)",
-        "problems()",
-        "items(o: Any?)",
-        "parse(json: String)",
-        "urlUriModel(sections: List<NavSection>, currentSectionId: String?, decl: UrlUriDecl, canUp: Boolean)",
         "activity(ctx: Context)",
-        "back(ctx: Context)",
-        "toBackground(ctx: Context)",
-        "forceClose(ctx: Context)",
-        "restart(ctx: Context)",
-        "buildConfig(ctx: Context)",
-        "field(ctx: Context, name: String)",
-        "decl(ctx: Context)",
-        "defaultSection(ctx: Context)",
-        "bottomPages(ctx: Context)",
-        "class UrlUriIds",
-        "class UrlUriItem",
-        "class UrlUriDecl",
-        "class UrlUriEntry",
-        "class UrlUriModel",
-        "class UrlUriSystem",
-        "class UrlUriBuildConfig"
+        "platformUrlUriBack(ctx: Context)",
+        "platformUrlUriToBackground(ctx: Context)",
+        "platformUrlUriForceClose(ctx: Context)",
+        "platformUrlUriRestart(ctx: Context)",
+        "hostBuildConfig(ctx: Context)",
+        "platformHostBuildConfigField(ctx: Context, name: String)"
       ]
     },
     {
@@ -67223,6 +67347,105 @@
       ],
       "symbols": [
         "class UrlUriTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/bottomnav/AccountLaunchWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.OutlinedButton",
+        "androidx.compose.material3.Surface",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.window.Dialog",
+        "androidx.compose.ui.window.DialogProperties"
+      ],
+      "symbols": [
+        "platformAppProfileDialog(onClose: ()"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/bottomnav/NavPlatformWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.SolidColor",
+        "androidx.compose.ui.graphics.vector.ImageVector",
+        "androidx.compose.ui.graphics.vector.addPathNodes",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.text.TextStyle"
+      ],
+      "symbols": [
+        "platformNavTokens()",
+        "platformBarMotion(key: Any?)",
+        "sectionChange()",
+        "platformNavHaptics()",
+        "withPlatformFontPadding()",
+        "platformImeVisible()",
+        "platformChromeHidden()",
+        "platformTopBarLabels()",
+        "glyph(name: String, d: String)",
+        "platformTopBarIcons()",
+        "platformBackHandler(onBack: ()",
+        "platformPublishChromeSink(own: BottomNavCollapse)",
+        "platformWindowChromeHideState()",
+        "class NoHaptics"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/bottomnav/NavPrefsWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context"
+      ],
+      "symbols": [
+        "platformBackground(name: String, block: ()",
+        "platformGlobalSetting(ctx: Context, key: String)",
+        "platformNavLocked(lock: Any, block: ()"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/bottomnav/PlatformVolatileWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "class PlatformVolatile"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/bottomnav/UrlUriWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "com.diegonmarcos.fleet.shim.ShimHost",
+        "kotlinx.browser.window"
+      ],
+      "symbols": [
+        "platformUrlUriBack(ctx: Context)",
+        "platformUrlUriToBackground(ctx: Context)",
+        "platformUrlUriForceClose(ctx: Context)",
+        "platformUrlUriRestart(ctx: Context)",
+        "platformHostBuildConfigField(ctx: Context, name: String)"
       ]
     },
     {
@@ -134184,9 +134407,29 @@
         "isTinted(name: String)",
         "names()",
         "painter(name: String)",
+        "filled(name: String)",
+        "filledMirrored(name: String)",
         "class UiIcon",
         "class UiIcons",
-        "class Names"
+        "class Names",
+        "class the"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-icons/src/main/kotlin/com/diegonmarcos/superapp/uiicons/FilledAndroid.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.automirrored.filled.*",
+        "androidx.compose.material.icons.filled.*",
+        "androidx.compose.ui.graphics.vector.ImageVector"
+      ],
+      "symbols": [
+        "filledGlyph(name: String)",
+        "filledMirroredGlyph(name: String)",
+        "class itself"
       ]
     },
     {
@@ -134222,6 +134465,58 @@
       ],
       "symbols": [
         "class UiIconsTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-icons/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/uiicons/FilledWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.SolidColor",
+        "androidx.compose.ui.graphics.vector.ImageVector",
+        "androidx.compose.ui.graphics.vector.addPathNodes",
+        "androidx.compose.ui.unit.dp"
+      ],
+      "symbols": [
+        "glyph(name: String, mirrored: Boolean, what: String)",
+        "filledGlyph(name: String)",
+        "filledMirroredGlyph(name: String)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-icons/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/uiicons/OutlinedWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.SolidColor",
+        "androidx.compose.ui.graphics.vector.ImageVector",
+        "androidx.compose.ui.graphics.vector.addPathNodes",
+        "androidx.compose.ui.unit.dp"
+      ],
+      "symbols": [
+        "outlined(name: String)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-icons/tools/filled-wasm.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "snake(name)",
+        "paths(name)",
+        "main()"
+      ],
+      "imports": [
+        "os"
+      ],
+      "symbols": [
+        "snake(name)",
+        "paths(name)",
+        "main()"
       ]
     },
     {
@@ -135021,6 +135316,423 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetAboutPage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetAboutPage"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.uiicons.UiIcons",
+        "androidx.compose.foundation.Image",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.themebg.ThemeColors"
+      ],
+      "symbols": [
+        "FleetAboutPage(decl: FleetConfigsDecl, c: ThemeColors)",
+        "Bullet(text: String, c: ThemeColors)",
+        "Term(term: String, def: String, c: ThemeColors)",
+        "Sub(text: String, c: ThemeColors)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigs.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "GeneralSection",
+        "Backend",
+        "AppScreen",
+        "PermUse",
+        "DataStore",
+        "RelatedApp",
+        "UpdateDecl",
+        "AboutDecl",
+        "FleetConfigsDecl",
+        "BgNetJobDecl",
+        "CacheStoreDecl",
+        "FleetAgentRow",
+        "FleetConfigs"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.uinavbars.BuildConfig",
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "asset(abis: List<String>)",
+        "defaultLabel(id: String)",
+        "tabOwnedIds(extras: List<FleetConfigsTab> = FleetConfigsExtensions.all()",
+        "withDefaults(declared: List<GeneralSection>)",
+        "decode(b64: String)",
+        "parse(json: String)",
+        "licenceLabel(spdx: String)",
+        "class GeneralSection",
+        "class Backend",
+        "class AppScreen",
+        "class PermUse",
+        "class DataStore",
+        "class RelatedApp",
+        "class UpdateDecl",
+        "class AboutDecl",
+        "class FleetConfigsDecl",
+        "class BgNetJobDecl",
+        "class CacheStoreDecl",
+        "class FleetAgentRow",
+        "class FleetConfigs"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsExtensions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetConfigsTab",
+        "FleetConfigsExtensions"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable"
+      ],
+      "symbols": [
+        "register(tab: FleetConfigsTab)",
+        "all()",
+        "byId(id: String)",
+        "hostDrawsCache()",
+        "setHostDrawsCache(v: Boolean)",
+        "cacheTab(extras: List<FleetConfigsTab>)",
+        "registerXrayPage(body: @Composable (dark: Boolean)",
+        "Body(tab: FleetConfigsTab, dark: Boolean)",
+        "stripOrder(extras: List<FleetConfigsTab> = all()",
+        "page(id: String, label: String, icon: String)",
+        "withTail( host: List<com.diegonmarcos.superapp.bottomnav.NavPage>, extras: List<FleetConfigsTab> = all()",
+        "isOptInTail(id: String?)",
+        "clearForTest()",
+        "class FleetConfigsTab",
+        "class FleetConfigsExtensions"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsPages.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetConfigsPage",
+        "FleetConfigsTags",
+        "fleetConfigsEntryLabel",
+        "FleetConfigsScreen",
+        "FleetGeneralPage",
+        "FleetConfigsTabs",
+        "isFleetConfigsPage",
+        "FleetConfigsPageBody",
+        "FleetPermsPage"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.navbartop1.platformTestTagsAsResourceId",
+        "com.diegonmarcos.superapp.uiicons.UiIcons",
+        "android.os.Build",
+        "androidx.compose.foundation.Image",
+        "androidx.compose.foundation.ScrollState",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ColumnScope",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.statusBarsPadding",
+        "androidx.compose.foundation.layout.navigationBarsPadding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateMapOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.ExperimentalComposeUiApi"
+      ],
+      "symbols": [
+        "anchor(id: String)",
+        "section(id: String)",
+        "about(field: String)",
+        "page(p: FleetConfigsPage)",
+        "pageTag(id: String)",
+        "fleetConfigsEntryLabel(p: FleetConfigsPage)",
+        "sectionIcon(id: String)",
+        "FleetConfigsScreen( page: FleetConfigsPage, dark: Boolean, onDismiss: ()",
+        "FleetGeneralPage( decl: FleetConfigsDecl, dark: Boolean, c: ThemeColors, onAppConfigs: ()",
+        "AnchorGrid(sections: List<GeneralSection>, states: Map<String, String>, c: ThemeColors, onAnchor: (String)",
+        "FleetConfigsTabs(selectedId: String, dark: Boolean, onSelect: (String)",
+        "isFleetConfigsPage(id: String?)",
+        "FleetConfigsPageBody(id: String, dark: Boolean = true, onAppConfigs: ()",
+        "FleetPermsPage(c: ThemeColors)",
+        "UpdateSection(decl: FleetConfigsDecl, c: ThemeColors)",
+        "class FleetConfigsPage",
+        "class FleetConfigsTags"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsUi.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "com.diegonmarcos.superapp.uiicons.UiIcons",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.net.Uri",
+        "androidx.compose.foundation.Image",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ColumnScope",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.statusBarsPadding",
+        "androidx.compose.foundation.layout.navigationBarsPadding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateMapOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.ExperimentalComposeUiApi",
+        "androidx.compose.ui.Modifier"
+      ],
+      "symbols": [
+        "SectionCard(title: String, icon: ImageVector, c: ThemeColors, modifier: Modifier = Modifier, state: String = \"\", body: @Composable ColumnScope.()",
+        "Body(text: String, c: ThemeColors)",
+        "KeyValue(k: String, v: String, c: ThemeColors)",
+        "StatusRow(label: String, ok: Boolean, c: ThemeColors)",
+        "Link(url: String, c: ThemeColors, onClick: ()",
+        "ActionButton(label: String, c: ThemeColors, tag: String, onClick: ()",
+        "ReleaseNotes(notes: List<ReleaseNote>, c: ThemeColors)",
+        "open(ctx: Context, url: String)",
+        "open(ctx: Context, intent: Intent)",
+        "human(bytes: Long)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetGeneralState.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context"
+      ],
+      "symbols": [
+        "perms(granted: Int, total: Int)",
+        "battery(unrestricted: Boolean)",
+        "storage(dataBytes: Long)",
+        "notifications(enabled: Boolean, channels: Int, enabledChannels: Int)",
+        "theme(dark: Boolean)",
+        "update(version: String, st: ReleaseState?, sha: String)",
+        "all(ctx: Context, decl: FleetConfigsDecl, dark: Boolean, granted: Int, total: Int, dataBytes: Long)",
+        "language(ctx: Context)",
+        "class GeneralState"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetReleases.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ReleaseNote",
+        "ReleaseState",
+        "FleetReleases"
+      ],
+      "imports": [
+        "android.content.Context",
+        "org.json.JSONArray"
+      ],
+      "symbols": [
+        "upToDate(installed: String)",
+        "cached()",
+        "load(decl: FleetConfigsDecl, force: Boolean = false)",
+        "parseNotes(json: String)",
+        "openStore(ctx: Context, decl: FleetConfigsDecl)",
+        "class ReleaseNote",
+        "class ReleaseState",
+        "class FleetReleases"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/navbarbottom/NavBarBottom.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BottomSpec",
+        "BottomTags",
+        "NavBarExpanded",
+        "NavBarPageDotCurrent",
+        "NavBarPageStore",
+        "LocalNavBarPageStore",
+        "PAGE_PREFS",
+        "NavBarBottom",
+        "NAV_BAR_BOTTOM_CONTENT_TAG",
+        "NAV_BAR_BOTTOM_SLOT_TAG",
+        "navBottomSlotShouldMeasure",
+        "NavBarBottomHost"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.navbartop1.platformTestTagsAsResourceId",
+        "android.content.Context",
+        "androidx.compose.animation.core.Animatable",
+        "androidx.compose.animation.core.CubicBezierEasing",
+        "androidx.compose.animation.core.animateDpAsState",
+        "androidx.compose.animation.core.tween",
+        "androidx.compose.animation.animateContentSize",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.semantics.CustomAccessibilityAction",
+        "androidx.compose.ui.semantics.customActions",
+        "androidx.compose.foundation.gestures.Orientation",
+        "androidx.compose.foundation.gestures.draggable",
+        "androidx.compose.foundation.gestures.rememberDraggableState",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.mutableFloatStateOf",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.staticCompositionLocalOf",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.LocalDensity",
+        "androidx.compose.ui.semantics.SemanticsPropertyKey",
+        "androidx.compose.ui.semantics.SemanticsPropertyReceiver",
+        "androidx.compose.ui.unit.IntOffset",
+        "com.diegonmarcos.superapp.bottomnav.NavBarPages",
+        "kotlinx.coroutines.CoroutineStart",
+        "kotlinx.coroutines.launch",
+        "kotlin.math.roundToInt",
+        "androidx.compose.animation.core.animateFloatAsState",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.BoxWithConstraints",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.consumeWindowInsets",
+        "androidx.compose.foundation.layout.Row"
+      ],
+      "symbols": [
+        "labelSize(label: String, room: Dp)",
+        "handleInk(dark: Boolean)",
+        "nameInk(dark: Boolean, current: Boolean)",
+        "dotInk(dark: Boolean, current: Boolean)",
+        "cellWidth(barWidth: Dp, count: Int)",
+        "selectedInk(dark: Boolean)",
+        "idleInk(dark: Boolean)",
+        "fill(dark: Boolean)",
+        "border(dark: Boolean)",
+        "item(id: String)",
+        "icon(id: String)",
+        "label(id: String)",
+        "page(index: Int)",
+        "dot(index: Int)",
+        "expandedPage(index: Int)",
+        "pageName(index: Int)",
+        "read(key: String)",
+        "write(key: String, page: Int)",
+        "NavBarBottom( entries: List<BottomNavEntry>, selectedId: String?, onSelect: (BottomNavEntry)",
+        "BarCell( e: BottomNavEntry, index: Int, on: Boolean, onSelect: (BottomNavEntry)",
+        "PagedBar( entries: List<BottomNavEntry>, groups: List<List<Int>>, selectedId: String?, onSelect: (BottomNavEntry)",
+        "navBottomSlotShouldMeasure(collapsed: Boolean, hidden: Boolean)",
+        "NavBarBottomHost( entries: List<BottomNavEntry>, selectedId: String?, onSelect: (BottomNavEntry)",
+        "class BottomSpec",
+        "class BottomTags",
+        "class NavBarPageStore",
+        "class PrefsPageStore"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/navbartop1/Breadcrumb.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Crumb",
+        "TitleNav",
+        "titleNav",
+        "fitCrumbs"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.bottomnav.NavSection"
+      ],
+      "symbols": [
+        "titleNav( appName: String, title: String, hierarchy: List<HierarchyEntry>, sections: List<NavSection> = emptyList()",
+        "fitCrumbs(labels: List<String>, fits: (String)",
+        "class Crumb",
+        "class TitleNav"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/navbartop1/DropdownFit.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -135071,6 +135783,251 @@
         "platformTestTagsAsResourceId()",
         "platformWindowHeightPx()",
         "class NavBarsPlatform"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/navbartop1/NavBarTopCleanRow.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NavBarTopCleanRow"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.uiicons.UiIcons",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.ExperimentalComposeUiApi",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "com.diegonmarcos.superapp.bottomnav.AppTopBarController",
+        "com.diegonmarcos.superapp.bottomnav.AppTopBarLabels",
+        "com.diegonmarcos.superapp.bottomnav.navTopRowFill",
+        "com.diegonmarcos.superapp.themebg.ThemeColors"
+      ],
+      "symbols": [
+        "NavBarTopCleanRow(colors: ThemeColors, labels: AppTopBarLabels, controller: AppTopBarController, modifier: Modifier = Modifier, leading: (@Composable ()"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/navbartop1/NavBarTopFirstRow.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopFirstRowSpec",
+        "TopFirstRowTags",
+        "HierarchyEntry",
+        "titleHierarchy",
+        "hierarchyWithShown",
+        "UrlUriMenu",
+        "NavBarTopFirstRow",
+        "defaultAppName",
+        "NavBarTopFirstRowScaffold",
+        "topChromeUnderlay",
+        "BreadcrumbLeafState",
+        "LocalBreadcrumbLeaf",
+        "BreadcrumbLeaf"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.uiicons.UiIcons",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.BoxWithConstraints",
+        "androidx.compose.foundation.layout.ColumnScope",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.WindowInsets",
+        "androidx.compose.foundation.layout.statusBars",
+        "androidx.compose.ui.draw.drawBehind",
+        "androidx.compose.ui.layout.onGloballyPositioned",
+        "androidx.compose.ui.layout.positionInWindow",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.geometry.Size",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.heightIn",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Surface",
+        "androidx.compose.ui.unit.IntOffset",
+        "androidx.compose.ui.unit.IntRect",
+        "androidx.compose.ui.unit.IntSize",
+        "androidx.compose.ui.unit.LayoutDirection",
+        "androidx.compose.ui.window.Popup",
+        "androidx.compose.ui.window.PopupPositionProvider",
+        "androidx.compose.ui.window.PopupProperties",
+        "androidx.compose.material3.HorizontalDivider",
+        "androidx.compose.material3.DropdownMenuItem",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable"
+      ],
+      "symbols": [
+        "islandMaxWidth(rowWidth: Dp)",
+        "crumb(index: Int)",
+        "entry(id: String)",
+        "mergedParentPages(bottom: List<NavSection>, declared: List<NavSection>)",
+        "dropdownEntryRole(e: HierarchyEntry, currentDepth: Int)",
+        "titleHierarchy(section: NavSection, currentPageId: String?)",
+        "walk(pages: List<NavPage>, depth: Int)",
+        "hierarchyWithShown(hierarchy: List<HierarchyEntry>, shown: Collection<String>)",
+        "NavBarTopFirstRow( title: String, colors: ThemeColors, labels: AppTopBarLabels, hierarchy: List<HierarchyEntry>, onNavigate: (HierarchyEntry)",
+        "defaultAppName()",
+        "BreadcrumbText(labels: List<String>, color: androidx.compose.ui.graphics.Color)",
+        "PlainIcon(icon: ImageVector, label: String, tag: String, colors: ThemeColors, onClick: ()",
+        "NavBarTopFirstRowScaffold( title: String, hierarchy: List<HierarchyEntry>, onNavigate: (HierarchyEntry)",
+        "openConfigsPage(p: FleetConfigsPage)",
+        "topChromeUnderlay(dark: Boolean)",
+        "BreadcrumbLeaf(text: String?)",
+        "class TopFirstRowSpec",
+        "class TopFirstRowTags",
+        "class HierarchyEntry",
+        "class UrlUriMenu",
+        "class BreadcrumbLeafState"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/navbartop1/NavCleanDrawer.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CleanDrawerTags",
+        "CleanDrawerContent"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.uiicons.UiIcons",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.ColumnScope",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.heightIn",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.DropdownMenu",
+        "androidx.compose.material3.DropdownMenuItem",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.LocalContentColor",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.vector.ImageVector",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.bottomnav.AppTopBarLabels",
+        "com.diegonmarcos.superapp.bottomnav.CleanDrawerEntry",
+        "com.diegonmarcos.superapp.bottomnav.CleanDrawerModel",
+        "com.diegonmarcos.superapp.bottomnav.DrawerRow",
+        "com.diegonmarcos.superapp.bottomnav.NavQuickAction",
+        "com.diegonmarcos.superapp.bottomnav.NavTokens"
+      ],
+      "symbols": [
+        "pageEntry(id: String)",
+        "subEntry(id: String)",
+        "action(a: NavQuickAction)",
+        "appAction(id: String)",
+        "row(r: DrawerRow)",
+        "CleanDrawerContent( model: CleanDrawerModel, labels: AppTopBarLabels, onPage: (CleanDrawerEntry)",
+        "ActionIcon(icon: ImageVector, label: String, tag: String, size: androidx.compose.ui.unit.Dp, onClick: ()",
+        "UrlBarDropdown( face: String, entries: List<CleanDrawerEntry>, tag: String, entryTag: (String)",
+        "class CleanDrawerTags"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/navbartop1/UrlUriDropdown.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "UrlUriTags",
+        "UrlUriDropdown"
+      ],
+      "imports": [
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ColumnScope",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.heightIn",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.HorizontalDivider",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.Surface",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.ExperimentalComposeUiApi",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.alpha",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "androidx.compose.ui.window.Popup",
+        "androidx.compose.ui.window.PopupProperties",
+        "com.diegonmarcos.superapp.bottomnav.NavSection",
+        "com.diegonmarcos.superapp.bottomnav.NavTokens",
+        "com.diegonmarcos.superapp.bottomnav.UrlUriDecl"
+      ],
+      "symbols": [
+        "entry(id: String)",
+        "UrlUriDropdown( colors: ThemeColors, hierarchy: List<HierarchyEntry>, sections: List<NavSection>, decl: UrlUriDecl, defaultSection: String, onNavigate: (HierarchyEntry)",
+        "Header(text: String, tag: String, colors: ThemeColors)",
+        "UrlUriRow(e: UrlUriEntry, onClick: (UrlUriEntry)",
+        "rememberUrlUriContent( hierarchy: List<HierarchyEntry>, sections: List<NavSection>, decl: UrlUriDecl, defaultSection: String, onNavigate: (HierarchyEntry)",
+        "go(id: String, label: String)",
+        "runEntry(e: UrlUriEntry)",
+        "UrlUriPagesGroup(c: UrlUriContent, colors: ThemeColors, close: ()",
+        "UrlUriToolsGroup(c: UrlUriContent, colors: ThemeColors, close: ()",
+        "class UrlUriTags",
+        "class UrlUriContent"
       ]
     },
     {
@@ -135212,6 +136169,131 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/navbartop2/NavSideMenu.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SideMenuSpec",
+        "SideMenuTags",
+        "NavSideMenu",
+        "NavSectionLayout"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.navbartop1.platformTestTagsAsResourceId",
+        "androidx.compose.animation.AnimatedVisibility",
+        "androidx.compose.animation.core.animateDpAsState",
+        "androidx.compose.animation.expandHorizontally",
+        "androidx.compose.animation.fadeIn",
+        "androidx.compose.animation.fadeOut",
+        "androidx.compose.animation.shrinkHorizontally",
+        "androidx.compose.animation.slideInHorizontally",
+        "androidx.compose.animation.slideOutHorizontally",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.BoxWithConstraints",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxHeight",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.selection.selectableGroup",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.ExperimentalComposeUiApi",
+        "androidx.compose.ui.Modifier"
+      ],
+      "symbols": [
+        "item(id: String)",
+        "icon(id: String)",
+        "label(id: String)",
+        "rail(id: String)",
+        "heading(id: String)",
+        "NavSideMenu( section: NavSection, selectedId: String?, onSelect: (NavPage)",
+        "SideHeading(item: SideMenuItem, rail: Boolean, palette: ThemeColors)",
+        "SideRow(item: SideMenuItem, rail: Boolean, on: Boolean, palette: ThemeColors, iconFor: @Composable (NavPage)",
+        "NavSectionLayout( section: NavSection, selectedId: String?, onSelect: (NavPage)",
+        "SideMenuLayout( section: NavSection, selectedId: String?, onSelect: (NavPage)",
+        "toggleAndSelect(page: NavPage, onSelect: (NavPage)",
+        "class SideMenuSpec",
+        "class SideMenuTags"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/navbartop2/NavUiConfigCard.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NavUiConfigTags",
+        "navUiModeLabel",
+        "NAV_UI_TITLE",
+        "NAV_UI_SCROLL_HIDE_LABEL",
+        "NavUiConfigCard",
+        "NavUiConfigDialog"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.FlowRow",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Surface",
+        "androidx.compose.material3.Switch",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.role",
+        "androidx.compose.ui.semantics.selected",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "androidx.compose.ui.window.Dialog",
+        "com.diegonmarcos.superapp.bottomnav.LocalNavUiDefault",
+        "com.diegonmarcos.superapp.bottomnav.LocalNavUiStore",
+        "com.diegonmarcos.superapp.bottomnav.NavUiDecl",
+        "com.diegonmarcos.superapp.bottomnav.NavUiMode",
+        "com.diegonmarcos.superapp.bottomnav.NavUiStore",
+        "com.diegonmarcos.superapp.bottomnav.rememberNavUiPrefs",
+        "com.diegonmarcos.superapp.themebg.ThemeBackground"
+      ],
+      "symbols": [
+        "mode(mode: NavUiMode)",
+        "navUiModeLabel(mode: NavUiMode)",
+        "NavUiConfigCard( modifier: Modifier = Modifier, dark: Boolean = true, store: NavUiStore = LocalNavUiStore.current ?: rememberNavUiPrefs()",
+        "NavUiConfigDialog(dark: Boolean = true, onDismiss: ()",
+        "class NavUiConfigTags"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/navbartop2/SecondRowIcons.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -135227,62 +136309,6 @@
         "vector(name: String)",
         "names()",
         "class SecondRowIcons"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetAboutPage.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "FleetAboutPage"
-      ],
-      "imports": [
-        "androidx.compose.foundation.Image",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.CircleShape",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.automirrored.filled.MenuBook",
-        "androidx.compose.material.icons.automirrored.filled.ViewQuilt",
-        "androidx.compose.material.icons.filled.Apps",
-        "androidx.compose.material.icons.filled.BugReport",
-        "androidx.compose.material.icons.filled.Build",
-        "androidx.compose.material.icons.filled.Cloud",
-        "androidx.compose.material.icons.filled.Code",
-        "androidx.compose.material.icons.filled.Hub",
-        "androidx.compose.material.icons.filled.Info",
-        "androidx.compose.material.icons.filled.Lock",
-        "androidx.compose.material.icons.filled.History",
-        "androidx.compose.material.icons.filled.Security",
-        "androidx.compose.material.icons.filled.Star",
-        "androidx.compose.material.icons.filled.Storefront",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier"
-      ],
-      "symbols": [
-        "FleetAboutPage(decl: FleetConfigsDecl, c: ThemeColors)",
-        "Bullet(text: String, c: ThemeColors)",
-        "Term(term: String, def: String, c: ThemeColors)",
-        "Sub(text: String, c: ThemeColors)"
       ]
     },
     {
@@ -135454,53 +136480,6 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigs.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "GeneralSection",
-        "Backend",
-        "AppScreen",
-        "PermUse",
-        "DataStore",
-        "RelatedApp",
-        "UpdateDecl",
-        "AboutDecl",
-        "FleetConfigsDecl",
-        "BgNetJobDecl",
-        "CacheStoreDecl",
-        "FleetAgentRow",
-        "FleetConfigs"
-      ],
-      "imports": [
-        "com.diegonmarcos.superapp.uinavbars.BuildConfig",
-        "org.json.JSONArray",
-        "org.json.JSONObject"
-      ],
-      "symbols": [
-        "asset(abis: List<String>)",
-        "defaultLabel(id: String)",
-        "tabOwnedIds(extras: List<FleetConfigsTab> = FleetConfigsExtensions.all()",
-        "withDefaults(declared: List<GeneralSection>)",
-        "decode(b64: String)",
-        "parse(json: String)",
-        "licenceLabel(spdx: String)",
-        "class GeneralSection",
-        "class Backend",
-        "class AppScreen",
-        "class PermUse",
-        "class DataStore",
-        "class RelatedApp",
-        "class UpdateDecl",
-        "class AboutDecl",
-        "class FleetConfigsDecl",
-        "class BgNetJobDecl",
-        "class CacheStoreDecl",
-        "class FleetAgentRow",
-        "class FleetConfigs"
-      ]
-    },
-    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsActivity.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -135540,50 +136519,10 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsExtensions.kt",
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsPlatformAndroid.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "FleetConfigsTab",
-        "FleetConfigsExtensions"
-      ],
-      "imports": [
-        "androidx.compose.runtime.Composable",
-        "java.util.concurrent.CopyOnWriteArrayList"
-      ],
-      "symbols": [
-        "register(tab: FleetConfigsTab)",
-        "all()",
-        "byId(id: String)",
-        "hostDrawsCache()",
-        "setHostDrawsCache(v: Boolean)",
-        "cacheTab(extras: List<FleetConfigsTab>)",
-        "registerXrayPage(body: @Composable (dark: Boolean)",
-        "Body(tab: FleetConfigsTab, dark: Boolean)",
-        "stripOrder(extras: List<FleetConfigsTab> = all()",
-        "page(id: String, label: String, icon: String)",
-        "withTail( host: List<com.diegonmarcos.superapp.bottomnav.NavPage>, extras: List<FleetConfigsTab> = all()",
-        "isOptInTail(id: String?)",
-        "clearForTest()",
-        "class FleetConfigsTab",
-        "class FleetConfigsExtensions"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsPages.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "FleetConfigsPage",
-        "FleetConfigsTags",
-        "fleetConfigsEntryLabel",
-        "FleetConfigsScreen",
-        "FleetGeneralPage",
-        "FleetConfigsTabs",
-        "isFleetConfigsPage",
-        "FleetConfigsPageBody",
-        "FleetPermsPage"
-      ],
+      "exports": [],
       "imports": [
         "android.app.NotificationManager",
         "android.content.Context",
@@ -135591,64 +136530,61 @@
         "android.content.pm.ApplicationInfo",
         "android.content.pm.PackageInfo",
         "android.content.pm.PackageManager",
-        "android.content.pm.PermissionInfo",
-        "android.net.Uri",
         "android.os.Build",
         "android.os.Environment",
         "android.os.PowerManager",
-        "android.provider.Settings",
-        "androidx.compose.foundation.Image",
-        "androidx.compose.foundation.ScrollState",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.horizontalScroll",
         "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.ColumnScope",
         "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.statusBarsPadding",
-        "androidx.compose.foundation.layout.navigationBarsPadding",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.CircleShape",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.automirrored.filled.ArrowBack",
-        "androidx.compose.material.icons.filled.Apps",
-        "androidx.compose.material.icons.filled.BatteryChargingFull"
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "androidx.core.app.NotificationManagerCompat",
+        "androidx.core.graphics.drawable.toBitmap",
+        "com.diegonmarcos.superapp.fleetconfig.BuiltFrom",
+        "com.diegonmarcos.superapp.themebg.ThemeColors",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext",
+        "java.io.File",
+        "java.net.HttpURLConnection",
+        "java.net.URL"
       ],
       "symbols": [
-        "anchor(id: String)",
-        "section(id: String)",
-        "about(field: String)",
-        "page(p: FleetConfigsPage)",
-        "pageTag(id: String)",
-        "fleetConfigsEntryLabel(p: FleetConfigsPage)",
-        "sectionIcon(id: String)",
-        "FleetConfigsScreen( page: FleetConfigsPage, dark: Boolean, onDismiss: ()",
-        "FleetGeneralPage( decl: FleetConfigsDecl, dark: Boolean, c: ThemeColors, onAppConfigs: ()",
-        "AnchorGrid(sections: List<GeneralSection>, states: Map<String, String>, c: ThemeColors, onAnchor: (String)",
-        "FleetConfigsTabs(selectedId: String, dark: Boolean, onSelect: (String)",
-        "isFleetConfigsPage(id: String?)",
-        "FleetConfigsPageBody(id: String, dark: Boolean = true, onAppConfigs: ()",
-        "FleetPermsPage(c: ThemeColors)",
-        "PermsSection(c: ThemeColors, tick: Int)",
-        "BatterySection(c: ThemeColors, tick: Int)",
-        "StorageSection(c: ThemeColors, tick: Int, sizes: Pair<Long, Long>, onCleared: ()",
-        "NotificationsSection(c: ThemeColors, tick: Int)",
-        "LanguageSection(c: ThemeColors, tick: Int)",
-        "UpdateSection(decl: FleetConfigsDecl, c: ThemeColors)",
-        "class FleetConfigsPage",
-        "class FleetConfigsTags"
+        "platformFullScreenDialog()",
+        "platformLocked(lock: Any, block: ()",
+        "platformBase64Decode(b64: String)",
+        "platformFixed1(v: Double)",
+        "packageInfo(ctx: Context)",
+        "requested(ctx: Context)",
+        "platformInstalledVersion(ctx: Context, decl: FleetConfigsDecl)",
+        "platformLaunchApp(ctx: Context, pkg: String)",
+        "dirSize(f: File?)",
+        "platformBatteryState(ctx: Context)",
+        "platformNotificationsState(ctx: Context)",
+        "platformLanguageTag(ctx: Context)",
+        "platformOpenStore(ctx: Context, decl: FleetConfigsDecl)",
+        "releasesGet(url: String)",
+        "platformPermsSection(c: ThemeColors, tick: Int)",
+        "platformBatterySection(c: ThemeColors, tick: Int)",
+        "platformStorageSection(c: ThemeColors, tick: Int, sizes: Pair<Long, Long>, onCleared: ()",
+        "platformNotificationsSection(c: ThemeColors, tick: Int)",
+        "platformLanguageSection(c: ThemeColors, tick: Int)",
+        "platformAppIcon()",
+        "platformAppLabel(ctx: Context)",
+        "platformInstalledAt(ctx: Context)",
+        "platformAppInfoAction(c: ThemeColors, tag: String)",
+        "platformStorageSizes(cleared: Int)",
+        "platformPermsCounts(tick: Int)",
+        "platformCachePage(dark: Boolean)",
+        "platformSupportedAbis()",
+        "platformReleaseCommit(url: String)",
+        "platformHttpGet(url: String)"
       ]
     },
     {
@@ -135746,71 +136682,6 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsUi.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "android.app.NotificationManager",
-        "android.content.Context",
-        "android.content.Intent",
-        "android.content.pm.ApplicationInfo",
-        "android.content.pm.PackageInfo",
-        "android.content.pm.PackageManager",
-        "android.net.Uri",
-        "android.os.Build",
-        "android.os.Environment",
-        "android.os.PowerManager",
-        "android.provider.Settings",
-        "androidx.compose.foundation.Image",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.horizontalScroll",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.ColumnScope",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.statusBarsPadding",
-        "androidx.compose.foundation.layout.navigationBarsPadding",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.CircleShape",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.automirrored.filled.ArrowBack",
-        "androidx.compose.material.icons.filled.Apps",
-        "androidx.compose.material.icons.filled.BatteryChargingFull",
-        "androidx.compose.material.icons.filled.BugReport",
-        "androidx.compose.material.icons.filled.Cloud"
-      ],
-      "symbols": [
-        "SectionCard(title: String, icon: ImageVector, c: ThemeColors, modifier: Modifier = Modifier, state: String = \"\", body: @Composable ColumnScope.()",
-        "Body(text: String, c: ThemeColors)",
-        "KeyValue(k: String, v: String, c: ThemeColors)",
-        "StatusRow(label: String, ok: Boolean, c: ThemeColors)",
-        "Link(url: String, c: ThemeColors, onClick: ()",
-        "ActionButton(label: String, c: ThemeColors, tag: String, onClick: ()",
-        "packageInfo(ctx: Context)",
-        "requested(ctx: Context)",
-        "installedVersion(ctx: Context, decl: FleetConfigsDecl)",
-        "ReleaseNotes(notes: List<ReleaseNote>, c: ThemeColors)",
-        "open(ctx: Context, url: String)",
-        "open(ctx: Context, intent: Intent)",
-        "launchApp(ctx: Context, pkg: String)",
-        "dirSize(f: File?)",
-        "human(bytes: Long)"
-      ]
-    },
-    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetDataUse.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -135848,169 +136719,6 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetGeneralState.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "android.app.NotificationManager",
-        "android.content.Context",
-        "android.os.PowerManager",
-        "androidx.core.app.NotificationManagerCompat"
-      ],
-      "symbols": [
-        "perms(granted: Int, total: Int)",
-        "battery(unrestricted: Boolean)",
-        "storage(dataBytes: Long)",
-        "notifications(enabled: Boolean, channels: Int, enabledChannels: Int)",
-        "theme(dark: Boolean)",
-        "update(version: String, st: ReleaseState?, sha: String)",
-        "all(ctx: Context, decl: FleetConfigsDecl, dark: Boolean, granted: Int, total: Int, dataBytes: Long)",
-        "language(ctx: Context)",
-        "class GeneralState"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetReleases.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "ReleaseNote",
-        "ReleaseState",
-        "FleetReleases"
-      ],
-      "imports": [
-        "android.content.Context",
-        "android.content.Intent",
-        "android.os.Build",
-        "com.diegonmarcos.superapp.fleetconfig.BuiltFrom",
-        "org.json.JSONArray",
-        "java.net.HttpURLConnection",
-        "java.net.URL"
-      ],
-      "symbols": [
-        "upToDate(installed: String)",
-        "cached()",
-        "load(decl: FleetConfigsDecl, force: Boolean = false)",
-        "parseNotes(json: String)",
-        "openStore(ctx: Context, decl: FleetConfigsDecl)",
-        "get(url: String)",
-        "class ReleaseNote",
-        "class ReleaseState",
-        "class FleetReleases"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/navbarbottom/NavBarBottom.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BottomSpec",
-        "BottomTags",
-        "NavBarExpanded",
-        "NavBarPageDotCurrent",
-        "NavBarPageStore",
-        "LocalNavBarPageStore",
-        "PAGE_PREFS",
-        "NavBarBottom",
-        "NAV_BAR_BOTTOM_CONTENT_TAG",
-        "NAV_BAR_BOTTOM_SLOT_TAG",
-        "navBottomSlotShouldMeasure",
-        "NavBarBottomHost"
-      ],
-      "imports": [
-        "android.content.Context",
-        "androidx.compose.animation.core.Animatable",
-        "androidx.compose.animation.core.CubicBezierEasing",
-        "androidx.compose.animation.core.animateDpAsState",
-        "androidx.compose.animation.core.tween",
-        "androidx.compose.animation.animateContentSize",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.semantics.CustomAccessibilityAction",
-        "androidx.compose.ui.semantics.customActions",
-        "androidx.compose.foundation.gestures.Orientation",
-        "androidx.compose.foundation.gestures.draggable",
-        "androidx.compose.foundation.gestures.rememberDraggableState",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.mutableFloatStateOf",
-        "androidx.compose.runtime.mutableIntStateOf",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.rememberCoroutineScope",
-        "androidx.compose.runtime.saveable.rememberSaveable",
-        "androidx.compose.runtime.staticCompositionLocalOf",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.LocalDensity",
-        "androidx.compose.ui.semantics.SemanticsPropertyKey",
-        "androidx.compose.ui.semantics.SemanticsPropertyReceiver",
-        "androidx.compose.ui.unit.IntOffset",
-        "com.diegonmarcos.superapp.bottomnav.NavBarPages",
-        "kotlinx.coroutines.CoroutineStart",
-        "kotlinx.coroutines.launch",
-        "kotlin.math.roundToInt",
-        "androidx.compose.animation.core.animateFloatAsState",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.BoxWithConstraints",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.consumeWindowInsets",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.WindowInsetsSides"
-      ],
-      "symbols": [
-        "labelSize(label: String, room: Dp)",
-        "handleInk(dark: Boolean)",
-        "nameInk(dark: Boolean, current: Boolean)",
-        "dotInk(dark: Boolean, current: Boolean)",
-        "cellWidth(barWidth: Dp, count: Int)",
-        "selectedInk(dark: Boolean)",
-        "idleInk(dark: Boolean)",
-        "fill(dark: Boolean)",
-        "border(dark: Boolean)",
-        "item(id: String)",
-        "icon(id: String)",
-        "label(id: String)",
-        "page(index: Int)",
-        "dot(index: Int)",
-        "expandedPage(index: Int)",
-        "pageName(index: Int)",
-        "read(key: String)",
-        "write(key: String, page: Int)",
-        "NavBarBottom( entries: List<BottomNavEntry>, selectedId: String?, onSelect: (BottomNavEntry)",
-        "BarCell( e: BottomNavEntry, index: Int, on: Boolean, onSelect: (BottomNavEntry)",
-        "PagedBar( entries: List<BottomNavEntry>, groups: List<List<Int>>, selectedId: String?, onSelect: (BottomNavEntry)",
-        "navBottomSlotShouldMeasure(collapsed: Boolean, hidden: Boolean)",
-        "NavBarBottomHost( entries: List<BottomNavEntry>, selectedId: String?, onSelect: (BottomNavEntry)",
-        "class BottomSpec",
-        "class BottomTags",
-        "class NavBarPageStore",
-        "class PrefsPageStore"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/navbartop1/Breadcrumb.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "Crumb",
-        "TitleNav",
-        "titleNav",
-        "fitCrumbs"
-      ],
-      "imports": [
-        "com.diegonmarcos.superapp.bottomnav.NavSection"
-      ],
-      "symbols": [
-        "titleNav( appName: String, title: String, hierarchy: List<HierarchyEntry>, sections: List<NavSection> = emptyList()",
-        "fitCrumbs(labels: List<String>, fits: (String)",
-        "class Crumb",
-        "class TitleNav"
-      ]
-    },
-    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/navbartop1/NavBarsPlatformAndroid.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -136033,189 +136741,6 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/navbartop1/NavBarTopCleanRow.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "NavBarTopCleanRow"
-      ],
-      "imports": [
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.filled.Menu",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.ExperimentalComposeUiApi",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.Role",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.semantics.testTagsAsResourceId",
-        "com.diegonmarcos.superapp.bottomnav.AppTopBarController",
-        "com.diegonmarcos.superapp.bottomnav.AppTopBarLabels",
-        "com.diegonmarcos.superapp.bottomnav.navTopRowFill",
-        "com.diegonmarcos.superapp.themebg.ThemeColors"
-      ],
-      "symbols": [
-        "NavBarTopCleanRow(colors: ThemeColors, labels: AppTopBarLabels, controller: AppTopBarController, modifier: Modifier = Modifier, leading: (@Composable ()"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/navbartop1/NavBarTopFirstRow.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "TopFirstRowSpec",
-        "TopFirstRowTags",
-        "HierarchyEntry",
-        "titleHierarchy",
-        "hierarchyWithShown",
-        "UrlUriMenu",
-        "NavBarTopFirstRow",
-        "defaultAppName",
-        "NavBarTopFirstRowScaffold",
-        "topChromeUnderlay",
-        "BreadcrumbLeafState",
-        "LocalBreadcrumbLeaf",
-        "BreadcrumbLeaf"
-      ],
-      "imports": [
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.horizontalScroll",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.BoxWithConstraints",
-        "androidx.compose.foundation.layout.ColumnScope",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.WindowInsets",
-        "androidx.compose.foundation.layout.statusBars",
-        "androidx.compose.ui.draw.drawBehind",
-        "androidx.compose.ui.layout.onGloballyPositioned",
-        "androidx.compose.ui.layout.positionInWindow",
-        "androidx.compose.ui.geometry.Offset",
-        "androidx.compose.ui.geometry.Size",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.heightIn",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.filled.AccountCircle",
-        "androidx.compose.material.icons.filled.AutoAwesome",
-        "androidx.compose.material.icons.filled.ArrowDropDown",
-        "androidx.compose.material.icons.filled.MoreVert",
-        "androidx.compose.material3.Surface",
-        "androidx.compose.ui.unit.IntOffset",
-        "androidx.compose.ui.unit.IntRect",
-        "androidx.compose.ui.unit.IntSize",
-        "androidx.compose.ui.unit.LayoutDirection",
-        "androidx.compose.ui.window.Popup",
-        "androidx.compose.ui.window.PopupPositionProvider",
-        "androidx.compose.ui.window.PopupProperties",
-        "androidx.compose.material3.HorizontalDivider"
-      ],
-      "symbols": [
-        "islandMaxWidth(rowWidth: Dp)",
-        "crumb(index: Int)",
-        "entry(id: String)",
-        "mergedParentPages(bottom: List<NavSection>, declared: List<NavSection>)",
-        "dropdownEntryRole(e: HierarchyEntry, currentDepth: Int)",
-        "titleHierarchy(section: NavSection, currentPageId: String?)",
-        "walk(pages: List<NavPage>, depth: Int)",
-        "hierarchyWithShown(hierarchy: List<HierarchyEntry>, shown: Collection<String>)",
-        "NavBarTopFirstRow( title: String, colors: ThemeColors, labels: AppTopBarLabels, hierarchy: List<HierarchyEntry>, onNavigate: (HierarchyEntry)",
-        "defaultAppName()",
-        "BreadcrumbText(labels: List<String>, color: androidx.compose.ui.graphics.Color)",
-        "PlainIcon(icon: ImageVector, label: String, tag: String, colors: ThemeColors, onClick: ()",
-        "NavBarTopFirstRowScaffold( title: String, hierarchy: List<HierarchyEntry>, onNavigate: (HierarchyEntry)",
-        "openConfigsPage(p: FleetConfigsPage)",
-        "topChromeUnderlay(dark: Boolean)",
-        "BreadcrumbLeaf(text: String?)",
-        "class TopFirstRowSpec",
-        "class TopFirstRowTags",
-        "class HierarchyEntry",
-        "class UrlUriMenu",
-        "class BreadcrumbLeafState"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/navbartop1/NavCleanDrawer.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "CleanDrawerTags",
-        "CleanDrawerContent"
-      ],
-      "imports": [
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.ColumnScope",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.heightIn",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.filled.AccountCircle",
-        "androidx.compose.material.icons.filled.Add",
-        "androidx.compose.material.icons.filled.ArrowDropDown",
-        "androidx.compose.material.icons.filled.AutoAwesome",
-        "androidx.compose.material.icons.filled.Settings",
-        "androidx.compose.material3.DropdownMenu",
-        "androidx.compose.material3.DropdownMenuItem",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.LocalContentColor",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.graphics.vector.ImageVector",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.Role",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextOverflow",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.superapp.bottomnav.AppTopBarLabels"
-      ],
-      "symbols": [
-        "pageEntry(id: String)",
-        "subEntry(id: String)",
-        "action(a: NavQuickAction)",
-        "appAction(id: String)",
-        "row(r: DrawerRow)",
-        "CleanDrawerContent( model: CleanDrawerModel, labels: AppTopBarLabels, onPage: (CleanDrawerEntry)",
-        "ActionIcon(icon: ImageVector, label: String, tag: String, size: androidx.compose.ui.unit.Dp, onClick: ()",
-        "UrlBarDropdown( face: String, entries: List<CleanDrawerEntry>, tag: String, entryTag: (String)",
-        "class CleanDrawerTags"
-      ]
-    },
-    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/navbartop1/SuperAppAi.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -136233,70 +136758,6 @@
         "open(ctx: Context)",
         "rememberSuperAppAiLauncher()",
         "class SuperAppAi"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/navbartop1/UrlUriDropdown.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "UrlUriTags",
-        "UrlUriDropdown"
-      ],
-      "imports": [
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.ColumnScope",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.heightIn",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.filled.ArrowDropDown",
-        "androidx.compose.material.icons.filled.Link",
-        "androidx.compose.material3.HorizontalDivider",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.Surface",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.ExperimentalComposeUiApi",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.alpha",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.Role",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.semantics.testTagsAsResourceId",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "androidx.compose.ui.window.Popup"
-      ],
-      "symbols": [
-        "entry(id: String)",
-        "UrlUriDropdown( colors: ThemeColors, hierarchy: List<HierarchyEntry>, sections: List<NavSection>, decl: UrlUriDecl, defaultSection: String, onNavigate: (HierarchyEntry)",
-        "Header(text: String, tag: String, colors: ThemeColors)",
-        "UrlUriRow(e: UrlUriEntry, onClick: (UrlUriEntry)",
-        "rememberUrlUriContent( hierarchy: List<HierarchyEntry>, sections: List<NavSection>, decl: UrlUriDecl, defaultSection: String, onNavigate: (HierarchyEntry)",
-        "go(id: String, label: String)",
-        "runEntry(e: UrlUriEntry)",
-        "UrlUriPagesGroup(c: UrlUriContent, colors: ThemeColors, close: ()",
-        "UrlUriToolsGroup(c: UrlUriContent, colors: ThemeColors, close: ()",
-        "class UrlUriTags",
-        "class UrlUriContent"
       ]
     },
     {
@@ -136368,131 +136829,6 @@
         "navModeLabel(mode: SecondRowMode)",
         "NavModeConfigCard( sections: List<NavSection>, modifier: Modifier = Modifier, dark: Boolean = true, store: NavModeStore = LocalNavModeStore.current ?: rememberNavModePrefs()",
         "class NavModeConfigTags"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/navbartop2/NavSideMenu.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SideMenuSpec",
-        "SideMenuTags",
-        "NavSideMenu",
-        "NavSectionLayout"
-      ],
-      "imports": [
-        "androidx.compose.animation.AnimatedVisibility",
-        "androidx.compose.animation.core.animateDpAsState",
-        "androidx.compose.animation.expandHorizontally",
-        "androidx.compose.animation.fadeIn",
-        "androidx.compose.animation.fadeOut",
-        "androidx.compose.animation.shrinkHorizontally",
-        "androidx.compose.animation.slideInHorizontally",
-        "androidx.compose.animation.slideOutHorizontally",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.BoxWithConstraints",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxHeight",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.selection.selectableGroup",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.ExperimentalComposeUiApi",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip"
-      ],
-      "symbols": [
-        "item(id: String)",
-        "icon(id: String)",
-        "label(id: String)",
-        "rail(id: String)",
-        "heading(id: String)",
-        "NavSideMenu( section: NavSection, selectedId: String?, onSelect: (NavPage)",
-        "SideHeading(item: SideMenuItem, rail: Boolean, palette: ThemeColors)",
-        "SideRow(item: SideMenuItem, rail: Boolean, on: Boolean, palette: ThemeColors, iconFor: @Composable (NavPage)",
-        "NavSectionLayout( section: NavSection, selectedId: String?, onSelect: (NavPage)",
-        "SideMenuLayout( section: NavSection, selectedId: String?, onSelect: (NavPage)",
-        "toggleAndSelect(page: NavPage, onSelect: (NavPage)",
-        "class SideMenuSpec",
-        "class SideMenuTags"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/main/kotlin/com/diegonmarcos/superapp/navbartop2/NavUiConfigCard.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "NavUiConfigTags",
-        "navUiModeLabel",
-        "NAV_UI_TITLE",
-        "NAV_UI_SCROLL_HIDE_LABEL",
-        "NavUiConfigCard",
-        "NavUiConfigDialog"
-      ],
-      "imports": [
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.FlowRow",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.Surface",
-        "androidx.compose.material3.Switch",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.Role",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.role",
-        "androidx.compose.ui.semantics.selected",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "androidx.compose.ui.window.Dialog",
-        "com.diegonmarcos.superapp.bottomnav.LocalNavUiDefault",
-        "com.diegonmarcos.superapp.bottomnav.LocalNavUiStore",
-        "com.diegonmarcos.superapp.bottomnav.NavUiDecl",
-        "com.diegonmarcos.superapp.bottomnav.NavUiMode",
-        "com.diegonmarcos.superapp.bottomnav.NavUiStore",
-        "com.diegonmarcos.superapp.bottomnav.rememberNavUiPrefs",
-        "com.diegonmarcos.superapp.themebg.ThemeBackground"
-      ],
-      "symbols": [
-        "mode(mode: NavUiMode)",
-        "navUiModeLabel(mode: NavUiMode)",
-        "NavUiConfigCard( modifier: Modifier = Modifier, dark: Boolean = true, store: NavUiStore = LocalNavUiStore.current ?: rememberNavUiPrefs()",
-        "NavUiConfigDialog(dark: Boolean = true, onDismiss: ()",
-        "class NavUiConfigTags"
       ]
     },
     {
@@ -136744,13 +137080,14 @@
         "clean()",
         "reset()",
         "root()",
+        "twinSrc()",
         "pagesSrc()",
         "allTabIds()",
         "general_section_ids_never_intersect_tab_ids_for_every_app()",
         "a_declaration_naming_a_tab_is_filtered_by_rule_not_by_name()",
         "update_is_first_and_every_other_section_remains()",
         "general_perms_rows_all_live_in_the_perms_tab()",
-        "PermsSection(\")",
+        "platformPermsSection(\")",
         "FleetPermsPage(\")",
         "FleetGeneralPage(\")",
         "AnchorGrid(\")",
@@ -137513,6 +137850,102 @@
         "buildJson(app: String)",
         "decl(app: String)",
         "class SubPageIconGuardTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsPlatformWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "com.diegonmarcos.fleet.platform.FleetFmt",
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "com.diegonmarcos.fleet.platform.KitUnavailable",
+        "com.diegonmarcos.fleet.platform.get",
+        "com.diegonmarcos.superapp.themebg.ThemeColors",
+        "kotlinx.browser.document",
+        "kotlinx.coroutines.await",
+        "kotlinx.coroutines.launch",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "kotlin.js.JsString",
+        "kotlin.js.Promise"
+      ],
+      "symbols": [
+        "platformFullScreenDialog()",
+        "platformLocked(lock: Any, block: ()",
+        "platformBase64Decode(b64: String)",
+        "platformFixed1(v: Double)",
+        "platformInstalledVersion(ctx: Context, decl: FleetConfigsDecl)",
+        "platformLaunchApp(ctx: Context, pkg: String)",
+        "platformBatteryState(ctx: Context)",
+        "jsNotificationPermission()",
+        "jsRequestNotifications()",
+        "jsLanguage()",
+        "jsStorageUsage()",
+        "platformNotificationsState(ctx: Context)",
+        "platformLanguageTag(ctx: Context)",
+        "platformOpenStore(ctx: Context, decl: FleetConfigsDecl)",
+        "platformPermsSection(c: ThemeColors, tick: Int)",
+        "platformBatterySection(c: ThemeColors, tick: Int)",
+        "platformStorageSection(c: ThemeColors, tick: Int, sizes: Pair<Long, Long>, onCleared: ()",
+        "platformNotificationsSection(c: ThemeColors, tick: Int)",
+        "platformLanguageSection(c: ThemeColors, tick: Int)",
+        "platformAppIcon()",
+        "platformAppLabel(ctx: Context)",
+        "platformInstalledAt(ctx: Context)",
+        "platformAppInfoAction(c: ThemeColors, tag: String)",
+        "platformStorageSizes(cleared: Int)",
+        "platformPermsCounts(tick: Int)",
+        "platformCachePage(dark: Boolean)",
+        "platformSupportedAbis()",
+        "platformReleaseCommit(url: String)",
+        "platformHttpGet(url: String)",
+        "class FleetConfigsWebUnavailable"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/PlatformVolatileWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "class PlatformVolatile"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/navbartop1/NavBarsPlatformWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.animation.AnimatedVisibility",
+        "androidx.compose.animation.expandVertically",
+        "androidx.compose.animation.fadeIn",
+        "androidx.compose.animation.fadeOut",
+        "androidx.compose.animation.shrinkVertically",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalWindowInfo",
+        "com.diegonmarcos.superapp.bottomnav.LocalNavUiSettings",
+        "com.diegonmarcos.superapp.bottomnav.NavUiDecl",
+        "com.diegonmarcos.superapp.bottomnav.NavUiSettings"
+      ],
+      "symbols": [
+        "platformCurrentNavUi()",
+        "platformChromeBarVisibility(hidden: Boolean, content: @Composable ()",
+        "platformTestTagsAsResourceId()",
+        "platformWindowHeightPx()"
       ]
     },
     {
@@ -143837,6 +144270,7 @@
         "setAction(a: String?)",
         "setData(u: Uri?)",
         "setType(t: String?)",
+        "setPackage(p: String?)",
         "setDataAndType(u: Uri?, t: String?)",
         "addFlags(f: Int)",
         "setFlags(f: Int)",
@@ -144385,7 +144819,10 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "webLibs"
+        "webLibs",
+        "libGenDir",
+        "repoRoot",
+        "libGen"
       ],
       "imports": [
         "groovy.json.JsonSlurper",
@@ -144413,76 +144850,6 @@
       ],
       "symbols": [
         "FleetWebTheme(palette: KitPalette, content: @Composable ()"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/web/fleet-ui/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/bottomnav/NavPlatformWasm.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.SolidColor",
-        "androidx.compose.ui.graphics.vector.ImageVector",
-        "androidx.compose.ui.graphics.vector.addPathNodes",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.text.TextStyle"
-      ],
-      "symbols": [
-        "platformNavTokens()",
-        "platformBarMotion(key: Any?)",
-        "sectionChange()",
-        "platformNavHaptics()",
-        "withPlatformFontPadding()",
-        "platformImeVisible()",
-        "platformChromeHidden()",
-        "platformTopBarLabels()",
-        "glyph(name: String, d: String)",
-        "platformTopBarIcons()",
-        "platformBackHandler(onBack: ()",
-        "class NoHaptics"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/web/fleet-ui/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/navbartop1/NavBarsPlatformWasm.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "androidx.compose.animation.AnimatedVisibility",
-        "androidx.compose.animation.expandVertically",
-        "androidx.compose.animation.fadeIn",
-        "androidx.compose.animation.fadeOut",
-        "androidx.compose.animation.shrinkVertically",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.LocalWindowInfo",
-        "com.diegonmarcos.superapp.bottomnav.LocalNavUiSettings",
-        "com.diegonmarcos.superapp.bottomnav.NavUiDecl",
-        "com.diegonmarcos.superapp.bottomnav.NavUiSettings"
-      ],
-      "symbols": [
-        "platformCurrentNavUi()",
-        "platformChromeBarVisibility(hidden: Boolean, content: @Composable ()",
-        "platformTestTagsAsResourceId()",
-        "platformWindowHeightPx()"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/web/fleet-ui/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/uiicons/OutlinedWasm.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.SolidColor",
-        "androidx.compose.ui.graphics.vector.ImageVector",
-        "androidx.compose.ui.graphics.vector.addPathNodes",
-        "androidx.compose.ui.unit.dp"
-      ],
-      "symbols": [
-        "outlined(name: String)"
       ]
     },
     {
