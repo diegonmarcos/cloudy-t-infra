@@ -8,7 +8,8 @@
 # routing on, cloudflared on oci-apps reaches them over WireGuard). The three
 # fleet zones resolve on the mesh resolver (local-domain fallback). Enrolment is
 # limited to the owner: the Cloudflare-managed WARP enrolment app (created by
-# Cloudflare, never by code) is adopted by import and given the owner policy.
+# Cloudflare, never by code) is adopted by import (id pinned in the declaration)
+# and given the owner policy.
 #
 # NOT touched: the default profile (zt_warp_default) and its excludes
 # (zt_warp_exclude) in zero-trust-adopted.tf. Free plan only.
@@ -95,17 +96,11 @@ resource "cloudflare_zero_trust_tunnel_route" "zt_dm_route" {
   virtual_network_id = cloudflare_zero_trust_tunnel_virtual_network.zt_vnet[0].id
 }
 
-# Owner-only enrolment: adopt the Cloudflare-managed WARP app (domain <auth_domain>/warp).
-data "cloudflare_zero_trust_access_application" "zt_dm_warp" {
-  count      = local.zt_dm_n
-  account_id = local.config.account_id
-  domain     = "${local.zt_ad.org.auth_domain}/warp"
-}
-
+# Owner-only enrolment: adopt the Cloudflare-managed WARP app (domain <auth_domain>/warp) by its pinned id.
 resource "cloudflare_zero_trust_access_application" "zt_dm_warp" {
   count            = local.zt_dm_n
   account_id       = local.config.account_id
-  name             = data.cloudflare_zero_trust_access_application.zt_dm_warp[0].name
+  name             = local.zt_dm.enrolment_app.name
   type             = "warp"
   session_duration = local.zt.identity.session_duration
   allowed_idps     = [cloudflare_zero_trust_access_identity_provider.zt_otp[0].id]
@@ -115,5 +110,5 @@ resource "cloudflare_zero_trust_access_application" "zt_dm_warp" {
 import {
   for_each = local.zt_dm_imp
   to       = cloudflare_zero_trust_access_application.zt_dm_warp[each.value]
-  id       = "account/${local.config.account_id}/${data.cloudflare_zero_trust_access_application.zt_dm_warp[each.value].id}"
+  id       = "account/${local.config.account_id}/${local.zt_dm.enrolment_app.id}"
 }
