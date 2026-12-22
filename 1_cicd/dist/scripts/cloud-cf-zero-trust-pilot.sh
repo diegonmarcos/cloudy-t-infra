@@ -78,7 +78,7 @@ do_probe() {
   probe_one "zone dns records"     "/zones/$ZONE/dns_records?per_page=500"        '{count: (.result|length), proxied: [.result[] | select(.proxied) | .name]}'
   probe_one "access organization"  "/accounts/$ACCT/access/organizations"         '{auth_domain: .result.auth_domain, name: .result.name, is_ui_read_only: .result.is_ui_read_only}'
   probe_one "access identity provs" "/accounts/$ACCT/access/identity_providers"  '[.result[] | {id, name, type}]'
-  probe_one "access apps"          "/accounts/$ACCT/access/apps"                  '[.result[] | {name, domain, type}]'
+  probe_one "access apps"          "/accounts/$ACCT/access/apps"                  '[.result[] | {name, domain, type} + (if .type == "warp" then {id} else {} end)]'
   probe_one "access policies"      "/accounts/$ACCT/access/policies"              '[.result[] | {name, decision}]'
   probe_one "access service tokens" "/accounts/$ACCT/access/service_tokens"      '[.result[] | {name, expires_at}]'
   probe_one "tunnels (cfd)"        "/accounts/$ACCT/cfd_tunnel?is_deleted=false"  '[.result[] | {id, name, status, conns: (.connections|length), colos: ([.connections[]?.colo_name] | unique), client_versions: ([.connections[]?.client_version] | unique)}]'
