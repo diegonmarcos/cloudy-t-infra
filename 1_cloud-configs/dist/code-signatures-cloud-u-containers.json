@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3185,
+    "files": 3199,
     "by_lang": {
       "sh": 273,
       "js": 175,
-      "nix": 246,
+      "nix": 248,
       "py": 572,
       "ts": 1507,
-      "rust": 412
+      "rust": 424
     },
     "by_role": {
       "shell": 235,
@@ -23,9 +23,9 @@
       "python": 543,
       "module": 985,
       "script": 12,
-      "flake": 114,
-      "compose": 112,
-      "rust-module": 408,
+      "flake": 115,
+      "compose": 113,
+      "rust-module": 420,
       "entrypoint": 73,
       "mcp-tool": 187,
       "workflow-dag": 21
@@ -951,6 +951,8 @@
         "toMaddyJson",
         "checkedSenderTags",
         "toLegacyJson",
+        "keywordRouting",
+        "toTaxonomy",
         "withPreviewNext",
         "PATTERN_AXIS_ENGINES",
         "NEXT_GENERAL"
@@ -988,6 +990,8 @@
         "toMaddyJson(merged: Merged)",
         "checkedSenderTags(merged: Merged)",
         "toLegacyJson(merged: Merged)",
+        "keywordRouting(merged: Merged)",
+        "toTaxonomy(legacy: Json, source: string)",
         "loadNext()",
         "withPreviewNext(live: Json, next: Merged | null)",
         "artifacts()",
@@ -59539,6 +59543,356 @@
       ]
     },
     {
+      "path": "user-comm_cloud-mail-intel-api/src/compose.nix",
+      "lang": "nix",
+      "role": "compose",
+      "exports": [
+        "buildJson",
+        "container"
+      ],
+      "imports": [],
+      "symbols": [
+        "app",
+        "svc",
+        "wgIp",
+        "port",
+        "binary",
+        "binariesImage",
+        "res",
+        "mi",
+        "services",
+        "cloud-mail-intel-api",
+        "image",
+        "container_name",
+        "network_mode",
+        "environment",
+        "PORT",
+        "BIND_HOST",
+        "MAIL_INTEL_DATA",
+        "TAXONOMY_PATH",
+        "MAIL_INTEL_SWITCHES",
+        "JMAP_URL",
+        "VERIFY_URL",
+        "POLL_INTERVAL",
+        "QUEUE_MAX",
+        "RUST_LOG",
+        "volumes",
+        "healthcheck",
+        "test",
+        "interval",
+        "timeout",
+        "retries",
+        "start_period",
+        "limits",
+        "reservations",
+        "cloud_mail_intel_data"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/api.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "router",
+        "status_json",
+        "AppState"
+      ],
+      "imports": [
+        "axum::extract::State",
+        "axum::http::",
+        "axum::response::",
+        "axum::routing::",
+        "axum::",
+        "serde_json::",
+        "std::collections::BTreeMap",
+        "std::sync::Arc",
+        "tokio::sync::RwLock",
+        "crate::config::Config",
+        "crate::feed::ModuleReport",
+        "crate::store::Stores",
+        "crate::switches::Switches"
+      ],
+      "symbols": [
+        "router(state: Arc<AppState>)",
+        "err(code: StatusCode, kind: &str, message: &str)",
+        "later(slice: &'static str)",
+        "status_json(st: &AppState)",
+        "status(State(st)",
+        "get_switches(State(st)",
+        "put_switches(State(st)",
+        "taxonomy(State(st)"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/auth.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "verify"
+      ],
+      "imports": [
+        "std::time::Duration"
+      ],
+      "symbols": [
+        "verify(http: &reqwest::Client, verify_url: &str, authorization: Option<&str>)"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/config.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "from_env",
+        "has_credential",
+        "Config"
+      ],
+      "imports": [
+        "std::path::PathBuf"
+      ],
+      "symbols": [
+        "env(key: &str)",
+        "from_env()",
+        "has_credential(&self)"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/feed.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "poll_module",
+        "poll_all",
+        "ModuleReport"
+      ],
+      "imports": [
+        "anyhow::Result",
+        "std::collections::BTreeMap",
+        "crate::jmap::",
+        "crate::store::",
+        "crate::switches::Switches"
+      ],
+      "symbols": [
+        "poll_module(jmap: &Jmap, store: &ModuleStore, queue_max: usize, now: i64)",
+        "poll_all(jmap: &Jmap, stores: &Stores, switches: &Switches, queue_max: usize, now: i64)"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/jmap.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "new",
+        "email_state",
+        "email_changes",
+        "Jmap",
+        "Changes",
+        "ChangesError"
+      ],
+      "imports": [
+        "anyhow::",
+        "base64::Engine",
+        "serde_json::",
+        "std::time::Duration"
+      ],
+      "symbols": [
+        "new(base: &str, user: &str, password: &str)",
+        "account(&self)",
+        "call(&self, name: &str, mut args: Value)",
+        "email_state(&self)",
+        "email_changes(&self, since: &str, max: usize)"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/lib.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "now_epoch"
+      ],
+      "imports": [],
+      "symbols": [
+        "now_epoch()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/main.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "anyhow::",
+        "std::sync::Arc",
+        "std::time::Duration",
+        "tokio::sync::RwLock",
+        "mail_intel::api::",
+        "mail_intel::config::Config",
+        "mail_intel::jmap::Jmap",
+        "mail_intel::store::Stores",
+        "mail_intel::switches::Switches"
+      ],
+      "symbols": [
+        "main()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/store.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "open",
+        "get",
+        "set",
+        "email_state",
+        "set_email_state",
+        "enqueue",
+        "backlog",
+        "peek",
+        "bump",
+        "counters",
+        "ModuleStore",
+        "Stores"
+      ],
+      "imports": [
+        "anyhow::",
+        "rusqlite::",
+        "std::collections::BTreeMap",
+        "std::path::Path",
+        "std::sync::Mutex",
+        "super::"
+      ],
+      "symbols": [
+        "open(dir: &Path, module: &str)",
+        "lock(&self)",
+        "get(&self, key: &str)",
+        "set(&self, key: &str, value: &str)",
+        "email_state(&self)",
+        "set_email_state(&self, state: &str)",
+        "enqueue(&self, ids: &[String], now: i64)",
+        "backlog(&self)",
+        "peek(&self, limit: usize)",
+        "bump(&self, key: &str, by: i64)",
+        "counters(&self)",
+        "open(dir: &Path)",
+        "get(&self, module: &str)",
+        "state_queue_and_counters_survive_a_reopen()",
+        "each_module_has_its_own_file()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/switches.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "load",
+        "is_on",
+        "update",
+        "Switches"
+      ],
+      "imports": [
+        "anyhow::",
+        "std::collections::BTreeMap",
+        "std::path::",
+        "super::"
+      ],
+      "symbols": [
+        "load(data_dir: &Path, defaults_json: &str)",
+        "is_on(&self, module: &str)",
+        "update(&mut self, patch: &BTreeMap<String, bool>)",
+        "defaults_overrides_and_off_by_default()",
+        "unknown_modules_are_refused_whole()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/tests/api.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "axum::body::Body",
+        "axum::http::",
+        "serde_json::",
+        "std::sync::Arc",
+        "tokio::sync::RwLock",
+        "mail_intel::api::",
+        "mail_intel::config::Config",
+        "mail_intel::store::Stores",
+        "mail_intel::switches::Switches",
+        "tower::ServiceExt"
+      ],
+      "symbols": [
+        "state(dir: &std::path::Path, verify_url: &str)",
+        "send(app: axum::Router, req: Request<Body>)",
+        "status_reports_every_module_and_the_missing_credential()",
+        "switch_writes_fail_closed_and_reads_and_taxonomy_are_served()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/tests/feed.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "axum::extract::State",
+        "axum::routing::",
+        "axum::",
+        "serde_json::",
+        "std::collections::BTreeMap",
+        "std::sync::",
+        "mail_intel::feed::",
+        "mail_intel::jmap::Jmap",
+        "mail_intel::store::",
+        "mail_intel::switches::Switches"
+      ],
+      "symbols": [
+        "session()",
+        "api(State(f)",
+        "fake_server(f: Shared)",
+        "mails(n: usize)",
+        "a_new_module_starts_from_now_and_a_restart_resumes_without_a_rescan()",
+        "an_off_module_is_untouched_and_catches_up_from_its_own_token()",
+        "lost_history_re_anchors_and_a_full_queue_stops_the_token()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/flake.nix",
+      "lang": "nix",
+      "role": "flake",
+      "exports": [
+        "description",
+        "dist",
+        "own",
+        "nixpkgs"
+      ],
+      "imports": [
+        "../../_shared/engine.nix",
+        "./compose.nix",
+        "../_shared/engine.nix",
+        "compose.nix"
+      ],
+      "symbols": [
+        "description",
+        "outputs",
+        "forAllSystems",
+        "buildJson",
+        "container",
+        "engine",
+        "nb",
+        "packages",
+        "pkgs",
+        "default",
+        "srcDir",
+        "templates",
+        "extraAssets",
+        "composeSpec",
+        "nativeBuild",
+        "cmd",
+        "binary",
+        "baseImage",
+        "apt",
+        "title"
+      ]
+    },
+    {
       "path": "user-comm_cloud-webmail/build.sh",
       "lang": "sh",
       "role": "shell",
@@ -77312,6 +77666,44 @@
       ]
     },
     {
+      "path": "user-comm_tools-stalwart/src/crate/src/keywords.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "has_keyword",
+        "axis_letter",
+        "tier_of",
+        "first_at",
+        "view_wants",
+        "routing_choice",
+        "Tier"
+      ],
+      "imports": [
+        "a",
+        "crate::filters::email_matches",
+        "crate::jmap::Email",
+        "crate::rules::View",
+        "super::",
+        "serde_json::json"
+      ],
+      "symbols": [
+        "has_keyword(em: &Email, keyword: &str)",
+        "axis_letter(keyword: &str)",
+        "tier_of(em: &Email, keyword: &str)",
+        "view_wants(em: &Email, views: &[&View], now: f64)",
+        "resolve_axis(em: &Email, views: &[&View], idx: &[usize], now: f64)",
+        "email(keywords: &[&str], subject: &str)",
+        "chain()",
+        "members(views: &[View], em: &Email)",
+        "has_keyword_is_case_insensitive_and_needs_true()",
+        "provenance_is_axis_scoped()",
+        "precedence_table()",
+        "keywords_removed_is_the_tier_0_result()",
+        "unless_gates_ml_decisions_too()",
+        "routing_choice_lets_ml_refine_but_not_override_a_rule()"
+      ]
+    },
+    {
       "path": "user-comm_tools-stalwart/src/crate/src/mailboxes.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -77424,6 +77816,7 @@
       "lang": "rust",
       "role": "rust-module",
       "exports": [
+        "chosen_folder",
         "maintain_routing"
       ],
       "imports": [
@@ -77434,15 +77827,18 @@
         "crate::filters::",
         "crate::jmap",
         "crate::rules::Rules",
+        "crate::keywords::",
         "super::"
       ],
       "symbols": [
+        "is_under(rules: &Rules, k: &str, r: &str)",
         "maintain_routing(\n    client: &jmap::Client,\n    rules: &Rules,\n    name_to_id: &HashMap<String, String>,\n    mailboxes: &[jmap::Mailbox],\n)",
         "rules_with(routing: &str)",
         "email(from: &str)",
         "first_match_wins_in_list_order()",
         "unmatched_yields_none()",
-        "outside_source_scope_is_never_routed()"
+        "outside_source_scope_is_never_routed()",
+        "routing_keywords_follow_the_precedence()"
       ]
     },
     {
@@ -77455,6 +77851,7 @@
         "subscribed_for",
         "load",
         "Rules",
+        "RoutingKeyword",
         "SenderTags",
         "SenderGroup",
         "FolderOptions",
@@ -77512,6 +77909,7 @@
         "all_groups(st: &SenderTags)",
         "address_of(em: &Email)",
         "group_of(em: &Email, st: &SenderTags, views: &[View], now: f64)",
+        "rule_group_of(em: &Email, st: &SenderTags, views: &[View], now: f64)",
         "sender_patch(wanted: &str, have: &[String])",
         "tag_index(mailboxes: &[Mailbox], group_ids: &[String])",
         "group_ids(st: &SenderTags, mailboxes: &[Mailbox])",
