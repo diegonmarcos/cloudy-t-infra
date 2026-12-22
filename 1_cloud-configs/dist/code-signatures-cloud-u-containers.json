@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3210,
+    "files": 3207,
     "by_lang": {
       "sh": 276,
       "js": 175,
       "nix": 248,
       "py": 572,
       "ts": 1512,
-      "rust": 427
+      "rust": 424
     },
     "by_role": {
       "shell": 236,
@@ -25,7 +25,7 @@
       "script": 12,
       "flake": 115,
       "compose": 113,
-      "rust-module": 423,
+      "rust-module": 420,
       "entrypoint": 73,
       "mcp-tool": 188,
       "workflow-dag": 21
@@ -3345,11 +3345,8 @@
       "role": "rust-module",
       "exports": [
         "declared",
-        "by_id",
-        "by_model",
         "by_task",
         "total_bytes",
-        "ModelFile",
         "Expert",
         "Registry"
       ],
@@ -3358,8 +3355,6 @@
       ],
       "symbols": [
         "declared()",
-        "by_id(&self, id: &str)",
-        "by_model(&self, model: &str)",
         "by_task(&self, task: &str)",
         "total_bytes(&self)"
       ]
@@ -3542,7 +3537,6 @@
         "route(State(st)",
         "train_handler(State(st)",
         "artifact(State(st)",
-        "model_task(st: &Arc<AppState>, task: &str, payload: &Value)",
         "openapi()"
       ]
     },
@@ -3706,7 +3700,6 @@
         "DefaultFlag",
         "DefaultMedia",
         "Classifiers",
-        "EmbeddingsApi",
         "Models",
         "ServiceDecl",
         "Config"
@@ -3726,58 +3719,6 @@
         "policy(&self, id: &str)",
         "media_allowed(&self, id: &str)",
         "free_allowed(&self, id: &str)"
-      ]
-    },
-    {
-      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/embed.rs",
-      "lang": "rust",
-      "role": "rust-module",
-      "exports": [
-        "ensure_pulling",
-        "local_embed",
-        "proxy_embed",
-        "proxy_rerank",
-        "embeddings",
-        "model_file",
-        "admin_pull",
-        "admin_remove",
-        "admin_metrics"
-      ],
-      "imports": [
-        "crate::chat::",
-        "crate::errors::ApiError",
-        "crate::ledger::Row",
-        "crate::state::",
-        "crate::upstream::transport",
-        "crate::util::",
-        "axum::body::",
-        "axum::extract::",
-        "axum::http::",
-        "axum::response::",
-        "axum::Json",
-        "c3_ml_core::pii::",
-        "c3_ml_core::registry::Expert",
-        "serde_json::",
-        "std::collections::HashMap",
-        "std::sync::Arc",
-        "std::time::Instant",
-        "install",
-        "tokio::io::AsyncReadExt"
-      ],
-      "symbols": [
-        "inputs_of(v: &Value)",
-        "row(rid: &str, service: &str, purpose: &str, route: &str, provider: &str, model: &str, t0: Instant, status: &str)",
-        "ensure_pulling(st: &Arc<AppState>, e: &Expert)",
-        "local_embed(st: &Arc<AppState>, e: &Expert, inputs: Vec<String>)",
-        "proxy_embed(st: &AppState, e: &Expert, inputs: &[String])",
-        "proxy_rerank(st: &AppState, e: &Expert, query: &str, docs: &[String], top_n: Option<usize>)",
-        "embeddings(State(st)",
-        "model_file(State(st)",
-        "tokio_util_stream(f: tokio::fs::File)",
-        "admin_guard(st: &AppState, h: &HeaderMap)",
-        "admin_pull(State(st)",
-        "admin_remove(State(st)",
-        "admin_metrics(State(st)"
       ]
     },
     {
@@ -3885,7 +3826,6 @@
       "role": "rust-module",
       "exports": [
         "build_state",
-        "spawn_housekeeping",
         "router",
         "Settings"
       ],
@@ -3905,7 +3845,6 @@
       ],
       "symbols": [
         "build_state(s: Settings)",
-        "spawn_housekeeping(st: Arc<state::AppState>)",
         "router(st: Arc<state::AppState>)"
       ]
     },
@@ -3951,68 +3890,6 @@
         "healthcheck(url: &str)",
         "take_env(name: &str)",
         "main()"
-      ]
-    },
-    {
-      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/models.rs",
-      "lang": "rust",
-      "role": "rust-module",
-      "exports": [
-        "load",
-        "embed",
-        "add",
-        "report",
-        "free_bytes",
-        "new",
-        "installed",
-        "is_loaded",
-        "is_pulling",
-        "bytes_on_disk",
-        "pull",
-        "remove",
-        "e5",
-        "unload_idle",
-        "file_path",
-        "rss_kb",
-        "E5",
-        "Latencies",
-        "Models"
-      ],
-      "imports": [
-        "crate::errors::ApiError",
-        "c3_ml_core::registry::",
-        "futures_util::StreamExt",
-        "serde_json::",
-        "sha2::",
-        "std::collections::",
-        "std::io::Write",
-        "std::path::",
-        "std::sync::",
-        "std::time::",
-        "std::ffi::CString",
-        "std::os::unix::ffi::OsStrExt"
-      ],
-      "symbols": [
-        "ort_env()",
-        "load(dir: &Path, threads: usize, max_tokens: usize, dimensions: usize)",
-        "embed(&self, texts: &[String])",
-        "embed_batch(&self, texts: &[String])",
-        "add(&mut self, bucket: &str, ms: u64)",
-        "report(&self)",
-        "free_bytes(p: &Path)",
-        "new(root: PathBuf, min_free_gb: u64, idle_unload_s: u64, threads: usize, max_tokens: usize)",
-        "dir(&self, e: &Expert)",
-        "installed(&self, e: &Expert)",
-        "is_loaded(&self, id: &str)",
-        "is_pulling(&self, id: &str)",
-        "bytes_on_disk(&self, e: &Expert)",
-        "fetch(&self, e: &Expert, f: &ModelFile)",
-        "pull(&self, e: &Expert)",
-        "remove(&self, e: &Expert)",
-        "e5(&self, e: &Expert)",
-        "unload_idle(&self)",
-        "file_path(&self, e: &Expert, name: &str)",
-        "rss_kb()"
       ]
     },
     {
@@ -4177,48 +4054,6 @@
         "date_of(ts: u64)",
         "parse_date(s: &str)",
         "calendar()"
-      ]
-    },
-    {
-      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/tests/g4.rs",
-      "lang": "rust",
-      "role": "rust-module",
-      "exports": [],
-      "imports": [
-        "axum::routing::",
-        "axum::",
-        "c3_ml_core::registry::",
-        "c3_ml_routing_api::log::",
-        "c3_ml_routing_api::models::Models",
-        "c3_ml_routing_api::",
-        "serde_json::",
-        "sha2::",
-        "std::path::PathBuf",
-        "std::sync::atomic::",
-        "std::sync::Arc",
-        "zeroize::Zeroizing"
-      ],
-      "symbols": [
-        "repo_root()",
-        "tmpdir(tag: &str)",
-        "hex(b: &[u8])",
-        "file_server(body: &'static [u8])",
-        "onnx_expert(url: &str, sha: &str, bytes: u64)",
-        "a_sha256_mismatch_is_refused_and_leaves_no_file()",
-        "a_pull_is_refused_under_the_free_space_floor()",
-        "a_verified_pull_installs_and_remove_takes_it_away()",
-        "fake_embeddings(calls: Arc<AtomicUsize>)",
-        "config(embeddings: &str)",
-        "start(embeddings: &str, models_dir: PathBuf, auto_pull: bool)",
-        "post(&self, path: &str, body: Value)",
-        "bge_m3_and_rerank_go_to_the_fleet_embeddings_service_even_through_a_cold_wake()",
-        "a_missing_local_model_answers_not_installed_and_starts_its_pull_when_auto_pull_is_on()",
-        "real_models_dir()",
-        "fetch_real_models()",
-        "cos(a: &[f64], b: &[f64])",
-        "vecs(v: &Value)",
-        "the_real_e5_small_embeds_multilingual_text_sensibly()",
-        "an_idle_session_is_unloaded_and_loads_again_on_use()"
       ]
     },
     {

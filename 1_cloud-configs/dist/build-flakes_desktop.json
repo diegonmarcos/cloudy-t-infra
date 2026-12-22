@@ -1044,18 +1044,7 @@
           "models": {
             "disk_budget_mb": 400,
             "ceiling_mb": 1000,
-            "min_free_gb": 6,
-            "idle_unload_s": 900,
-            "intra_threads": 2,
-            "max_tokens": 512,
-            "max_inputs": 256,
-            "auto_pull": true,
-            "embeddings_api": {
-              "base": "http://cloudy-ai-embeddings-api.mesh.diegonmarcos.com:7997",
-              "timeout_s": 480,
-              "_doc": "bge-m3 and the reranker are proxied to the fleet embeddings service (6.9 GB already on disk there, 0 new here). Its front wakes the model container on a request (up to 420 s), so the timeout covers a cold wake."
-            },
-            "_doc": "disk_budget_mb (release 1) and ceiling_mb (all releases) bound the declared bytes of data/models.json (test). A pull is refused under min_free_gb free on the volume filesystem. A loaded session is dropped after idle_unload_s without a call; files stay. auto_pull: the first call to a model that is not installed starts its pull in the background and answers expert_not_installed."
+            "min_free_gb": 6
           },
           "aliases": {
             "c3/cheap-json": "mistralai/mistral-small-3.2-24b-instruct",
@@ -1173,14 +1162,14 @@
         "description": "OpenAI-compatible chat, OpenRouter Decisions, catalogue and key shapes; typed /v1/route to local tiny and lite experts; /v1/train; usage ledger; owner admin plane (keys, budgets, switches, classifiers) behind a fleet bearer.",
         "auth": "none",
         "_doc_auth": "Data plane: no auth on the mesh; the public path (G5) takes the fleet bearer at the edge. Admin plane: a fleet bearer always, checked by the service.",
-        "endpoint_count": 26
+        "endpoint_count": 21
       }
     },
     "cloudy-ai-api": {
       "category": "sec",
       "vm": "oci-A1-f_0",
       "folder": "infra-ai_cloudy-ai-api",
-      "description": "AI gateway: /ai/{tokens,embeddings,agents,claude,memory,ml} -> separate backend containers (cloudy-ai-*-api); legacy /<old-name>/ paths kept for one release.",
+      "description": "AI gateway: /ai/{tokens,embeddings,agents,claude,memory} -> separate backend containers (cloudy-ai-*-api); legacy /<old-name>/ paths kept for one release.",
       "enabled": true,
       "flake": "infra-ai_cloudy-ai-api",
       "port": 4185,
