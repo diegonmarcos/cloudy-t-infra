@@ -60941,10 +60941,10 @@
         "TIER1_COLLAPSE_MIN_DOMAINS",
         "TIER1_COLLAPSE_MAX_SD",
         "OWN_DOMAINS",
+        "GRAPH_NO_PERSON_MERGE",
         "RUST_LOG",
         "volumes",
-        "healthcheck",
-        "test"
+        "healthcheck"
       ]
     },
     {
@@ -61083,13 +61083,17 @@
       "lang": "rust",
       "role": "rust-module",
       "exports": [
+        "no_person_merge",
+        "is_automated",
         "init",
         "parse_utc",
         "folder_codes",
         "is_own",
         "ingest",
+        "ingest_with",
         "own_domains",
         "build_pass",
+        "build_pass_with",
         "resolve",
         "neighbors",
         "path",
@@ -61110,6 +61114,8 @@
         "super::"
       ],
       "symbols": [
+        "no_person_merge(raw: &str)",
+        "is_automated(addr: &str, patterns: &[String])",
         "init(conn: &Connection)",
         "parse_utc(s: &str)",
         "addrs(em: &Value, field: &str)",
@@ -61120,9 +61126,11 @@
         "domain_of(addr: &str)",
         "is_own(addr: &str, own: &[String])",
         "ingest(conn: &mut Connection, em: &Value, folders: &HashMap<String, String>, own: &[String])",
+        "ingest_with(conn: &mut Connection, em: &Value, folders: &HashMap<String, String>, own: &[String], no_merge: &[String])",
         "own_domains(raw: &str)",
-        "ingest_all(store: &ModuleStore, emails: &[Value], folders: &HashMap<String, String>, own: &[String])",
+        "ingest_all(store: &ModuleStore, emails: &[Value], folders: &HashMap<String, String>, own: &[String], no_merge: &[String])",
         "build_pass(jmap: &Jmap, store: &ModuleStore, taxonomy: &Value, own: &[String], budget: std::time::Duration)",
+        "build_pass_with(jmap: &Jmap, store: &ModuleStore, taxonomy: &Value, own: &[String], no_merge: &[String], budget: std::time::Duration)",
         "node_by_id(conn: &Connection, id: i64)",
         "resolve(conn: &Connection, s: &str)",
         "adjacent(conn: &Connection, id: i64, edge: Option<&str>, cap: usize)",
@@ -61618,7 +61626,11 @@
         "start(w: Shared)",
         "folders()",
         "the_backfill_builds_the_graph_once_and_walks_answer_multi_hop_questions()",
-        "replied_to_resolves_in_either_order_and_a_move_replaces_filed_as()"
+        "replied_to_resolves_in_either_order_and_a_move_replaces_filed_as()",
+        "a_notification_address_never_joins_the_owner_and_an_old_merge_is_removed()",
+        "the_no_merge_patterns_are_the_declared_ones()",
+        "a_domain_to_domain_path_resolves_past_a_hub()",
+        "a_new_graph_epoch_re_reads_the_history_once_without_duplicates()"
       ]
     },
     {
