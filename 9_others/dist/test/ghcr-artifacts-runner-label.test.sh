@@ -32,8 +32,16 @@ ck "consolidator reads vm.runner_label (top-level, not under .gha)" \
 
 # ── 2) detect: RUNNER_LABEL_MAP built from the SAME GHA_CONFIG this step
 #      already loaded (no new file to fail-open on) ──
+# #2249: exactly two assignments, both pinned whole: the map from GHA_CONFIG, then the declared temporary hosted fallback
 ck "detect builds a runner_label map from GHA_CONFIG" \
-   "$(grep -c 'RUNNER_LABEL_MAP=\$(jq -c' "$SHIP_YML")" "1"
+   "$(grep -cF 'RUNNER_LABEL_MAP=$(jq -c '"'"'.vms | with_entries(.value = (.value.runner_label // ""))'"'"' "$GHA_CONFIG")' "$SHIP_YML")" "1"
+ck "the hosted fallback is read from config.json native.ship_hosted_fallback" \
+   "$(grep -cF 'HOSTED=$(jq -c '"'"'.native.ship_hosted_fallback.vms // []'"'"' config.json)' "$SHIP_YML")" "1"
+ck "the fallback only empties the labels of the listed VMs" \
+   "$(grep -cF 'RUNNER_LABEL_MAP=$(jq -c --argjson h "$HOSTED" '"'"'reduce $h[] as $v (.; .[$v] = "")'"'"' <<<"$RUNNER_LABEL_MAP")' "$SHIP_YML")" "1"
+ck "nothing else assigns the label map" "$(grep -c 'RUNNER_LABEL_MAP=' "$SHIP_YML")" "2"
+ck "the declared fallback entry is exactly oci-analytics" \
+   "$(jq -c '.native.ship_hosted_fallback.vms // []' "$(dirname "$0")/../../config.json")" '["oci-analytics"]'
 ck "matrix entries carry runner_label (default empty string)" \
    "$(grep -c 'else (\$runner_label_map\[.vm\] // "") end) as \$rl | {.*runner_label: \$rl,' "$SHIP_YML")" "1"  # #2166: the label is dropped for a leg that deploys the runner itself (test_ship_runner_not_self.sh); the deploy lanes (#2178) bind it once as $rl and reuse it for deploy_group, so the empty default and the map lookup are asserted on that form
 
