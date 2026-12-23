@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26615,
+    "files": 26632,
     "by_lang": {
-      "js": 604,
-      "sh": 1052,
-      "py": 383,
-      "kotlin": 15274,
+      "js": 605,
+      "sh": 1055,
+      "py": 386,
+      "kotlin": 15284,
       "ts": 8429,
       "java": 665,
       "nix": 36,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2289,
-      "shell": 816,
+      "shell": 818,
       "hook": 184,
-      "script": 469,
-      "python": 147,
-      "module": 6511,
+      "script": 472,
+      "python": 148,
+      "module": 6512,
       "java": 664,
-      "kotlin": 15271,
+      "kotlin": 15281,
       "flake": 32,
       "rust-module": 172,
       "nix-module": 4,
@@ -1657,6 +1657,24 @@
         "read(rel)",
         "strip(text)",
         "main()"
+      ]
+    },
+    {
+      "path": ".github/workflows/scripts/cloud-android-data-sources-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "fail(rule, msg)",
+        "read(rel)",
+        "load(rel)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "fail(rule, msg)",
+        "read(rel)",
+        "load(rel)"
       ]
     },
     {
@@ -6086,6 +6104,24 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/cloud-android-data-sources-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "fail(rule, msg)",
+        "read(rel)",
+        "load(rel)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "fail(rule, msg)",
+        "read(rel)",
+        "load(rel)"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/cloud-android-debug-ports-guard.py",
       "lang": "py",
       "role": "script",
@@ -10180,6 +10216,26 @@
       "symbols": [
         "mk()",
         "expect()"
+      ]
+    },
+    {
+      "path": "1_cicd/src/scripts/test/data-sources-guard.test.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "ok()",
+        "fail()",
+        "fresh()",
+        "edit()",
+        "expect_red()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "fail()",
+        "fresh()",
+        "edit()",
+        "expect_red()"
       ]
     },
     {
@@ -66586,8 +66642,11 @@
       ],
       "symbols": [
         "run(ctx: Context, ids: List<String>)",
+        "result(out: Map<String, String>)",
+        "last(ctx: Context)",
         "declared(p: AppProfileContract.Profile)",
-        "class AppProfileSync"
+        "class AppProfileSync",
+        "class Run"
       ]
     },
     {
@@ -66600,16 +66659,21 @@
         "AppProfileDialog"
       ],
       "imports": [
+        "androidx.compose.foundation.background",
         "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.ExperimentalLayoutApi",
         "androidx.compose.foundation.layout.FlowRow",
         "androidx.compose.foundation.layout.PaddingValues",
-        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
         "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
         "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.CircleShape",
         "androidx.compose.foundation.verticalScroll",
         "androidx.compose.material3.Button",
         "androidx.compose.material3.ButtonDefaults",
@@ -66625,6 +66689,7 @@
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.platform.LocalContext",
@@ -66633,17 +66698,19 @@
         "androidx.compose.ui.window.Dialog",
         "androidx.compose.ui.window.DialogProperties",
         "com.diegonmarcos.superapp.fleetendpoints.AppProfileContract",
-        "com.diegonmarcos.superapp.fleetendpoints.android.AccountClient",
-        "kotlinx.coroutines.Dispatchers",
-        "kotlinx.coroutines.launch",
-        "kotlinx.coroutines.withContext"
+        "com.diegonmarcos.superapp.fleetendpoints.android.AccountClient"
       ],
       "symbols": [
         "ago(ms: Long, now: Long)",
         "expiry(ms: Long, now: Long)",
+        "synced(p: AppProfileContract.Profile, now: Long)",
         "created(ms: Long, now: Long)",
         "lines(c: AppProfileContract.Cred, now: Long)",
         "AppProfileView( onClose: ()",
+        "Header(r: AccountClient.ProfileResult?)",
+        "ProfileActions(embedded: Boolean, onRefresh: ()",
+        "SyncCard(p: AppProfileContract.Profile?, run: AppProfileSync.Run?, now: Long)",
+        "CredentialSummary(p: AppProfileContract.Profile)",
         "CredCard(c: AppProfileContract.Cred, now: Long)",
         "AppProfileDialog(onClose: ()",
         "class AppProfileFormat"
@@ -66781,6 +66848,54 @@
         "inject(webView: WebView)",
         "class ChromeWebScroll",
         "class Feed"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/bottomnav/src/main/kotlin/com/diegonmarcos/superapp/bottomnav/DataSources.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DataSources",
+        "DataSourcesSection"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.content.Intent",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.Card",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.OutlinedButton",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.collectAsState",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.LocalUriHandler",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.fleetdata.FleetData",
+        "kotlinx.coroutines.flow.Flow",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "tag(repo: String)",
+        "how(transport: String)",
+        "forPackage(json: String, pkg: String)",
+        "DataSourcesSection( modifier: Modifier = Modifier, source: (Context)",
+        "SourceRow(s: DataSources.Source)",
+        "openProvider(ctx: Context)",
+        "class DataSources",
+        "class Source"
       ]
     },
     {
@@ -66970,8 +67085,10 @@
         "androidx.compose.ui.test.onNodeWithTag",
         "androidx.compose.ui.test.onNodeWithText",
         "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performScrollTo",
         "com.diegonmarcos.superapp.fleetendpoints.AppProfileContract",
         "com.diegonmarcos.superapp.fleetendpoints.android.AccountClient",
+        "kotlinx.coroutines.flow.flowOf",
         "org.junit.Assert.assertEquals",
         "org.junit.Assert.assertTrue",
         "org.junit.Rule",
@@ -92302,6 +92419,7 @@
         "command(c: JSONObject)",
         "run(r: JSONObject)",
         "exec(c: JSONObject)",
+        "handle(id: String)",
         "close(id: String)",
         "sweep()",
         "closeAll()",
@@ -92568,6 +92686,7 @@
         "onPageStarted(v: WebView, url: String, f: Bitmap?)",
         "onPageFinished(v: WebView, url: String)",
         "shouldInterceptRequest(v: WebView, r: WebResourceRequest)",
+        "viewOf(handle: Any)",
         "closeSession(handle: Any)",
         "js(h: H, script: String, timeoutMs: Long)",
         "q(s: String)",
@@ -147544,6 +147663,62 @@
       ]
     },
     {
+      "path": "ac_cloud-browser/app/src/main/java/com/diegonmarcos/cloudbrowser/sites/DomainsAgentPages.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.graphics.BitmapFactory",
+        "android.util.Base64",
+        "androidx.compose.foundation.Image",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextField",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "androidx.compose.ui.layout.ContentScale",
+        "androidx.compose.ui.platform.LocalClipboardManager",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.AnnotatedString",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "com.diegonmarcos.cloudbrowser.webagent.WebAgentRuntime",
+        "com.diegonmarcos.cloudbrowser.webagent.WebJob",
+        "com.diegonmarcos.superapp.uikit.KitDensity",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.superapp.uikit.KitStoreCaption",
+        "com.diegonmarcos.superapp.uikit.KitStoreName"
+      ],
+      "symbols": [
+        "HeadlessPage(d: JSONObject, t: (String)",
+        "ServiceCard( tag: String, id: String, s: JSONObject, keys: List<String>, t: (String)",
+        "Wrapped(text: String, color: androidx.compose.ui.graphics.Color)",
+        "Field(label: String, value: String, p: KitPalette)",
+        "WebViewPage( d: JSONObject, t: (String)",
+        "GoalConsole(engine: String, t: (String)"
+      ]
+    },
+    {
       "path": "ac_cloud-browser/app/src/main/java/com/diegonmarcos/cloudbrowser/sites/SiteCache.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -147734,7 +147909,6 @@
         "copyUrl(ctx: android.content.Context, url: String, said: String)",
         "openWebserver(ctx: android.content.Context, ws: org.json.JSONObject, t: (String)",
         "DomainsPage(page: String?, decl: SitesDecl, onOpen: (String)",
-        "HeadlessPage(d: org.json.JSONObject, t: (String)",
         "FilesPage(t: (String)",
         "cachedSites( rows: List<CachedSite>, run: SiteMirrorRunner.State, t: (String)",
         "PermsPage(d: org.json.JSONObject, t: (String)",
@@ -147993,6 +148167,222 @@
       "symbols": [
         "consume(ctx: Context, intent: Intent?)",
         "class TorrentIntents"
+      ]
+    },
+    {
+      "path": "ac_cloud-browser/app/src/main/java/com/diegonmarcos/cloudbrowser/webagent/CdpClient.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CdpHttp",
+        "CdpSession"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "java.io.ByteArrayOutputStream",
+        "java.io.DataInputStream",
+        "java.io.InputStream",
+        "java.io.OutputStream",
+        "java.security.SecureRandom"
+      ],
+      "symbols": [
+        "targets(i: InputStream, o: OutputStream)",
+        "upgrade(i: InputStream, o: OutputStream, path: String)",
+        "head(i: InputStream)",
+        "call(method: String, params: JSONObject = JSONObject()",
+        "send(opcode: Int, payload: ByteArray)",
+        "receive()",
+        "class CdpHttp",
+        "class CdpSession"
+      ]
+    },
+    {
+      "path": "ac_cloud-browser/app/src/main/java/com/diegonmarcos/cloudbrowser/webagent/Transports.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "InProcessTransport",
+        "CdpTransport"
+      ],
+      "imports": [
+        "android.graphics.Bitmap",
+        "android.graphics.Canvas",
+        "android.net.LocalSocket",
+        "android.net.LocalSocketAddress",
+        "android.os.Handler",
+        "android.os.Looper",
+        "android.os.SystemClock",
+        "android.util.Base64",
+        "android.view.MotionEvent",
+        "android.webkit.WebView",
+        "com.diegonmarcos.superapp.headless.CdpPolicy",
+        "org.json.JSONObject",
+        "org.json.JSONTokener",
+        "java.io.ByteArrayOutputStream",
+        "java.util.concurrent.CountDownLatch",
+        "java.util.concurrent.TimeUnit",
+        "java.util.concurrent.atomic.AtomicReference"
+      ],
+      "symbols": [
+        "onMain(f: ()",
+        "wrapJs(body: String)",
+        "unwrapJs(json: String?)",
+        "eval(body: String)",
+        "tap(x: Double, y: Double)",
+        "type(selector: String, text: String)",
+        "navigate(url: String)",
+        "screenshot()",
+        "connect()",
+        "attach(marker: String)",
+        "close()",
+        "class InProcessTransport",
+        "class CdpTransport"
+      ]
+    },
+    {
+      "path": "ac_cloud-browser/app/src/main/java/com/diegonmarcos/cloudbrowser/webagent/WebAgent.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebEngine",
+        "WebAgentDecl",
+        "WebJob",
+        "TextOnly",
+        "WebGoal"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.browser.AgentLoop",
+        "com.diegonmarcos.superapp.browser.AgentTool",
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "strings(k: String)",
+        "engine(id: String)",
+        "step(s: String)",
+        "steps()",
+        "json(withShot: Boolean = false)",
+        "check(messages: JSONArray)",
+        "run(job: WebJob, prompt: String, maxSteps: Int, model: (JSONArray)",
+        "act(job: WebJob, c: AgentLoop.Call)",
+        "class WebEngine",
+        "class WebAgentDecl",
+        "class WebJob",
+        "class TextOnly",
+        "class WebGoal"
+      ]
+    },
+    {
+      "path": "ac_cloud-browser/app/src/main/java/com/diegonmarcos/cloudbrowser/webagent/WebAgentProvider.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebAgentProvider",
+        "OpenDiveProvider",
+        "WebBrainProvider"
+      ],
+      "imports": [
+        "android.content.ContentProvider",
+        "android.content.ContentValues",
+        "android.content.pm.PackageManager",
+        "android.database.Cursor",
+        "android.net.Uri",
+        "android.os.Binder",
+        "android.os.Bundle",
+        "android.os.Process",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "onCreate()",
+        "call(method: String, arg: String?, extras: Bundle?)",
+        "reply(o: JSONObject)",
+        "query(u: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?)",
+        "getType(u: Uri)",
+        "insert(u: Uri, v: ContentValues?)",
+        "delete(u: Uri, s: String?, a: Array<String>?)",
+        "update(u: Uri, v: ContentValues?, s: String?, a: Array<String>?)",
+        "class WebAgentProvider",
+        "class OpenDiveProvider",
+        "class WebBrainProvider"
+      ]
+    },
+    {
+      "path": "ac_cloud-browser/app/src/main/java/com/diegonmarcos/cloudbrowser/webagent/WebAgentRuntime.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebAgentRuntime"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.os.PowerManager",
+        "android.webkit.WebView",
+        "com.diegonmarcos.cloudbrowser.BuildConfig",
+        "com.diegonmarcos.cloudbrowser.search.SearchAddon",
+        "com.diegonmarcos.cloudbrowser.sites.SitesDecl",
+        "com.diegonmarcos.superapp.ai.AiRequest",
+        "com.diegonmarcos.superapp.ai.AiTool",
+        "com.diegonmarcos.superapp.browser.AgentLoop",
+        "com.diegonmarcos.superapp.browser.DevTools",
+        "com.diegonmarcos.superapp.headless.HeadlessBrowserService",
+        "com.diegonmarcos.superapp.headless.HeadlessRuntime",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "java.util.concurrent.ConcurrentHashMap",
+        "java.util.concurrent.Executors"
+      ],
+      "symbols": [
+        "call(engine: String, method: String, args: JSONObject)",
+        "jobList(engine: String, id: String)",
+        "ok()",
+        "awake()",
+        "primitive(e: WebEngine, method: String, a: JSONObject)",
+        "tabList(engine: String)",
+        "tabs(e: WebEngine, a: JSONObject)",
+        "onPage(e: WebEngine, tab: String, f: (WebPrimitives)",
+        "settle()",
+        "debugging(on: Boolean)",
+        "runGoal(e: WebEngine, a: JSONObject)",
+        "model(job: WebJob)",
+        "run(args: JSONObject)",
+        "get(ctx: Context)",
+        "class WebAgentRuntime"
+      ]
+    },
+    {
+      "path": "ac_cloud-browser/app/src/main/java/com/diegonmarcos/cloudbrowser/webagent/WebPrimitives.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebTransport",
+        "Refused",
+        "WebGuards",
+        "WebPrimitives"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.browser.AgentPolicy",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "eval(body: String)",
+        "tap(x: Double, y: Double)",
+        "type(selector: String, text: String)",
+        "navigate(url: String)",
+        "screenshot()",
+        "refuseUrl(url: String)",
+        "sensitive(field: JSONObject)",
+        "read()",
+        "click(ref: Int)",
+        "fill(ref: Int, text: String, submit: Boolean)",
+        "scroll(dy: Int)",
+        "landed()",
+        "locate(ref: Int)",
+        "selector(ref: Int)",
+        "class WebTransport",
+        "class Refused",
+        "class WebGuards",
+        "class WebPrimitives"
       ]
     },
     {
@@ -149471,6 +149861,50 @@
       ]
     },
     {
+      "path": "ac_cloud-browser/app/src/test/java/com/diegonmarcos/cloudbrowser/DomainsAgentPagesUiTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DomainsAgentPagesUiTest"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.ui.test.hasScrollToNodeAction",
+        "androidx.compose.ui.test.hasText",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onAllNodesWithText",
+        "androidx.compose.ui.test.performScrollToNode",
+        "com.diegonmarcos.cloudbrowser.sites.DomainsPage",
+        "com.diegonmarcos.cloudbrowser.sites.SitesDecl",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode",
+        "java.io.File"
+      ],
+      "symbols": [
+        "evaluate()",
+        "draw(page: String)",
+        "shown(text: String)",
+        "parity(rows: org.json.JSONArray, keys: List<String>)",
+        "headlessBrowsersKeepsEveryDeclaredField()",
+        "webViewShowsBothEnginesAndTheirDoors()",
+        "class DomainsAgentPagesUiTest"
+      ]
+    },
+    {
       "path": "ac_cloud-browser/app/src/test/java/com/diegonmarcos/cloudbrowser/DomainsHeadlessDeclTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -150260,6 +150694,58 @@
       ]
     },
     {
+      "path": "ac_cloud-browser/app/src/test/java/com/diegonmarcos/cloudbrowser/WebAgentTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebAgentTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudbrowser.webagent.CdpHttp",
+        "com.diegonmarcos.cloudbrowser.webagent.CdpSession",
+        "com.diegonmarcos.cloudbrowser.webagent.Refused",
+        "com.diegonmarcos.cloudbrowser.webagent.TextOnly",
+        "com.diegonmarcos.cloudbrowser.webagent.WebAgentDecl",
+        "com.diegonmarcos.cloudbrowser.webagent.WebGoal",
+        "com.diegonmarcos.cloudbrowser.webagent.WebGuards",
+        "com.diegonmarcos.cloudbrowser.webagent.WebJob",
+        "com.diegonmarcos.cloudbrowser.webagent.WebPrimitives",
+        "com.diegonmarcos.cloudbrowser.webagent.WebTransport",
+        "com.diegonmarcos.superapp.browser.AgentLoop",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.ByteArrayInputStream",
+        "java.io.ByteArrayOutputStream",
+        "java.io.File"
+      ],
+      "symbols": [
+        "eval(body: String)",
+        "tap(x: Double, y: Double)",
+        "type(selector: String, text: String)",
+        "navigate(url: String)",
+        "screenshot()",
+        "refused(f: ()",
+        "twoEnginesOneInProcessOneOverDevTools()",
+        "thePhoneItselfIsNeverOpened()",
+        "aClickThatLandsOnThePhoneIsLeft()",
+        "passwordCardAndCodeFieldsAreNeverFilled()",
+        "turns(vararg t: AgentLoop.ModelTurn)",
+        "theGoalLoopObservesActsAndAnswers()",
+        "aPictureAttachedToTheTranscriptIsRefused()",
+        "aStoppedGoalCallsNoModel()",
+        "frame(text: String)",
+        "theDevToolsClientSpeaksMaskedFramesAndSkipsEvents()",
+        "class WebAgentTest",
+        "class FakeTransport"
+      ]
+    },
+    {
       "path": "ac_cloud-browser/app/src/test/java/com/diegonmarcos/cloudbrowser/WebAuthMeta2174Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -150976,6 +151462,20 @@
         "bad()",
         "check()",
         "stage()",
+        "mutant()"
+      ]
+    },
+    {
+      "path": "ac_cloud-browser/test/test-browser-webagent.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "mutant()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
         "mutant()"
       ]
     },
@@ -152181,6 +152681,7 @@
       "role": "rust-module",
       "exports": [
         "tool_names",
+        "webview_plan",
         "path_of",
         "handle"
       ],
@@ -152191,6 +152692,7 @@
       ],
       "symbols": [
         "tool_names()",
+        "webview_plan(tool: &str, a: &Value)",
         "schema(name: &str)",
         "app_ok(s: &str)",
         "path_of(tool: &str, a: &Value)",
@@ -152201,6 +152703,7 @@
         "echo(r: &Req)",
         "it_lists_its_own_tools()",
         "a_call_becomes_one_internal_get_and_refuses_unsafe_arguments()",
+        "a_webview_call_is_one_post_through_the_gateway_and_every_tool_has_a_registry_route()",
         "it_only_answers_post()"
       ]
     },
@@ -463599,9 +464102,9 @@
         "com.diegonmarcos.superapp.profile.SyncEngine",
         "com.diegonmarcos.superapp.profile.YouLine",
         "com.diegonmarcos.cloudaccount.hub.Providers",
+        "com.diegonmarcos.superapp.bottomnav.DataSourcesSection",
         "com.diegonmarcos.superapp.profile.AccountDrift",
-        "com.diegonmarcos.superapp.repoworkspace.RepoWorkspaceClient",
-        "com.diegonmarcos.superapp.settings.AccountVault"
+        "com.diegonmarcos.superapp.repoworkspace.RepoWorkspaceClient"
       ],
       "symbols": [
         "ProfileTabScreen(decl: JSONObject, modifier: Modifier = Modifier)",
@@ -472368,6 +472871,38 @@
       ]
     },
     {
+      "path": "ac_cloud-media-center/data/artists.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "norm(s)",
+        "get(url, pause, form=None, tries=6)",
+        "library()",
+        "first_of(name)",
+        "wd_names(names)",
+        "mb_names(names)",
+        "plain(s)",
+        "band_of(table, tags)",
+        "year_of(r)",
+        "main(argv)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "norm(s)",
+        "get(url, pause, form=None, tries=6)",
+        "library()",
+        "first_of(name)",
+        "wd_names(names)",
+        "mb_names(names)",
+        "plain(s)",
+        "band_of(table, tags)",
+        "year_of(r)",
+        "main(argv)"
+      ]
+    },
+    {
       "path": "ac_cloud-media-center/data/regen.py",
       "lang": "py",
       "role": "python",
@@ -472558,8 +473093,13 @@
       "exports": [
         "run"
       ],
-      "imports": [],
+      "imports": [
+        "tauri::Manager"
+      ],
       "symbols": [
+        "music_library(app: &tauri::AppHandle)",
+        "music_library_load(app: tauri::AppHandle)",
+        "music_library_save(app: tauri::AppHandle, text: String)",
         "run()"
       ]
     },
@@ -472612,6 +473152,20 @@
         "guard()",
         "check()",
         "plant()",
+        "mutate()"
+      ]
+    },
+    {
+      "path": "ac_cloud-media-center/test/test-media-center-music.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "mutate()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
         "mutate()"
       ]
     },
@@ -472755,6 +473309,55 @@
         "track(o)",
         "mapApify(e, items)",
         "J(deps, url, headers, opt)"
+      ]
+    },
+    {
+      "path": "ac_cloud-media-center/web/assets/music.js",
+      "lang": "js",
+      "role": "module",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "esc(s)",
+        "has(q, text)",
+        "plural(n, w)",
+        "normalize(raw)",
+        "folderById(s, id)",
+        "itemOf(s, type, ref)",
+        "inside(s, id, ancestor)",
+        "createFolder(s, name, parent, now)",
+        "renameFolder(s, id, name)",
+        "moveFolder(s, id, parent)",
+        "deleteFolder(s, id)",
+        "putItem(s, type, ref, folder, now)",
+        "removeItem(s, type, ref)",
+        "togglePin(s, type, ref)",
+        "albumKey(artist, album)",
+        "library(data, synced)",
+        "track(t)",
+        "playlist(ref, name, sub, items)",
+        "describe(lib, type, ref)",
+        "folderRows(s, lib, folder, q)",
+        "push(type, ref, pinned, added)",
+        "renderFolders(s, lib, folder, q)",
+        "renderTracks(d, title, sub, tracks, extra)",
+        "lerp(pairs, x, from, to)",
+        "unitOf(stream, year)",
+        "yearOf(stream, unit)",
+        "edges(stream, year)",
+        "reasonOf(v)",
+        "places(lib, meta, stream)",
+        "frac(s)",
+        "layout(placed, stream, width, zoom)",
+        "cells(r, visit)",
+        "free(r)",
+        "take(r)",
+        "at(year)",
+        "streamSvg(stream, width, height, zoom)",
+        "cantHtml(cant)",
+        "renderTable(stream, p)",
+        "bandsOf(stream, artists)",
+        "renderChart(lib, meta, stream, o)"
       ]
     },
     {
