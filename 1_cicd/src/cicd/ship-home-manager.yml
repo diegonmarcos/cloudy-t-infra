@@ -638,9 +638,12 @@ jobs:
       # artifact on oci-apps, so it passes the same disk preflight as a Ship leg and records what it took.
       - name: Runner host disk preflight
         if: steps.split.outputs.mode == 'on'
+        env:
+          # owner rule (#2249): the runtime reserve is 5% of (runner host disk - OS); the host's OS + non-container use, measured
+          SHIP_OS_RESERVE_GB: "16"
         run: |
           . 1_cicd/src/scripts/cloud-ship-disk-headroom.sh
-          ship_runner_preflight "$(jq -r '[.vms[] | .gha.min_free_gb // empty] | max' config.json)"
+          ship_runner_preflight "${SHIP_OS_RESERVE_GB:-}"
           ship_burst_start
           ship_burst_export
 
