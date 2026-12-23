@@ -15703,6 +15703,13 @@
               "desc": "SMTPS — dual-bind wg0+wg-public, reached via Caddy L4 from oci-analytics"
             },
             {
+              "port": 587,
+              "protocol": "tcp",
+              "bind": "10.0.0.3",
+              "service": "smtp_submission",
+              "desc": "Submission with mandatory STARTTLS before AUTH, mesh address only (Dagu failure mails); not routed publicly"
+            },
+            {
               "port": 993,
               "protocol": "tls",
               "bind": [
@@ -15843,6 +15850,10 @@
         "port": "587"
       },
       "tests": {
+        "submission-587": {
+          "cmd": "python3 src/test-submission-587.py",
+          "_doc": "The mesh-only :587 listener: a real maddy of the image's version serves the rendered template; STARTTLS is offered, AUTH is absent and refused before TLS, the declared bind is 10.0.0.3 only. A mutant with insecure_auth must go red."
+        },
         "jev-fallback": {
           "cmd": "bash src/test-jev-fallback.sh"
         },
