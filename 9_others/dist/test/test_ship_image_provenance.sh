@@ -164,5 +164,23 @@ ck "a retry never deploys a tree older than deployed"   "$(retry "$C4" "$C3")" "
 ck "never deployed -> deploys"                            "$(sup "$G" '' "$C1" '' 100)" "deploy"
 ck "the dispatcher asks before every deploy"              "$(grep -c '"\$_DS_HELPER" superseded' "$ROOT/1_cicd/src/scripts/cloud-ship-ci-builder-dispatch.sh")" "1"
 
+# ── on-demand containers stay stopped after a deploy (#2133: a deploy left the embeddings model running) ──
+COMPOSE_STEP="$ROOT/1_cicd/src/scripts/cloud-ship-container-step-deploy-compose.sh"
+awk '/^on_demand_containers\(\) \{/,/^}$/' "$COMPOSE_STEP" > "$T/od.sh"
+awk '/^stop_on_demand_containers\(\) \{/,/^}$/' "$COMPOSE_STEP" >> "$T/od.sh"
+awk '/^_container_liveness\(\) \{/,/^}$/' "$HEALTH" > "$T/live.sh"
+mkdir -p "$T/od/plain"
+echo '{"containers":{"front":{"container_name":"e-front"},"app":{"container_name":"e-api","on_demand":true}}}' > "$T/od/build.json"
+echo '{"containers":{"app":{"container_name":"x"}}}' > "$T/od/plain/build.json"
+odrun() { ( . "$T/od.sh"; log() { :; }; log_error() { :; }; ssh_with_retry() { echo "$2" >> "$T/od.cmd"; }; : > "$T/od.cmd"
+  SERVICE_DIR="$1" DEPLOY_HOST=h; stop_on_demand_containers; cat "$T/od.cmd" ); }
+ck "a deploy stops the on-demand backend and only it" "$(odrun "$T/od")" "docker stop e-api  >/dev/null"
+ck "a service without on-demand containers: nothing is stopped" "$(odrun "$T/od/plain")" ""
+live() { ( . "$T/live.sh"; printf '%s\n' "$1" | _container_liveness "e-front e-api" "" "e-api" >/dev/null && echo live || echo dead ); }
+ck "stopped on-demand backend is not a dead deploy"  "$(live $'/e-front|running|0\n/e-api|exited|143')" "live"
+ck "the front must still run"                        "$(live $'/e-front|exited|1\n/e-api|exited|143')" "dead"
+ck "a missing on-demand container is still reported" "$( . "$T/live.sh"; printf '/e-front|running|0\n' | _container_liveness "e-front e-api" "" "e-api" | grep -c 'MISSING e-api')" "1"
+ck "the deploy step calls it" "$(grep -c '^    stop_on_demand_containers || return 1' "$COMPOSE_STEP")" "1"
+
 echo "--- $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
