@@ -620,11 +620,17 @@
       "lang": "sh",
       "role": "shell",
       "exports": [
-        "emit()"
+        "emit()",
+        "commit()",
+        "render_inputs()",
+        "minus()"
       ],
       "imports": [],
       "symbols": [
-        "emit()"
+        "emit()",
+        "commit()",
+        "render_inputs()",
+        "minus()"
       ]
     },
     {
@@ -1725,12 +1731,16 @@
       "role": "shell",
       "exports": [
         "g()",
-        "check()"
+        "check()",
+        "kv()",
+        "want()"
       ],
       "imports": [],
       "symbols": [
         "g()",
-        "check()"
+        "check()",
+        "kv()",
+        "want()"
       ]
     },
     {
@@ -79078,10 +79088,16 @@
         "sender_label",
         "all_groups",
         "group_of",
+        "claim_of",
+        "home_groups",
+        "pass_group",
+        "plan_tag_copies",
+        "destroy_allowed",
         "sender_patch",
         "maintain_sender_tags",
         "exclusivity",
-        "preview"
+        "preview",
+        "TagCopy"
       ],
       "imports": [
         "anyhow::Result",
@@ -79098,6 +79114,11 @@
         "all_groups(st: &SenderTags)",
         "address_of(em: &Email)",
         "group_of(em: &Email, st: &SenderTags, views: &[View], now: f64)",
+        "claim_of(em: &Email, st: &SenderTags, views: &[View], now: f64)",
+        "pass_group(home: usize, full: bool, copies: &BTreeMap<usize, String>)",
+        "plan_tag_copies(\n    homes: &HashMap<String, usize>,\n    gids: &[String],\n    by_key: &HashMap<(String, String)",
+        "destroy_allowed(fate: &TagCopy, drained: bool, left: usize)",
+        "merge_tag_copies(client: &Client, plan: &BTreeMap<String, TagCopy>, names: &HashMap<String, String>)",
         "rule_group_of(em: &Email, st: &SenderTags, views: &[View], now: f64)",
         "sender_patch(wanted: &str, have: &[String])",
         "tag_index(mailboxes: &[Mailbox], group_ids: &[String])",
@@ -79116,7 +79137,18 @@
         "regrouping_moves_the_tag_and_never_touches_inbox()",
         "exclusivity_counts_orphans_and_double_filed()",
         "tag_index_finds_only_children_of_a_group()",
-        "a_group_can_claim_through_its_own_predicate()"
+        "a_group_can_claim_through_its_own_predicate()",
+        "live_st()",
+        "email_kw(from: &str, kws: &[&str])",
+        "homes_follow_precedence(claims: &[(&str, Claim)",
+        "cloudflare_claims()",
+        "a_claim_carries_the_rank_group_of_applies()",
+        "one_home_per_sender_by_the_precedence_of_group_of()",
+        "a_majority_vote_home_is_caught()",
+        "the_old_copy_per_category_is_caught()",
+        "an_incremental_pass_never_creates_a_second_copy()",
+        "gids()",
+        "live_copies()"
       ]
     },
     {

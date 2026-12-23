@@ -55013,6 +55013,7 @@
         "post(url: String, headers: Map<String, String>, body: String)",
         "specialists()",
         "route(requestJson: String)",
+        "publicHeaders(bearer: String)",
         "local(c: AiEngineClient)",
         "envelope(task: String, payload: JSONObject, options: JSONObject)",
         "read(code: Int, body: String, road: String, fallThroughAllowed: Boolean)",
@@ -607075,18 +607076,16 @@
         "android.content.Context",
         "org.json.JSONArray",
         "org.json.JSONObject",
-        "java.io.File",
-        "java.net.HttpURLConnection",
-        "java.net.URL"
+        "java.io.File"
       ],
       "symbols": [
         "gatewayRows(experts: JSONObject?, device: Map<String, String> = emptyMap()",
         "storeRows(fleet: JSONObject, installed: (String)",
         "page(tier: String, experts: JSONObject?, fleet: JSONObject?, device: Map<String, String> = emptyMap()",
         "action(r: Row, device: Map<String, String>)",
-        "fetchExperts(base: String, connectMs: Int = 3000, readMs: Int = 8000)",
+        "fetchExperts(doors: List<com.diegonmarcos.cloudsuperintel.specialists.SpecialistsCore.Door>)",
         "cacheFile(ctx: Context)",
-        "experts(ctx: Context, base: String = BuildConfig.ML_ROUTING_URL)",
+        "experts( ctx: Context, doors: List<com.diegonmarcos.cloudsuperintel.specialists.SpecialistsCore.Door> = com.diegonmarcos.cloudsuperintel.specialists.DeviceSpecialists.gatewayDoors(ctx)",
         "cachedExperts(ctx: Context)",
         "installed(ctx: Context)",
         "size(bytes: Long?)",
@@ -607106,6 +607105,7 @@
         "android.content.Context",
         "com.diegonmarcos.cloudsuperintel.BuildConfig",
         "com.diegonmarcos.cloudsuperintel.Specialists",
+        "com.diegonmarcos.superapp.fleetendpoints.android.AccountClient",
         "org.json.JSONObject",
         "java.io.File",
         "java.net.HttpURLConnection",
@@ -607114,13 +607114,18 @@
       "symbols": [
         "bundle()",
         "localExperts()",
-        "get(path: String, connectMs: Int = 3000, readMs: Int = 8000)",
+        "get(path: String)",
         "installBundle()",
         "quotaBytes()",
+        "setQuotaMb(mb: Long)",
+        "usedBytes()",
         "installer()",
         "install(id: String, progress: SpecialistsCore.Installer.Progress)",
         "uninstall(id: String)",
         "rows()",
+        "bearer(ctx: Context)",
+        "gatewayDoors(ctx: Context)",
+        "httpGet(url: String, headers: Map<String, String>)",
         "class DeviceSpecialists"
       ]
     },
@@ -607268,6 +607273,7 @@
         "java.security.MessageDigest"
       ],
       "symbols": [
+        "quotaOf(stored: Long?)",
         "encode()",
         "files(expert: JSONObject)",
         "installed(root: File, id: String, files: List<FileDecl>)",
@@ -607286,6 +607292,10 @@
         "encodeAll(rows: List<Row>)",
         "expert(experts: JSONObject?, id: String)",
         "withUrls(base: String, id: String, files: List<FileDecl>)",
+        "toString()",
+        "doors(mesh: String, public: String, bearer: String?)",
+        "nextDoor(code: Int)",
+        "getThrough(doors: List<Door>, path: String, open: (url: String, headers: Map<String, String>)",
         "strings()",
         "class SpecialistsCore",
         "class Row",
@@ -607293,7 +607303,10 @@
         "class Fetch",
         "class Response",
         "class Installer",
-        "class Progress"
+        "class Progress",
+        "class Door",
+        "class Answer",
+        "class DoorFetch"
       ]
     },
     {
@@ -608209,6 +608222,8 @@
         "androidx.compose.ui.Alignment",
         "kotlinx.coroutines.launch",
         "com.diegonmarcos.cloudsuperintel.specialists.DeviceSpecialists",
+        "com.diegonmarcos.cloudsuperintel.specialists.SpecialistsCore",
+        "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.verticalScroll",
@@ -609612,6 +609627,11 @@
         "open(url: String, from: Long)",
         "decl(sha256: String = sha, bytes: Long = payload.size.toLong()",
         "installVerifiesResumesAndRefuses()",
+        "theDoorsAreTheMeshThenThePublicAddressWithTheBearer()",
+        "theNextDoorIsTriedOnlyOnTransportEdgeOrServerFailures()",
+        "aGetFallsToThePublicDoorWithTheBearerAndNotOnAnAnswer()",
+        "anInstallResumesThroughThePublicDoorWhenTheMeshDrops()",
+        "theQuotaSettingHoldsOnlyItsChoicesAndDefaultsTo500Mb()",
         "downloadUrlsAreTheGatewaysFileRoute()",
         "class SpecialistsCoreTest",
         "class FakeGateway"
