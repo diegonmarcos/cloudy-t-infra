@@ -33,6 +33,8 @@ g init -q; mkdir -p "$T/caddy/src" "$T/other/src"
 echo 1 > "$T/caddy/src/a"; echo 1 > "$T/other/src/a"; g add -A; g commit -qm c1; C1=$(g rev-parse HEAD)
 echo 2 > "$T/caddy/src/a"; g commit -qam c2-caddy   # the deploy of this one "failed"
 echo 2 > "$T/other/src/a"; g commit -qam c3-other; C3=$(g rev-parse HEAD)
+# retry asks CURRENT origin main whether the run's tree is still the service's tree
+g branch -M main; g remote add origin "$T"
 
 r() { bash "$H" retry "$T" "$@" >/dev/null 2>&1 && echo retry || echo skip; }
 ck "failed deploy (marker=c1, caddy changed in c2) is retried at c3" "$(r caddy "$C1" "$C3")" retry
@@ -61,5 +63,40 @@ done
 sed 's|^if \[ -n "\$_DEPLOY_HEAD" \]; then|if [ "$SHIP_VERB" != "ship-build" ] \&\& [ -n "$_DEPLOY_HEAD" ]; then|' \
   "$ROOT/1_cicd/src/scripts/cloud-ship-ci-builder-dispatch.sh" > "$T/mut.sh"
 ck "mutation: gating the marker read on ship-build is caught" "$(reads_markers_for_build "$T/mut.sh")" no
+
+# ── Replay of run 51260767227 (2026-12-23): the apply-era tree must not be deployed ──
+# marker = the last green deploy (shadow); the run is pinned to a later tree that says apply and does not list
+# the service; main has since gone back to shadow. The dispatcher's OWN selection loop is run.
+R="$T/replay"; mkdir -p "$R/a_solutions"; A="$R/a_solutions"; S=user-comm_cloud-mail-intel-api
+a() { git -C "$A" -c user.email=t@t -c user.name=t "$@"; }
+a init -q; a remote add origin "$A"; mkdir -p "$A/$S/src" "$A/$S/dist" "$A/listed/src" "$A/_shared"
+echo shadow > "$A/$S/build.json"; echo 1 > "$A/listed/src/a"; echo 1 > "$A/_shared/engine.nix"; a add -A; a commit -qm 7460b54d-shadow; a branch -M main; MARK=$(a rev-parse HEAD)
+echo apply > "$A/$S/build.json"; a commit -qam 606d27d2-apply; echo 2 > "$A/listed/src/a"; a commit -qam 0d52ed70-render; PIN=$(a rev-parse HEAD)
+echo shadow2 > "$A/$S/build.json"; a commit -qam 5f1abb4f-shadow; NEW=$(a rev-parse HEAD)
+# replay <dispatcher> <helper> <head>: prints the service dirs the selection loop queues
+replay() {
+  awk '/^SHIP_CMDS=\$\(mktemp\)/{o=1} o{print} o&&/^done <<< "\$SERVICES"/{exit}' "$1" > "$T/loop.sh"
+  mkdir -p "$T/res"
+  SERVICES="listed|listed
+$S|cloud-mail-intel-api" CHANGED_DIRS=listed _MARKERS="$S:$MARK" _DS_HELPER="$2" _DEPLOY_HEAD="$3" REPO_ROOT="$R" \
+    SHIP_VERB=ship FILTER="" _REG_STALE=/dev/null RESULTS_DIR="$T/res" \
+    bash -c '. "$0" >/dev/null 2>&1; cut -d"|" -f1 "$SHIP_CMDS" | tr "\n" " "; rm -f "$SHIP_CMDS"' "$T/loop.sh"
+}
+D="$ROOT/1_cicd/src/scripts/cloud-ship-ci-builder-dispatch.sh"
+ck "replay 51260767227: the apply-era tree of the unlisted service is NOT deployed" "$(replay "$D" "$H" "$PIN")" "listed "
+a checkout -q --detach "$PIN"
+ck "replay with the builder's detached pinned checkout: still not deployed" "$(replay "$D" "$H" "$PIN")" "listed "
+a checkout -q main
+a reset -q --hard "$PIN"
+ck "a failed deploy is still retried while the run's tree is current main" "$(replay "$D" "$H" "$PIN")" "listed $S "
+a reset -q --hard "$NEW"
+a remote set-url origin "$T/nowhere"
+ck "main unreadable: the unlisted service is not added" "$(replay "$D" "$H" "$PIN")" "listed "
+a remote set-url origin "$A"
+grep -v 'is_current "$as" "$dir" "$head" || exit 1' "$H" > "$T/nocur.sh"
+ck "mutation: without the current-main check the apply-era tree ships (red proven)" "$(replay "$D" "$T/nocur.sh" "$PIN")" "listed $S "
+for d in 1_cicd/src/scripts 1_cicd/dist/scripts; do
+  ck "$d: the registry-stale retry also asks for the current tree" "$(grep -c '_DS_HELPER" current ' "$ROOT/$d/cloud-ship-ci-builder-dispatch.sh")" 1
+done
 echo "  passed $pass, failed $fail"
 [ "$pass" -gt 0 ] && [ "$fail" -eq 0 ]

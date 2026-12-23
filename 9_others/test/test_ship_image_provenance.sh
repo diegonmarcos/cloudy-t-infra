@@ -134,6 +134,8 @@ ck "unchanged services are recorded by the build probe" "$(awk '/^step_src_fresh
 
 sup() { bash "$DSHA" superseded "$@" >/dev/null && echo skip || echo deploy; }
 G="$T/repo"; mkdir -p "$G"; git -C "$G" init -q
+# retry also asks current origin main (run 51260767227): the fixture repo is its own origin
+git -C "$G" symbolic-ref HEAD refs/heads/main; git -C "$G" remote add origin "$G"
 gc() { echo "$1" > "$G/f"; git -C "$G" add f && git -C "$G" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm "$1" && git -C "$G" rev-parse HEAD; }
 C1=$(gc c1); C2=$(gc c2)
 ck "older run than the last successful deploy -> skipped" "$(sup "$G" "$C2" "$C1" 200 100)" "skip"

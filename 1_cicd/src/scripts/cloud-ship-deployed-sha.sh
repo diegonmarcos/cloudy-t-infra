@@ -12,7 +12,12 @@
 #   retry <a_solutions-dir> <service-dir> <marker-sha> <head-sha>
 #       exit 0 (prints "retry") if the service changed between marker and head.
 #       exit 1 when there is no usable marker (never mass-deploy on rollout),
-#       marker == head, or nothing under the service changed.
+#       marker == head, nothing under the service changed, or <head> is not current (below).
+#   current <a_solutions-dir> <service-dir> <head-sha>
+#       exit 0 when the service (and _shared) at <head> equal CURRENT origin main, so building <head> builds
+#       main's render. exit 1 (says why on stderr) when they differ or main cannot be read. A RETRY adds a
+#       service the run did not list, so it must pass this: run 51260767227, pinned to an apply-era tree,
+#       retried cloud-mail-intel-api ten minutes after main had gone back to shadow and deployed apply.
 #   lookup <markers-text> <service-dir>
 #       markers-text is "<dir>:<sha>" lines (one ssh round trip per VM).
 #   read <vm>
@@ -24,7 +29,18 @@
 #       exit 0 + "stale: <why>" when the image does not carry the source; exit 1 when fresh or unknowable
 #       (unknowable prints a ::warning:: on stderr).
 set -u
+is_current() { # <a_solutions> <service-dir> <head>
+  if ! git -C "$1" fetch -q origin main 2>/dev/null; then
+    echo "::warning::$2: current main could not be read; not retrying from the run's pinned tree" >&2; return 1
+  fi
+  git -C "$1" diff --quiet "$3" FETCH_HEAD -- "$2/src" "$2/dist" "$2/build.json" _shared \
+    ':(exclude)_shared/test' ':(exclude)_shared/lint' 2>/dev/null && return 0
+  echo "::notice::$2: main has a newer tree than this run's ${3}; not retrying the old one (the newer push ships it)" >&2
+  return 1
+}
 case "${1:-}" in
+  current)
+    is_current "${2:?}" "${3:?}" "${4:?}" || exit 1 ;;
   retry)
     as="${2:?}" dir="${3:?}" marker="${4:-}" head="${5:?}"
     [ -n "$marker" ] && [ "$marker" != "$head" ] || exit 1
@@ -33,6 +49,7 @@ case "${1:-}" in
     # (run 51180538727 put gdelt's pre-cutover compose over the live one)
     git -C "$as" merge-base --is-ancestor "$marker" "$head" 2>/dev/null || exit 1
     git -C "$as" diff --name-only "$marker" "$head" -- "$dir/src" "$dir/dist" "$dir/build.json" 2>/dev/null | grep -q . || exit 1
+    is_current "$as" "$dir" "$head" || exit 1
     echo retry ;;
   lookup)
     printf '%s\n' "${2:-}" | awk -F: -v d="${3:?}" '$1==d {print $2; exit}' ;;
@@ -68,5 +85,5 @@ case "${1:-}" in
     esac
     [ "$mrun" -gt "$run" ] || exit 1
     echo "run $mrun deployed it, newer than this run $run" ;;
-  *) echo "usage: $0 retry|lookup|read|registry-stale|superseded ..." >&2; exit 2 ;;
+  *) echo "usage: $0 current|retry|lookup|read|registry-stale|superseded ..." >&2; exit 2 ;;
 esac
