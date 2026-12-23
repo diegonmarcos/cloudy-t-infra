@@ -175,25 +175,19 @@ jobs:
           sudo test ! -e "$GITHUB_WORKSPACE/.reports-ssh"
           echo "reports ssh dir removed"
 
-  # cloud-mail-intel-api's module switches can be changed at runtime (router tool mail.intel.switches, PUT
-  # /v1/switches -> switches.json). Every change is mirrored into build.json runtime.mail_intel.switches the same
-  # day; this job reports each running switch that differs from the declaration. It only reads. The reader and its
-  # tests live with the tool: cloudy-u-containers infra-api_cloudy-all-mcp/src/code/mcp. A job of its own, so a
-  # drift never hides a report result and a failed report never skips the check.
-  mail-switches-drift:
-    name: Mail intel switches equal build.json
-    runs-on: oci-apps-ship  # the service is mesh only; this runner is a mesh member (#2166)
-    timeout-minutes: 10
-    steps:
-      - name: Checkout cloud-u-containers
-        uses: actions/checkout@v4
-        with:
-          repository: diegonmarcos/cloudy-u-containers
-          sparse-checkout: |
-            infra-api_cloudy-all-mcp/src/code/mcp
-            user-comm_cloud-mail-intel-api
-      - uses: actions/setup-node@v4
+      # cloud-mail-intel-api's module switches can be changed at runtime (router tool mail.intel.switches, PUT
+      # /v1/switches -> switches.json). Every change is mirrored into build.json runtime.mail_intel.switches the same
+      # day; these steps report each running switch that differs from the declaration. They only read. The reader and
+      # its tests live with the tool: cloudy-u-containers infra-api_cloudy-all-mcp/src/code/mcp. `always()`: a failed
+      # report never skips the check, and each report keeps its own step result. Steps, not a second job: the
+      # workflow holds ship-wg-runner as a whole, which only a single-job workflow may do
+      # (9_others/test/cgc-db-no-deploy-lock.test.sh).
+      - name: Node for the mail intel switch check
+        if: always()
+        uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Compare the running switches with the declaration
-        run: node infra-api_cloudy-all-mcp/src/code/mcp/mail-switch-drift.ts user-comm_cloud-mail-intel-api/build.json
+      - name: Mail intel switches equal build.json
+        if: always()
+        timeout-minutes: 10
+        run: node a_solutions/infra-api_cloudy-all-mcp/src/code/mcp/mail-switch-drift.ts a_solutions/user-comm_cloud-mail-intel-api/build.json
