@@ -183,6 +183,15 @@ EOF
   printf '%s\n' "$G" | grep -Eq 'ship\|redeploy\|rollout\|compose\|up\|deploy\)' && printf '%s\n' "$G" | grep -q 'step_retire_from_host; exit' \
     || { echo "  FAIL 4 deploying verbs are not routed to step_retire_from_host before the main dispatch"; bad=$((bad+1)); }
   printf '%s\n' "$G" | grep -Eq 'ship-build\|docker\|push' || { echo "  FAIL 4 build-only verbs are not skipped on a retired host"; bad=$((bad+1)); }
+  # 11. retired from its OWN deploy.host (the dispatch before main): a standby host is left alone, a live one is retired
+  printf '{"vms":{"g":{"ssh_alias":"gcp-proxy","wg_role":"standby"}}}' > "$W/cfg-sb.json"
+  printf '{"vms":{"g":{"ssh_alias":"gcp-proxy","wg_role":"hub"}}}' > "$W/cfg-live.json"
+  extract "$EN" '^if service_retired_on_host; then' '^case "\$\{1:-all\}" in' > "$W/dispatch.sh"
+  for c in sb live; do
+    d="$( . "$W/fns.sh"; log() { :; }; step_retire_from_host() { echo dialled; }; DEPLOY_HOST=gcp-proxy SERVICE_NAME=s CONFIG="$W/build.json"
+          RETIRE_CONFIG_JSON="$W/cfg-$c.json"; set -- ship; . "$W/dispatch.sh" )"
+    [ "$d" = "$([ $c = live ] && echo dialled)" ] || { echo "  FAIL 11 retire from deploy.host, $c host: '$d'"; bad=$((bad+1)); }
+  done
   # 5. reconcile skip
   grep -q "retired_hosts // \[\]) | index(\$vm) != null' \"\$bj\"" "$RC" && grep -A3 'index($vm) != null' "$RC" | grep -q continue \
     || { echo "  FAIL 5 ship-reconcile does not skip a service on a retired VM"; bad=$((bad+1)); }
@@ -203,6 +212,7 @@ mut() { # mut <name> <file-key> <sed-expr>
 echo "── mutations"
 weak=0
 mut "guard removed"                 e 's/^if service_retired_on_host; then/if false; then/'
+mut "standby deploy.host dialled"     e 's/if host_is_standby "\$DEPLOY_HOST"; then/if false; then/'
 mut "no .retired marker"            e 's#date -Is > \\"$DEPLOY_PATH/.retired\\"#true#'
 mut "no compose down"               e 's/_compose_remote "down --remove-orphans" ||/true ||/'
 mut "foreign-container refusal dropped" e 's/if \[ -n "\$_rfh_foreign" \]; then/if false; then/'

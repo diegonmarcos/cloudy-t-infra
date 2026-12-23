@@ -196,6 +196,8 @@ _deployed_image_verdict() {
         case "${repo##*/}" in *:*) repo="${repo%:*}" ;; esac
         case " $repos " in *" $repo "*) ;; *) continue ;; esac
         case "$label" in "<no value>") label="" ;; esac
+        # the container runs an image the host no longer has: unverifiable, and a restart could not start it
+        if [ "$label" = __image_gone__ ]; then echo "STALE ${name#/} its image is not on the host any more (removed under the running container)"; bad=1; continue; fi
         if why="$(image_stale_reason "$label" "$want" "$(image_iso_epoch "$created")" "$srcep")"; then
             echo "STALE ${name#/} $why"; bad=1
         fi
@@ -216,7 +218,7 @@ assert_deployed_image_carries_source() {
     want="${PINNED_SRC_HASH:-$(docker_src_hash "${DOCKER_ARCH:-amd64}")}"
     probe='for n in '"$names"'; do
   r=$(docker inspect -f "{{.Config.Image}}|{{.Image}}" "$n" 2>/dev/null) || continue
-  m=$(docker image inspect -f "{{index .Config.Labels \"'"$IMAGE_SRC_HASH_LABEL"'\"}}|{{.Created}}" "${r#*|}" 2>/dev/null) || continue
+  m=$(docker image inspect -f "{{index .Config.Labels \"'"$IMAGE_SRC_HASH_LABEL"'\"}}|{{.Created}}" "${r#*|}" 2>/dev/null) || m="__image_gone__|"
   echo "$n|${r%%|*}|$m"
 done
 echo __provenance_probed__'
