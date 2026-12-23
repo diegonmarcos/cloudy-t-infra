@@ -18,6 +18,11 @@
 let
   tlsDir = "/opt/containers/maddy/tls";
   domain = "*.diegonmarcos.com";
+  # SANs on the one cert. The second is maddy's declared mesh name (services.maddy.dns): the wildcard covers one label
+  # only, and mesh-only clients (Dagu, :587 STARTTLS) verify the cert against the name that resolves to maddy (#2258).
+  # Guard: 9_others/test/test_tls_cert_sans.sh.
+  consolidated = builtins.fromJSON (builtins.readFile ./pilot/_cloud-data-consolidated.json);
+  certDomains = [ domain consolidated.services.maddy.dns ];
   acmeEmail = "me@diegonmarcos.com";
   # acme.sh installed standalone at runtime (no Nix package) to avoid adding a
   # new package to home.packages which would invalidate the 2GB Nix store layer
@@ -46,14 +51,26 @@ in {
         curl -fsSL https://get.acme.sh | sh -s email="${acmeEmail}" || { echo "[tls-acme] acme.sh install failed"; exit 1; }
       fi
 
-      # First-time issuance if cert not present yet
-      if [ ! -f "$TLS_DIR/fullchain.pem" ]; then
-        echo "[tls-acme] No cert found — issuing for ${domain}..."
-        "$ACME" --home "$HOME/.acme.sh" \
-          --issue --dns dns_cf -d "${domain}" \
+      # Issue when there is no cert yet, or the one on disk lacks a declared SAN
+      set -f # the wildcard must reach acme.sh literally
+      command -v openssl >/dev/null || { echo "[tls-acme] openssl not found"; exit 1; }
+      ARGS=""
+      MISSING=""
+      for d in ${lib.concatStringsSep " " certDomains}; do
+        ARGS="$ARGS -d $d"
+        openssl x509 -noout -ext subjectAltName -in "$TLS_DIR/fullchain.pem" 2>/dev/null \
+          | tr ',' '\n' | tr -d ' ' | grep -qxF "DNS:$d" || MISSING="$MISSING $d"
+      done
+      if [ -n "$MISSING" ]; then
+        echo "[tls-acme] Cert lacks:$MISSING — issuing..."
+        if ! "$ACME" --home "$HOME/.acme.sh" \
+          --issue --force --dns dns_cf $ARGS \
           --accountemail "${acmeEmail}" \
-          --server letsencrypt \
-          || { echo "[tls-acme] --issue failed"; exit 1; }
+          --server letsencrypt; then
+          echo "[tls-acme] --issue failed"
+          # With a cert already on disk, keep serving and renewing it.
+          [ -f "$TLS_DIR/fullchain.pem" ] || exit 1
+        fi
       fi
 
       # Renew if due (no-op otherwise)
