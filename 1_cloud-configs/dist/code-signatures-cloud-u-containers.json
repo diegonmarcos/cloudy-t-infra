@@ -6,9 +6,9 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3258,
+    "files": 3259,
     "by_lang": {
-      "sh": 284,
+      "sh": 285,
       "js": 179,
       "nix": 248,
       "py": 580,
@@ -22,7 +22,7 @@
       "nix-module": 20,
       "python": 546,
       "module": 1002,
-      "script": 12,
+      "script": 13,
       "flake": 115,
       "compose": 113,
       "rust-module": 435,
@@ -2711,6 +2711,20 @@
         "lines(p)",
         "measure(root, m)",
         "main(argv)"
+      ]
+    },
+    {
+      "path": ".github/scripts/test-alert-channels-drift.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "gen()",
+        "stale()"
+      ],
+      "imports": [],
+      "symbols": [
+        "gen()",
+        "stale()"
       ]
     },
     {
@@ -9169,6 +9183,7 @@
         "isShadowSafe(command: string)",
         "shadowDiff(command: string, legacy: ShadowResult, sidecar: ShadowResult)",
         "execdToken(env: Record<string, string | undefined> = process.env, read: (p: string)",
+        "saveState()",
         "shadowSummary()",
         "summaryLine()",
         "maybeSummary(log: (l: string)",
@@ -19071,6 +19086,7 @@
         "isShadowSafe(command: string)",
         "shadowDiff(command: string, legacy: ShadowResult, sidecar: ShadowResult)",
         "execdToken(env: Record<string, string | undefined> = process.env, read: (p: string)",
+        "saveState()",
         "shadowSummary()",
         "summaryLine()",
         "maybeSummary(log: (l: string)",
@@ -20519,13 +20535,13 @@
         "REPO_SYNC",
         "C3_EXECD_URL",
         "C3_EXECD_TOKEN_FILE",
+        "C3_EXECD_SHADOW_STATE",
         "volumes",
         "healthcheck",
         "test",
         "interval",
         "timeout",
-        "retries",
-        "start_period"
+        "retries"
       ]
     },
     {
@@ -35927,6 +35943,8 @@
         "_engine_ask(token, host, adopt=None)",
         "fleet_token_auth(token)",
         "auth()",
+        "_shadow_load()",
+        "_shadow_save()",
         "_shadow_bump(name)",
         "_shadow_compare(method, fwd, status, body, hdrs, tag)",
         "_shadow_mirror(resp)",
@@ -35964,6 +35982,8 @@
         "TOKENS_VERIFY_URL",
         "TOKENS_CACHE_TTL",
         "SHADOW_MIRROR_URL",
+        "SHADOW_STATS_FILE",
+        "volumes",
         "healthcheck",
         "test",
         "interval",
@@ -36061,12 +36081,16 @@
         "test_identity_header_mismatch_detected(go)",
         "test_dead_mirror_never_breaks_live_path(monkeypatch)",
         "test_stats_endpoint(go)",
+        "test_counters_survive_a_restart(tmp_path)",
+        "test_unwritable_stats_file_never_breaks_live_path(go, monkeypatch, tmp_path)",
         "class FakeGo"
       ],
       "imports": [
         "http.server",
+        "json",
         "logging",
         "os",
+        "subprocess",
         "sys",
         "threading",
         "time",
@@ -36085,6 +36109,8 @@
         "test_identity_header_mismatch_detected(go)",
         "test_dead_mirror_never_breaks_live_path(monkeypatch)",
         "test_stats_endpoint(go)",
+        "test_counters_survive_a_restart(tmp_path)",
+        "test_unwritable_stats_file_never_breaks_live_path(go, monkeypatch, tmp_path)",
         "class FakeGo"
       ]
     },
@@ -38232,6 +38258,7 @@
         "isShadowSafe(command: string)",
         "shadowDiff(command: string, legacy: ShadowResult, sidecar: ShadowResult)",
         "execdToken(env: Record<string, string | undefined> = process.env, read: (p: string)",
+        "saveState()",
         "shadowSummary()",
         "summaryLine()",
         "maybeSummary(log: (l: string)",
@@ -40885,6 +40912,7 @@
         "isShadowSafe(command: string)",
         "shadowDiff(command: string, legacy: ShadowResult, sidecar: ShadowResult)",
         "execdToken(env: Record<string, string | undefined> = process.env, read: (p: string)",
+        "saveState()",
         "shadowSummary()",
         "summaryLine()",
         "maybeSummary(log: (l: string)",
@@ -61218,8 +61246,11 @@
       "exports": [
         "router",
         "status_json",
+        "status_body",
+        "status_within",
         "tier1_json",
-        "AppState"
+        "AppState",
+        "StatusCache"
       ],
       "imports": [
         "axum::extract::",
@@ -61235,15 +61266,20 @@
         "crate::feed::ModuleReport",
         "crate::store::Stores",
         "crate::switches::Switches",
+        "std::sync::atomic::Ordering",
         "keyword",
         "crate::feedback::RefileError"
       ],
       "symbols": [
+        "drop(&mut self)",
         "router(state: Arc<AppState>)",
         "err(code: StatusCode, kind: &str, message: &str)",
         "later(slice: &'static str)",
         "status_json(st: &AppState)",
+        "status_body(st: &AppState, switches: &Switches, jmap_error: Option<String>)",
         "status(State(st)",
+        "status_within(st: Arc<AppState>, budget: std::time::Duration)",
+        "stale_status(st: &AppState)",
         "get_switches(State(st)",
         "put_switches(State(st)",
         "classification(State(st)",
@@ -61828,14 +61864,19 @@
         "mail_intel::config::Config",
         "mail_intel::store::Stores",
         "mail_intel::switches::Switches",
-        "tower::ServiceExt"
+        "tower::ServiceExt",
+        "mail_intel::api::STATUS_BUDGET_MS",
+        "std::time::"
       ],
       "symbols": [
         "state(dir: &std::path::Path, verify_url: &str)",
         "send(app: axum::Router, req: Request<Body>)",
         "status_reports_every_module_and_the_missing_credential()",
         "switch_writes_fail_closed_and_reads_and_taxonomy_are_served()",
-        "graph_routes_say_switched_off_when_the_module_is_off()"
+        "graph_routes_say_switched_off_when_the_module_is_off()",
+        "hold_store(st: &Arc<AppState>, module: &'static str)",
+        "status_never_waits_on_a_busy_module_store()",
+        "status_before_any_complete_status_answers_stale_with_the_service_block()"
       ]
     },
     {
