@@ -22,7 +22,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 case "${1:-}" in
     fleet-check) ;;
     fleet) agents_lock "$REPO_ROOT" "${CLOUD_GIT_BASE:-$HOME/git}"/*/ || exit 1 ;;
-    *) agents_lock "$REPO_ROOT" || exit 1 ;;
+    *) [ "${AGENTS_LOCK_HELD:-}" = 1 ] || agents_lock "$REPO_ROOT" || exit 1 ;;   # flip.sh exports it while it holds the flock
 esac
 
 # The config tiers, promoted out of the old single 9_others/ directory.

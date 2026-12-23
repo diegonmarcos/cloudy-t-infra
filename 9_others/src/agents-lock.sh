@@ -7,10 +7,10 @@ _agents_lock_held() {   # <lockfile>  (Linux: fdinfo lists the flocks of a descr
     local p=$$ fd
     while [ "${p:-0}" -gt 1 ]; do
         for fd in /proc/"$p"/fd/*; do
-            [ "$(readlink "$fd" 2>/dev/null)" = "$1" ] || continue
+            [ "$fd" -ef "$1" ] || continue   # builtins: a fork per descriptor took seconds on a loaded machine
             grep -q '^lock:.*FLOCK' "/proc/$p/fdinfo/${fd##*/}" 2>/dev/null && return 0
         done
-        p="$(awk '/^PPid:/ { print $2 }' "/proc/$p/status" 2>/dev/null)"
+        while read -r pk pv; do [ "$pk" != PPid: ] || { p="$pv"; break; }; done < "/proc/$p/status"
     done
     return 1
 }

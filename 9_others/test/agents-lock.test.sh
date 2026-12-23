@@ -18,10 +18,12 @@ wait "$one"; r1=$?; wait "$two"; r2=$?
 LOCK_WAIT=5 timeout 20 flock "$T/a/.git/agents.lock" bash "$T/run.sh" "$T/a" "$T/b"; rc=$?
 { [ "$rc" -eq 0 ] && [ "$(wc -l < "$LOG")" -eq 2 ]; } && ok "a caller holding one of the locks is not asked for it again" || fail "nested flock: rc=$rc"
 : > "$LOG"
-flock "$T/b/.git/agents.lock" sleep 4 & sleep 1
-LOCK_WAIT=1 bash "$T/run.sh" "$T/a" "$T/b" 2>/dev/null; rc=$?; wait
+flock -o "$T/b/.git/agents.lock" sleep 60 & holder=$!   # -o: killing flock releases it
+while flock -n "$T/b/.git/agents.lock" true; do sleep 0.1; done   # until the holder really holds it
+LOCK_WAIT=1 bash "$T/run.sh" "$T/a" "$T/b" 2>/dev/null; rc=$?; kill "$holder"; wait
 { [ "$rc" -ne 0 ] && [ ! -s "$LOG" ]; } && ok "one lock held elsewhere past the wait fails the run before any work" || fail "ran without a lock: rc=$rc"
 B="$ROOT/9_others/build.sh"
+grep -q '^    \*) \[ "${AGENTS_LOCK_HELD:-}" = 1 \] || agents_lock "$REPO_ROOT"' "$B" && ok "build.sh does not wait for a lock its caller says it holds (AGENTS_LOCK_HELD=1)" || fail "build.sh ignores AGENTS_LOCK_HELD=1"
 l="$(grep -n 'agents_lock "' "$B" | head -1 | cut -d: -f1)"; p="$(grep -n '^do_build()' "$B" | cut -d: -f1)"
 { [ -n "$l" ] && [ "$l" -lt "$p" ]; } && ok "build.sh takes the lock before any phase" || fail "build.sh does not take the lock before its phases"
 [ "$FAILURES" -eq 0 ] || exit 1
