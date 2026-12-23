@@ -336,6 +336,7 @@ for line in open(os.path.join(os.path.dirname(sys.argv[3]), "channel-tree-full-2
             FULL[slug.strip()] = [x.strip() for x in sec.split(" > ")]
 check("2243 the full tree fixture lists the owner's channels (%d)" % len(FULL), len(FULL) >= 71)
 import importlib.util                                                 # the fixture generator's reference display rule (the clients implement the same)
+sys.dont_write_bytecode = True                                       # never leave a __pycache__ beside the generator
 spec_g = importlib.util.spec_from_file_location("genfx2243", gen); GEN = importlib.util.module_from_spec(spec_g); spec_g.loader.exec_module(GEN)
 agents_dm = {"agent-c3-bot"} | {f"agent-{b}-bot" for b in ("claude", "goose", "hermes")}
 declared = set(n for n in L["channels"] if "<" not in n) | {L["hosts"]["channel"].replace("<peer>", p) for p in peers} | set(MAP["agents"].values()) | set(MAP["groups"].values()) | agents_dm
