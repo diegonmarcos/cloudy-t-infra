@@ -295,11 +295,18 @@ echo "[ghcr] $_me: had no working ghcr.io credential — mirrored root'"'"'s (VM
     # exactly how this hid since 1d43ef313. The symptom gave nothing away:
     # "Step 'compose' failed (exit 1)" logged ~9ms after the previous line,
     # no command having run, nothing reaching the VM.
+    # every container of every infra-net_* service: network infrastructure is never evicted by another deploy
+    _infra_names=""
+    for _ib in "$SERVICE_DIR"/../infra-net_*/build.json; do
+        [ -f "$_ib" ] || continue
+        _infra_names="$_infra_names $(declared_container_names "$_ib" | tr '\n' ' ')"
+    done
+
     EVICT_PORTS=""
     _hostbinds="$(grep -oE '"[0-9][0-9.]*:[0-9]+:[0-9]+"' "$COMPOSE_FILE" 2>/dev/null \
         | tr -d '"' | sed 's/:[0-9]*$//' | sort -u | tr '\n' ' ' || true)"
 
-    [ -n "$_hostbinds" ] && EVICT_PORTS="for hp in $_hostbinds; do for c in \$(docker ps --format '{{.Names}} {{.Ports}}' | grep -F \"\$hp->\" | cut -d' ' -f1); do case \" $_cnames \" in *\" \$c \"*) ;; *) echo \"[compose] evicting \$c — it holds \$hp, which this service declares\"; _ship_park \"\$c\" || true ;; esac; done; done"
+    [ -n "$_hostbinds" ] && EVICT_PORTS="for hp in $_hostbinds; do for c in \$(docker ps --format '{{.Names}} {{.Ports}}' | grep -F \"\$hp->\" | cut -d' ' -f1); do case \" $_cnames ${_infra_names:-} \" in *\" \$c \"*) ;; *) echo \"[compose] evicting \$c — it holds \$hp, which this service declares\"; _ship_park \"\$c\" || true ;; esac; done; done"
 
     # ...and the blind spot in the above: it reads bindings off the RENDERED
     # compose, so a service on network_mode:host declares none and _hostbinds
@@ -345,7 +352,7 @@ echo "[ghcr] $_me: had no working ghcr.io credential — mirrored root'"'"'s (VM
         _appport="$(compose_bound_app_port "$COMPOSE_FILE" "$SERVICE_DIR/build.json")"
         case "$_appport" in
             ''|*[!0-9]*) ;;
-            *) EVICT_SOCKET_PRE="$(evict_socket_pre "$_appport" "$_cnames")"
+            *) EVICT_SOCKET_PRE="$(evict_socket_pre "$_appport" "$_cnames" "$_infra_names")"
                EVICT_SOCKET="$(evict_socket_run "$_appport")" ;;
         esac
     fi
@@ -554,7 +561,7 @@ $TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LE
 # with `set -e`, the standard path under bash. Every loop ends in `:` and every
 # call site carries `|| true`, so a "no match" can never abort the deploy.
 #
-#   evict_socket_pre <port> <declared container names>
+#   evict_socket_pre <port> <declared container names> [protected infra container names]
 #       defines the helpers, then records in $_es_own the addresses OUR
 #       declared containers listen on for <port>. Runs BEFORE `down`.
 #   evict_socket_run <port>
@@ -563,19 +570,22 @@ $TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LE
 #
 # Overlap: the same address, or either side a wildcard (0.0.0.0, ::, *).
 # 127.0.0.1, ::1 and 10.0.0.6 are distinct and never collide with each other.
-# A v4-mapped v6 address (::ffff:10.0.0.6) is compared as its v4 form.
+# A v4-mapped v6 address (::ffff:10.0.0.6) is compared as its v4 form. An IPv4 bind, 0.0.0.0 included, never
+# overlaps a specific IPv6 address (the mesh front's [fd0c:..]:port); only `::` (dual-stack) does. Containers of
+# infra-net_* services are never evicted (run 51177102254 deleted the fleet's IPv6 front).
 evict_socket_lib() {
     cat <<'EVICT_SOCKET_LIB'
-_es_norm() { _es_a=${1%:*}; _es_a=${_es_a#\[}; _es_a=${_es_a%\]}; _es_a=${_es_a%%\%*}; _es_a=${_es_a#::ffff:}; [ "$_es_a" = "*" ] && _es_a=0.0.0.0; printf '%s\n' "$_es_a"; }
+_es_norm() { _es_a=${1%:*}; _es_a=${_es_a#\[}; _es_a=${_es_a%\]}; _es_a=${_es_a%%\%*}; _es_a=${_es_a#::ffff:}; [ "$_es_a" = "*" ] && _es_a=::; printf '%s\n' "$_es_a"; }
 _es_wild() { case "$1" in 0.0.0.0|::|'') return 0 ;; esac; return 1; }
-_es_overlap() { [ "$1" = "$2" ] && return 0; _es_wild "$1" && return 0; _es_wild "$2"; }
+_es_v6() { case "$1" in ::) return 1 ;; *:*) return 0 ;; esac; return 1; }
+_es_overlap() { [ "$1" = "$2" ] && return 0; if [ "$1" = 0.0.0.0 ] && _es_v6 "$2"; then return 1; fi; if [ "$2" = 0.0.0.0 ] && _es_v6 "$1"; then return 1; fi; _es_wild "$1" && return 0; _es_wild "$2"; }
 _es_mine() { case " $_es_cnames " in *" $1 "*) return 0 ;; esac; return 1; }
-_es_front() { case "$1" in mesh-v6-shim|mesh-v6-shim-*) return 0 ;; esac; return 1; }
+_es_protected() { case "$1" in mesh-v6-shim|mesh-v6-shim-*) return 0 ;; esac; case " ${_es_infra:-} " in *" $1 "*) return 0 ;; esac; return 1; }
 _es_cid() { sudo sed -nE 's#.*[-/]([0-9a-f]{64})(\.scope)?$#\1#p' "/proc/$1/cgroup" 2>/dev/null | head -1; }
 _es_name() { docker inspect --format '{{.Name}}' "$1" 2>/dev/null | sed 's#^/##'; }
 _es_listeners() { sudo ss -lntpH "sport = :$1" 2>/dev/null | while read -r _es_st _es_rq _es_sq _es_loc _es_peer _es_proc; do _es_addr=$(_es_norm "$_es_loc"); for _es_p in $(printf '%s\n' "$_es_proc" | grep -oE 'pid=[0-9]+' | cut -d= -f2 | sort -u); do printf '%s %s\n' "$_es_addr" "$_es_p"; done; :; done; }
 _es_own_binds() { _es_listeners "$1" | while read -r _es_addr _es_p; do _es_c=$(_es_cid "$_es_p"); [ -n "$_es_c" ] || continue; _es_n=$(_es_name "$_es_c"); [ -n "$_es_n" ] || continue; if _es_mine "$_es_n"; then printf '%s\n' "$_es_addr"; fi; :; done | sort -u | tr '\n' ' '; }
-_es_decide() { if _es_front "$1"; then echo "[compose] keeping $1 — it is the mesh IPv6 front, it fronts $3:$4 rather than competing for it"; return 0; fi; for _es_b in $5; do if _es_overlap "$_es_b" "$3"; then echo "[compose] evicting $1 — it holds $3:$4, which overlaps this service's bind $_es_b:$4"; _ship_park "$2" || true; return 0; fi; done; echo "[compose] keeping $1 — it holds $3:$4, which does not overlap this service's bind ($5) on :$4"; }
+_es_decide() { if _es_protected "$1"; then echo "[compose] keeping $1 — network infrastructure is never evicted (it holds $3:$4)"; return 0; fi; for _es_b in $5; do if _es_overlap "$_es_b" "$3"; then echo "[compose] evicting $1 — it holds $3:$4, which overlaps this service's bind $_es_b:$4"; _ship_park "$2" || true; return 0; fi; done; echo "[compose] keeping $1 — it holds $3:$4, which does not overlap this service's bind ($5) on :$4"; }
 _es_evict() { _es_bind=${2:-0.0.0.0}; _es_listeners "$1" | while read -r _es_addr _es_p; do _es_c=$(_es_cid "$_es_p"); [ -n "$_es_c" ] || continue; _es_n=$(_es_name "$_es_c"); [ -n "$_es_n" ] || continue; if ! _es_mine "$_es_n"; then _es_decide "$_es_n" "$_es_c" "$_es_addr" "$1" "$_es_bind"; fi; :; done; docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | while read -r _es_n _es_ports; do if ! _es_mine "$_es_n"; then for _es_pp in $(printf '%s\n' "$_es_ports" | tr ',' ' '); do case "$_es_pp" in *":$1->"*) _es_decide "$_es_n" "$_es_n" "$(_es_norm "${_es_pp%%->*}")" "$1" "$_es_bind"; break ;; esac; done; fi; :; done; }
 EVICT_SOCKET_LIB
 }
@@ -583,6 +593,7 @@ EVICT_SOCKET_LIB
 evict_socket_pre() {
     evict_socket_lib
     printf '_es_cnames="%s"\n' "$2"
+    printf '_es_infra="%s"\n' "${3:-}"
     printf '_es_own=$(_es_own_binds %s) || _es_own=""\n' "$1"
     printf 'echo "[compose] :%s is bound by this service on: ${_es_own:-nothing running — treated as 0.0.0.0}"\n' "$1"
 }
