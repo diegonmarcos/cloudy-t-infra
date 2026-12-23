@@ -102,34 +102,12 @@ jobs:
             gh_api "$api/actions/runs/$1" | jq -r '.status // "gone"'
           }
 
-          # #2138: NAMED ghost runs (a run stuck in_progress/pending with nothing running, in any workflow,
-          # WG group or not: the age pass below never sees them). Never a run with a job in flight.
-          if [ -n "${RUN_IDS:-}" ]; then
-            failed=0
-            for id in $RUN_IDS; do
-              case "$id" in *[!0-9]*) echo "::error::not a run id: $id"; exit 1 ;; esac
-              jobs=$(gh_api "$api/actions/runs/$id/jobs?filter=latest&per_page=100")
-              # In flight = running, holding a runner, or queued for under 30 min. A job "pending" behind a concurrency
-              # group, or queued for 30+ min with no runner (#2138: it keeps the group and never starts), is not.
-              flight=$(echo "$jobs" | jq -r --argjson now "$now" 'if has("jobs") then [.jobs[] | select(.status != "completed" and .status != "pending" and ((.status == "queued" and ((.runner_id // 0) == 0) and ($now - (.created_at | fromdateiso8601)) >= 1800) | not))] | length else "unknown" end')
-              if [ "$flight" != "0" ]; then
-                echo "::error::run $id refused: jobs in flight = $flight"; failed=1; continue
-              fi
-              st=$(run_status "$id")
-              if [ "$st" = "completed" ]; then echo "run $id already completed"; continue; fi
-              echo "run $id is $st with no job in flight: cancelling"
-              gh_api -X POST "$api/actions/runs/$id/cancel" -o /dev/null -w '    -> cancel HTTP %{http_code}\n'
-              sleep 15
-              if [ "$(run_status "$id")" != "completed" ]; then
-                gh_api -X POST "$api/actions/runs/$id/force-cancel" -o /dev/null -w '    -> force-cancel HTTP %{http_code}\n'
-                sleep 20
-              fi
-              st=$(run_status "$id")
-              echo "run $id -> $st"
-              [ "$st" = "completed" ] || { echo "::error::run $id is still $st"; failed=1; }
-            done
-            exit "$failed"
-          fi
+          # The one graceful cancel, used by the named-run and the age pass alike; both then escalate in pass 2.
+          graceful_cancel() {
+            id="$1"
+            gh_api -X POST "$api/actions/runs/$id/cancel" \
+              -o /dev/null -w '    -> cancel HTTP %{http_code}\n'
+          }
 
           # Every workflow whose RUNS can hold ship-wg-runner. Kept in sync by
           # 9_others/test/test_unjam_covers_wg_group.sh (Phase 46). Note this is
@@ -147,7 +125,25 @@ jobs:
           # ── Pass 1: graceful cancel every stale run, remembering the ids ──
           total=0
           targets=""
-          for wf in $WG_WORKFLOWS; do
+          refused=0
+          # #2138: NAMED ghost runs (stuck in_progress/pending with nothing running, in any workflow, WG group or
+          # not: the age pass never sees them). Never a run with a job in flight. When set, only these are touched.
+          for id in ${RUN_IDS:-}; do
+            case "$id" in *[!0-9]*) echo "::error::not a run id: $id"; exit 1 ;; esac
+            jobs=$(gh_api "$api/actions/runs/$id/jobs?filter=latest&per_page=100")
+            # In flight = running, holding a runner, or queued for under 30 min. A job "pending" behind a concurrency
+            # group, or queued for 30+ min with no runner (#2138: it keeps the group and never starts), is not.
+            flight=$(echo "$jobs" | jq -r --argjson now "$now" 'if has("jobs") then [.jobs[] | select(.status != "completed" and .status != "pending" and ((.status == "queued" and ((.runner_id // 0) == 0) and ($now - (.created_at | fromdateiso8601)) >= 1800) | not))] | length else "unknown" end')
+            if [ "$flight" != "0" ]; then
+              echo "::error::run $id refused: jobs in flight = $flight"; refused=1; continue
+            fi
+            st=$(run_status "$id")
+            if [ "$st" = "completed" ]; then echo "run $id already completed"; continue; fi
+            echo "run $id is $st with no job in flight: cancelling"
+            graceful_cancel "$id"
+            targets="$targets $id"
+          done
+          for wf in $([ -n "${RUN_IDS:-}" ] || echo "$WG_WORKFLOWS"); do
             runs=$(gh_api "$api/actions/workflows/$wf/runs?status=in_progress&per_page=50")
 
             # A workflow that does not exist (renamed, retired) returns a
@@ -179,8 +175,7 @@ jobs:
               age=$(( (now - $(date -u -d "$started" +%s)) / 60 ))
               if [ "$age" -ge "$STALE_MINUTES" ]; then
                 echo "  cancelling run $id (in_progress ${age}m)"
-                gh_api -X POST "$api/actions/runs/$id/cancel" \
-                  -o /dev/null -w '    -> cancel HTTP %{http_code}\n'
+                graceful_cancel "$id"
                 targets="$targets $id"
               else
                 echo "  leaving run $id (in_progress ${age}m < ${STALE_MINUTES}m)"
@@ -191,7 +186,7 @@ jobs:
           echo "examined $total in-progress run(s) across $(echo $WG_WORKFLOWS | wc -w) WG workflow(s)"
           if [ -z "$targets" ]; then
             echo "nothing wedged; ship-wg-runner is not being held by a stale run"
-            exit 0
+            exit "$refused"
           fi
 
           # ── Pass 2: escalate. One shared grace period, not one per run, so N
@@ -201,7 +196,7 @@ jobs:
 
           for id in $targets; do
             st=$(run_status "$id")
-            if [ "$st" = "in_progress" ]; then
+            if [ "$st" != "completed" ]; then
               echo "run $id ignored the graceful cancel; force-cancelling"
               # 409 here means GitHub declined (typically the run settled between
               # the status read and this call). Not fatal on its own — the
@@ -209,7 +204,7 @@ jobs:
               gh_api -X POST "$api/actions/runs/$id/force-cancel" \
                 -o /dev/null -w "    -> force-cancel HTTP %{http_code}\n"
             else
-              echo "run $id left in_progress on the graceful cancel (status=$st)"
+              echo "run $id completed on the graceful cancel"
             fi
           done
 
@@ -222,7 +217,7 @@ jobs:
             alive=""
             for id in $targets; do
               st=$(run_status "$id")
-              [ "$st" = "in_progress" ] && alive="$alive $id"
+              [ "$st" != "completed" ] && alive="$alive $id"
             done
             [ -n "$alive" ] || break
             echo "still in_progress:$alive (check $attempt/6)"
@@ -235,3 +230,4 @@ jobs:
           fi
 
           echo "verified: every cancelled run left in_progress; ship-wg-runner is released"
+          exit "$refused"

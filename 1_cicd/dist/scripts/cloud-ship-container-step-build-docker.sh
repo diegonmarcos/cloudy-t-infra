@@ -182,6 +182,17 @@ service_src_commit_epoch() {
 # image_iso_epoch <RFC3339> -> epoch seconds (empty when unparsable)
 image_iso_epoch() { date -d "$1" +%s 2>/dev/null || true; }
 
+# The Build job's record of the image of each service in THIS run: tag run-<run id>-<arch>, set on what it built or,
+# for an unchanged service, on the image it judged to carry the source. The Deploy job pins that digest. A hash
+# recomputed at Deploy time cannot find it: src/ then holds the generated build-*.json of a LATER infra commit
+# (Ship 51160023597: stalwart unchanged, "no image carries this run's source").
+run_tag() { [ -n "${GITHUB_RUN_ID:-}" ] && echo "run-${GITHUB_RUN_ID}-${1//,/-}"; }
+record_run_image() { # <ref> <arch>: tag the image at <ref> for this run (best effort; the deploy falls back to the source tag)
+    local t; t="$(run_tag "$2")" || return 0
+    docker buildx imagetools create -t "${1%:*}:$t" "$1" >/dev/null 2>&1 \
+        || log_warn "could not record $1 as $t"
+}
+
 # step_src_fresh — does the REGISTRY image already carry this source? (#2105)
 # The Build job has no route to the VM (no WireGuard, by design), so it cannot read the deployed-sha markers
 # the Deploy job uses to retry a failed deploy. It must decide what to build from the same truth the post-deploy
@@ -219,6 +230,9 @@ step_src_fresh() {
     done
     if [ -n "$_bad" ]; then echo "$_bad"; return 1; fi
     [ "$_seen" = 1 ] || { echo "no registry image found"; return 1; }
+    for _ref in "${_full}:latest" "${_full}-binaries:latest"; do
+        docker buildx imagetools inspect "$_ref" >/dev/null 2>&1 && record_run_image "$_ref" "$_arch"
+    done
     echo "registry image carries the source ($_want)"
 }
 
@@ -399,6 +413,7 @@ step_docker() {
                 # record this source's tag on the image that already carries it, so a later :latest move cannot lose it
                 docker buildx imagetools create -t "${BINARIES_IMG%:latest}:src-$LOCAL_HASH" "$BINARIES_IMG" >/dev/null 2>&1 \
                     || log_warn "could not tag $BINARIES_IMG as src-$LOCAL_HASH (deploy falls back to :latest when it carries the source)"
+                record_run_image "$BINARIES_IMG" "$ARCH"
                 # Public visibility is a DEPLOY precondition, not a build
                 # artifact: even when we skip the rebuild, the package must be
                 # anonymously pullable or the VM's compose-pull fails
@@ -1017,6 +1032,7 @@ NEOF
             [ -n "$GIT_SHA12" ] && _EXTRA_TAGS=(--tag "$FULL_IMAGE:$GIT_SHA12" --tag "$BINARIES_IMAGE:$GIT_SHA12")
             # src-<source hash>: the tag a deploy pins by, so it pulls the image of ITS source, never :latest
             _EXTRA_TAGS+=(--tag "$FULL_IMAGE:src-$LOCAL_HASH" --tag "$BINARIES_IMAGE:src-$LOCAL_HASH")
+            _RT="$(run_tag "$ARCH")" && _EXTRA_TAGS+=(--tag "$FULL_IMAGE:$_RT" --tag "$BINARIES_IMAGE:$_RT")
 
             _PUSHED_DIGEST=""
             _local_buildx_ok=0
@@ -1111,7 +1127,8 @@ NEOF
                 _PUSHED_DIGEST="$(grep -oE 'sha256:[0-9a-f]{64}' "$_PUSHLOG" 2>/dev/null | tail -1)"
                 rm -f "$_PUSHLOG"
                 if [ -n "${LOCAL_HASH:-}" ]; then
-                    for _st in "$FULL_IMAGE:src-$LOCAL_HASH" "$BINARIES_IMAGE:src-$LOCAL_HASH"; do
+                    _RT="$(run_tag "${ARCH:-amd64}")" || _RT=""
+                    for _st in "$FULL_IMAGE:src-$LOCAL_HASH" "$BINARIES_IMAGE:src-$LOCAL_HASH" ${_RT:+"$FULL_IMAGE:$_RT" "$BINARIES_IMAGE:$_RT"}; do
                         docker tag "$FULL_IMAGE:$_ptag" "$_st" && docker push "$_st" >/dev/null \
                             || { log_error "docker push $_st failed: the deploy could not pin this build"; return 1; }
                     done
@@ -1356,7 +1373,8 @@ REMOTE_REPAIR
                 _REMOTE_SHA_PUSH_CMD="docker push $FULL_IMAGE:$GIT_SHA12 && docker push $BINARIES_IMAGE:$GIT_SHA12 && \\"
             fi
 
-            for _st in "$FULL_IMAGE:src-$LOCAL_HASH" "$BINARIES_IMAGE:src-$LOCAL_HASH"; do
+            _RT="$(run_tag "$ARCH")" || _RT=""
+            for _st in "$FULL_IMAGE:src-$LOCAL_HASH" "$BINARIES_IMAGE:src-$LOCAL_HASH" ${_RT:+"$FULL_IMAGE:$_RT" "$BINARIES_IMAGE:$_RT"}; do
                 _REMOTE_SHA_PUSH_CMD="docker tag $FULL_IMAGE:$_ptag $_st && docker push $_st && $_REMOTE_SHA_PUSH_CMD"
             done
 

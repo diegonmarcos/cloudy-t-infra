@@ -107,6 +107,31 @@ ck "provenance mismatch: no image carries this run's source -> red, compose unto
 ck "the deploy verb pins before it touches the VM" "$(grep -c 'pin_source_image || exit 1' "$ENGINE")" "1"
 ck "every build path tags src-<hash>" "$([ "$(grep -c 'src-\$LOCAL_HASH' "$BUILD")" -ge 4 ] && echo yes)" "yes"
 
+# ── unchanged service and sidecars (Ship 51160023597): what the Build job recorded is what the Deploy pins ──
+pin2() { # $1 = compose, $2 = registry table "ref label digest"; DOCKER_IMAGE=$3; prints "rc | images | pinned-hash"
+  printf '%s\n' "$1" > "$T/c.yml"; printf '%s\n' "$2" > "$T/reg"
+  ( . "$T/pin.sh"; log() { :; }; log_warn() { :; }; log_error() { :; }; docker_src_hash() { echo h-deploy; }
+    _registry_image_info() { awk -v r="$1" '$1==r {print $2, $3; f=1} END {exit !f}' "$T/reg"; }
+    COMPOSE_FILE="$T/c.yml" DOCKER_IMAGE="$3" DOCKER_REGISTRY=ghcr.io/o DOCKER_ARCH=arm64 GITHUB_RUN_ID=77
+    rc=0; pin_source_image || rc=$?; echo "$rc $(sed 's/^image: //' "$T/c.yml" | tr '\n' ' ')${PINNED_SRC_HASH:-}" )
+}
+SC=ghcr.io/o/s-sorter-binaries
+COMPOSE=$'image: upstream/server:v1\nimage: '"$SC"':latest'
+ck "service unchanged in this run: the image Build judged is pinned although Deploy hashes differently and :latest moved" \
+   "$(pin2 "$COMPOSE" "$SC:run-77-arm64 h-build sha256:judged"$'\n'"$SC:latest h-newer sha256:newer" s-sorter-binaries)" \
+   "0 upstream/server:v1 $SC@sha256:judged h-build"
+ck "sidecar of another run's tag is not taken: refused" \
+   "$(pin2 "$COMPOSE" "$SC:run-76-arm64 h-old sha256:old"$'\n'"$SC:latest h-newer sha256:newer" s-sorter-binaries)" \
+   "1 upstream/server:v1 $SC:latest "
+M=ghcr.io/o/m
+ck "multi-image service: each repo pins its own record, the upstream sidecar is untouched" \
+   "$(pin2 $'image: '"$M"$':latest\nimage: '"$M"$'-binaries:latest\nimage: redis:7' "$M:run-77-arm64 h1 sha256:a"$'\n'"$M-binaries:run-77-arm64 h1 sha256:b" m)" \
+   "0 $M@sha256:a $M-binaries@sha256:b redis:7 h1"
+ck "no run record: the source tag still pins"  "$(pin2 "$COMPOSE" "$SC:src-h-deploy h-deploy sha256:src" s-sorter-binaries)" "0 upstream/server:v1 $SC@sha256:src h-deploy"
+ck "provenance judges against the pinned image's source" "$(grep -c 'want="\${PINNED_SRC_HASH:-' "$HEALTH")" "1"
+ck "the build job receives the run id" "$(awk '/^  build:/{b=1} /^  deploy:/{b=0} b && /-e GITHUB_RUN_ID/{n++} END{print n+0}' "$ROOT/1_cicd/src/cicd/ship.yml")" "1"
+ck "unchanged services are recorded by the build probe" "$(awk '/^step_src_fresh\(\) \{/,/^}$/' "$BUILD" | grep -c record_run_image)" "1"
+
 sup() { bash "$DSHA" superseded "$@" >/dev/null && echo skip || echo deploy; }
 G="$T/repo"; mkdir -p "$G"; git -C "$G" init -q
 gc() { echo "$1" > "$G/f"; git -C "$G" add f && git -C "$G" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm "$1" && git -C "$G" rev-parse HEAD; }

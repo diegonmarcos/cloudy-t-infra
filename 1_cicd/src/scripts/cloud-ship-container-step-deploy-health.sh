@@ -210,7 +210,8 @@ assert_deployed_image_carries_source() {
     [ -n "${names// /}" ] || return 0
     full="${DOCKER_REGISTRY:+$DOCKER_REGISTRY/}$DOCKER_IMAGE"
     repos="$full ${full}-binaries"
-    want="$(docker_src_hash "${DOCKER_ARCH:-amd64}")"
+    # the source of the image this deploy pinned (pin_source_image), else the hash of this checkout
+    want="${PINNED_SRC_HASH:-$(docker_src_hash "${DOCKER_ARCH:-amd64}")}"
     probe='for n in '"$names"'; do
   r=$(docker inspect -f "{{.Config.Image}}|{{.Image}}" "$n" 2>/dev/null) || continue
   m=$(docker image inspect -f "{{index .Config.Labels \"'"$IMAGE_SRC_HASH_LABEL"'\"}}|{{.Created}}" "${r#*|}" 2>/dev/null) || continue
