@@ -20,7 +20,20 @@ permissions:
   contents: read
 
 jobs:
+  declared:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      retired: ${{ steps.p.outputs.retired }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        # #2123: a retired project has no live state; the live job is skipped instead of failing hourly.
+        run: echo "retired=$(jq -r '.provider.retired // false' c_vps/vps_gcloud/src/terraform.json)" >> "$GITHUB_OUTPUT"
+
   live:
+    needs: declared
+    if: ${{ needs.declared.outputs.retired != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

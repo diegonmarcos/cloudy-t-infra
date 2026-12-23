@@ -106,6 +106,12 @@ for name in cloudflare gcloud oci hetzner; do
   fi
 
   dir="${TF_DIRS[$name]}"
+  # #2123: a provider whose terraform.json says .provider.retired is not applied (its account is gone).
+  if [ -f "$REPO_ROOT/$dir/terraform.json" ] && [ "$(jq -r '.provider.retired? // false' "$REPO_ROOT/$dir/terraform.json" 2>/dev/null)" = "true" ]; then
+    echo "SKIP $name (retired in $dir/terraform.json)"
+    SKIP=$((SKIP + 1))
+    continue
+  fi
   if [ ! -d "$dir" ]; then
     echo "SKIP $name (dir $dir not found)"
     SKIP=$((SKIP + 1))

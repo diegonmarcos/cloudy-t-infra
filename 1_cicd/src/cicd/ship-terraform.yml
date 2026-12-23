@@ -184,10 +184,16 @@ jobs:
         if: ${{ steps.paths.outputs.skip != 'true' }}
         uses: ./.github/actions/resolve-builder-image
 
+      # #2123: a retired GCP project (terraform.json .provider.retired) is neither authenticated to nor applied.
+      - name: GCP project state
+        id: gcp
+        if: ${{ steps.paths.outputs.skip != 'true' }}
+        run: echo "retired=$(jq -r '.provider.retired // false' c_vps/vps_gcloud/src/terraform.json)" >> "$GITHUB_OUTPUT"
+
       # GCP auth — writes a service-account JSON to $GOOGLE_APPLICATION_CREDENTIALS
       # on the runner. Mounted into cloud-builder below at a stable path.
       - name: Authenticate GCP
-        if: ${{ steps.paths.outputs.skip != 'true' }}
+        if: ${{ steps.paths.outputs.skip != 'true' && steps.gcp.outputs.retired != 'true' }}
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
@@ -236,12 +242,15 @@ jobs:
           # inside it. Engine script (cloud-ship-terraform-deploy-apply.sh) is
           # the universal engine — same script runs locally + in CI.
           docker run --rm "$IMAGE" cat /opt/cloud-builder/compose.yaml > /tmp/cb.yaml
+          set --
+          if [ -n "${GOOGLE_APPLICATION_CREDENTIALS:-}" ]; then
+            set -- -v "$GOOGLE_APPLICATION_CREDENTIALS:/tmp/gcp-sa.json:ro" -e GOOGLE_APPLICATION_CREDENTIALS=/tmp/gcp-sa.json
+          fi
           docker compose -f /tmp/cb.yaml run --rm \
             --cap-add NET_ADMIN \
             -v "$HOME/git/cloud-vault:/root/git/cloud-vault:ro" \
             -v "$GITHUB_WORKSPACE:/root/git/cloud-gha" \
-            -v "$GOOGLE_APPLICATION_CREDENTIALS:/tmp/gcp-sa.json:ro" \
-            -e GOOGLE_APPLICATION_CREDENTIALS=/tmp/gcp-sa.json \
+            "$@" \
             -e INPUT_PROJECT \
             -e EVENT_NAME \
             -e CHANGES_CLOUDFLARE -e CHANGES_GCLOUD -e CHANGES_OCI -e CHANGES_HETZNER -e CHANGES_CF_WORKER \
@@ -258,7 +267,7 @@ jobs:
       # allUsers). The pinned provider (~> 5.0) cannot declare it and resets it on every service update, so it is set
       # here after every apply, also after a failed one. Reads the same origin/main terraform.json the apply used.
       - name: Cloud Run public invoker (invoker IAM check off for invoker=public)
-        if: ${{ always() && steps.paths.outputs.skip != 'true' }}
+        if: ${{ always() && steps.paths.outputs.skip != 'true' && steps.gcp.outputs.retired != 'true' }}
         run: |
           set -eu
           TFJ=c_vps/vps_gcloud/src/terraform.json

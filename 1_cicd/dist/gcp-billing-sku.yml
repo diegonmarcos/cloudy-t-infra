@@ -13,12 +13,18 @@
 # GCP cost attribution (#2063): read-only aggregates from the BigQuery billing export
 # (dataset billing_export, tables gcp_billing_export_v1_* and gcp_billing_export_resource_v1_*).
 # Net = cost + credits. Prints per-month service/SKU, per-resource (Cloud Run service, VM, model) and the
-# Vertex AI daily split. No writes, no secrets: the queries select only billing aggregates.
+# Vertex AI daily split. No writes; the billing export must exist in the chosen project (the old one died with diegonmarcos-infra-prod, #2123): the queries select only billing aggregates.
 name: gcp-billing-sku
 
 on:
   workflow_dispatch:
     inputs:
+      project:
+        description: "live GCP project to read"
+        required: true
+        type: choice
+        default: my-project-70624-517902
+        options: [my-project-70624-517902, workspace-517902]
       months:
         description: "invoice months, comma separated (YYYYMM)"
         required: false
@@ -32,17 +38,49 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PROJECT: diegonmarcos-infra-prod
-      DS: diegonmarcos-infra-prod.billing_export
+      PROJECT: ${{ github.event.inputs.project }}
+      DS: ${{ github.event.inputs.project }}.billing_export
+      P: ${{ github.event.inputs.project }}
+      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
       STD: gcp_billing_export_v1_016370_B652E5_7E0A8A
       RES: gcp_billing_export_resource_v1_016370_B652E5_7E0A8A
       MONTHS: ${{ github.event.inputs.months || '202611,202612' }}
     steps:
-      - name: Authenticate GCP
-        uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - uses: actions/checkout@v4
+      - name: Install sops
+        run: |
+          set -eu
+          curl -fsSL -o "$RUNNER_TEMP/sops" https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+          sudo install -m 0755 "$RUNNER_TEMP/sops" /usr/local/bin/sops && sops --version >/dev/null
       - uses: google-github-actions/setup-gcloud@v2
+      - name: Activate the project service account from the vault (key never printed, shredded)
+        run: |
+          set -eu
+          [ "$P" = "my-project-70624-517902" ] || { echo "::error::no CI credential with read roles is declared for $P (#2123); only my-project-70624-517902 has one (vault Shared/others/gcp-vm-project)"; exit 1; }
+          umask 077
+          mkdir -p ~/.ssh && printf '%s\n' "$VAULT_DEPLOY_KEY" > ~/.ssh/id_vault && chmod 600 ~/.ssh/id_vault
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_vault -o IdentitiesOnly=yes"
+          git clone -q --depth 1 --filter=blob:none --no-checkout git@github.com:diegonmarcos/cloud-me-pvt-vault.git vault
+          git -C vault sparse-checkout set --no-cone Shared/others/gcp-vm-project/secrets.yaml
+          git -C vault checkout -q
+          rm -f ~/.ssh/id_vault
+          K="$(mktemp -p /dev/shm)"; KF="$(mktemp -p /dev/shm)"
+          printf '%s\n' "$SOPS_AGE_KEY" > "$K"
+          SOPS_AGE_KEY_FILE="$K" sops decrypt --extract '["GCP_VM_PROJECT_SA_KEY"]' vault/Shared/others/gcp-vm-project/secrets.yaml > "$KF"
+          python3 - "$KF" <<'PY'
+          import json,sys
+          raw=open(sys.argv[1]).read()
+          try: d=json.loads(raw)
+          except Exception: sys.exit("key file unreadable")
+          if isinstance(d,str): d=json.loads(d)
+          json.dump(d,open(sys.argv[1],"w"))
+          print("key shape ok:", d.get("type"), d.get("client_email"))
+          PY
+          gcloud auth activate-service-account --key-file="$KF" --quiet 2>&1 | sed 's/^/gcloud: /'
+          shred -u "$K" "$KF"; rm -rf vault
+          gcloud config set project "$P" >/dev/null
       - name: Queries
         run: |
           set -eu

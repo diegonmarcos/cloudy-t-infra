@@ -32,6 +32,12 @@ name: gcp-incident-forensics
 on:
   workflow_dispatch:
     inputs:
+      project:
+        description: "live GCP project to read"
+        required: true
+        type: choice
+        default: my-project-70624-517902
+        options: [my-project-70624-517902, workspace-517902]
       since:
         description: "window start (YYYY-MM-DD, UTC)"
         required: false
@@ -51,18 +57,49 @@ jobs:
     env:
       TFJ: c_vps/vps_gcloud/src/terraform.json
       SINCE: ${{ github.event.inputs.since || '2026-11-01' }}
-      SA: diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com
+      SA: admin-319@my-project-70624-517902.iam.gserviceaccount.com
+      P: ${{ github.event.inputs.project }}
+      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
       # fleet public IPs (cloudy-u-containers mesh-snapshot.json), used only to label callers
       FLEET_IPS: "oci-E2-f_0=130.110.251.193 oci-E2-f_1=129.151.228.66 oci-A1-f_0=82.70.229.129 gcp-proxy=35.226.147.64"
       AGE_FLEET: age1u575hx8h4t5cgle2uznmyfy75e7cgd02h9t5dax506luz9e05vlqxtd7pq
       AGE_EXTRA: ${{ github.event.inputs.recipient }}
     steps:
       - uses: actions/checkout@v4
-      - name: Authenticate GCP
-        uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - name: Install sops
+        run: |
+          set -eu
+          curl -fsSL -o "$RUNNER_TEMP/sops" https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+          sudo install -m 0755 "$RUNNER_TEMP/sops" /usr/local/bin/sops && sops --version >/dev/null
       - uses: google-github-actions/setup-gcloud@v2
+      - name: Activate the project service account from the vault (key never printed, shredded)
+        run: |
+          set -eu
+          [ "$P" = "my-project-70624-517902" ] || { echo "::error::no CI credential with read roles is declared for $P (#2123); only my-project-70624-517902 has one (vault Shared/others/gcp-vm-project)"; exit 1; }
+          umask 077
+          mkdir -p ~/.ssh && printf '%s\n' "$VAULT_DEPLOY_KEY" > ~/.ssh/id_vault && chmod 600 ~/.ssh/id_vault
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_vault -o IdentitiesOnly=yes"
+          git clone -q --depth 1 --filter=blob:none --no-checkout git@github.com:diegonmarcos/cloud-me-pvt-vault.git vault
+          git -C vault sparse-checkout set --no-cone Shared/others/gcp-vm-project/secrets.yaml
+          git -C vault checkout -q
+          rm -f ~/.ssh/id_vault
+          K="$(mktemp -p /dev/shm)"; KF="$(mktemp -p /dev/shm)"
+          printf '%s\n' "$SOPS_AGE_KEY" > "$K"
+          SOPS_AGE_KEY_FILE="$K" sops decrypt --extract '["GCP_VM_PROJECT_SA_KEY"]' vault/Shared/others/gcp-vm-project/secrets.yaml > "$KF"
+          python3 - "$KF" <<'PY'
+          import json,sys
+          raw=open(sys.argv[1]).read()
+          try: d=json.loads(raw)
+          except Exception: sys.exit("key file unreadable")
+          if isinstance(d,str): d=json.loads(d)
+          json.dump(d,open(sys.argv[1],"w"))
+          print("key shape ok:", d.get("type"), d.get("client_email"))
+          PY
+          gcloud auth activate-service-account --key-file="$KF" --quiet 2>&1 | sed 's/^/gcloud: /'
+          shred -u "$K" "$KF"; rm -rf vault
+          gcloud config set project "$P" >/dev/null
       - name: Install age
         run: sudo apt-get install -y -qq age >/dev/null
       - name: Collect (read-only)
@@ -71,7 +108,7 @@ jobs:
           cat > "$RUNNER_TEMP/collect.py" <<'PY'
           import collections, concurrent.futures as cf, csv, datetime as dt, gzip, hashlib, ipaddress, json, os, re, subprocess
           import urllib.error, urllib.parse, urllib.request
-          T = json.load(open(os.environ["TFJ"])); P = T["provider"]["project_id"]; BA = T["budget"]["billing_account"]
+          T = json.load(open(os.environ["TFJ"])); P = os.environ["P"]; BA = T["budget"]["billing_account"]
           SINCE = os.environ["SINCE"]; SA = os.environ["SA"]
           OUT = os.path.join(os.environ["RUNNER_TEMP"], "evidence"); os.makedirs(OUT + "/raw", exist_ok=True); os.makedirs(OUT + "/agg", exist_ok=True)
           now = dt.datetime.now(dt.timezone.utc); start = dt.datetime.fromisoformat(SINCE).replace(tzinfo=dt.timezone.utc)
