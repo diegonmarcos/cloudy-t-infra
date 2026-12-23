@@ -624,7 +624,8 @@ jobs:
           echo "deploy lanes: $LANE_MAP"
 
           # #2249: every labelled leg runs its cloud-builder on the ONE runner host (oci-apps), whatever VM it deploys to, so
-          # all of them share one group per runner label (concurrency 1). Keep ship-home-manager.yml's import job in it too.
+          # all of them share one group per runner label (concurrency 1). ship-home-manager.yml's import job stays in its per-VM
+          # group (it only writes one artifact) and passes the same disk preflight.
           # ── Build matrix JSON ──
           # #2166 step 4: a VM leg that deploys infra-bld_gha-runner (or everything: changed == "") never runs on the self-hosted ship
           # runners: the deploy would recreate the runner container that executes it. Those legs use ubuntu-latest.

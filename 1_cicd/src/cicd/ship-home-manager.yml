@@ -617,10 +617,8 @@ jobs:
     # <vm> whose step "Ship" succeeded (cloud-ship-hm-content-consent.sh); for a split VM that is this job.
     name: ${{ matrix.vm }}
     concurrency:
-      # #2249: the runner host (oci-apps) takes one deploy leg at a time, Ship's and these: same group, FIFO.
-      group: ship-deploy-oci-apps-ship
+      group: ship-deploy-${{ matrix.vm }}
       cancel-in-progress: false
-      queue: max
     env:
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
     steps:
@@ -633,6 +631,16 @@ jobs:
       - name: Split delivery decision
         id: split
         run: echo "mode=$(bash 1_cicd/src/scripts/cloud-ship-hm-split.sh '${{ matrix.vm }}' '${{ inputs.split_delivery }}')" >> "$GITHUB_OUTPUT"
+
+      # #2249: this job is NOT in Ship's runner-host group (a 90 min import must not stall every Ship leg); it writes one
+      # artifact on oci-apps, so it passes the same disk preflight as a Ship leg and records what it took.
+      - name: Runner host disk preflight
+        if: steps.split.outputs.mode == 'on'
+        run: |
+          . 1_cicd/src/scripts/cloud-ship-disk-headroom.sh
+          ship_runner_preflight "$(jq -r '[.vms[] | .gha.min_free_gb // empty] | max' config.json)"
+          ship_burst_start
+          ship_burst_export
 
       - name: Download closure artifact
         id: dl
@@ -668,3 +676,12 @@ jobs:
       - name: Record deployed source revision
         if: steps.imp.outcome == 'success'
         run: printf '::notice::hm-deployed-source %s %s\n' "${{ matrix.vm }}" "$(git rev-parse HEAD)"
+
+      - name: Record runner host disk burst
+        if: always() && steps.split.outputs.mode == 'on'
+        env:
+          SHIP_BURST_KIND: import
+          SSH_ALIAS: ${{ matrix.vm }}
+        run: |
+          . 1_cicd/src/scripts/cloud-ship-disk-headroom.sh
+          ship_burst_stop

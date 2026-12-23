@@ -159,13 +159,27 @@ for name, text in mutants:
     except Exception as e: bad = ["crash " + repr(e)]
     ck(f"mutant ship.yml:{name} killed", bool(bad), "SURVIVED")
 
-# #2249: home-manager's import job runs on the same runner host, so it queues in the same group
+# #2249: home-manager's import job keeps its per-VM group (no queue) and passes the runner-host disk preflight
 def hm_ok(text):
-    c = yaml.safe_load(text)["jobs"]["import"].get("concurrency") or {}
-    return c.get("group") == "ship-deploy-oci-apps-ship" and c.get("queue") == "max" and c.get("cancel-in-progress") is False
+    job = yaml.safe_load(text)["jobs"]["import"]; c = job.get("concurrency") or {}
+    names = [s.get("name") for s in job["steps"]]
+    runs = {s.get("name"): str(s.get("run", "")) for s in job["steps"]}
+    try:
+        order = names.index("Runner host disk preflight") < names.index("Download closure artifact") < names.index("Record runner host disk burst")
+    except ValueError:
+        return False
+    return (c.get("group") == "ship-deploy-${{ matrix.vm }}" and "queue" not in c and c.get("cancel-in-progress") is False and order
+            and "ship_runner_preflight " in runs["Runner host disk preflight"] and "ship_burst_start" in runs["Runner host disk preflight"]
+            and "ship_burst_stop" in runs["Record runner host disk burst"])
 HT = read(f"{root}/1_cicd/src/cicd/ship-home-manager.yml")
-ck("hm import queues with Ship's self-hosted legs (concurrency 1, FIFO)", hm_ok(HT))
-ck("mutant hm:per-vm-group killed", not hm_ok(HT.replace("group: ship-deploy-oci-apps-ship", "group: ship-deploy-${{ matrix.vm }}")), "SURVIVED")
+ck("hm import: per-VM group, disk preflight before the download, burst recorded", hm_ok(HT))
+for name, pat, rep in [
+    ("host-group", "group: ship-deploy-${{ matrix.vm }}", "group: ship-deploy-oci-apps-ship"),
+    ("no-preflight", "ship_runner_preflight ", "true "),
+    ("no-record", "ship_burst_stop", "true"),
+]:
+    assert pat in HT, name
+    ck(f"mutant hm:{name} killed", not hm_ok(HT.replace(pat, rep)), "SURVIVED")
 
 gh = f"{root}/.github/workflows/ship.yml"
 if os.path.exists(gh):

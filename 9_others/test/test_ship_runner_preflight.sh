@@ -16,6 +16,9 @@ rec 10 5000; run "" self-hosted "$SRC"; t "unreadable disk is refused once enfor
 rec 10 5000; run 1 github-hosted "$SRC"; t "hosted leg is not touched" $? 0
 sed 's/need=\$((floor + max + margin))$/need=$floor/' "$SRC" > "$W/m"; rec 10 5000; run 18431 self-hosted "$W/m"; t "mutant (burst ignored) lets it through" $? 0
 
+rec 9 5000; i=0; while [ $i -lt 5 ]; do echo "100 x kind=import" >> "$W/rec"; i=$((i + 1)); done
+run 1000 self-hosted "$SRC"; t "import records do not count towards the 10 jobs" $? 0
+
 # the job records before, lowest and after
 bash -c '. "$1"; W="$2"; echo 20000 > "$W/free"; _ship_free_mib() { cat "$W/free"; }; _ship_burst_store() { echo "$2" > "$W/added"; }
   RUNNER_ENVIRONMENT=self-hosted SHIP_BURST_EVERY_S=0.1; ship_burst_start; sleep 0.3; echo 15000 > "$W/free"; sleep 0.5

@@ -169,6 +169,7 @@ _ship_burst_store() { # cat | add <line>
     -c 'touch /s/bursts; if [ "$1" = add ]; then printf "%s\n" "$2" >> /s/bursts; else cat /s/bursts; fi' _ "$@"
 }
 
+# home-manager import records (kind=import) raise the maximum but do not count towards SHIP_BURST_SAMPLES.
 # Usage: ship_runner_preflight <floor_gb>
 ship_runner_preflight() {
   [ "${RUNNER_ENVIRONMENT:-}" = "self-hosted" ] || return 0
@@ -176,7 +177,7 @@ ship_runner_preflight() {
   local rec n max need free waited=0 wait_s="${SHIP_DISK_WAIT_S:-600}" step="${SHIP_DISK_WAIT_STEP_S:-30}"
   case "$floor" in ''|*[!0-9]*) echo "::error::runner disk preflight: floor not declared ($floor)"; return 1 ;; esac
   rec="$(_ship_burst_store cat)" || { echo "::error::runner disk preflight: burst record unreadable"; return 1; }
-  read -r n max <<< "$(printf '%s\n' "$rec" | awk '$1 ~ /^[0-9]+$/ {n++; if ($1 + 0 > m) m = $1 + 0} END {printf "%d %d", n, int((m + 1023) / 1024)}')"
+  read -r n max <<< "$(printf '%s\n' "$rec" | awk '$1 ~ /^[0-9]+$/ {n++; if (/ kind=import/) imp++; if ($1 + 0 > m) m = $1 + 0} END {printf "%d %d", n - imp, int((m + 1023) / 1024)}')"
   if [ "$n" -lt "$min_n" ]; then
     [ "$max" -ge "$assumed" ] || max="$assumed"
     need=$((floor + max + margin)); free="$(_ship_free_mib)"
@@ -215,6 +216,12 @@ ship_burst_start() {
   SHIP_BURST_PID=$!
 }
 
+# A job whose start and stop are separate steps hands the sampler over (the background process outlives its step)
+ship_burst_export() {
+  [ -n "${SHIP_BURST_PID:-}" ] || return 0
+  printf 'SHIP_BURST_PID=%s\nSHIP_BURST_BEFORE=%s\nSHIP_BURST_LOWFILE=%s\n' "$SHIP_BURST_PID" "$SHIP_BURST_BEFORE" "$SHIP_BURST_LOWFILE" >> "$GITHUB_ENV"
+}
+
 ship_burst_stop() {
   [ -n "${SHIP_BURST_PID:-}" ] || return 0
   local before="$SHIP_BURST_BEFORE" after low burst
@@ -225,7 +232,7 @@ ship_burst_stop() {
   [ "$after" -ge "$low" ] || low="$after"
   burst=$((before - low)); [ "$burst" -gt 0 ] || burst=0
   echo "::notice::runner disk burst ${burst} MiB (free before ${before}, lowest ${low}, after ${after} MiB)"
-  _ship_burst_store add "$burst before=$before low=$low after=$after run=${GITHUB_RUN_ID:-} vm=${SSH_ALIAS:-}" \
+  _ship_burst_store add "$burst before=$before low=$low after=$after run=${GITHUB_RUN_ID:-} vm=${SSH_ALIAS:-} kind=${SHIP_BURST_KIND:-ship}" \
     || echo "::warning::runner disk burst not recorded (store unreachable)"
   return 0
 }
