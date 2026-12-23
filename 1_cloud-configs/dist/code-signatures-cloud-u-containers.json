@@ -60935,16 +60935,16 @@
         "TIER1_TARGET_PRECISION",
         "TIER1_MIN_HOLDOUT",
         "TIER1_DAILY_WRITE_CAP",
+        "TIER1_OOD",
+        "TIER1_LABEL_DAILY_WRITE_CAP",
+        "TIER1_MIN_UNFILED_N",
+        "TIER1_MIN_UNFILED_SPREAD",
         "OWN_DOMAINS",
         "RUST_LOG",
         "volumes",
         "healthcheck",
         "test",
-        "interval",
-        "timeout",
-        "retries",
-        "start_period",
-        "limits"
+        "interval"
       ]
     },
     {
@@ -61368,6 +61368,7 @@
         "forget_write",
         "writes",
         "score_distribution",
+        "unfiled_spread",
         "write_counts",
         "record_manual",
         "manual_labels",
@@ -61377,8 +61378,7 @@
         "bump",
         "counters",
         "ModuleStore",
-        "Decision",
-        "Stores"
+        "Decision"
       ],
       "imports": [
         "anyhow::",
@@ -61409,6 +61409,7 @@
         "forget_write(&self, email_id: &str)",
         "writes(&self, offset: usize, limit: usize)",
         "score_distribution(&self)",
+        "unfiled_spread(&self)",
         "write_counts(&self, since: i64)",
         "record_manual(&self, email_id: &str, axis: &str, keyword: &str, now: i64)",
         "manual_labels(&self, axis: &str)",
@@ -61453,6 +61454,7 @@
       "lang": "rust",
       "role": "rust-module",
       "exports": [
+        "label_domains",
         "sender_groups",
         "label_of",
         "tag_index",
@@ -61468,6 +61470,8 @@
         "train_cycle",
         "from_store",
         "check",
+        "check_unfiled",
+        "label_daily_cap",
         "effective_mode",
         "daily_cap",
         "paused_by_cap",
@@ -61479,10 +61483,7 @@
         "Group",
         "TagIndex",
         "Sample",
-        "Export",
-        "Gateway",
-        "ApplyGate",
-        "Mode"
+        "Export"
       ],
       "imports": [
         "anyhow::",
@@ -61496,6 +61497,7 @@
         "super::"
       ],
       "symbols": [
+        "label_domains(ex: &Export)",
         "sender_groups(taxonomy: &Value)",
         "label_of(code: &str)",
         "tag_index(mailboxes: &[MailboxRow], groups: &[Group])",
@@ -61513,6 +61515,8 @@
         "train_cycle(jmap: &Jmap, gw: &Gateway, store: &ModuleStore, groups: &[Group], now: i64)",
         "from_store(store: &ModuleStore, target_key: &str)",
         "check(&self, label: &str, confidence: f64, tier0: Option<&str>)",
+        "check_unfiled(&self, label: &str, from_domain: Option<&str>)",
+        "label_daily_cap(store: &ModuleStore)",
         "effective_mode(declared_apply: bool, target: &str, store: &ModuleStore)",
         "daily_cap(store: &ModuleStore)",
         "paused_by_cap(store: &ModuleStore, now: i64)",
@@ -61528,13 +61532,11 @@
         "a_manual_label_replaces_the_weak_ones_survives_the_cap_and_weighs_five()",
         "gate()",
         "the_apply_gate_lets_through_only_confident_decisions_on_mail_no_rule_files()",
+        "todays_24_unfiled_mails_replayed_through_the_unfiled_gates()",
+        "the_training_domains_are_recorded_per_label()",
         "the_gate_reads_the_served_model_and_a_rollback_halts_apply()",
         "a_worse_model_is_not_promoted()",
-        "weighted_precision_weights_by_class_size()",
-        "groups()",
-        "tree()",
-        "tier0_is_the_group_of_the_sender_tag_and_the_fallback_is_no_label()",
-        "the_fields_are_the_four_the_gateway_trains_on()"
+        "weighted_precision_weights_by_class_size()"
       ]
     },
     {
@@ -61678,7 +61680,11 @@
         "apply_writes_only_gated_keywords_and_a_rollback_undoes_them()",
         "the_client_refuses_any_patch_beyond_c3_keywords_before_sending()",
         "a_label_under_the_declared_holdout_minimum_is_not_written()",
-        "the_daily_write_cap_pauses_apply_and_keeps_scoring()"
+        "the_daily_write_cap_pauses_apply_and_keeps_scoring()",
+        "earlier_gates_only(store: &ModuleStore)",
+        "an_unseen_sender_domain_abstains_and_a_seen_one_is_written()",
+        "a_label_with_no_spread_on_unfiled_mail_is_not_written()",
+        "the_per_label_daily_cap_holds_a_label()"
       ]
     },
     {
