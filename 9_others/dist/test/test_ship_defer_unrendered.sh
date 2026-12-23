@@ -39,6 +39,12 @@ echo 9 > "$t/svc-a/dist/c"; g commit -qam "ci(render-dist): re-render svc-a/dist
 check "a render from before the newest src does not cover it" "$(manual 2)" "svc-a svc-b"
 echo 3 > "$t/svc-b/dist/c"; g commit -qam "b: dist by hand"
 check "a later dist commit by hand covers it" "$(manual 1)" "svc-a"
+echo 4 > "$t/svc-b/src/c"; g commit -qam "b: src, renders to the same dist"; b4=$(g rev-parse HEAD)
+check "src newer than any render waits" "$(manual 1)" "svc-a svc-b"
+g update-ref refs/courier/rendered/svc-b "$b4"
+check "a render with no dist change covers it" "$(manual 1)" "svc-a"
+echo 5 > "$t/svc-b/src/c"; g commit -qam "b: src after that render"
+check "it does not cover what came after it" "$(manual 1)" "svc-a svc-b"
 g update-ref refs/courier/announced HEAD
 check "nothing past the watermark, nothing deferred" "$(manual 1)" ""
 y="$root/1_cicd/src/cicd/ship.yml"

@@ -284,7 +284,7 @@ jobs:
 
             # #2236: a manual Ship at the tip takes the courier's deferral while a render is pending, instead of
             # being refused by the drift guard. The render dispatches its own Ship for what is left out here.
-            git -C a_solutions fetch -q origin +refs/courier/announced:refs/courier/announced || echo "::notice::no courier watermark yet"
+            git -C a_solutions fetch -q origin '+refs/courier/*:refs/courier/*' || echo "::notice::no courier watermark yet"
             PENDING=0
             for st in queued in_progress pending; do
               n=$(gh api "repos/diegonmarcos/cloudy-u-containers/actions/runs?status=$st&per_page=100" \

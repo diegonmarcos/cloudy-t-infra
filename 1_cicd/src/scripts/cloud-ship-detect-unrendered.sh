@@ -8,7 +8,8 @@
 #                               failed render is never deferred forever (the dist drift guard decides, as before)
 #
 # Waiting = its render inputs (anything but dist/) changed since the courier's watermark (refs/courier/announced) and
-# no later dist/ commit covers that change. A render-dist commit covers only what its "from <sha>" contains.
+# no render covers that change: neither refs/courier/rendered/<svc> (render-dist records it, also when dist was already
+# fresh and there is no commit) nor a later dist/ commit. A render-dist commit covers only what its "from <sha>" contains.
 # Auth-plane services are never deferred: they ship only by a manual dispatch.
 set -euo pipefail
 repo=${1:?containers checkout}
@@ -25,7 +26,8 @@ for svc in $(git -C "$repo" diff --no-renames --name-only "$wm" HEAD | awk -F/ '
   last=$(git -C "$repo" log -1 --format=%H "$wm..HEAD" -- "$svc" ":(exclude)$svc/dist")
   [ -n "$last" ] || continue
   covered=""
-  while read -r c subject; do
+  git -C "$repo" merge-base --is-ancestor "$last" "refs/courier/rendered/$svc" 2>/dev/null && covered=1
+  [ -n "$covered" ] || while read -r c subject; do
     from=$(printf '%s' "$subject" | sed -n 's/^ci(render-dist): .* from \([0-9a-f]\{7,40\}\).*/\1/p')
     git -C "$repo" merge-base --is-ancestor "$last" "${from:-$c}" 2>/dev/null && { covered=1; break; }
   done < <(git -C "$repo" log --format='%H %s' "$wm..HEAD" -- "$svc/dist")
