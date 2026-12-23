@@ -112,7 +112,7 @@ reset() { rm -rf "$FIX"; mkdir -p "$FIX/proc" "$FIX/names"; echo before > "$FIX/
 # Prints the sorted container names the stub was asked to remove.
 run() {
   { printf '%s\n' '_ship_park() { docker rm -f "$1"; }'   # see the #1873 note above
-    evict_socket_pre "$2" "$3"
+    evict_socket_pre "$2" "$3" "${INFRA:-}"
     printf 'echo after > "%s/phase"\n' "$FIX"       # `docker compose down`
     evict_socket_run "$2"; } > "$WORK/payload.sh"
   case "$1" in
@@ -123,6 +123,10 @@ run() {
 }
 
 ID_MATOMO="$(hex 200)"; ID_OLD="$(hex 300)"
+
+# the engine hands the payload every infra-net container and excludes them from the published-port eviction too
+ck "engine passes the infra-net names to the socket eviction" "$(grep -c 'evict_socket_pre "$_appport" "$_cnames" "$_infra_names"' "$STEP")" "1"
+ck "engine excludes infra-net names from the port eviction" "$(grep -cF '$_cnames ${_infra_names:-}' "$STEP")" "1"
 
 for SH in sh bash; do
   echo "== under $SH =="
@@ -183,6 +187,25 @@ for SH in sh bash; do
   reset; container 100 matomo-hybrid; container 101 matomo-hybrid
   listen before 0.0.0.0:8080 100; listen before '[::]:8080' 101
   ck "[$SH] never evicts a container we declare" "$(run $SH 8080 'matomo-hybrid ')" ""
+
+  # The mesh IPv6 front listens on [v6]:<port> FOR the service (run 51177102254 deleted it): never evicted,
+  # not even while our own bind is unknown.
+  reset; container 400 mesh-v6-shim
+  listen before '[fd0c:1d00::6]:3019' 400; listen after '[fd0c:1d00::6]:3019' 400
+  ck "[$SH] mesh-v6-shim fronting the port is kept when our bind is unknown" "$(run $SH 3019 'capital-stack-news-gdelt-api ')" ""
+
+  # Replay of run 51177102254: gdelt not running, so its bind is "unknown" (0.0.0.0); the shim holds the mesh v6
+  # address. Neither the unknown bind nor a real 0.0.0.0 bind overlaps it, whatever the holder is called.
+  reset; container 400 some-v6-front
+  listen before '[fd0c:1d00::6]:3019' 400; listen after '[fd0c:1d00::6]:3019' 400
+  ck "[$SH] replay: unknown (0.0.0.0) bind vs specific mesh v6 holder: kept" "$(run $SH 3019 'capital-stack-news-gdelt-api ')" ""
+  reset; container 100 app; container 400 some-v6-front
+  listen before 0.0.0.0:3019 100; listen before '[fd0c:1d00::6]:3019' 400; listen after '[fd0c:1d00::6]:3019' 400
+  ck "[$SH] our 0.0.0.0 bind vs mesh v6 holder: kept" "$(run $SH 3019 'app ')" ""
+  # infra-net containers are never evicted, even on a real overlap.
+  reset; container 400 hickory-dns
+  listen before 0.0.0.0:3019 400; listen after 0.0.0.0:3019 400
+  ck "[$SH] an infra-net container on an overlapping bind is kept" "$(INFRA='hickory-dns wireguard-mesh ' run $SH 3019 'app ')" ""
 
   # Nothing listening at all must not abort a `set -e` payload.
   reset
