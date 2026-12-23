@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3237,
+    "files": 3243,
     "by_lang": {
       "sh": 276,
       "js": 178,
       "nix": 248,
       "py": 580,
-      "ts": 1521,
-      "rust": 434
+      "ts": 1524,
+      "rust": 437
     },
     "by_role": {
       "shell": 236,
@@ -21,13 +21,13 @@
       "hook": 79,
       "nix-module": 20,
       "python": 546,
-      "module": 996,
+      "module": 998,
       "script": 12,
       "flake": 115,
       "compose": 113,
-      "rust-module": 430,
+      "rust-module": 433,
       "entrypoint": 73,
-      "mcp-tool": 190,
+      "mcp-tool": 191,
       "workflow-dag": 26
     }
   },
@@ -3990,8 +3990,11 @@
       "lang": "rust",
       "role": "rust-module",
       "exports": [
+        "checked_tokenizer",
         "load",
         "embed",
+        "token_ids",
+        "run_ids",
         "add",
         "report",
         "trim_heap",
@@ -4004,10 +4007,13 @@
         "pull",
         "remove",
         "e5",
+        "check_tokenizer",
+        "self_check",
         "with_memory",
         "unload_idle",
         "file_path",
         "rss_kb",
+        "LoadError",
         "E5",
         "Latencies",
         "MemoryOptions",
@@ -4028,10 +4034,13 @@
         "std::os::unix::ffi::OsStrExt"
       ],
       "symbols": [
+        "checked_tokenizer(dir: &Path)",
         "ort_env()",
         "load(dir: &Path, threads: usize, max_tokens: usize, dimensions: usize, mem: MemoryOptions)",
         "embed(&self, texts: &[String])",
         "embed_batch(&self, texts: &[String])",
+        "token_ids(&self, text: &str)",
+        "run_ids(&self, enc: &[Vec<u32>])",
         "add(&mut self, bucket: &str, ms: u64)",
         "report(&self)",
         "default()",
@@ -4047,6 +4056,8 @@
         "pull(&self, e: &Expert)",
         "remove(&self, e: &Expert)",
         "e5(&self, e: &Expert)",
+        "check_tokenizer(&self, e: &Expert)",
+        "self_check(&self, id: &str)",
         "with_memory(mut self, mem: MemoryOptions)",
         "unload_idle(&self)",
         "file_path(&self, e: &Expert, name: &str)",
@@ -4157,6 +4168,54 @@
       ]
     },
     {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/unigram.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "load_tokenizer",
+        "load_tokenizer_mutant",
+        "from",
+        "set_mutant",
+        "heap_bytes",
+        "encode",
+        "canary",
+        "self_check",
+        "Mutant",
+        "CompactUnigram",
+        "UnigramError",
+        "Canary",
+        "CanaryCase"
+      ],
+      "imports": [
+        "serde::",
+        "std::collections::HashMap",
+        "std::path::",
+        "tokenizers::"
+      ],
+      "symbols": [
+        "load_tokenizer(path: &Path)",
+        "load_tokenizer_mutant(path: &Path, mutant: Mutant)",
+        "fmt(&self, f: &mut std::fmt::Formatter<'_>)",
+        "hash(b: &[u8])",
+        "from(vocab: Vec<(String, f64)",
+        "set_mutant(&mut self, mutant: Mutant)",
+        "piece(&self, id: usize)",
+        "insert(&mut self, id: usize)",
+        "lookup(&self, b: &[u8])",
+        "heap_bytes(&self)",
+        "encode(&self, sentence: &str)",
+        "tokenize(&self, sentence: &str)",
+        "token_to_id(&self, token: &str)",
+        "id_to_token(&self, id: u32)",
+        "get_vocab(&self)",
+        "get_vocab_size(&self)",
+        "save(&self, _folder: &Path, _prefix: Option<&str>)",
+        "get_trainer(&self)",
+        "canary()",
+        "self_check(t: &E5Tokenizer)"
+      ]
+    },
+    {
       "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/upstream.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -4234,7 +4293,8 @@
         "std::path::PathBuf",
         "std::sync::atomic::",
         "std::sync::Arc",
-        "zeroize::Zeroizing"
+        "zeroize::Zeroizing",
+        "c3_ml_routing_api::unigram::"
       ],
       "symbols": [
         "repo_root()",
@@ -4258,7 +4318,17 @@
         "the_real_e5_small_embeds_multilingual_text_sensibly()",
         "an_idle_session_is_unloaded_and_loads_again_on_use()",
         "build_json_declares_the_memory_options_and_the_limit_stays_768m()",
-        "an_arena_off_session_embeds_exactly_like_an_arena_on_one_and_still_unloads()"
+        "an_arena_off_session_embeds_exactly_like_an_arena_on_one_and_still_unloads()",
+        "next(&mut self)",
+        "below(&mut self, n: u64)",
+        "parity_inputs(tokenizer_json: &std::path::Path)",
+        "mismatches(reference: &tokenizers::Tokenizer, ours: &E5Tokenizer, inputs: &[String])",
+        "tokenizer_parity_the_compact_unigram_gives_hf_ids_on_sample_vocab_and_random_text()",
+        "tokenizer_parity_every_mutant_is_caught()",
+        "tokenizer_canary_file_is_hf_output_for_the_declared_tokenizer()",
+        "tokenizer_parity_the_vectors_are_exactly_those_of_hf_ids()",
+        "broken_tokenizer_dir(real: &std::path::Path)",
+        "tokenizer_self_check_failure_refuses_e5_small_and_the_status_shows_it()"
       ]
     },
     {
@@ -15617,6 +15687,47 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-apps-communication-mcp/src/code/mcp/intel/client.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "node:http",
+        "node:net",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "./client.ts"
+      ],
+      "symbols": [
+        "base()"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-apps-communication-mcp/src/code/mcp/intel/client.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "intelBase",
+        "intelUrl",
+        "intelCall",
+        "intelResult",
+        "IntelMethod",
+        "INTEL_METHODS",
+        "IntelError"
+      ],
+      "imports": [],
+      "symbols": [
+        "intelBase()",
+        "intelUrl(base: string, method: string, params: Record<string, unknown>)",
+        "intelCall(method: string, params: Record<string, unknown>, base = intelBase()",
+        "intelResult(method: string, params: Record<string, unknown>, base = intelBase()",
+        "class IntelError"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-apps-communication-mcp/src/code/mcp/mattermost/client.ts",
       "lang": "ts",
       "role": "module",
@@ -16008,6 +16119,28 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-apps-communication-mcp/src/code/mcp/tools/intel.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "mailSemanticSearchSchema",
+        "mailGraphNeighborsSchema",
+        "mailGraphPathSchema",
+        "mailGraphThreadsSchema",
+        "mailThreadSchema",
+        "handle_mail_semantic_search",
+        "handle_mail_graph_neighbors",
+        "handle_mail_graph_path",
+        "handle_mail_graph_threads",
+        "handle_mail_thread"
+      ],
+      "imports": [
+        "zod",
+        "../intel/client.js"
+      ],
+      "symbols": []
+    },
+    {
       "path": "infra-api_cloudy-apps-communication-mcp/src/code/mcp/tools/meta.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -16023,7 +16156,8 @@
         "./admin.js",
         "./resend.js",
         "./debug.js",
-        "./stalwart.js"
+        "./stalwart.js",
+        "./intel.js"
       ],
       "symbols": [
         "parseMethodParams(method: string, params: unknown)",
@@ -16181,6 +16315,8 @@
         "stalwartJmap",
         "mailWgIp",
         "stalwartIp",
+        "intelSvc",
+        "intelUrl",
         "proxyCfg",
         "initial_ms",
         "max_ms",
@@ -16207,9 +16343,7 @@
         "depends_on",
         "extra_hosts",
         "environment",
-        "PORT",
-        "MCP_HTTP_PORT",
-        "MCP_HTTP_HOST"
+        "PORT"
       ]
     },
     {
@@ -60742,6 +60876,7 @@
         "GATEWAY_URL",
         "TIER1_MODE",
         "TIER1_TARGET_PRECISION",
+        "OWN_DOMAINS",
         "RUST_LOG",
         "volumes",
         "healthcheck",
@@ -60794,6 +60929,14 @@
         "tier1_json(store: &crate::store::ModuleStore)",
         "search(State(st)",
         "reindex(State(st)",
+        "graph_store(st: &AppState)",
+        "graph_node(conn: &rusqlite::Connection, raw: Option<&String>, name: &str)",
+        "internal(e: anyhow::Error)",
+        "graph_stats(State(st)",
+        "graph_neighbors(State(st)",
+        "graph_path(State(st)",
+        "graph_threads(State(st)",
+        "graph_thread(State(st)",
         "jmap_of(cfg: &Config)",
         "feedback(State(st)",
         "tier1_rollback(State(st)",
@@ -60878,6 +61021,65 @@
       ]
     },
     {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/graph.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "init",
+        "parse_utc",
+        "folder_codes",
+        "is_own",
+        "ingest",
+        "own_domains",
+        "build_pass",
+        "resolve",
+        "neighbors",
+        "path",
+        "threads",
+        "thread",
+        "stats",
+        "GraphReport",
+        "Node"
+      ],
+      "imports": [
+        "anyhow::",
+        "rusqlite::",
+        "serde::Serialize",
+        "serde_json::",
+        "std::collections::",
+        "crate::jmap::",
+        "crate::store::ModuleStore",
+        "super::"
+      ],
+      "symbols": [
+        "init(conn: &Connection)",
+        "parse_utc(s: &str)",
+        "addrs(em: &Value, field: &str)",
+        "first_str(em: &Value, field: &str)",
+        "folder_codes(mailboxes: &[MailboxRow], taxonomy: &Value)",
+        "node(conn: &Connection, kind: &str, key: &str, label: &str)",
+        "edge(conn: &Connection, src: i64, kind: &str, dst: i64, email_id: &str, at: i64)",
+        "domain_of(addr: &str)",
+        "is_own(addr: &str, own: &[String])",
+        "ingest(conn: &mut Connection, em: &Value, folders: &HashMap<String, String>, own: &[String])",
+        "own_domains(raw: &str)",
+        "ingest_all(store: &ModuleStore, emails: &[Value], folders: &HashMap<String, String>, own: &[String])",
+        "build_pass(jmap: &Jmap, store: &ModuleStore, taxonomy: &Value, own: &[String], budget: std::time::Duration)",
+        "node_by_id(conn: &Connection, id: i64)",
+        "resolve(conn: &Connection, s: &str)",
+        "adjacent(conn: &Connection, id: i64, edge: Option<&str>, cap: usize)",
+        "neighbors(conn: &Connection, start: i64, edge: Option<&str>, depth: usize, limit: usize)",
+        "path(conn: &Connection, a: i64, b: i64, max_depth: usize)",
+        "addresses_of(conn: &Connection, n: &Node)",
+        "threads(conn: &Connection, n: &Node, state: Option<&str>, limit: usize)",
+        "thread(conn: &Connection, thread_id: &str)",
+        "stats(conn: &Connection)",
+        "utc_timestamps_parse()",
+        "own_domains_include_subdomains_only()",
+        "mailboxes_map_to_declared_codes_and_tags_to_their_group()"
+      ]
+    },
+    {
       "path": "user-comm_cloud-mail-intel-api/src/crate/src/jmap.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -60890,6 +61092,7 @@
         "email_get",
         "email_get_text",
         "email_set_keywords",
+        "email_query_page",
         "Jmap",
         "Changes",
         "ChangesError",
@@ -60912,7 +61115,8 @@
         "email_query(&self, filter: Value, limit: usize)",
         "email_get(&self, ids: &[String], properties: &[&str])",
         "email_get_text(&self, ids: &[String], max_bytes: usize)",
-        "email_set_keywords(&self, patches: &std::collections::BTreeMap<String, serde_json::Map<String, Value>>)"
+        "email_set_keywords(&self, patches: &std::collections::BTreeMap<String, serde_json::Map<String, Value>>)",
+        "email_query_page(&self, filter: Value, position: usize, limit: usize, ascending: bool)"
       ]
     },
     {
@@ -61292,7 +61496,8 @@
         "state(dir: &std::path::Path, verify_url: &str)",
         "send(app: axum::Router, req: Request<Body>)",
         "status_reports_every_module_and_the_missing_credential()",
-        "switch_writes_fail_closed_and_reads_and_taxonomy_are_served()"
+        "switch_writes_fail_closed_and_reads_and_taxonomy_are_served()",
+        "graph_routes_say_switched_off_when_the_module_is_off()"
       ]
     },
     {
@@ -61320,6 +61525,34 @@
         "a_new_module_starts_from_now_and_a_restart_resumes_without_a_rescan()",
         "an_off_module_is_untouched_and_catches_up_from_its_own_token()",
         "lost_history_re_anchors_and_a_full_queue_stops_the_token()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/tests/graph.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "axum::extract::State",
+        "axum::routing::",
+        "axum::",
+        "serde_json::",
+        "std::collections::HashMap",
+        "std::sync::",
+        "mail_intel::graph::",
+        "mail_intel::jmap::",
+        "mail_intel::store::ModuleStore"
+      ],
+      "symbols": [
+        "taxonomy()",
+        "boxes()",
+        "mail(id: &str)",
+        "session()",
+        "jmap(State(w)",
+        "start(w: Shared)",
+        "folders()",
+        "the_backfill_builds_the_graph_once_and_walks_answer_multi_hop_questions()",
+        "replied_to_resolves_in_either_order_and_a_move_replaces_filed_as()"
       ]
     },
     {
