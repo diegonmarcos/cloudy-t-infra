@@ -7,12 +7,6 @@ name: gcp-billing-sku
 on:
   workflow_dispatch:
     inputs:
-      project:
-        description: "live GCP project to read"
-        required: true
-        type: choice
-        default: my-project-70624-517902
-        options: [my-project-70624-517902, workspace-517902]
       months:
         description: "invoice months, comma separated (YYYYMM)"
         required: false
@@ -22,13 +16,28 @@ permissions:
   contents: read
 
 jobs:
+  declared:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      project: ${{ steps.p.outputs.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          p="$(jq -r '.billing_export.project // empty' c_vps/vps_gcloud/src/terraform.json)"
+          echo "project=$p" >> "$GITHUB_OUTPUT"
+          [ -n "$p" ] || echo "::notice title=GCP billing export PENDING::no billing export declared (the old one died with diegonmarcos-infra-prod); pending until the owner re-points it (#2123)"
+
   attribute:
+    needs: declared
+    if: ${{ needs.declared.outputs.project != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PROJECT: ${{ github.event.inputs.project }}
-      DS: ${{ github.event.inputs.project }}.billing_export
-      P: ${{ github.event.inputs.project }}
+      PROJECT: ${{ needs.declared.outputs.project }}
+      DS: ${{ needs.declared.outputs.project }}.billing_export
+      P: ${{ needs.declared.outputs.project }}
       VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
       STD: gcp_billing_export_v1_016370_B652E5_7E0A8A

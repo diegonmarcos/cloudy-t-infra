@@ -27,6 +27,9 @@ jobs:
       retired: ${{ steps.p.outputs.retired }}
     steps:
       - uses: actions/checkout@v4
+      - name: Report projects pending a grant
+        run: |
+          jq -r '.live_projects[]? | select(.guard_state=="pending-grant") | "::notice title=GCP free-tier PENDING GRANT::\(.project_id) (\(.role)): no CI credential with read roles yet, nothing checked"' c_vps/vps_gcloud/src/terraform.json
       - id: p
         # #2123: a retired project has no live state; the live job is skipped instead of failing hourly.
         run: echo "retired=$(jq -r '.provider.retired // false' c_vps/vps_gcloud/src/terraform.json)" >> "$GITHUB_OUTPUT"
