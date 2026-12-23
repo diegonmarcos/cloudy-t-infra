@@ -32,14 +32,19 @@ ck "consolidator reads vm.runner_label (top-level, not under .gha)" \
 
 # ── 2) detect: RUNNER_LABEL_MAP built from the SAME GHA_CONFIG this step
 #      already loaded (no new file to fail-open on) ──
-# #2249: exactly two assignments, both pinned whole: the map from GHA_CONFIG, then the declared temporary hosted fallback
+# #2249: exactly three assignments, each pinned whole: the map from GHA_CONFIG, the declared temporary hosted fallback,
+# and the by-hand workflow_dispatch input hosted=true
 ck "detect builds a runner_label map from GHA_CONFIG" \
    "$(grep -cF 'RUNNER_LABEL_MAP=$(jq -c '"'"'.vms | with_entries(.value = (.value.runner_label // ""))'"'"' "$GHA_CONFIG")' "$SHIP_YML")" "1"
 ck "the hosted fallback is read from config.json native.ship_hosted_fallback" \
    "$(grep -cF 'HOSTED=$(jq -c '"'"'.native.ship_hosted_fallback.vms // []'"'"' config.json)' "$SHIP_YML")" "1"
 ck "the fallback only empties the labels of the listed VMs" \
    "$(grep -cF 'RUNNER_LABEL_MAP=$(jq -c --argjson h "$HOSTED" '"'"'reduce $h[] as $v (.; .[$v] = "")'"'"' <<<"$RUNNER_LABEL_MAP")' "$SHIP_YML")" "1"
-ck "nothing else assigns the label map" "$(grep -c 'RUNNER_LABEL_MAP=' "$SHIP_YML")" "2"
+ck "only hosted=true (a manual dispatch input) empties every label" \
+   "$(grep -cF 'if [ "${SHIP_INPUT_HOSTED:-}" = "true" ]; then RUNNER_LABEL_MAP=$(jq -c '"'"'with_entries(.value = "")'"'"' <<<"$RUNNER_LABEL_MAP"); fi' "$SHIP_YML")" "1"
+ck "the hosted input comes from the dispatch and defaults to false" \
+   "$(grep -cF 'SHIP_INPUT_HOSTED: ${{ github.event.inputs.hosted }}' "$SHIP_YML")/$(grep -A4 '^      hosted:' "$SHIP_YML" | grep -c 'default: false')" "1/1"
+ck "nothing else assigns the label map" "$(grep -c 'RUNNER_LABEL_MAP=' "$SHIP_YML")" "3"
 ck "the declared fallback entry is exactly oci-analytics" \
    "$(jq -c '.native.ship_hosted_fallback.vms // []' "$(dirname "$0")/../../config.json")" '["oci-analytics"]'
 ck "matrix entries carry runner_label (default empty string)" \

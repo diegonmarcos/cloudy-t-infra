@@ -60,6 +60,11 @@ on:
         description: "Target VM (e.g. gcp-proxy, oci-apps) or 'all'"
         required: false
         default: "all"
+      hosted:
+        description: "#2249: run THIS run's Deploy legs on GitHub-hosted runners (when the runner host's disk preflight refuses). One ship at a time."
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   # ── Nix pre-build lint (#2208 P1c): the gate in front of detect, hence of build and deploy ──
@@ -216,6 +221,7 @@ jobs:
           SHIP_EVENT_NAME: ${{ github.event_name }}
           SHIP_INPUT_SERVICES: ${{ github.event.inputs.services }}
           SHIP_INPUT_VM: ${{ github.event.inputs.vm }}
+          SHIP_INPUT_HOSTED: ${{ github.event.inputs.hosted }}
           SHIP_EVENT_BEFORE: ${{ github.event.before }}
           SHIP_CP_AFTER: ${{ github.event.client_payload.after }}
           SHIP_CP_BEFORE: ${{ github.event.client_payload.before }}
@@ -598,6 +604,8 @@ jobs:
           # #2249 temporary: a VM declared in config.json native.ship_hosted_fallback loses its label (GitHub-hosted leg)
           HOSTED=$(jq -c '.native.ship_hosted_fallback.vms // []' config.json)
           RUNNER_LABEL_MAP=$(jq -c --argjson h "$HOSTED" 'reduce $h[] as $v (.; .[$v] = "")' <<<"$RUNNER_LABEL_MAP")
+          # by hand, this run only: workflow_dispatch hosted=true empties every label (never set by an automatic trigger)
+          if [ "${SHIP_INPUT_HOSTED:-}" = "true" ]; then RUNNER_LABEL_MAP=$(jq -c 'with_entries(.value = "")' <<<"$RUNNER_LABEL_MAP"); fi
 
           # ── Per-VM deploy lane (#2144) ──
           # Each matrix entry carries the concurrency group its "Deploy → <vm>" job queues in and the
