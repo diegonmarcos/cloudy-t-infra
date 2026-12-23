@@ -34,6 +34,44 @@ echo 5 > "$t/svc-b/src/c"; g commit -qam "b: src after that render"
 check "it does not cover what came after it" "$(manual 1)" "svc-a svc-b"
 g update-ref refs/courier/announced HEAD
 check "nothing past the watermark, nothing deferred" "$(manual 1)" ""
+# #2217: a _shared change defers its consumers too; the consumer list comes from the checkout's courier-decide.sh
+mkdir -p "$t/_shared" "$t/svc-c/src" "$t/svc-c/dist"; echo '{}' > "$t/svc-c/build.json"; echo '#!/bin/sh' > "$t/svc-c/build.sh"; echo 1 > "$t/svc-c/dist/c"
+echo 1 > "$t/_shared/lib.nix"; echo 1 > "$t/_shared/notes.md"
+# a stand-in with the real interface (`consumers <from> <to> [repo]`): svc-c and the auth-plane caddy consume lib.nix
+cat > "$t/_shared/courier-decide.sh" <<'STUB'
+#!/usr/bin/env bash
+#          courier-decide.sh consumers <from> <to> [repo-dir]
+[ "$1" = consumers ] || exit 2
+git -C "$4" diff --name-only "$2" "$3" -- _shared/lib.nix | grep -q . && printf 'svc-c infra-sec_caddy'
+exit 0
+STUB
+g add -A; g commit -qm "svc-c and _shared"; g update-ref refs/courier/announced HEAD
+echo 2 > "$t/_shared/lib.nix"; g commit -qam "shared: lib"; l2=$(g rev-parse HEAD)
+check "a _shared change defers its consumer, the auth plane never" "$(manual 1)" "svc-c"
+check "a _shared change with no render pending defers nothing" "$(manual 0)" ""
+echo 2 > "$t/_shared/notes.md"; g commit -qam "shared: notes"
+check "a _shared path nothing consumes adds nothing" "$(manual 1)" "svc-c"
+echo 2 > "$t/svc-c/dist/c"; g commit -qam "ci(render-dist): re-render svc-c/dist from ${l2:0:12} [skip ci]"
+check "the consumer's render covers the _shared change" "$(manual 1)" ""
+echo 3 > "$t/_shared/lib.nix"; g commit -qam "shared: lib again"; l3=$(g rev-parse HEAD)
+check "a _shared change after that render waits again" "$(manual 1)" "svc-c"
+echo 2 > "$t/svc-c/src/c"; g add -A; g commit -qm "c: src"; c2=$(g rev-parse HEAD)
+g update-ref refs/courier/rendered/svc-c "$l3"
+check "a render older than the consumer's own src change does not cover it" "$(manual 1)" "svc-c"
+g update-ref refs/courier/rendered/svc-c "$c2"
+check "a render covering both covers it" "$(manual 1)" ""
+echo 4 > "$t/_shared/lib.nix"; g commit -qam "shared: lib 4"
+g update-ref refs/courier/rendered/svc-c "$c2"
+check "a src render older than the newest _shared change does not cover it" "$(manual 1)" "svc-c"
+cp "$t/_shared/courier-decide.sh" "$t/stub.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$t/_shared/courier-decide.sh"
+check "a checkout without the consumers mode adds nothing" "$(manual 1)" ""
+cp "$t/stub.sh" "$t/_shared/courier-decide.sh"; rm "$t/stub.sh"
+# mutant: the script without the _shared consumers lets the consumer ship on a stale dist
+md=$(mktemp -d); mkdir "$md/scripts"; cp "$(dirname "$u")/../ship-auth-plane.json" "$md/"; mut="$md/scripts/u.sh"; awk '/^declare -A shared_last/{skip=1} skip && /^fi$/{skip=0; print "declare -A shared_last=()"; next} !skip' "$u" > "$mut"
+grep -q 'consumers "\$c\^"' "$mut" && { echo "FAIL the _shared mutant is not a mutant"; fail=1; }
+check "the real script defers the consumer here" "$(manual 1)" "svc-c"
+check "the mutant without _shared consumers is caught" "$(SHIP_RENDER_PENDING=1 bash "$mut" "$t")" ""
+rm -rf "$md"
 y="$root/1_cicd/src/cicd/ship.yml"
 for want in 'SHIP_CP_DEFER: ${{ github.event.client_payload.defer }}' 'cloud-ship-detect-defer.sh' 'cloud-ship-detect-unrendered.sh' 'ref: ${{ github.event.client_payload.after || needs.detect.outputs.containers_sha }}'; do
   grep -qF "$want" "$y" && echo "ok   ship.yml has $want" || { echo "FAIL ship.yml lacks $want"; fail=1; }

@@ -444,7 +444,7 @@ ensure_repos() {
     # the established pattern in this repo (CLOUD_DATA_DEPLOY_KEY). The lookup below is generic
     # — env CGC_DEPLOY_KEY_<local_dir, with - and . folded to _>; only the secret wiring in
     # cgc-db-index.yml is per-repo, because Actions resolves secrets by literal name only.
-    unset GIT_SSH_COMMAND
+    unset GIT_SSH_COMMAND GIT_CONFIG_COUNT
     eval "_key=\${CGC_DEPLOY_KEY_$(printf '%s' "$lname" | tr -c '[:alnum:]' '_'):-}"
     if [ -n "$_key" ]; then
       mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
@@ -454,7 +454,12 @@ ensure_repos() {
       # authenticates as whichever is accepted first and then 403s on the wrong repo.
       export GIT_SSH_COMMAND="ssh -i $_kf -o IdentitiesOnly=yes -o StrictHostKeyChecking=no"
       url="git@github.com:diegonmarcos/${remote}.git"
-    elif [ -n "$TOKEN" ]; then url="https://x-access-token:${TOKEN}@github.com/diegonmarcos/${remote}.git"
+    elif [ -n "$TOKEN" ]; then
+      # #2241 the token reaches git through a credential helper that reads the environment: never in the URL, argv or
+      # .git/config (a token URL written by an earlier version of this job stayed in oci-apps /repos for six months).
+      export CGC_GIT_TOKEN="$TOKEN" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.https://github.com.helper
+      export GIT_CONFIG_VALUE_0='!f() { test "$1" = get && printf "username=x-access-token\npassword=%s\n" "$CGC_GIT_TOKEN"; }; f'
+      url="https://github.com/diegonmarcos/${remote}.git"
     else url="https://github.com/diegonmarcos/${remote}.git"; fi
     # octocode keys each project's DB dir on sha256(normalized origin URL)[..16], so
     # origin MUST NOT carry credentials. The token path above baked a per-run secret

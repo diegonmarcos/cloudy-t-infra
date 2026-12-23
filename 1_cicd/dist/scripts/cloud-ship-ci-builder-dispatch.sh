@@ -501,7 +501,8 @@ while IFS='|' read -r dir name; do
   fi
   if [ -n "$CHANGED_DIRS" ] && [ "$_changed" -eq 0 ] && [ "$SHIP_VERB" = "ship-build" ]; then
     _rs="$(awk -F'|' -v d="$dir" '$1==d {print $2; exit}' "$_REG_STALE")"
-    if [ -n "$_rs" ]; then
+    # same rule as the marker retry: an unlisted service is only added from a tree that is still main's
+    if [ -n "$_rs" ] && bash "$_DS_HELPER" current "$REPO_ROOT/a_solutions" "$dir" "$_DEPLOY_HEAD"; then
       echo "RETRY $name (diff says unchanged, but the registry image is $_rs)"
       _changed=1
     fi

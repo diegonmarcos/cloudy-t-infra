@@ -11,6 +11,9 @@
 # no render covers that change: neither refs/courier/rendered/<svc> (render-dist records it, also when dist was already
 # fresh and there is no commit) nor a later dist/ commit. A render-dist commit covers only what its "from <sha>" contains.
 # Auth-plane services are never deferred: they ship only by a manual dispatch.
+# A _shared/ change is a render input of every service that consumes it (#2217): the containers checkout's own
+# `_shared/courier-decide.sh consumers c^ c` names them (the courier's closure, never a second copy here), and the
+# newest such commit counts as that service's last render input. A checkout without that mode adds nothing.
 set -euo pipefail
 repo=${1:?containers checkout}
 [ "${SHIP_RENDER_PENDING:-0}" -gt 0 ] 2>/dev/null || exit 0
@@ -18,12 +21,24 @@ wm=$(git -C "$repo" rev-parse -q --verify refs/courier/announced) || exit 0
 git -C "$repo" merge-base --is-ancestor "$wm" HEAD || exit 0
 auth=" $(jq -r '.services[]' "$(dirname "$0")/../ship-auth-plane.json" | tr '\n' ' ')"
 
+declare -A shared_last=()
+decide="$repo/_shared/courier-decide.sh"
+if [ -f "$decide" ] && grep -q 'consumers <from> <to>' "$decide"; then
+  while read -r c; do   # newest first: the first commit naming a service is its newest _shared input
+    for svc in $(bash "$decide" consumers "$c^" "$c" "$repo" 2>/dev/null || true); do
+      [ -n "${shared_last[$svc]:-}" ] || shared_last[$svc]=$c
+    done
+  done < <(git -C "$repo" log --format=%H "$wm..HEAD" -- _shared)
+fi
+
 out=""
-for svc in $(git -C "$repo" diff --no-renames --name-only "$wm" HEAD | awk -F/ 'NF>1 && $2!="dist"{print $1}' | sort -u); do
+for svc in $( { git -C "$repo" diff --no-renames --name-only "$wm" HEAD | awk -F/ 'NF>1 && $2!="dist"{print $1}'; printf '%s\n' "${!shared_last[@]}"; } | sed '/^$/d' | sort -u); do
   case "$auth" in *" $svc "*) continue ;; esac
   [ -f "$repo/$svc/build.json" ] && [ -e "$repo/$svc/build.sh" ] || continue
   [ -d "$repo/$svc/dist" ] || [ -f "$repo/$svc/src/flake.nix" ] || continue
   last=$(git -C "$repo" log -1 --format=%H "$wm..HEAD" -- "$svc" ":(exclude)$svc/dist")
+  sl=${shared_last[$svc]:-}
+  if [ -n "$sl" ] && { [ -z "$last" ] || git -C "$repo" merge-base --is-ancestor "$last" "$sl"; }; then last=$sl; fi
   [ -n "$last" ] || continue
   covered=""
   git -C "$repo" merge-base --is-ancestor "$last" "refs/courier/rendered/$svc" 2>/dev/null && covered=1
