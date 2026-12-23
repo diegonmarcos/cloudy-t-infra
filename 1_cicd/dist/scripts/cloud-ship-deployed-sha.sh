@@ -42,6 +42,9 @@ case "${1:-}" in
     as="${2:?}" dir="${3:?}" marker="${4:-}" head="${5:?}"
     [ -n "$marker" ] && [ "$marker" != "$head" ] || exit 1
     git -C "$as" cat-file -e "${marker}^{commit}" 2>/dev/null || exit 1
+    # only forward: a tree older than (or unrelated to) what is deployed is not a retry, it is a downgrade
+    # (run 51180538727 put gdelt's pre-cutover compose over the live one)
+    git -C "$as" merge-base --is-ancestor "$marker" "$head" 2>/dev/null || exit 1
     git -C "$as" diff --name-only "$marker" "$head" -- "$dir/src" "$dir/dist" "$dir/build.json" 2>/dev/null | grep -q . || exit 1
     echo retry ;;
   lookup)
@@ -65,16 +68,18 @@ case "${1:-}" in
       *) echo "::warning::registry provenance of $(basename "$(dirname "$bs")") could not be checked (exit $_rc: $last); not rebuilding on a guess, Deploy provenance still guards it" >&2; exit 1 ;;
     esac ;;
   superseded)
-    # <a_solutions> <marker-sha> <head-sha> <marker-run-id> <this-run-id>: rc 0 (prints why) when this run is OLDER
-    # than the service's last successful deploy. Run ids order runs; without both, only a marker commit that is a
-    # strict descendant of this run's commit proves it. Unknown is never superseded.
+    # <a_solutions> <marker-sha> <head-sha> <marker-run-id> <this-run-id>: rc 0 (prints why) when deploying would
+    # put something older over the service's last successful deploy. Either proof is enough: the deployed commit is a
+    # strict descendant of this run's (a NEWER run can be pinned to an OLDER commit), or a run with a higher id
+    # deployed it (same commit, newer infra config). Unknown is never superseded.
     as="${2:?}" marker="${3:-}" head="${4:-}" mrun="${5:-}" run="${6:-}"
+    if [ -n "$marker" ] && [ -n "$head" ] && [ "$marker" != "$head" ] && git -C "$as" merge-base --is-ancestor "$head" "$marker" 2>/dev/null; then
+      echo "commit ${marker} is already deployed, newer than this run's ${head}"; exit 0
+    fi
     case "$mrun:$run" in
-      *[!0-9:]*|:*|*:) ;;
-      *) [ "$mrun" -gt "$run" ] || exit 1; echo "run $mrun deployed it, newer than this run $run"; exit 0 ;;
+      *[!0-9:]*|:*|*:) exit 1 ;;
     esac
-    [ -n "$marker" ] && [ -n "$head" ] && [ "$marker" != "$head" ] || exit 1
-    git -C "$as" merge-base --is-ancestor "$head" "$marker" 2>/dev/null || exit 1
-    echo "commit ${marker} is already deployed, newer than this run's ${head}" ;;
+    [ "$mrun" -gt "$run" ] || exit 1
+    echo "run $mrun deployed it, newer than this run $run" ;;
   *) echo "usage: $0 retry|lookup|read|registry-stale|superseded ..." >&2; exit 2 ;;
 esac

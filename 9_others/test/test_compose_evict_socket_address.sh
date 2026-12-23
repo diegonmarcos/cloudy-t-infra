@@ -171,6 +171,12 @@ for SH in sh bash; do
   listen before 0.0.0.0:8080 100; listen before '[::]:8080' 101
   ck "[$SH] never evicts a container we declare" "$(run $SH 8080 'matomo-hybrid ')" ""
 
+  # The mesh IPv6 front listens on [v6]:<port> FOR the service (run 51177102254 deleted it): never evicted,
+  # not even while our own bind is unknown.
+  reset; container 400 mesh-v6-shim
+  listen before '[fd0c:1d00::6]:3019' 400; listen after '[fd0c:1d00::6]:3019' 400
+  ck "[$SH] mesh-v6-shim fronting the port is kept when our bind is unknown" "$(run $SH 3019 'capital-stack-news-gdelt-api ')" ""
+
   # Nothing listening at all must not abort a `set -e` payload.
   reset
   ck "[$SH] empty port: no eviction, payload completes" "$(run $SH 8080 'x ')" ""

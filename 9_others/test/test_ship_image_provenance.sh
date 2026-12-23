@@ -142,6 +142,12 @@ ck "re-run of the same run -> deploys"                    "$(sup "$G" "$C1" "$C1
 ck "same commit, older run (config only) -> skipped"      "$(sup "$G" "$C1" "$C1" 200 100)" "skip"
 ck "old marker without a run id: newer commit deployed -> skipped" "$(sup "$G" "$C2" "$C1" '' 100)" "skip"
 ck "old marker without a run id: older commit deployed -> deploys" "$(sup "$G" "$C1" "$C2" '' 100)" "deploy"
+ck "NEWER run pinned to an OLDER commit than deployed (gdelt) -> skipped" "$(sup "$G" "$C2" "$C1" 100 200)" "skip"
+retry() { bash "$DSHA" retry "$G" . "$1" "$2" >/dev/null 2>&1 && echo retry || echo no; }
+mkdir -p "$G/src"; gs() { echo "$1" > "$G/src/a"; git -C "$G" add src && git -C "$G" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm "$1" && git -C "$G" rev-parse HEAD; }
+C3=$(gs c3); C4=$(gs c4)
+ck "a failed deploy is retried forward"                 "$(retry "$C3" "$C4")" "retry"
+ck "a retry never deploys a tree older than deployed"   "$(retry "$C4" "$C3")" "no"
 ck "never deployed -> deploys"                            "$(sup "$G" '' "$C1" '' 100)" "deploy"
 ck "the dispatcher asks before every deploy"              "$(grep -c '"\$_DS_HELPER" superseded' "$ROOT/1_cicd/src/scripts/cloud-ship-ci-builder-dispatch.sh")" "1"
 
