@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3278,
+    "files": 3284,
     "by_lang": {
       "sh": 290,
       "js": 180,
       "nix": 248,
-      "py": 586,
-      "ts": 1532,
+      "py": 587,
+      "ts": 1537,
       "rust": 442
     },
     "by_role": {
@@ -21,14 +21,14 @@
       "hook": 87,
       "nix-module": 20,
       "python": 546,
-      "module": 1006,
+      "module": 1010,
       "script": 13,
       "flake": 115,
       "compose": 113,
       "rust-module": 438,
       "entrypoint": 73,
-      "mcp-tool": 191,
-      "workflow-dag": 35
+      "mcp-tool": 192,
+      "workflow-dag": 36
     }
   },
   "files": [
@@ -8343,6 +8343,12 @@
         "slug",
         "c3Group",
         "layoutChannels",
+        "treePlace",
+        "treeAssignment",
+        "siteAddress",
+        "treePath",
+        "channelSlug",
+        "rowChannel",
         "buildCatalogue",
         "missingChannels",
         "Section",
@@ -8351,6 +8357,9 @@
         "Channel",
         "Skipped",
         "Catalogue",
+        "TreeRule",
+        "TreeNode",
+        "ChatTree",
         "ApkDecl",
         "ServiceDecl",
         "NON_HTTP_PORTS",
@@ -8365,7 +8374,14 @@
         "annotateMeshProbes(channels: Channel[], services: ServiceDecl[], owned: Set<string>)",
         "c3Group(name: string)",
         "layoutChannels(layout: Record<string, any> | undefined, peers: Array<Record<string, any>> | undefined)",
-        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any>; owned?: string[]; layout?: Record<string, any>; peers?: Array<Record<string, any>> })",
+        "treePlace(slug: string, tree: ChatTree | undefined)",
+        "treeAssignment(slug: string, tree: ChatTree | undefined)",
+        "siteAddress(b: Record<string, any>, doms: string[])",
+        "treePath(slug: string, tree: ChatTree | undefined)",
+        "channelSlug(text: string)",
+        "familyPrefix(tree: ChatTree | undefined, source: string)",
+        "rowChannel(c: Channel, tree: ChatTree | undefined, owner: Record<string, string>)",
+        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any>; owned?: string[]; layout?: Record<string, any>; peers?: Array<Record<string, any>>; tree?: ChatTree })",
         "missingChannels(cat: Catalogue, inp: { services: ServiceDecl[]; apks: ApkDecl[] })"
       ]
     },
@@ -9546,6 +9562,36 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/host-probe.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseHost",
+        "hostNow",
+        "hostSamples",
+        "downsample",
+        "pathCmd",
+        "parsePaths",
+        "HostRaw",
+        "HostNow",
+        "HOST_CMD",
+        "HOST_SERIES",
+        "PATH_PROBE",
+        "PathTarget",
+        "PathHit",
+        "PathSource"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseHost(block: string)",
+        "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
+        "hostSamples(n: HostNow, memUsedMb: number | null)",
+        "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "parsePaths(vm: string, out: string, targets: PathTarget[])"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/host-resolve.ts",
       "lang": "ts",
       "role": "module",
@@ -9860,6 +9906,8 @@
       "lang": "ts",
       "role": "module",
       "exports": [
+        "getHostReadings",
+        "getLastPaths",
         "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
@@ -9883,9 +9931,13 @@
         "./alert-engine.js",
         "./service-events.js",
         "./health-match.js",
-        "./ship-ingest-live.ts"
+        "./ship-ingest-live.ts",
+        "./host-probe.ts"
       ],
       "symbols": [
+        "getHostReadings()",
+        "getLastPaths()",
+        "samplePaths()",
         "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
@@ -17900,6 +17952,7 @@
       "imports": [
         "../../shared/libs/deploy-history-remote.ts",
         "../../shared/libs/ship-ingest-live.ts",
+        "../../shared/libs/host-probe.ts",
         "fastify",
         "zod",
         "zod-to-json-schema",
@@ -18326,6 +18379,12 @@
         "slug",
         "c3Group",
         "layoutChannels",
+        "treePlace",
+        "treeAssignment",
+        "siteAddress",
+        "treePath",
+        "channelSlug",
+        "rowChannel",
         "buildCatalogue",
         "missingChannels",
         "Section",
@@ -18334,6 +18393,9 @@
         "Channel",
         "Skipped",
         "Catalogue",
+        "TreeRule",
+        "TreeNode",
+        "ChatTree",
         "ApkDecl",
         "ServiceDecl",
         "NON_HTTP_PORTS",
@@ -18348,7 +18410,14 @@
         "annotateMeshProbes(channels: Channel[], services: ServiceDecl[], owned: Set<string>)",
         "c3Group(name: string)",
         "layoutChannels(layout: Record<string, any> | undefined, peers: Array<Record<string, any>> | undefined)",
-        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any>; owned?: string[]; layout?: Record<string, any>; peers?: Array<Record<string, any>> })",
+        "treePlace(slug: string, tree: ChatTree | undefined)",
+        "treeAssignment(slug: string, tree: ChatTree | undefined)",
+        "siteAddress(b: Record<string, any>, doms: string[])",
+        "treePath(slug: string, tree: ChatTree | undefined)",
+        "channelSlug(text: string)",
+        "familyPrefix(tree: ChatTree | undefined, source: string)",
+        "rowChannel(c: Channel, tree: ChatTree | undefined, owner: Record<string, string>)",
+        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any>; owned?: string[]; layout?: Record<string, any>; peers?: Array<Record<string, any>>; tree?: ChatTree })",
         "missingChannels(cat: Catalogue, inp: { services: ServiceDecl[]; apks: ApkDecl[] })"
       ]
     },
@@ -19529,6 +19598,36 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/host-probe.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseHost",
+        "hostNow",
+        "hostSamples",
+        "downsample",
+        "pathCmd",
+        "parsePaths",
+        "HostRaw",
+        "HostNow",
+        "HOST_CMD",
+        "HOST_SERIES",
+        "PATH_PROBE",
+        "PathTarget",
+        "PathHit",
+        "PathSource"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseHost(block: string)",
+        "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
+        "hostSamples(n: HostNow, memUsedMb: number | null)",
+        "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "parsePaths(vm: string, out: string, targets: PathTarget[])"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/host-resolve.ts",
       "lang": "ts",
       "role": "module",
@@ -19843,6 +19942,8 @@
       "lang": "ts",
       "role": "module",
       "exports": [
+        "getHostReadings",
+        "getLastPaths",
         "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
@@ -19866,9 +19967,13 @@
         "./alert-engine.js",
         "./service-events.js",
         "./health-match.js",
-        "./ship-ingest-live.ts"
+        "./ship-ingest-live.ts",
+        "./host-probe.ts"
       ],
       "symbols": [
+        "getHostReadings()",
+        "getLastPaths()",
+        "samplePaths()",
         "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
@@ -21022,6 +21127,18 @@
       "symbols": [
         "mutant(name: string, mutate: (s: string)"
       ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-host-probe.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert",
+        "node:fs",
+        "./code/shared/libs/host-probe.ts"
+      ],
+      "symbols": []
     },
     {
       "path": "infra-api_cloudy-c3-api/src/test-incidents.ts",
@@ -25590,6 +25707,8 @@
         "retireMap",
         "retireBlock",
         "retireApply",
+        "cloneVolumes",
+        "cloneImage",
         "initMirrorsVars",
         "PORT_HTTP",
         "CONTAINER_NAME",
@@ -25601,13 +25720,14 @@
         "INTERVAL_BLOCK",
         "RETIRE_BLOCK",
         "RETIRE_APPLY",
+        "CLONE_VOLUMES",
+        "CLONE_IMAGE",
         "packages",
         "pkgs",
         "default",
         "srcDir",
         "templates",
-        "composeSpec",
-        "title"
+        "composeSpec"
       ]
     },
     {
@@ -27835,6 +27955,20 @@
       ],
       "symbols": [
         "walk(node, path)"
+      ]
+    },
+    {
+      "path": "infra-obs_dagu/src/dags/test_dag-persistence.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "problems(src)"
+      ],
+      "imports": [
+        "os"
+      ],
+      "symbols": [
+        "problems(src)"
       ]
     },
     {
@@ -37748,6 +37882,12 @@
         "slug",
         "c3Group",
         "layoutChannels",
+        "treePlace",
+        "treeAssignment",
+        "siteAddress",
+        "treePath",
+        "channelSlug",
+        "rowChannel",
         "buildCatalogue",
         "missingChannels",
         "Section",
@@ -37756,6 +37896,9 @@
         "Channel",
         "Skipped",
         "Catalogue",
+        "TreeRule",
+        "TreeNode",
+        "ChatTree",
         "ApkDecl",
         "ServiceDecl",
         "NON_HTTP_PORTS",
@@ -37770,7 +37913,14 @@
         "annotateMeshProbes(channels: Channel[], services: ServiceDecl[], owned: Set<string>)",
         "c3Group(name: string)",
         "layoutChannels(layout: Record<string, any> | undefined, peers: Array<Record<string, any>> | undefined)",
-        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any>; owned?: string[]; layout?: Record<string, any>; peers?: Array<Record<string, any>> })",
+        "treePlace(slug: string, tree: ChatTree | undefined)",
+        "treeAssignment(slug: string, tree: ChatTree | undefined)",
+        "siteAddress(b: Record<string, any>, doms: string[])",
+        "treePath(slug: string, tree: ChatTree | undefined)",
+        "channelSlug(text: string)",
+        "familyPrefix(tree: ChatTree | undefined, source: string)",
+        "rowChannel(c: Channel, tree: ChatTree | undefined, owner: Record<string, string>)",
+        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any>; owned?: string[]; layout?: Record<string, any>; peers?: Array<Record<string, any>>; tree?: ChatTree })",
         "missingChannels(cat: Catalogue, inp: { services: ServiceDecl[]; apks: ApkDecl[] })"
       ]
     },
@@ -38951,6 +39101,36 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/host-probe.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseHost",
+        "hostNow",
+        "hostSamples",
+        "downsample",
+        "pathCmd",
+        "parsePaths",
+        "HostRaw",
+        "HostNow",
+        "HOST_CMD",
+        "HOST_SERIES",
+        "PATH_PROBE",
+        "PathTarget",
+        "PathHit",
+        "PathSource"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseHost(block: string)",
+        "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
+        "hostSamples(n: HostNow, memUsedMb: number | null)",
+        "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "parsePaths(vm: string, out: string, targets: PathTarget[])"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/host-resolve.ts",
       "lang": "ts",
       "role": "module",
@@ -39265,6 +39445,8 @@
       "lang": "ts",
       "role": "module",
       "exports": [
+        "getHostReadings",
+        "getLastPaths",
         "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
@@ -39288,9 +39470,13 @@
         "./alert-engine.js",
         "./service-events.js",
         "./health-match.js",
-        "./ship-ingest-live.ts"
+        "./ship-ingest-live.ts",
+        "./host-probe.ts"
       ],
       "symbols": [
+        "getHostReadings()",
+        "getLastPaths()",
+        "samplePaths()",
         "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
@@ -40402,6 +40588,12 @@
         "slug",
         "c3Group",
         "layoutChannels",
+        "treePlace",
+        "treeAssignment",
+        "siteAddress",
+        "treePath",
+        "channelSlug",
+        "rowChannel",
         "buildCatalogue",
         "missingChannels",
         "Section",
@@ -40410,6 +40602,9 @@
         "Channel",
         "Skipped",
         "Catalogue",
+        "TreeRule",
+        "TreeNode",
+        "ChatTree",
         "ApkDecl",
         "ServiceDecl",
         "NON_HTTP_PORTS",
@@ -40424,7 +40619,14 @@
         "annotateMeshProbes(channels: Channel[], services: ServiceDecl[], owned: Set<string>)",
         "c3Group(name: string)",
         "layoutChannels(layout: Record<string, any> | undefined, peers: Array<Record<string, any>> | undefined)",
-        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any>; owned?: string[]; layout?: Record<string, any>; peers?: Array<Record<string, any>> })",
+        "treePlace(slug: string, tree: ChatTree | undefined)",
+        "treeAssignment(slug: string, tree: ChatTree | undefined)",
+        "siteAddress(b: Record<string, any>, doms: string[])",
+        "treePath(slug: string, tree: ChatTree | undefined)",
+        "channelSlug(text: string)",
+        "familyPrefix(tree: ChatTree | undefined, source: string)",
+        "rowChannel(c: Channel, tree: ChatTree | undefined, owner: Record<string, string>)",
+        "buildCatalogue(inp: { services: ServiceDecl[]; apks: ApkDecl[]; ntfy: Record<string, any>; owned?: string[]; layout?: Record<string, any>; peers?: Array<Record<string, any>>; tree?: ChatTree })",
         "missingChannels(cat: Catalogue, inp: { services: ServiceDecl[]; apks: ApkDecl[] })"
       ]
     },
@@ -41605,6 +41807,36 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/host-probe.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "parseHost",
+        "hostNow",
+        "hostSamples",
+        "downsample",
+        "pathCmd",
+        "parsePaths",
+        "HostRaw",
+        "HostNow",
+        "HOST_CMD",
+        "HOST_SERIES",
+        "PATH_PROBE",
+        "PathTarget",
+        "PathHit",
+        "PathSource"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseHost(block: string)",
+        "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
+        "hostSamples(n: HostNow, memUsedMb: number | null)",
+        "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "parsePaths(vm: string, out: string, targets: PathTarget[])"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/host-resolve.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -41919,6 +42151,8 @@
       "lang": "ts",
       "role": "mcp-tool",
       "exports": [
+        "getHostReadings",
+        "getLastPaths",
         "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
@@ -41942,9 +42176,13 @@
         "./alert-engine.js",
         "./service-events.js",
         "./health-match.js",
-        "./ship-ingest-live.ts"
+        "./ship-ingest-live.ts",
+        "./host-probe.ts"
       ],
       "symbols": [
+        "getHostReadings()",
+        "getLastPaths()",
+        "samplePaths()",
         "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
@@ -61068,9 +61306,20 @@
       "role": "python",
       "exports": [
         "sanitize_channel(text)",
+        "tree_paths(nodes, path=()",
+        "tree_place(slug, tree)",
+        "tree_assignment(slug, tree)",
+        "guard_assignment(channels, tree)",
+        "tree_categories(tree)",
+        "tree_category(slug, tree)",
+        "tree_display(slug, tree, label=None)",
+        "plan_category_order(order, categories, tree_names)",
+        "tree_preference_values(tree, limit=PREF_VALUE_MAX_RUNES)",
+        "legacy_names(name, routing)",
         "category_of(section, groups_cfg)",
         "layout_category(name, routing)",
         "row_channel_name(rid, routing=None, legacy=False)",
+        "row_legacy_names(rid, routing)",
         "rename_families(prov, rows, routing)",
         "plan_channels(rows, groups_cfg, routing=None)",
         "disambiguate_display(plan)",
@@ -61085,18 +61334,7 @@
         "chunk_text(text, size=POST_MAX_RUNES)",
         "fetch_catalogue(url, timeout=30, get=None)",
         "host_channel(peer_id, routing)",
-        "plan_hosts(peers, routing, groups_cfg)",
-        "host_tokens(msg, routing, peers)",
-        "host_display(peer, routing)",
-        "is_host_level(topic, msg, routing)",
-        "classify(msg, routing, topic=None)",
-        "route_channels(topic, msg, routing, peers)",
-        "resolve_subject(title, routing)",
-        "find_open_post(posts, msg, routing)",
-        "declared_fetcher(url, ttl=300, get=None, clock=time.time)",
-        "layout_moves(layout, peers)",
-        "apply_layout(prov, layout, peers=None)",
-        "enforce_display(prov, layout, peers=None)"
+        "plan_hosts(peers, routing, groups_cfg)"
       ],
       "imports": [
         "collections",
@@ -61105,9 +61343,21 @@
       ],
       "symbols": [
         "sanitize_channel(text)",
+        "tree_paths(nodes, path=()",
+        "tree_place(slug, tree)",
+        "tree_assignment(slug, tree)",
+        "guard_assignment(channels, tree)",
+        "tree_categories(tree)",
+        "tree_category(slug, tree)",
+        "_first_word_capital(rest, upper=()",
+        "tree_display(slug, tree, label=None)",
+        "plan_category_order(order, categories, tree_names)",
+        "tree_preference_values(tree, limit=PREF_VALUE_MAX_RUNES)",
+        "legacy_names(name, routing)",
         "category_of(section, groups_cfg)",
         "layout_category(name, routing)",
         "row_channel_name(rid, routing=None, legacy=False)",
+        "row_legacy_names(rid, routing)",
         "rename_families(prov, rows, routing)",
         "plan_channels(rows, groups_cfg, routing=None)",
         "disambiguate_display(plan)",
@@ -61131,19 +61381,7 @@
         "route_channels(topic, msg, routing, peers)",
         "resolve_subject(title, routing)",
         "find_open_post(posts, msg, routing)",
-        "declared_fetcher(url, ttl=300, get=None, clock=time.time)",
-        "layout_moves(layout, peers)",
-        "apply_layout(prov, layout, peers=None)",
-        "enforce_display(prov, layout, peers=None)",
-        "pointer_header(to)",
-        "audit_layout(prov, layout, peers=None)",
-        "format_message(msg)",
-        "chunk_topics(topics, max_len=3800)",
-        "backoff_secs(wait, err)",
-        "mirror_loop(prov, ntfy_url, webhook_url_fn, router=None)",
-        "load_cfg(env=os.environ)",
-        "load_state(path)",
-        "save_state(path, state)"
+        "declared_fetcher(url, ttl=300, get=None, clock=time.time)"
       ]
     },
     {
@@ -61159,6 +61397,7 @@
         "ensure_team(headers)",
         "sanitize_channel(topic)",
         "layout_channels()",
+        "layout_renames()",
         "topic_channel(topic)",
         "sync_channels(headers, team_id)",
         "sync_sidebar_category(headers, user_id, team_id, ntfy_channel_ids)",
@@ -61179,8 +61418,7 @@
         "publish_channel_id(group, topic)",
         "publish_post(channel_id, publish_id, message, file_ids=None, props=None)",
         "poll_sig(poll_id, option)",
-        "poll_text(poll)",
-        "poll_attachments(poll)"
+        "poll_text(poll)"
       ],
       "imports": [
         "collections",
@@ -61201,6 +61439,7 @@
         "ensure_team(headers)",
         "sanitize_channel(topic)",
         "layout_channels()",
+        "layout_renames()",
         "topic_channel(topic)",
         "sync_channels(headers, team_id)",
         "sync_sidebar_category(headers, user_id, team_id, ntfy_channel_ids)",
@@ -61231,8 +61470,7 @@
         "handle_poll_vote(payload)",
         "handle_publish(path, headers, body)",
         "register_slash_command(headers, team_id)",
-        "create_bot(admin_headers, team_id)",
-        "add_bot_to_channels(headers, bot_user_id, channel_ids)"
+        "create_bot(admin_headers, team_id)"
       ]
     },
     {
@@ -61290,28 +61528,38 @@
         "router(posts)",
         "trouter(posts, decl=DECL)",
         "api3(method, path, **kw)",
+        "renames_of(r)",
+        "route_parity(old_r, new_r)",
+        "mut(f)",
         "class API",
         "class FP",
         "class _R",
         "class Prov",
         "class Prov3",
-        "class Resp3"
+        "class Resp3",
+        "class LegacyAPI"
       ],
       "imports": [
         "importlib.util",
-        "re"
+        "re",
+        "copy"
       ],
       "symbols": [
+        "_tree()",
         "check(name, cond)",
         "router(posts)",
         "trouter(posts, decl=DECL)",
         "api3(method, path, **kw)",
+        "renames_of(r)",
+        "route_parity(old_r, new_r)",
+        "mut(f)",
         "class API",
         "class FP",
         "class _R",
         "class Prov",
         "class Prov3",
-        "class Resp3"
+        "class Resp3",
+        "class LegacyAPI"
       ]
     },
     {
@@ -61398,20 +61646,26 @@
       "role": "python",
       "exports": [
         "build()",
+        "load_tree()",
+        "tree_fake(extra_users=(\"u-alice\",)",
         "class R",
         "class FakeMM",
         "class Provision",
-        "class Pure"
+        "class Pure",
+        "class Tree"
       ],
       "imports": [
         "importlib.util"
       ],
       "symbols": [
         "build()",
+        "load_tree()",
+        "tree_fake(extra_users=(\"u-alice\",)",
         "class R",
         "class FakeMM",
         "class Provision",
-        "class Pure"
+        "class Pure",
+        "class Tree"
       ]
     },
     {
