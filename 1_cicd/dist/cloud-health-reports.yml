@@ -100,13 +100,20 @@ jobs:
           # SSH_IDENTITY_DIR differs from SSH_CONFIG_DIR because the container
           # sees this directory mounted at /root/.ssh, so IdentityFile has to
           # name the path INSIDE the container, not on the runner.
-          SSH_CONFIG_DIR=/tmp/reports-ssh SSH_IDENTITY_DIR=/root/.ssh \
+          #
+          # The directory lives in the workspace: the runner (oci-apps-ship) is
+          # not the docker host, so a bind of /tmp/... named a path the daemon
+          # could not see (empty .ssh in the container, #2178). The workspace is
+          # the one path both agree on. The last step removes it.
+          SSH_CONFIG_DIR="$GITHUB_WORKSPACE/.reports-ssh" SSH_IDENTITY_DIR=/root/.ssh \
             bash 1_cicd/src/scripts/cloud-ship-ci-ssh-config.sh
 
           # ssh inside the container runs as root and refuses a key it does not
           # own, so ownership is handed over after rendering.
-          sudo chown -R root:root /tmp/reports-ssh
-          sudo chmod 700 /tmp/reports-ssh
+          sudo chown -R root:root "$GITHUB_WORKSPACE/.reports-ssh"
+          sudo chmod 700 "$GITHUB_WORKSPACE/.reports-ssh"
+          # names only, never contents
+          echo "reports ssh dir: $(sudo ls "$GITHUB_WORKSPACE/.reports-ssh" | tr '\n' ' ')"
 
       - name: Run reports
         run: |
@@ -114,7 +121,7 @@ jobs:
             --cap-add NET_ADMIN \
             --network host \
             -v "$GITHUB_WORKSPACE:/root/git/cloud-t-infra" \
-            -v "/tmp/reports-ssh:/root/.ssh:ro" \
+            -v "$GITHUB_WORKSPACE/.reports-ssh:/root/.ssh:ro" \
             -e SOPS_AGE_KEY \
             -e GITHUB_TOKEN \
             -e BEARER_TOKEN \
@@ -158,3 +165,12 @@ jobs:
           git diff --cached --quiet && echo "No changes to commit" || \
             git commit -m "chore: update health reports $(date -u +%Y-%m-%dT%H:%M:%SZ)" && \
             git push
+
+      # The private keys sit inside the workspace, root-owned: remove them on
+      # every outcome, including a failed or cancelled run.
+      - name: Remove reports SSH directory
+        if: always()
+        run: |
+          sudo rm -rf "$GITHUB_WORKSPACE/.reports-ssh"
+          sudo test ! -e "$GITHUB_WORKSPACE/.reports-ssh"
+          echo "reports ssh dir removed"
