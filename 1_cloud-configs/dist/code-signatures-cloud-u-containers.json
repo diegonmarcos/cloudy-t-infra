@@ -6,17 +6,17 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3268,
+    "files": 3274,
     "by_lang": {
-      "sh": 285,
+      "sh": 288,
       "js": 180,
       "nix": 248,
-      "py": 581,
+      "py": 584,
       "ts": 1532,
       "rust": 442
     },
     "by_role": {
-      "shell": 236,
+      "shell": 238,
       "file": 403,
       "hook": 87,
       "nix-module": 20,
@@ -28,7 +28,7 @@
       "rust-module": 438,
       "entrypoint": 73,
       "mcp-tool": 191,
-      "workflow-dag": 27
+      "workflow-dag": 31
     }
   },
   "files": [
@@ -713,6 +713,7 @@
         "emit()",
         "commit()",
         "shared_consumers()",
+        "renderable()",
         "render_inputs()",
         "minus()"
       ],
@@ -721,6 +722,7 @@
         "emit()",
         "commit()",
         "shared_consumers()",
+        "renderable()",
         "render_inputs()",
         "minus()"
       ]
@@ -1282,6 +1284,18 @@
       "symbols": [
         "valid",
         "apply"
+      ]
+    },
+    {
+      "path": "_shared/render-dist-collect.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "die()"
+      ],
+      "imports": [],
+      "symbols": [
+        "die()"
       ]
     },
     {
@@ -1971,6 +1985,30 @@
         "new_repo()",
         "commit()",
         "run()"
+      ]
+    },
+    {
+      "path": "_shared/test/render-dist-batch.test.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "chunk()",
+        "fresh()",
+        "staged()",
+        "clean()",
+        "jobhas()",
+        "job()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "chunk()",
+        "fresh()",
+        "staged()",
+        "clean()",
+        "jobhas()",
+        "job()"
       ]
     },
     {
@@ -27649,6 +27687,42 @@
       ]
     },
     {
+      "path": "infra-obs_dagu/src/dags/lib/git-partial-convert.sh",
+      "lang": "sh",
+      "role": "workflow-dag",
+      "exports": [
+        "die()",
+        "tree_sum()",
+        "restore()"
+      ],
+      "imports": [],
+      "symbols": [
+        "die()",
+        "tree_sum()",
+        "restore()"
+      ]
+    },
+    {
+      "path": "infra-obs_dagu/src/dags/lib/git-partial-plan.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "refuse(why)",
+        "walk(x)",
+        "history_excludes(scan_src=SCAN_SRC, reg_src=REG_SRC)",
+        "main(argv)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "refuse(why)",
+        "walk(x)",
+        "history_excludes(scan_src=SCAN_SRC, reg_src=REG_SRC)",
+        "main(argv)"
+      ]
+    },
+    {
       "path": "infra-obs_dagu/src/dags/lib/sync-secrets.sh",
       "lang": "sh",
       "role": "workflow-dag",
@@ -27774,6 +27848,76 @@
         "check_r(src)",
         "check_e(src)",
         "check_t(src)"
+      ]
+    },
+    {
+      "path": "infra-obs_dagu/src/dags/test_git-partial-convert.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "check(ok, msg)",
+        "git(cwd, *a, ok=True, env=None)",
+        "write(p, data)",
+        "snapshot(repo)",
+        "tree_bytes(gitdir)",
+        "has(repo, oid)",
+        "fixture(t)",
+        "run(script, clone, url, *extra)",
+        "case_clean(script, t)",
+        "case_unpushed(script, t)",
+        "case_stash(script, t)",
+        "case_dirty(script, t)",
+        "case_gitea_down(script, t)",
+        "case_rewrite(script, t)",
+        "case_keep_hole(script, t)",
+        "case_faults(script, t)",
+        "case_dry(script, t)",
+        "suite(script, quiet=False)"
+      ],
+      "imports": [
+        "hashlib"
+      ],
+      "symbols": [
+        "check(ok, msg)",
+        "git(cwd, *a, ok=True, env=None)",
+        "write(p, data)",
+        "snapshot(repo)",
+        "tree_bytes(gitdir)",
+        "has(repo, oid)",
+        "fixture(t)",
+        "run(script, clone, url, *extra)",
+        "case_clean(script, t)",
+        "case_unpushed(script, t)",
+        "case_stash(script, t)",
+        "case_dirty(script, t)",
+        "case_gitea_down(script, t)",
+        "case_rewrite(script, t)",
+        "case_keep_hole(script, t)",
+        "case_faults(script, t)",
+        "case_dry(script, t)",
+        "suite(script, quiet=False)"
+      ]
+    },
+    {
+      "path": "infra-obs_dagu/src/dags/test_git-partial-plan.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "check(ok, msg)",
+        "clone(root, vol, d, origin)",
+        "world(root, scan=None)",
+        "plan(src, root, vol, d)",
+        "suite(src, quiet=False)"
+      ],
+      "imports": [
+        "io"
+      ],
+      "symbols": [
+        "check(ok, msg)",
+        "clone(root, vol, d, origin)",
+        "world(root, scan=None)",
+        "plan(src, root, vol, d)",
+        "suite(src, quiet=False)"
       ]
     },
     {
@@ -30763,6 +30907,7 @@
       "exports": [
         "consolidated",
         "container_of",
+        "status_line",
         "state_command",
         "held",
         "held_vms",
@@ -30779,11 +30924,13 @@
         "consolidated()",
         "safe(s: &str)",
         "container_of(data: &Value, service: &str)",
+        "status_line(container: &str)",
         "state_command(data: &Value, alias: &str)",
         "held(notify: &Value)",
         "held_vms()",
         "state_is_expected(status: &str, is_held: bool)",
         "probes_follow_the_declaration()",
+        "the_status_probe_quotes_its_anchor_for_fish()",
         "a_held_vm_is_expected_stopped_and_only_a_held_one()"
       ]
     },
