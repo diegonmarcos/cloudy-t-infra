@@ -28308,6 +28308,7 @@
         "df(v, total)",
         "run(vals, extra=None, command=None, state=None)",
         "level(i, free, command=None)",
+        "under_warn(budget)",
         "mutant(name, old, new, probe)",
         "dropped(times, command=None)",
         "reds(name, mutated_cmd=None, extra=None, vals=None, expect_alert=True)"
@@ -28321,6 +28322,7 @@
         "df(v, total)",
         "run(vals, extra=None, command=None, state=None)",
         "level(i, free, command=None)",
+        "under_warn(budget)",
         "mutant(name, old, new, probe)",
         "dropped(times, command=None)",
         "reds(name, mutated_cmd=None, extra=None, vals=None, expect_alert=True)"
@@ -30264,31 +30266,6 @@
       ]
     },
     {
-      "path": "infra-obs_reports/src/src/cloud-health-full-daily/src/disk_reserve.rs",
-      "lang": "rust",
-      "role": "rust-module",
-      "exports": [
-        "vm_alert",
-        "DiskAlert"
-      ],
-      "imports": [
-        "serde::",
-        "super::DiskAlert::",
-        "super::"
-      ],
-      "symbols": [
-        "reserve_mib(total_mib: u64, os_reserve_gb: u64)",
-        "alert(df: &str, vm: &str, declaration: &str)",
-        "vm_alert(df: &str, vm: &str)",
-        "at(free: u64, vm: &str)",
-        "reserve_is_five_percent_of_disk_minus_os_rounded_up()",
-        "crit_under_the_reserve_warn_under_reserve_plus_burst_plus_one_gib()",
-        "ninety_percent_used_with_15_gib_free_is_no_finding()",
-        "an_undeclared_vm_gets_the_whole_disk_and_one_gib()",
-        "an_unreadable_df_is_no_finding()"
-      ]
-    },
-    {
       "path": "infra-obs_reports/src/src/cloud-health-full-daily/src/evidence.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -30920,9 +30897,11 @@
         "super::constants::",
         "super::ssh",
         "super::types::",
+        "reports_common::disk_reserve::DiskAlert",
         "std::time::Instant",
         "dist",
-        "std::io::Read"
+        "std::io::Read",
+        "super::"
       ],
       "symbols": [
         "path_checker()",
@@ -30935,7 +30914,9 @@
         "mail_internals(mail_data: &Option<RemoteData>)",
         "config_drift(mail_data: &mut Option<RemoteData>)",
         "file_md5(path: &str)",
-        "e2e_delivery(mail_data: &Option<RemoteData>)"
+        "e2e_delivery(mail_data: &Option<RemoteData>)",
+        "disk_check(df: &str, declaration: &str)",
+        "disk_check_follows_the_shared_rule_at_each_boundary()"
       ]
     },
     {
@@ -31196,9 +31177,9 @@
         "collect_vm"
       ],
       "imports": [
-        "crate::disk_reserve::DiskAlert",
         "crate::types::",
         "anyhow::Result",
+        "reports_common::disk_reserve::DiskAlert",
         "std::time::Duration",
         "tokio::time::timeout",
         "tokio::io::AsyncWriteExt"
@@ -31461,6 +31442,7 @@
         "crate::constants::",
         "crate::ssh",
         "crate::types::",
+        "reports_common::disk_reserve::DiskAlert",
         "std::time::Instant",
         "the",
         "no",
@@ -31470,7 +31452,8 @@
         "oci",
         "maddy",
         "dist",
-        "std::io::Read"
+        "std::io::Read",
+        "super::"
       ],
       "symbols": [
         "path_checker()",
@@ -31484,7 +31467,9 @@
         "mail_internals(mail_data: &Option<RemoteData>)",
         "config_drift(mail_data: &mut Option<RemoteData>)",
         "file_md5(path: &str)",
-        "e2e_delivery(mail_data: &Option<RemoteData>)"
+        "e2e_delivery(mail_data: &Option<RemoteData>)",
+        "disk_check(df: &str, declaration: &str)",
+        "disk_check_follows_the_shared_rule_at_each_boundary()"
       ]
     },
     {
@@ -32299,6 +32284,8 @@
       ],
       "imports": [
         "crate::parse::",
+        "crate::parse::Disk",
+        "reports_common::disk_reserve::",
         "health_core::diff::",
         "health_core::graph::",
         "health_core::json::",
@@ -32313,7 +32300,7 @@
         "band(st: Status)",
         "light_id(l: Light)",
         "mem_status(avail_pct: u64)",
-        "disk_status(pct: u64)",
+        "disk_status(alias: &str, d: &Disk, declaration: &str)",
         "load_status(load5: f64, cpus: u32)",
         "cert_hosts(targets: &[reports_common::caddy::CaddyTarget])",
         "cert_reading(c: &CertObs)",
@@ -32438,9 +32425,11 @@
         "vm(id: &str, ip: &str, hub: bool, key: &str)",
         "svc(name: &str, vm_id: &str, port: Option<u16>, ctrs: &[&str], tcp: Option<Tcp>)",
         "fleet()",
+        "disk(mount: &str, fs_type: &str, free_mb: u64)",
         "st(b: &Built, id: &str)",
         "thresholds_at_every_edge()",
         "container_readings()",
+        "pseudo_and_remote_filesystems_are_listed_and_never_alert()",
         "readings_of_the_fixture_fleet()",
         "attribution_names_the_container_not_the_port()",
         "a_dead_hub_explains_every_spoke()",
@@ -32659,6 +32648,43 @@
         "parse_services(consolidated: &Value)",
         "parse_caddy_routes(caddy_json: &Value)",
         "scan_build_json_ports(base: &str)"
+      ]
+    },
+    {
+      "path": "infra-obs_reports/src/src/reports-common/src/disk_reserve.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "mount_alert",
+        "root_alert",
+        "declaration",
+        "vm_alert",
+        "DiskAlert",
+        "Mount"
+      ],
+      "imports": [
+        "serde::",
+        "serde_json::Value",
+        "super::DiskAlert::",
+        "super::"
+      ],
+      "symbols": [
+        "reserve_mib(total_mib: u64, os_reserve_gb: u64)",
+        "full(free: u64, total: u64, entry: &Value)",
+        "mount_alert(vm: &str, m: &Mount, declaration: &str)",
+        "root_alert(df: &str, vm: &str, declaration: &str)",
+        "declaration()",
+        "vm_alert(df: &str, vm: &str)",
+        "at(free: u64, vm: &str)",
+        "mount(source: &str, fs_type: &str, path: &str, free_mib: u64, total_mib: u64)",
+        "reserve_is_five_percent_of_disk_minus_os_rounded_up()",
+        "crit_under_the_reserve_warn_under_reserve_plus_burst_plus_one_gib()",
+        "an_undeclared_vm_gets_the_whole_disk_and_one_gib()",
+        "an_unreadable_df_is_no_finding()",
+        "a_boot_partition_is_crit_under_five_percent_in_mib_and_never_warns()",
+        "pseudo_and_remote_filesystems_are_never_judged()",
+        "a_declared_mount_uses_the_full_rule()",
+        "the_declaration_is_read_from_the_repo_dir()"
       ]
     },
     {
