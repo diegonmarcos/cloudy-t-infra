@@ -65,6 +65,9 @@ let
   cfg          = key: fallback: vmConf.${key} or (defaults.${key} or fallback);
 
   memPsiWarn   = cfg "mem_psi_warn"  35;    # notify only
+  # Consecutive samples at or above warn before the WARN is posted, and consecutive samples below it before the
+  # episode ends. A single spike (a docker pull, a disk scan) is not pressure: 20 samples x 15 s = 5 minutes.
+  warnNeedSamples = cfg "warn_need_samples" 20;
   memPsiCrit   = cfg "mem_psi_crit"  50;    # shed non-tier1
   memPsiPage   = cfg "mem_psi_page"  65;    # shed everything
   interval     = cfg "interval_secs" 15;
@@ -106,6 +109,8 @@ let
   # ntfy routing (data-driven): base URL + topic. §4A structured event body.
   ntfyBase  = consolidated.native.monitoring.ntfy_base or "https://rss.diegonmarcos.com";
   ntfyTopic = cfg "ntfy_topic" "health_resources";
+  # errors only: a recovery is published here (tagged from-<ntfyTopic>), never to the alert topic.
+  ntfyInfoTopic = cfg "ntfy_info_topic" "info_digest";
 
   # MEMORY PSI IS THE ONLY SHED TRIGGER.
   # INCIDENT 2026-07-02, THREE false sheds proved cpu/io gates unusable on
@@ -126,6 +131,8 @@ in {
       INTERVAL=${toString interval}
       BACKOFF=${toString backoff}
       NEED=${toString needBreaches}
+      WARN_NEED=${toString warnNeedSamples}
+      NTFY_INFO_TOPIC="${ntfyInfoTopic}"
       DOCKER_START_GRACE=${toString dockerStartGraceSecs}
       UNSHED_READY_WAIT=${toString unshedReadyWaitSecs}
       UNSHED_PARALLEL=${toString unshedParallel}
@@ -334,11 +341,14 @@ in {
         _prio="$1"; _sev="$2"; _title="$3"; _body="$4"
         _event="source=load-shedder severity=$_sev host=$VM service=docker | $_body"
         _sent=false
-        for _url in "http://10.0.0.6:8090/$NTFY_TOPIC" "$NTFY_BASE/$NTFY_TOPIC"; do
+        # severity info = a recovery: the info topic, tagged so Cloud Chat still resolves the error post
+        _topic="$NTFY_TOPIC"; _tags="shedder,$VM"
+        if [ "$_sev" = info ]; then _topic="$NTFY_INFO_TOPIC"; _tags="white_check_mark,from-$NTFY_TOPIC,shedder,$VM"; fi
+        for _url in "http://10.0.0.6:8090/$_topic" "$NTFY_BASE/$_topic"; do
           if curl -sf --max-time 5 -X POST "$_url" \
                -H "Title: [$VM] $_title" \
                -H "Priority: $_prio" \
-               -H "Tags: shedder,$VM" \
+               -H "Tags: $_tags" \
                -d "$_event" >/dev/null 2>&1; then
             _sent=true; break
           fi
@@ -398,6 +408,8 @@ in {
       breaches_crit=0
       breaches_page=0
       shed_level=0   # 0=normal 1=non-tier1-shed 2=full-shed
+      warn_samples=0
+      calm_samples=0
 
       while :; do
         CPU=$(psi_avg10 cpu some);    CPU_I=''${CPU%%.*}; CPU_I=''${CPU_I:-0}
@@ -416,17 +428,26 @@ in {
         fi
 
         # ── Warn level (no action, just notify) ───────────────────────────
+        if [ "$MEM_I" -ge "$MEM_PSI_WARN" ]; then
+          warn_samples=$((warn_samples + 1)); calm_samples=0
+        else
+          calm_samples=$((calm_samples + 1)); warn_samples=0
+        fi
+        # the episode ends only after a sustained calm, so a box hovering at the threshold is reported once
+        if [ "$calm_samples" -ge "$WARN_NEED" ]; then warned=0; fi
+
         if [ "$MEM_I" -ge "$MEM_PSI_WARN" ] && [ "$MEM_I" -lt "$MEM_PSI_CRIT" ] && [ "$shed_level" -eq 0 ]; then
           logger -t load-shedder "WARN: memPSI=''${MEM} (threshold=$MEM_PSI_WARN)"
-          # Notify on the TRANSITION into warn only. Without this latch a box
+          # Notify once per episode, and only after WARN_NEED consecutive samples. Without the latch a box
           # that sits in the warn band re-notifies every loop tick: gcp-proxy
           # at 42% memPSI for a day produced 2699 ntfy->email messages in
           # Cloud-Infra/Health/Checks/health_resources (2026-09-02), which
-          # then made the phone mail client crawl. Re-arms on recovery below.
-          if [ "''${warned:-0}" -eq 0 ]; then
+          # then made the phone mail client crawl. Re-arms after a sustained calm above.
+          # the diagnostic snapshot is taken at the edge (journal only); the post waits for sustained pressure
+          if [ "$warn_samples" -eq 1 ] && [ "''${warned:-0}" -eq 0 ]; then snapshot "WARN"; fi
+          if [ "''${warned:-0}" -eq 0 ] && [ "$warn_samples" -ge "$WARN_NEED" ]; then
             warned=1
-            ntfy_send 3 "warn" "Memory pressure WARN" "memPSI=''${MEM}% cpuPSI=''${CPU}% ioPSI=''${IO}%"
-            snapshot "WARN"
+            ntfy_send 3 "warn" "Memory pressure WARN" "memPSI=''${MEM}% cpuPSI=''${CPU}% ioPSI=''${IO}% (for $warn_samples samples)"
           fi
         fi
 
@@ -484,7 +505,7 @@ in {
               # spanning a deploy leaves stale containers until the next ship.
               _shed_list=/run/load-shedder.shed-list
               if [ ! -s "$_shed_list" ]; then
-                ntfy_send 4 "warn" "Memory pressure RESOLVED" "memPSI now ''${MEM}% (was shed_level=$shed_level). docker up; nothing recorded as shed."
+                ntfy_send 2 "info" "Memory pressure RESOLVED" "memPSI now ''${MEM}% (was shed_level=$shed_level). docker up; nothing recorded as shed."
               elif [ "''${unshed_failed:-0}" -ne 0 ]; then
                 logger -p daemon.err -t load-shedder "UNSHED: already attempted and failed — not retrying (manual action required)"
               else
@@ -520,7 +541,7 @@ in {
                 if [ -z "$_still" ]; then
                   rm -f "$_shed_list" /run/load-shedder.fired 2>/dev/null || true
                   logger -t load-shedder "UNSHED: all shed containers restarted"
-                  ntfy_send 4 "warn" "RECOVERY — shed containers restarted" "memPSI cleared to ''${MEM}% (was shed_level=$shed_level). Single-shot restart of the shed list SUCCEEDED: $_n_want shed containers back, $_n_up running now. Retried after the waves: ''${_retried:-none}."
+                  ntfy_send 2 "info" "RECOVERY — shed containers restarted" "memPSI cleared to ''${MEM}% (was shed_level=$shed_level). Single-shot restart of the shed list SUCCEEDED: $_n_want shed containers back, $_n_up running now. Retried after the waves: ''${_retried:-none}."
                 else
                   unshed_failed=1
                   logger -p daemon.err -t load-shedder "UNSHED FAILED: still down: $_still— NOT retrying"
@@ -544,7 +565,7 @@ in {
                 rm -f /run/load-shedder.fired 2>/dev/null || true
                 logger -t load-shedder "RECOVERY: docker.service started (live-restore reattaches containers)"
                 start_missing_core
-                ntfy_send 4 "warn" "RECOVERY — docker restarted" "memPSI cleared to ''${MEM}% (was shed_level=$shed_level). Single-shot auto-start of docker.service SUCCEEDED. Verify containers, then ship if any are missing."
+                ntfy_send 2 "info" "RECOVERY — docker restarted" "memPSI cleared to ''${MEM}% (was shed_level=$shed_level). Single-shot auto-start of docker.service SUCCEEDED. Verify containers, then ship if any are missing."
               else
                 recovery_failed=1
                 logger -p daemon.err -t load-shedder "RECOVERY FAILED: docker.service did not start — NOT retrying; manual intervention required"
@@ -553,7 +574,7 @@ in {
             fi
             shed_level=0
           fi
-          breaches_crit=0; breaches_page=0; warned=0
+          breaches_crit=0; breaches_page=0
         fi
 
         # ── Page-level shed: stop everything ─────────────────────────────

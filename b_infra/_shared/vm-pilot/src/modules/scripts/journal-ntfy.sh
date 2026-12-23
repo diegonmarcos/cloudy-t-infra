@@ -37,15 +37,15 @@ RESOLVE_INTERVAL="${RESOLVE_INTERVAL:-120}"
 
 mkdir -p "$RATE_DIR" "$RATE_DIR/fp" "$RATE_DIR/open"
 
-# ntfy_post <priority 1-5> <topic> <title> <body>
+# ntfy_post <priority 1-5> <topic> <title> <body> [extra tags]
 ntfy_post() {
-  _p="$1"; _t="$2"; _title="$3"; _body="$4"
+  _p="$1"; _t="$2"; _title="$3"; _body="$4"; _tags="journal,$VM${5:+,$5}"
   # Try WG-direct first (lower latency), fall back to public edge
   for _base in "$NTFY_WG_BASE" "$NTFY_BASE"; do
     curl -sf --max-time 5 -X POST "$_base/$_t" \
       -H "Title: [$VM] $_title" \
       -H "Priority: $_p" \
-      -H "Tags: journal,$VM" \
+      -H "Tags: $_tags" \
       -d "$_body" >/dev/null 2>&1 && return 0 || true
   done
   return 1
@@ -112,7 +112,8 @@ resolver() {
         case "$_st" in failed|activating|deactivating|unknown) continue ;; esac
         [ "$_res" = "success" ] || continue
       fi
-      ntfy_post 2 "$_t" "$_u resolved" "$_u.service is $_st (load $_load, result $_res); failure first seen $(date -u -d "@$_since" '+%Y-%m-%d %H:%M UTC' 2>/dev/null || echo "$_since")." || continue
+      # errors only: a resolve goes to the info topic, tagged so Cloud Chat still resolves the error post in $_t
+      ntfy_post 2 "${INFO_TOPIC:-info_digest}" "$_u resolved" "$_u.service is $_st (load $_load, result $_res); failure first seen $(date -u -d "@$_since" '+%Y-%m-%d %H:%M UTC' 2>/dev/null || echo "$_since")." "white_check_mark,from-$_t" || continue
       rm -f "$_f" "$RATE_DIR/fp/$(safe "$_u")__"*
     done
   done

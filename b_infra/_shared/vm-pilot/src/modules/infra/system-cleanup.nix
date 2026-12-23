@@ -99,6 +99,16 @@ in {
       echo "$CLEANUP_PREFIX stopped+masked snapd"
     fi
 
+    # snapd is gone but the login user's systemd manager still listens on its session-agent socket (unit file
+    # removed), so every daemon-reload journals "snapd.session-agent.socket: Socket unit configuration has changed".
+    # Stop only that orphan: a socket whose unit still exists is left alone.
+    export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    orphan=snapd.session-agent.socket
+    if [ "$(/usr/bin/systemctl --user show -p LoadState --value $orphan 2>/dev/null)" = not-found ] \
+       && /usr/bin/systemctl --user is-active --quiet $orphan 2>/dev/null; then
+      /usr/bin/systemctl --user stop $orphan && echo "$CLEANUP_PREFIX stopped the orphaned $orphan" || true
+    fi
+
     if command -v dpkg >/dev/null 2>&1; then
       # Debian/Ubuntu
       TO_REMOVE=""

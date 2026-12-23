@@ -112,10 +112,13 @@ lib.mkIf hasTier1 {
         _sev=info
         [ "$_prio" -ge 5 ] && _sev=page || { [ "$_prio" -ge 4 ] && _sev=crit || { [ "$_prio" -ge 3 ] && _sev=warn; }; }
         _event="source=tier1-watchdog severity=$_sev host=$VM service=$_svc | $_body"
-        for _url in "http://10.0.0.6:8090/$NTFY_TOPIC" "${ntfyBase}/$NTFY_TOPIC"; do
+        # errors only: priority <= 2 (a resolve) goes to the info topic, tagged so Cloud Chat still resolves the error post
+        _topic="$NTFY_TOPIC"; _tags="tier1,$VM,$_svc"
+        if [ "$_prio" -le 2 ]; then _topic=info_digest; _tags="white_check_mark,from-$NTFY_TOPIC,$_tags"; fi
+        for _url in "http://10.0.0.6:8090/$_topic" "${ntfyBase}/$_topic"; do
           curl -sf --max-time 5 -X POST "$_url" \
             -H "Title: [$VM] $_title" -H "Priority: $_prio" \
-            -H "Tags: tier1,$VM,$_svc" -d "$_event" >/dev/null 2>&1 && break || true
+            -H "Tags: $_tags" -d "$_event" >/dev/null 2>&1 && break || true
         done
         # #1886: an owner path that does not ride the gated edge. ntfy is read
         # through the edge, so during an edge outage nobody sees the page above.

@@ -36,6 +36,7 @@ type Config struct {
 		Crit            int      `json:"crit"`
 		Page            int      `json:"page"`
 		Need            int      `json:"need"`
+		WarnNeed        int      `json:"warn_need"`
 		IntervalSecs    int      `json:"interval_secs"`
 		DockerGraceSecs int      `json:"docker_grace_secs"`
 		Tier1           []string `json:"tier1"`
@@ -159,7 +160,7 @@ func DiskPct(path string) int {
 // RunShedder ticks the shedder core. Shadow only: it records what it would do.
 func RunShedder(ctx context.Context, c Config, log Logger, wd func()) {
 	d := dockerapi.New(c.DockerSock)
-	cfg := shedder.Config{Warn: c.Shedder.Warn, Crit: c.Shedder.Crit, Page: c.Shedder.Page, Need: c.Shedder.Need, DockerGraceSecs: c.Shedder.DockerGraceSecs}
+	cfg := shedder.Config{Warn: c.Shedder.Warn, Crit: c.Shedder.Crit, Page: c.Shedder.Page, Need: c.Shedder.Need, WarnNeed: max(1, c.Shedder.WarnNeed), DockerGraceSecs: c.Shedder.DockerGraceSecs}
 	var st shedder.State
 	tier1 := map[string]bool{}
 	for _, t := range c.Shedder.Tier1 {

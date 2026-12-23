@@ -10,6 +10,7 @@ import "vm-pilotd/internal/psi"
 type Config struct {
 	Warn, Crit, Page int // memory PSI avg10 integer thresholds
 	Need             int // consecutive breaches before a shed
+	WarnNeed         int // consecutive samples at/above Warn before the WARN notify, and below it before re-arming
 	DockerGraceSecs  int // pressure inside this window after docker.service started is not counted
 }
 
@@ -33,6 +34,7 @@ type State struct {
 	BreachesCrit, BreachesPage int
 	Shed                       Level
 	Warned                     bool
+	WarnSamples, CalmSamples   int
 }
 
 // Step advances one tick and returns the events in the order the shell emits them.
@@ -40,10 +42,19 @@ func (s *State) Step(c Config, in Input) []Event {
 	var ev []Event
 	mem := psi.IntPart(in.MemRaw)
 
-	// warn band: no action, notify once per episode
+	if mem >= c.Warn {
+		s.WarnSamples, s.CalmSamples = s.WarnSamples+1, 0
+	} else {
+		s.WarnSamples, s.CalmSamples = 0, s.CalmSamples+1
+	}
+	if s.CalmSamples >= c.WarnNeed {
+		s.Warned = false
+	}
+
+	// warn band: no action, notify once per episode of sustained pressure
 	if mem >= c.Warn && mem < c.Crit && s.Shed == 0 {
 		ev = append(ev, "WARN")
-		if !s.Warned {
+		if !s.Warned && s.WarnSamples >= c.WarnNeed {
 			s.Warned = true
 			ev = append(ev, "NTFY warn")
 		}
@@ -65,10 +76,10 @@ func (s *State) Step(c Config, in Input) []Event {
 		if s.Shed > 0 {
 			ev = append(ev, "RECOVERY")
 			// docker active and nothing recorded as shed: the shell only notifies
-			ev = append(ev, "NTFY warn")
+			ev = append(ev, "NTFY info")
 			s.Shed = 0
 		}
-		s.BreachesCrit, s.BreachesPage, s.Warned = 0, 0, false
+		s.BreachesCrit, s.BreachesPage = 0, 0
 	}
 
 	switch {

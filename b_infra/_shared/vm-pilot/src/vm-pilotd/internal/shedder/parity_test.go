@@ -62,7 +62,7 @@ func runShell(t *testing.T, loop string, c Config, steps []sample) []string {
 	os.WriteFile(scen, []byte(sc.String()), 0o644)
 	prog := fmt.Sprintf(`
 TMPD=%q
-MEM_PSI_WARN=%d; MEM_PSI_CRIT=%d; MEM_PSI_PAGE=%d; INTERVAL=15; BACKOFF=120; NEED=%d
+MEM_PSI_WARN=%d; MEM_PSI_CRIT=%d; MEM_PSI_PAGE=%d; INTERVAL=15; BACKOFF=120; NEED=%d; WARN_NEED=%d; NTFY_INFO_TOPIC=i
 DOCKER_START_GRACE=%d; UNSHED_READY_WAIT=1; TIER1_SERVICES="a b"; NTFY_TOPIC=t; NTFY_BASE=b; VM=vm
 STEP=0
 load_step() { STEP=$((STEP+1)); l=$(sed -n "${STEP}p" %q); [ -z "$l" ] && exit 0; set -- $l; CUR_MEM=$1; CUR_AGE=$2; CUR_NT=$3; }
@@ -78,7 +78,7 @@ snapshot() { return 0; }
 sleep() { if [ "$1" = "$INTERVAL" ]; then echo TICK; load_step; fi; }
 load_step
 %s
-`, dir, c.Warn, c.Crit, c.Page, c.Need, c.DockerGraceSecs, scen, loop)
+`, dir, c.Warn, c.Crit, c.Page, c.Need, c.WarnNeed, c.DockerGraceSecs, scen, loop)
 	out, err := exec.Command("sh", "-c", prog).CombinedOutput()
 	if err != nil {
 		t.Fatalf("shell harness: %v\n%s", err, out)
@@ -122,9 +122,9 @@ func scenario(seed, n int) []sample {
 }
 
 var configs = []Config{
-	{Warn: 35, Crit: 50, Page: 65, Need: 3, DockerGraceSecs: 180},
-	{Warn: 35, Crit: 50, Page: 65, Need: 1, DockerGraceSecs: 0},
-	{Warn: 10, Crit: 20, Page: 40, Need: 2, DockerGraceSecs: 180},
+	{Warn: 35, Crit: 50, Page: 65, Need: 3, WarnNeed: 3, DockerGraceSecs: 180},
+	{Warn: 35, Crit: 50, Page: 65, Need: 1, WarnNeed: 1, DockerGraceSecs: 0},
+	{Warn: 10, Crit: 20, Page: 40, Need: 2, WarnNeed: 2, DockerGraceSecs: 180},
 }
 
 func TestShedderParityWithShellLoop(t *testing.T) {
@@ -163,7 +163,7 @@ func TestScenariosCoverEveryBranch(t *testing.T) {
 			}
 		}
 	}
-	for _, k := range []string{"WARN", "GRACE", "CRIT", "PAGE", "RECOVERY", "SHED-CRIT", "SHED-PAGE", "NTFY", "warn", "crit", "page"} {
+	for _, k := range []string{"WARN", "GRACE", "CRIT", "PAGE", "RECOVERY", "SHED-CRIT", "SHED-PAGE", "NTFY", "warn", "crit", "page", "info"} {
 		if !seen[k] {
 			t.Errorf("event %q never produced by the scenarios", k)
 		}
@@ -179,6 +179,9 @@ func TestShedderParityMutantsCaught(t *testing.T) {
 		},
 		"grace-ignored": func(s string) string {
 			return strings.Replace(s, `-lt "$DOCKER_START_GRACE"`, `-lt 0`, 1)
+		},
+		"warn-on-a-single-spike": func(s string) string {
+			return strings.Replace(s, `&& [ "$warn_samples" -ge "$WARN_NEED" ]`, ``, 1)
 		},
 		"page-boundary-exclusive": func(s string) string {
 			return strings.Replace(s, `elif [ "$MEM_I" -ge "$MEM_PSI_PAGE" ]`, `elif [ "$MEM_I" -gt "$MEM_PSI_PAGE" ]`, 1)

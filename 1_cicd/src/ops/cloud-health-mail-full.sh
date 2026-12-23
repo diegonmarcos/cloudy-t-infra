@@ -395,7 +395,10 @@ if [ ${#FAIL_REASONS[@]} -eq 0 ]; then
     PRIORITY=3; TAGS=warning,email
     BODY="No critical finding, mail delivered; $RECON_STATUS. Failed checks: $(printf '%s' "$FAILED_LIST" | sed 's/ — .*//' | tr '\n' ';')"
   fi
-  timeout 60 ssh -n $SSH_OPTS oci-apps "curl -s --max-time 15 -X POST '$NTFY_URL/$NTFY_TOPIC' \
+  # errors only: a run with no failed check goes to the info topic (tagged from-<topic>); a DEGRADED one stays.
+  TOPIC="$NTFY_TOPIC"
+  if [ "$PRIORITY" -le 2 ]; then TOPIC=info_digest; TAGS="$TAGS,from-$NTFY_TOPIC"; fi
+  timeout 60 ssh -n $SSH_OPTS oci-apps "curl -s --max-time 15 -X POST '$NTFY_URL/$TOPIC' \
     -H 'Title: $HEADLINE' \
     -H 'Priority: $PRIORITY' \
     -H 'Tags: $TAGS' \
