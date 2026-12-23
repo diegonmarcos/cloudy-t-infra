@@ -6,24 +6,24 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26600,
+    "files": 26605,
     "by_lang": {
       "js": 604,
       "sh": 1051,
       "py": 382,
       "kotlin": 15273,
-      "ts": 8417,
+      "ts": 8422,
       "java": 665,
       "nix": 36,
       "rust": 172
     },
     "by_role": {
-      "file": 2282,
+      "file": 2285,
       "shell": 815,
       "hook": 184,
       "script": 469,
       "python": 146,
-      "module": 6506,
+      "module": 6508,
       "java": 664,
       "kotlin": 15270,
       "flake": 32,
@@ -191246,6 +191246,7 @@
         "react-intl",
         "react-native",
         "react-native-safe-area-context",
+        "@actions/remote/command",
         "@constants",
         "@context/keyboard_animation",
         "@context/server",
@@ -191253,6 +191254,7 @@
         "@hooks/device",
         "@hooks/persistent_notification_props",
         "@screens/navigation",
+        "@utils/errors",
         "@utils/post",
         "@utils/theme",
         "../post_input",
@@ -191442,7 +191444,7 @@
         "@typings/components/post_draft_quick_action"
       ],
       "symbols": [
-        "AttachmentQuickAction({\n    disabled,\n    fileCount = 0,\n    onUploadFiles,\n    maxFilesReached,\n    maxFileCount,\n    showAttachLogs,\n    testID = '',\n}: QuickActionAttachmentProps)"
+        "AttachmentQuickAction({\n    disabled,\n    fileCount = 0,\n    onUploadFiles,\n    maxFilesReached,\n    maxFileCount,\n    showAttachLogs,\n    onCheckList,\n    testID = '',\n}: QuickActionAttachmentProps)"
       ]
     },
     {
@@ -191642,7 +191644,7 @@
         "@typings/screens/navigation"
       ],
       "symbols": [
-        "QuickActions({\n    testID,\n    canUploadFiles,\n    value,\n    fileCount,\n    isAgentsEnabled,\n    isPostPriorityEnabled,\n    isBoREnabled,\n    canShowSlashCommands = true,\n    canShowPostPriority,\n    canShowEmojiPicker = true,\n    maxFileCount,\n    showAttachLogs,\n    updateValue,\n    addFiles,\n    postPriority,\n    updatePostPriority,\n    focus,\n    updatePostBoRStatus,\n    postBoRConfig,\n    location,\n}: Props)"
+        "QuickActions({\n    testID,\n    canUploadFiles,\n    value,\n    fileCount,\n    isAgentsEnabled,\n    isPostPriorityEnabled,\n    isBoREnabled,\n    canShowSlashCommands = true,\n    canShowPostPriority,\n    canShowEmojiPicker = true,\n    maxFileCount,\n    showAttachLogs,\n    onCheckList,\n    updateValue,\n    addFiles,\n    postPriority,\n    updatePostPriority,\n    focus,\n    updatePostBoRStatus,\n    postBoRConfig,\n    location,\n}: Props)"
       ]
     },
     {
@@ -192502,6 +192504,7 @@
       ],
       "imports": [
         "react",
+        "@c3_poll/checklist",
         "@c3_poll/index",
         "@c3_poll/poll",
         "@utils/message_attachment",
@@ -193328,6 +193331,7 @@
         "react",
         "react-intl",
         "react-native",
+        "@c3_poll/checklist",
         "@c3_poll/poll",
         "@components/files",
         "@components/formatted_text",
@@ -204136,6 +204140,83 @@
       "symbols": []
     },
     {
+      "path": "ac_cloud-chat/app/products/c3_poll/checklist.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "./checklist"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-chat/app/products/c3_poll/checklist.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseC3CheckList",
+        "C3_CHECKLIST_VERSION",
+        "C3Task",
+        "C3CheckList",
+        "C3_CHECKLIST_MAX_TASKS",
+        "doneCount",
+        "canMark",
+        "canAdd"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseC3CheckList(props: unknown)"
+      ]
+    },
+    {
+      "path": "ac_cloud-chat/app/products/c3_poll/components/c3_checklist.test.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "@testing-library/react-native",
+        "react",
+        "@actions/remote/integrations",
+        "@constants",
+        "@test/intl-test-helper",
+        "./c3_checklist"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-chat/app/products/c3_poll/components/c3_checklist.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "default"
+      ],
+      "imports": [
+        "react",
+        "react-intl",
+        "react-native",
+        "@actions/remote/integrations",
+        "@context/server",
+        "@utils/theme",
+        "../checklist"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-chat/app/products/c3_poll/components/c3_poll.test.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "@testing-library/react-native",
+        "react",
+        "@actions/remote/integrations",
+        "@constants",
+        "@test/intl-test-helper",
+        "./c3_poll"
+      ],
+      "symbols": []
+    },
+    {
       "path": "ac_cloud-chat/app/products/c3_poll/components/c3_poll.tsx",
       "lang": "ts",
       "role": "file",
@@ -204158,12 +204239,14 @@
       "lang": "ts",
       "role": "module",
       "exports": [
+        "CheckList",
         "default"
       ],
       "imports": [
         "@nozbe/watermelondb/react",
         "rxjs/operators",
         "@queries/servers/user",
+        "./components/c3_checklist",
         "./components/c3_poll",
         "@typings/database/database"
       ],
