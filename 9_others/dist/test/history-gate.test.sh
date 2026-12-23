@@ -61,6 +61,16 @@ printf '%s\n%s other-repo\n' "$PURGED" "$(printf 'f%.0s' $(seq 40))" > "$TMP/lis
 (cd "$TMP/r" && HISTORY_GATE_LIST="$TMP/list2" sh "$GATE" "$NEWTIP") 2>/dev/null \
     && ok "absent marker object is skipped" || bad "absent marker breaks the gate"
 
+# A partial clone (blob:none) must not ask its promisor for a marker it does not have: each such lookup took minutes and the
+# pre-push held agents.lock all that time.
+g config core.repositoryformatversion 1; g config extensions.partialclone origin
+g config remote.origin.url "$TMP/nowhere"; g config remote.origin.promisor true
+printf '%s\n%s other-repo\n' "$PURGED" "$(printf 'f%.0s' $(seq 40))" > "$TMP/list3"
+(cd "$TMP/r" && GIT_TRACE="$TMP/trace" HISTORY_GATE_LIST="$TMP/list3" sh "$GATE" "$MERGE") 2>/dev/null; rc=$?
+[ $rc = 1 ] && ok "partial clone: stale merge still refused" || bad "partial clone: stale merge passed (rc=$rc)"
+grep -qE 'fetch|upload-pack' "$TMP/trace" && bad "partial clone: the gate fetched from the promisor" || ok "partial clone: nothing is fetched for an absent marker"
+g config --remove-section remote.origin; g config --unset extensions.partialclone
+
 # Fail closed on a broken list: an empty or malformed one must not mean "clean".
 printf '# nothing\n' > "$TMP/empty"
 (cd "$TMP/r" && HISTORY_GATE_LIST="$TMP/empty" sh "$GATE" "$NEWTIP") 2>/dev/null; [ $? = 2 ] \
