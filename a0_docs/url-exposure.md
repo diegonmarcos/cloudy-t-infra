@@ -86,8 +86,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-cloud-mattermost-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-me-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-me-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-cloud-me-cgc-pvt-graph-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-cloud-me-cgc-pvt-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-notes-sync.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-notes-sync.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloud-notes-web.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -119,8 +117,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-cloudy-browser-scrapper-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloudy-c3-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloudy-c3-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-cloudy-cgc-pub-graph-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| c3-cloudy-cgc-pub-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloudy-drive-git-proxy-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-cloudy-drive-git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-code-server.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -217,8 +213,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud-mattermost-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-me-api-http-8124.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-me-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloud-me-cgc-pvt-graph-api-http-8001.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloud-me-cgc-pvt-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-notes-sync-http-8098.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-notes-sync.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-notes-web-http-8097.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -257,7 +251,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud.cloud-mail-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-mattermost-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-me-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloud.cloud-me-cgc-pvt-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-notes-sync.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-notes-web.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloud-services-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -273,7 +266,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud.cloudy-browser-headless.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloudy-browser-scrapper-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloudy-c3-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloud.cloudy-cgc-pub-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.cloudy-drive-git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.code-server.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.contacts-radicale.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -339,8 +331,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloudy-browser-scrapper-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloudy-c3-api-http-8081.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloudy-c3-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloudy-cgc-pub-graph-api-http-8002.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloudy-cgc-pub-graph-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloudy-drive-git-proxy-api-http-8123.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloudy-drive-git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | code-server-http-8443.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -500,7 +490,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | mta-sts.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | nexus.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | suite.diegonmarcos.com | c | none (anonymous) | `whole host` |
-| 13 x `*.db` names | a | mesh only (`@not_mesh` 403; edge L4 forwards the SNI but the hub refuses non-mesh sources) | - |
+| 11 x `*.db` names | a | mesh only (`@not_mesh` 403; edge L4 forwards the SNI but the hub refuses non-mesh sources) | - |
 
 ## Routes inside a host
 
