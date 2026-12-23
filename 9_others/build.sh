@@ -440,7 +440,8 @@ case "$CMD" in
         ;;
     fleet-check)
         shift
-        do_fleet_check "$@"
+        # --check is what makes it read-only: without it the same script WRITES every clone of the fleet.
+        do_fleet_check --check "$@"
         ;;
     # build       = src/  → dist/                  (compile only)
     # deploy/ship = src/  → dist/  → install path  (full pipeline; default)

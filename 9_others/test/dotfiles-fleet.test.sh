@@ -126,6 +126,21 @@ printf '#!/bin/sh\necho "$*" >> "%s/gitargs"\n[ "$1" = clone ] && for a; do d="$
 out="$(PATH="$T/stub:$PATH" sh "$ROOT/9_others/src/fetch-fleet-public.sh" "$O/src/manifest.json" "$O/fetched" 2>&1)"
 grep -q 'r-live fetched' <<<"$out" && ! grep -q 'z-archived_old' <<<"$out" && ! grep -q 'z-archived_old' "$O/gitargs" && ok "C13c fetcher never fetches an out-of-scope repo" || { bad "C13c fetcher touched an out-of-scope repo"; echo "$out" | sed 's/^/    /'; }
 
+# C14: `build.sh fleet-check` is read-only: a drifted clone stays byte for byte as it was, and the run is red. It once ran the
+# emitter without --check and overwrote the hooks of 11 shared clones. A mutant without --check must write (the case can fail).
+ro() { # ro <build.sh> -> "<exit>:<kept|written>"
+  local d="$T/ro"; rm -rf "$d"; mkdir -p "$d/git/cloudy-u-desktop/.githooks"
+  echo local-edit > "$d/git/cloudy-u-desktop/.githooks/history-gate"
+  CLOUD_GIT_BASE="$d/git" bash "$1" fleet-check >/dev/null 2>&1; local rc=$?
+  [ "$(cat "$d/git/cloudy-u-desktop/.githooks/history-gate")" = local-edit ] && echo "$rc:kept" || echo "$rc:written"
+}
+got="$(ro "$ROOT/9_others/build.sh")"
+case "$got" in 0:*|*:written) bad "C14a fleet-check must be red and write nothing on drift (got $got)" ;; *) ok "C14a fleet-check is red on drift and writes nothing" ;; esac
+MUT="$ROOT/9_others/.fleet-check-mutant.$$.sh"
+sed 's/do_fleet_check --check "\$@"/do_fleet_check "$@"/' "$ROOT/9_others/build.sh" > "$MUT"
+got="$(ro "$MUT")"; rm -f "$MUT"
+case "$got" in *:written) ok "C14b mutant without --check writes the clone" ;; *) bad "C14b mutant without --check wrote nothing ($got): C14a proves nothing" ;; esac
+
 # ── part 2: the real declaration ───────────────────────────────────────────
 M="$ROOT/_dotfiles/apps/src/manifest.json"
 n=$(jq '.fleet.repos|length' "$M"); u=$(jq '[.fleet.repos[].dir]|unique|length' "$M")
