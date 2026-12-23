@@ -886,6 +886,10 @@ echo "========================================"
 if service_retired_on_host; then
     case "${1:-all}" in
         ship|redeploy|rollout|compose|up|deploy)
+            # #2124: a host declared standby (config.json wg_role) is stopped and unreachable by declaration
+            if host_is_standby "$DEPLOY_HOST"; then
+                log "═══ $SERVICE_NAME is retired from $DEPLOY_HOST, which is declared standby (#2124): nothing to reach, left as is ═══"; exit 0
+            fi
             step_retire_from_host; exit $? ;;
         ship-build|docker|push|pull|restart|configs-push|compose-build|health)
             log "$SERVICE_NAME is retired from $DEPLOY_HOST (deploy.retired_hosts) — '$1' skipped"; exit 0 ;;

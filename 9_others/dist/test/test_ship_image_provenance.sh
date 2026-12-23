@@ -88,6 +88,9 @@ SRC=$(date -u -d 2026-11-24T06:08:00Z +%s)
 ck "running unlabelled 11-12 image vs 11-24 source -> STALE, rc=1" "$(printf '%s\n' "$OLD" | verdict h1-amd64 "$SRC")" "STALE x unlabelled image created at epoch $(date -u -d 2026-11-12T10:00:00Z +%s) predates the last source commit (epoch $SRC) rc=1 "
 ck "running image labelled with the built hash -> rc=0"           "$(printf '%s\n' "$NEW" | verdict h1-amd64 "$SRC")" "rc=0 "
 ck "running image labelled with another hash -> STALE"            "$(printf '%s\n' "$NEW" | verdict h2-amd64 "$SRC" | cut -c1-8)" "STALE x "
+ck "the running container's image is gone from the host -> red, named" \
+   "$(printf 'x|ghcr.io/o/x-binaries@sha256:aa|__image_gone__|\n' | verdict h1-amd64 "$SRC")" "STALE x its image is not on the host any more (removed under the running container) rc=1 "
+ck "the probe reports an uninspectable image instead of dropping the container" "$(grep -c '|| m="__image_gone__|"' "$HEALTH")" 1
 ck "a sidecar from another repo is not judged"                    "$(printf 'side|docker.io/library/redis:7||2020-01-01T00:00:00Z\n' | verdict h1-amd64 "$SRC")" "rc=0 "
 ck "digest-pinned ref of the built repo is judged"                "$(printf 'x|ghcr.io/o/x-binaries@sha256:aa||2020-01-01T00:00:00Z\n' | verdict h1-amd64 "$SRC" | cut -c1-8)" "STALE x "
 
