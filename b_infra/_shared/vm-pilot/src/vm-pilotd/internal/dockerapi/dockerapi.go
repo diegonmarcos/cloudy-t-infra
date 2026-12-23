@@ -108,6 +108,12 @@ func urlEscape(s string) string {
 }
 
 // Running is `docker inspect --format '{{.State.Running}}' name` | grep -q true, without the CLI.
+// Absent: docker answered and has no container of that name (an unreadable docker is not absence).
+func (c *Client) Absent(ctx context.Context, name string) bool {
+	st, _, err := c.do(ctx, "GET", "/containers/"+name+"/json", 5*time.Second)
+	return err == nil && st == 404
+}
+
 func (c *Client) Running(ctx context.Context, name string) bool {
 	st, b, err := c.do(ctx, "GET", "/containers/"+name+"/json", 5*time.Second)
 	if err != nil || st != 200 {

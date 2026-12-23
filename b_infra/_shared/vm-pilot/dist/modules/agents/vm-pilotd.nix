@@ -60,7 +60,6 @@ let
       need = cfg "need_breaches" 3;
       interval_secs = cfg "interval_secs" 15;
       docker_grace_secs = cfg "docker_start_grace_secs" 180;
-      warn_need = cfg "warn_need_samples" 20;
       tier1 = tier1;
     };
     tier1 = {

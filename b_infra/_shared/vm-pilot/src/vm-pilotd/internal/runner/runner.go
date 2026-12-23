@@ -6,6 +6,7 @@ package runner
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -60,6 +61,11 @@ type Config struct {
 		MaxRestarts  int      `json:"max_restarts"`
 		ResetWindow  int      `json:"reset_window_secs"`
 		IntervalSecs int      `json:"interval_secs"`
+		// optional, defaulted: the rendered config may only carry fields the pinned release accepts
+		GraceChecks int    `json:"grace_checks"`
+		RepageSecs  int    `json:"repage_secs"`
+		HoldFile    string `json:"hold_file"`
+		HoldMaxSecs int    `json:"hold_max_secs"`
 	} `json:"tier1"`
 	DockerSock string `json:"docker_sock"`
 	Procfs     string `json:"procfs"`
@@ -160,7 +166,7 @@ func DiskPct(path string) int {
 // RunShedder ticks the shedder core. Shadow only: it records what it would do.
 func RunShedder(ctx context.Context, c Config, log Logger, wd func()) {
 	d := dockerapi.New(c.DockerSock)
-	cfg := shedder.Config{Warn: c.Shedder.Warn, Crit: c.Shedder.Crit, Page: c.Shedder.Page, Need: c.Shedder.Need, WarnNeed: max(1, c.Shedder.WarnNeed), DockerGraceSecs: c.Shedder.DockerGraceSecs}
+	cfg := shedder.Config{Warn: c.Shedder.Warn, Crit: c.Shedder.Crit, Page: c.Shedder.Page, Need: c.Shedder.Need, WarnNeed: cmp.Or(c.Shedder.WarnNeed, 20), DockerGraceSecs: c.Shedder.DockerGraceSecs}
 	var st shedder.State
 	tier1 := map[string]bool{}
 	for _, t := range c.Shedder.Tier1 {
@@ -294,14 +300,21 @@ func RunTier1(ctx context.Context, c Config, log Logger, wd func()) {
 	if iv == 0 {
 		iv = 30
 	}
-	cfg := tier1.Config{Services: c.Tier1.Services, MaxRestarts: c.Tier1.MaxRestarts, ResetWindow: c.Tier1.ResetWindow}
+	// the defaults of tier1-apps.nix
+	cfg := tier1.Config{VM: c.VM, Services: c.Tier1.Services, MaxRestarts: c.Tier1.MaxRestarts, ResetWindow: c.Tier1.ResetWindow,
+		GraceChecks: cmp.Or(c.Tier1.GraceChecks, 4), RepageSecs: cmp.Or(c.Tier1.RepageSecs, 21600)}
+	holdFile, holdMax := cmp.Or(c.Tier1.HoldFile, "/run/tier1-watchdog.hold"), cmp.Or(c.Tier1.HoldMaxSecs, 600)
 	var st tier1.State
 	t := time.NewTicker(time.Duration(iv) * time.Second)
 	defer t.Stop()
 	for {
-		in := tier1.Input{Running: map[string]bool{}, DockerActive: d.Ping(ctx), Now: time.Now().Unix()}
+		in := tier1.Input{Running: map[string]bool{}, Absent: map[string]bool{}, DockerActive: d.Ping(ctx), Now: time.Now().Unix()}
+		if fi, err := os.Stat(holdFile); err == nil {
+			in.Hold = in.Now-fi.ModTime().Unix() <= int64(holdMax)
+		}
 		for _, s := range cfg.Services {
 			in.Running[s] = in.DockerActive && d.Running(ctx, s)
+			in.Absent[s] = in.DockerActive && !in.Running[s] && d.Absent(ctx, s)
 		}
 		if ev := st.Step(cfg, in); len(ev) > 0 {
 			log("SHADOW tier1 docker=%v: %s", in.DockerActive, strings.Join(ev, "; "))

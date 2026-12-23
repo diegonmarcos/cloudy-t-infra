@@ -40,6 +40,8 @@ func loop(t *testing.T, mutate func(string) string) string {
 
 type step struct {
 	running []string
+	absent  []string
+	hold    int64 // age of the deploy marker in seconds, -1 = no marker
 	docker  bool
 	now     int64
 }
@@ -53,19 +55,22 @@ func shell(t *testing.T, l string, c Config, steps []step) []string {
 		if s.docker {
 			d = 1
 		}
-		r := strings.Join(s.running, ",")
-		if r == "" {
-			r = "-"
+		list := func(v []string) string {
+			if len(v) == 0 {
+				return "-"
+			}
+			return strings.Join(v, ",")
 		}
-		fmt.Fprintf(&sc, "%d %d %s\n", d, s.now, r)
+		fmt.Fprintf(&sc, "%d %d %s %s %d\n", d, s.now, list(s.running), list(s.absent), s.hold)
 	}
 	scen := filepath.Join(dir, "scen")
 	os.WriteFile(scen, []byte(sc.String()), 0o644)
 	prog := fmt.Sprintf(`
-TIER1=%q; MAX_RESTARTS=%d; CHECK_INTERVAL=30; RESET_WINDOW=%d
+TIER1=%q; MAX_RESTARTS=%d; CHECK_INTERVAL=30; RESET_WINDOW=%d; GRACE_CHECKS=%d; REPAGE_SECS=%d; VM=vm
+HOLD_FILE=%q; HOLD_MAX=600
 STEP=0
-load_step() { STEP=$((STEP+1)); l=$(sed -n "${STEP}p" %q); [ -z "$l" ] && exit 0; set -- $l; CUR_DOCKER=$1; CUR_NOW=$2; CUR_RUN=$3; }
-docker() { for a; do s=$a; done; case ",$CUR_RUN," in *",$s,"*) echo true;; *) echo false;; esac; }
+load_step() { STEP=$((STEP+1)); l=$(sed -n "${STEP}p" %q); [ -z "$l" ] && exit 0; set -- $l; CUR_DOCKER=$1; CUR_NOW=$2; CUR_RUN=$3; CUR_ABSENT=$4; rm -f "$HOLD_FILE"; [ "$5" -ge 0 ] && touch -d "@$((CUR_NOW - $5))" "$HOLD_FILE"; return 0; }
+docker() { if [ "$2" = --format ]; then case ",$CUR_RUN," in *",$4,"*) echo true;; *) echo false;; esac; else case ",$CUR_ABSENT," in *",$2,"*) return 1;; esac; fi; }
 systemctl() { [ "$CUR_DOCKER" = 1 ]; }
 date() { echo "$CUR_NOW"; }
 logger() { for a; do m=$a; done; echo "LOG $m"; }
@@ -74,7 +79,7 @@ restart_tier1() { echo "RESTART $1"; }
 sleep() { echo TICK; load_step; }
 load_step
 %s
-`, strings.Join(c.Services, " "), c.MaxRestarts, c.ResetWindow, scen, l)
+`, strings.Join(c.Services, " "), c.MaxRestarts, c.ResetWindow, c.GraceChecks, c.RepageSecs, filepath.Join(dir, "hold"), scen, l)
 	out, err := exec.Command("bash", "-c", prog).CombinedOutput()
 	if err != nil {
 		t.Fatalf("bash: %v\n%s", err, out)
@@ -86,11 +91,14 @@ func goRun(c Config, steps []step) []string {
 	var st State
 	var out []string
 	for _, s := range steps {
-		run := map[string]bool{}
-		for _, r := range s.running {
-			run[r] = true
+		set := func(v []string) map[string]bool {
+			m := map[string]bool{}
+			for _, x := range v {
+				m[x] = true
+			}
+			return m
 		}
-		out = append(out, st.Step(c, Input{Running: run, DockerActive: s.docker, Now: s.now})...)
+		out = append(out, st.Step(c, Input{Running: set(s.running), Absent: set(s.absent), Hold: s.hold >= 0 && s.hold <= 600, DockerActive: s.docker, Now: s.now})...)
 		out = append(out, "TICK")
 	}
 	return out
@@ -100,7 +108,7 @@ func scenario(seed, n int) []step {
 	x := uint32(seed)
 	rnd := func(m int) int { x = x*1664525 + 1013904223; return int(x>>8) % m }
 	all := []string{"a", "b", "c"}
-	cur := step{running: all, docker: true, now: 1000}
+	cur := step{running: all, hold: -1, docker: true, now: 100000}
 	var out []step
 	for i := 0; i < n; i++ {
 		if rnd(3) == 0 {
@@ -115,6 +123,22 @@ func scenario(seed, n int) []step {
 		if rnd(8) == 0 {
 			cur.docker = rnd(3) != 0
 		}
+		// a container that does not exist (never running), and the deploy marker: fresh, at the limit, stale, gone
+		if rnd(25) == 0 {
+			cur.absent = [][]string{nil, {"b"}}[rnd(2)]
+		}
+		if rnd(12) == 0 {
+			cur.hold = []int64{-1, -1, -1, 5, 600, 601}[rnd(6)]
+		}
+		if len(cur.absent) > 0 {
+			var r []string
+			for _, s := range cur.running {
+				if s != cur.absent[0] {
+					r = append(r, s)
+				}
+			}
+			cur.running = r
+		}
 		cur.now += int64(rnd(120))
 		out = append(out, cur)
 	}
@@ -122,8 +146,8 @@ func scenario(seed, n int) []step {
 }
 
 var cfgs = []Config{
-	{Services: []string{"a", "b", "c"}, MaxRestarts: 3, ResetWindow: 300},
-	{Services: []string{"a", "b"}, MaxRestarts: 1, ResetWindow: 60},
+	{VM: "vm", Services: []string{"a", "b", "c"}, MaxRestarts: 3, ResetWindow: 300, GraceChecks: 2, RepageSecs: 900},
+	{VM: "vm", Services: []string{"a", "b"}, MaxRestarts: 1, ResetWindow: 60, GraceChecks: 1, RepageSecs: 21600},
 }
 
 func TestTier1ParityWithShellLoop(t *testing.T) {
@@ -163,10 +187,15 @@ func TestTier1ScenariosCoverEveryBranch(t *testing.T) {
 				case strings.HasPrefix(e, "RESTART"):
 					seen["restart"] = true
 				}
+				for key, mark := range map[string]string{"resolved": "Tier-1 resolved", "absent": "not deployed here", "page": "NTFY 5"} {
+					if strings.Contains(e, mark) {
+						seen[key] = true
+					}
+				}
 			}
 		}
 	}
-	for _, k := range []string{"reset", "open", "restart"} {
+	for _, k := range []string{"reset", "open", "restart", "resolved", "absent", "page"} {
 		if !seen[k] {
 			t.Errorf("branch %s never exercised", k)
 		}
@@ -180,10 +209,16 @@ func TestTier1MutantsCaught(t *testing.T) {
 			return strings.Replace(s, `[ "$gap" -ge "$RESET_WINDOW" ]`, `[ "$gap" -gt "$RESET_WINDOW" ]`, 1)
 		},
 		"max": func(s string) string {
-			return strings.Replace(s, `-le "$MAX_RESTARTS" ]; then`, `-lt "$MAX_RESTARTS" ]; then`, 1)
+			return strings.Replace(s, `-ge "$MAX_RESTARTS" ]; then`, `-gt "$MAX_RESTARTS" ]; then`, 1)
 		},
 		"docker-down": func(s string) string {
-			return strings.Replace(s, "continue\n            fi\n            restarts", "true\n            fi\n            restarts", 1)
+			return strings.Replace(s, "continue\n          fi\n          miss", "true\n          fi\n          miss", 1)
+		},
+		"no-grace": func(s string) string {
+			return strings.Replace(s, `-lt "$GRACE_CHECKS" ]`, `-lt 1 ]`, 1)
+		},
+		"hold-ignored": func(s string) string {
+			return strings.Replace(s, `[ "$hold" = 1 ]`, `[ "$hold" = 2 ]`, 1)
 		},
 	} {
 		caught := false
