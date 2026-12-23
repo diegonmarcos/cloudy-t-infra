@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3243,
+    "files": 3245,
     "by_lang": {
       "sh": 276,
       "js": 178,
       "nix": 248,
       "py": 580,
-      "ts": 1524,
+      "ts": 1526,
       "rust": 437
     },
     "by_role": {
@@ -21,7 +21,7 @@
       "hook": 79,
       "nix-module": 20,
       "python": 546,
-      "module": 998,
+      "module": 1000,
       "script": 12,
       "flake": 115,
       "compose": 113,
@@ -15661,7 +15661,9 @@
         "./tools/meta.js",
         "./mattermost/meta.js",
         "./shared/proxy-mcp.js",
-        "./delivery/index.ts"
+        "./delivery/index.ts",
+        "./intel/forward.js",
+        "./intel/client.js"
       ],
       "symbols": [
         "createMcpServer()",
@@ -15725,6 +15727,58 @@
         "intelCall(method: string, params: Record<string, unknown>, base = intelBase()",
         "intelResult(method: string, params: Record<string, unknown>, base = intelBase()",
         "class IntelError"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-apps-communication-mcp/src/code/mcp/intel/forward.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "node:http",
+        "node:net",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "./forward.ts"
+      ],
+      "symbols": [
+        "listen(s: ReturnType<typeof createServer>)",
+        "call(method: string, path: string, headers: Record<string, string> = {}, body?: string)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-apps-communication-mcp/src/code/mcp/intel/forward.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "validateRules",
+        "loadRules",
+        "allowed",
+        "isPublic",
+        "callerOf",
+        "handleIntelForward",
+        "ForwardRule",
+        "FORBIDDEN",
+        "PREFIX",
+        "ForwardDeps"
+      ],
+      "imports": [
+        "node:http",
+        "node:crypto"
+      ],
+      "symbols": [
+        "validateRules(rules: ForwardRule[])",
+        "loadRules(raw = process.env.MAIL_INTEL_FORWARD ?? \"[]\")",
+        "allowed(rules: ForwardRule[], method: string, path: string)",
+        "isPublic(req: IncomingMessage)",
+        "bearerOf(req: IncomingMessage)",
+        "callerOf(req: IncomingMessage, bearer: string | null)",
+        "reply(res: ServerResponse, status: number, body: unknown)",
+        "readBody(req: IncomingMessage)",
+        "handleIntelForward(req: IncomingMessage, res: ServerResponse, deps: ForwardDeps)"
       ]
     },
     {
