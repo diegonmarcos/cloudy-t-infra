@@ -6,22 +6,22 @@
   },
   "repo": "cloud",
   "counts": {
-    "files": 1831,
+    "files": 1838,
     "by_lang": {
       "js": 183,
-      "sh": 1265,
+      "sh": 1271,
       "nix": 333,
-      "py": 18,
+      "py": 19,
       "ts": 32
     },
     "by_role": {
       "file": 98,
-      "shell": 639,
+      "shell": 643,
       "hook": 436,
       "flake": 6,
-      "script": 196,
+      "script": 198,
       "module": 117,
-      "python": 11,
+      "python": 12,
       "engine": 1,
       "nix-module": 327
     }
@@ -166,6 +166,7 @@
         "gs_lock()",
         "gs_abort()",
         "gs_resolve()",
+        "gs_merge()",
         "gs_sync()"
       ],
       "imports": [],
@@ -174,6 +175,7 @@
         "gs_lock()",
         "gs_abort()",
         "gs_resolve()",
+        "gs_merge()",
         "gs_sync()"
       ]
     },
@@ -388,7 +390,8 @@
         "mpair()",
         "entry()",
         "indexed()",
-        "mhook()"
+        "mhook()",
+        "ledger()"
       ],
       "imports": [
         "$H/_memory.sh"
@@ -406,7 +409,8 @@
         "mpair()",
         "entry()",
         "indexed()",
-        "mhook()"
+        "mhook()",
+        "ledger()"
       ]
     },
     {
@@ -675,6 +679,7 @@
         "gs_lock()",
         "gs_abort()",
         "gs_resolve()",
+        "gs_merge()",
         "gs_sync()"
       ],
       "imports": [],
@@ -683,6 +688,7 @@
         "gs_lock()",
         "gs_abort()",
         "gs_resolve()",
+        "gs_merge()",
         "gs_sync()"
       ]
     },
@@ -897,7 +903,8 @@
         "mpair()",
         "entry()",
         "indexed()",
-        "mhook()"
+        "mhook()",
+        "ledger()"
       ],
       "imports": [
         "$H/_memory.sh"
@@ -915,7 +922,8 @@
         "mpair()",
         "entry()",
         "indexed()",
-        "mhook()"
+        "mhook()",
+        "ledger()"
       ]
     },
     {
@@ -2168,6 +2176,18 @@
         "runs_json()",
         "jobs_json()",
         "trace_json()"
+      ]
+    },
+    {
+      "path": ".github/workflows/scripts/cloud-ship-deployed-sha.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "is_current()"
+      ],
+      "imports": [],
+      "symbols": [
+        "is_current()"
       ]
     },
     {
@@ -18568,6 +18588,18 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/cloud-ship-deployed-sha.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "is_current()"
+      ],
+      "imports": [],
+      "symbols": [
+        "is_current()"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/cloud-ship-detect-dist-consumers.sh",
       "lang": "sh",
       "role": "script",
@@ -19584,6 +19616,7 @@
         "deriveAuthelia(c: any)",
         "deriveRedis(c: any)",
         "resolveMailAccounts(svcName: string, services: Record<string, any>)",
+        "readChatTree()",
         "deriveContainerConfigs(c: any)",
         "svcExtras(svc: any)",
         "getDeep(obj: any, dotPath: string)",
@@ -19608,8 +19641,7 @@
         "deriveBuildVm(c: any)",
         "deriveTopology(c: any)",
         "deriveConfigs(c: any)",
-        "deriveDeps(c: any)",
-        "deriveServiceConnections(c: any)"
+        "deriveDeps(c: any)"
       ]
     },
     {
@@ -20180,6 +20212,34 @@
       "symbols": []
     },
     {
+      "path": "1_cloud-configs/src/test/gen-chat-tree-fixture.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "paths(nodes, path=()",
+        "place(slug, tree)",
+        "place_dm(username, tree)",
+        "categories(tree)",
+        "cap(rest, upper=()",
+        "display(slug, tree, label=None)",
+        "rows(tree, channels, collapsed, budget=INDENT_BUDGET)",
+        "build()"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "paths(nodes, path=()",
+        "place(slug, tree)",
+        "place_dm(username, tree)",
+        "categories(tree)",
+        "cap(rest, upper=()",
+        "display(slug, tree, label=None)",
+        "rows(tree, channels, collapsed, budget=INDENT_BUDGET)",
+        "build()"
+      ]
+    },
+    {
       "path": "1_cloud-configs/src/test/test-build-per-container.sh",
       "lang": "sh",
       "role": "shell",
@@ -20376,6 +20436,7 @@
         "do_fleet_check()"
       ],
       "imports": [
+        "$SCRIPT_DIR/src/agents-lock.sh",
         "$LIB_SRC/inject-header.sh"
       ],
       "symbols": [
@@ -20390,6 +20451,20 @@
         "do_dotfiles()",
         "do_fleet()",
         "do_fleet_check()"
+      ]
+    },
+    {
+      "path": "9_others/src/agents-lock.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "_agents_lock_held()",
+        "agents_lock()"
+      ],
+      "imports": [],
+      "symbols": [
+        "_agents_lock_held()",
+        "agents_lock()"
       ]
     },
     {
@@ -20708,6 +20783,20 @@
         "log()",
         "get_config()",
         "check()"
+      ]
+    },
+    {
+      "path": "9_others/test/agents-lock.test.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ok()",
+        "fail()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "fail()"
       ]
     },
     {
@@ -21182,6 +21271,20 @@
         "run_case()",
         "sleep()",
         "ssh()"
+      ]
+    },
+    {
+      "path": "9_others/test/cgc-db-token-not-in-url.test.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "run()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "run()"
       ]
     },
     {
@@ -23300,6 +23403,24 @@
       ]
     },
     {
+      "path": "9_others/test/test_pre_push_sync.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "ck()",
+        "stuck()",
+        "pair()",
+        "hook()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ck()",
+        "stuck()",
+        "pair()",
+        "hook()"
+      ]
+    },
+    {
       "path": "9_others/test/test_precommit_allows_gha_workflow.sh",
       "lang": "sh",
       "role": "shell",
@@ -23784,14 +23905,18 @@
         "ck()",
         "g()",
         "r()",
-        "reads_markers_for_build()"
+        "reads_markers_for_build()",
+        "a()",
+        "replay()"
       ],
       "imports": [],
       "symbols": [
         "ck()",
         "g()",
         "r()",
-        "reads_markers_for_build()"
+        "reads_markers_for_build()",
+        "a()",
+        "replay()"
       ]
     },
     {
