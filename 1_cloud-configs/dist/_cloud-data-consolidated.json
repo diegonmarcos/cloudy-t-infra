@@ -1723,6 +1723,11 @@
         "mem_reservation": "32M"
       },
       "runtime": {
+        "semantic": {
+          "_doc": "The index backfill shares oci-apps: batches of 2, one in flight, then a rest of 1.2 times the batch's duration, so the two-core embeddings service averages under one core.",
+          "batch": 2,
+          "pause_ratio": 1.2
+        },
         "_doc": "Read by server.mjs from the build.json the image-wrapper copies beside it. Same Authelia values as infra-api_cloudy-drive-git-proxy-api, so a token minted for any existing Authelia client is accepted with no new OIDC client.",
         "authelia": {
           "jwks_url": "https://auth.diegonmarcos.com/jwks.json",
@@ -6630,6 +6635,13 @@
       },
       "_decommissioned": "2026-05-21",
       "_decommission_reason": "Replaced by bc-obs_c3-public-api/mail/http-to-smtp on oci-analytics. CF Worker repointed in commit 47d19acd (cloudflare-worker/src/wrangler.toml: HTTP_TO_SMTP_PROXY_API_URL → https://api.diegonmarcos.com/c3-public-api/mail/http-to-smtp). End-to-end Gmail-Send-As → CF MX → Worker → c3-public-api round trip verified 2026-05-21 (msg_id <CAKkpMnkF8N_B8Q1ghdc5cRGO1+xwqHpaLUe63-wxvYV+pT29=g@mail.gmail.com>, smtp.delivered to Maddy:25). Container on gcp-proxy remains running until next vm-pilot reconciliation drops it from build-vm-gcp-proxy.json — Caddy route + monitoring stop immediately when this enabled=false propagates through gen-configs.",
+      "tests": {
+        "compose-render": {
+          "_comment": "Evaluates compose.nix against the real gen-configs slice (render-dist 51266398977 went red on a lookup without a default: an enabled=false service is absent from container.services), checks the render against the committed dist, that LISTEN_HOST follows container.services, and a mutant of the old lookup.",
+          "cmd": "node test-compose-render.mjs",
+          "cwd": "src"
+        }
+      },
       "legacy_aliases": {
         "names": [
           "http-to-smtp-proxy-api"
