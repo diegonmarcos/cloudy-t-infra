@@ -1354,6 +1354,7 @@ jobs:
         if: steps.newest.outputs.go == 'true'
         timeout-minutes: 80
         env:
+          BUILDER_NAME: cloud-builder-ship-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.vm }}
           CHANGED_DIRS: ${{ steps.newest.outputs.dirs }}
           SHIP_MODE: deploy
           SSH_KEY: ${{ steps.ssh.outputs.ssh_key }}
@@ -1425,6 +1426,7 @@ jobs:
           # the commit detect diffed. Deploy renders each service's config and
           # compose from <svc>/src, so an absent tree here deploys nothing.
           docker compose -f /tmp/cloud-builder-compose.yaml run --rm \
+            --name "$BUILDER_NAME" \
             --cap-add NET_ADMIN \
             -v "$HOME/git/cloud-vault:/root/git/cloud-vault:ro" \
             -e A_SOLUTIONS_SHA \
@@ -1438,6 +1440,16 @@ jobs:
             -e SHIP_DEADLINE_EPOCH \
             -e WG_PRIVATE_KEY="$WG_PRIVATE_KEY" \
             cloud-builder ship ${{ matrix.vm }}
+
+      # A cancelled or timed-out step kills the docker CLI, not the container: on a self-hosted runner the builder keeps
+      # deploying on the host (run 51232494062 went on after its cancel). Remove THIS run's builder, by its own name.
+      - name: Remove this run's builder container
+        if: always() && steps.newest.outputs.go == 'true'
+        env:
+          BUILDER_NAME: cloud-builder-ship-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.vm }}
+        run: |
+          docker rm -f "$BUILDER_NAME" >/dev/null 2>&1 || true
+          if docker inspect "$BUILDER_NAME" >/dev/null 2>&1; then echo "::error::builder container $BUILDER_NAME is still there"; exit 1; fi
 
       - name: Upload trace
         if: always()
