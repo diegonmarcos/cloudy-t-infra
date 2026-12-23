@@ -182,5 +182,19 @@ ck "the front must still run"                        "$(live $'/e-front|exited|1
 ck "a missing on-demand container is still reported" "$( . "$T/live.sh"; printf '/e-front|running|0\n' | _container_liveness "e-front e-api" "" "e-api" | grep -c 'MISSING e-api')" "1"
 ck "the deploy step calls it" "$(grep -c '^    stop_on_demand_containers || return 1' "$COMPOSE_STEP")" "1"
 
+# ── a cancelled deploy removes its own builder container and only it (run 51232494062 kept deploying) ──
+ck "deploy builder is named after its own run, and removed by that name on any outcome" "$(python3 - "$ROOT/1_cicd/src/cicd/ship.yml" <<'PY'
+import sys,yaml
+steps=yaml.safe_load(open(sys.argv[1]))["jobs"]["deploy"]["steps"]
+ship=next(s for s in steps if s.get("name")=="Ship via cloud-builder")
+rm=next(s for s in steps if s.get("name")=="Remove this run's builder container")
+name=ship["env"]["BUILDER_NAME"]
+ok = ('--name "$BUILDER_NAME"' in ship["run"] and rm["env"]["BUILDER_NAME"]==name and "github.run_id" in name and "github.run_attempt" in name
+      and "matrix.vm" in name and rm["if"].startswith("always()") and 'docker rm -f "$BUILDER_NAME"' in rm["run"]
+      and "docker ps" not in rm["run"] and steps.index(rm)>steps.index(ship))
+print("yes" if ok else "no")
+PY
+)" "yes"
+
 echo "--- $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
