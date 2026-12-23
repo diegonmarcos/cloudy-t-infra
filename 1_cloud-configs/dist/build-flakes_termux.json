@@ -4303,7 +4303,7 @@
           "_doc": "#2110 the generated catalogue is fresh; every tool has a full schema and an untruncated description with access and identity; no write tool in a read-only group; the router surface is exactly search_tools/describe_tool/call_tool/list_servers under 2048 B; every router server and -mcp alias has a c3-pvt route (vault excepted); the two example searches top-rank. 12 planted mutants must go red."
         },
         "router-unit": {
-          "cmd": "node --test mcp/router.test.ts mcp/facade.test.ts mcp/errclass.test.ts mcp/mail-switches.test.ts",
+          "cmd": "node --test mcp/router.test.ts mcp/facade.test.ts mcp/errclass.test.ts mcp/mail-switches.test.ts mcp/redact.test.ts",
           "cwd": "src/code"
         }
       },
@@ -6827,9 +6827,7 @@
             "cloud-webapps": "cloudy-h-webapps-mob",
             "cloudy-h-webapps": "cloudy-h-webapps-mob"
           },
-          "retire_apply": [
-            "cloudy-h-webapps"
-          ],
+          "retire_apply": [],
           "clone_reference_volumes": [
             "octocode_repos",
             "cloud-git-tree"
@@ -12754,6 +12752,8 @@
           "port": 8001,
           "protocol": "http",
           "db_engine": "surrealdb",
+          "_public_comment": "#2247: the engine binds 127.0.0.1 only, so no mesh or hub route may exist for it (the derive skips public:false containers); a route answered 502.",
+          "public": false,
           "image": "ghcr.io/diegonmarcos/cloud-me-cgc-pvt-graph-api:latest",
           "resources": {
             "_comment": "THE ONE DECLARATION of this container's memory budget. src/compose.nix reads mem_limit as the cgroup ceiling (deploy.resources.limits.memory) and rocksdb_block_cache / rocksdb_write_buffer below as SurrealDB's own RocksDB budget (SURREAL_ROCKSDB_BLOCK_CACHE_SIZE, SURREAL_ROCKSDB_WRITE_BUFFER_SIZE). Both halves are required: the cgroup alone converts the leak into an OOM kill, and the engine budget alone leaves nothing enforcing it. No literal is written in compose.nix. Sized from measurement: kg-store's resident set on oci-apps 2026-09-24 was 140.6MiB at rest, but a full graph refresh peaked at ~945MiB on 2026-10-10, hence 2G. Raised to 4G on 2026-10-21: a pvt restore (407k-edge cloud-u-android repo-scoped delete) hit the 2G ceiling, the kernel OOM-killed surreal at 2.09GB anon-rss and the ingest aborted with ECONNREFUSED (#1061).",
@@ -13508,6 +13508,8 @@
           "port": 8002,
           "protocol": "http",
           "db_engine": "surrealdb",
+          "_public_comment": "#2247: the engine binds 127.0.0.1 only, so no mesh or hub route may exist for it (the derive skips public:false containers); a route answered 502.",
+          "public": false,
           "image": "ghcr.io/diegonmarcos/cloudy-cgc-pub-graph-api:latest",
           "resources": {
             "_comment": "THE ONE DECLARATION of this container's memory budget — see user-ai_cloud-me-cgc-pvt-graph-api/build.json for the full note. src/compose.nix takes the cgroup ceiling from mem_limit and SurrealDB's RocksDB budget from rocksdb_block_cache / rocksdb_write_buffer; no literal is written in compose.nix. Measured resident set on oci-apps 2026-09-24: 131.1MiB at rest; ~945MiB peak during a full graph refresh on 2026-10-10, hence 2G.",
