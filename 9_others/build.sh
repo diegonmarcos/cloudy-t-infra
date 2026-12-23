@@ -15,6 +15,16 @@ export PATH="/data/data/com.termux.nix/files/usr/bin:$PATH"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
+# One run at a time in this clone (the phases purge and re-emit dist): the lock of every git write, held to the end. `fleet` writes
+# into the other repos too, so it takes theirs as well (same sorted order for everyone). `fleet-check` writes nothing.
+# shellcheck source=src/agents-lock.sh
+. "$SCRIPT_DIR/src/agents-lock.sh"
+case "${1:-}" in
+    fleet-check) ;;
+    fleet) agents_lock "$REPO_ROOT" "${CLOUD_GIT_BASE:-$HOME/git}"/*/ || exit 1 ;;
+    *) agents_lock "$REPO_ROOT" || exit 1 ;;
+esac
+
 # The config tiers, promoted out of the old single 9_others/ directory.
 # Prefix says what kind of thing it is: 0_/1_/2_ are config (the dotfile and
 # env tier), a_/b_ are the project's own tree, I_ are submodules.
