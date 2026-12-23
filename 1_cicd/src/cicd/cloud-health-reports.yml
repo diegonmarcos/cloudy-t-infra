@@ -134,19 +134,21 @@ jobs:
           echo "$CLOUD_DATA_DEPLOY_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          # per-run clone dir: self-hosted runners are reused, and a fixed /tmp/cd left by an earlier run made the clone fail
+          CD="${RUNNER_TEMP:-/tmp}/cloud-data-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-1}"; rm -rf "$CD"
           git clone --depth=1 \
             --config core.sshCommand="ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=no" \
-            git@github.com:diegonmarcos/cloud-data.git /tmp/cd
-          mkdir -p /tmp/cd/y_old/reports/dist
-          cp -r "$GITHUB_WORKSPACE/a_solutions/infra-obs_reports/src/dist/." /tmp/cd/y_old/reports/dist/
+            git@github.com:diegonmarcos/cloud-data.git "$CD"
+          mkdir -p "$CD"/y_old/reports/dist
+          cp -r "$GITHUB_WORKSPACE/a_solutions/infra-obs_reports/src/dist/." "$CD"/y_old/reports/dist/
           # The Pages site (index.html) lists the reports from
           # reports/manifest.json. The engine has always written that file, but
           # one level above dist/ - and only dist/ was ever copied here. So the
           # site has listed nothing since the manifest it used to have went
           # away with the y_old/ move.
-          mkdir -p /tmp/cd/reports
-          cp "$GITHUB_WORKSPACE/a_solutions/infra-obs_reports/src/manifest.json" /tmp/cd/reports/manifest.json
-          cd /tmp/cd
+          mkdir -p "$CD"/reports
+          cp "$GITHUB_WORKSPACE/a_solutions/infra-obs_reports/src/manifest.json" "$CD"/reports/manifest.json
+          cd "$CD"
           git config user.name  "Claude"
           git config user.email "noreply@anthropic.com"
           git add y_old/reports/dist/ reports/manifest.json
