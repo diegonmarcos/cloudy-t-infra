@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3294,
+    "files": 3295,
     "by_lang": {
       "sh": 292,
       "js": 181,
       "nix": 248,
       "py": 592,
       "ts": 1539,
-      "rust": 442
+      "rust": 443
     },
     "by_role": {
       "shell": 238,
@@ -25,7 +25,7 @@
       "script": 14,
       "flake": 115,
       "compose": 113,
-      "rust-module": 438,
+      "rust-module": 439,
       "entrypoint": 73,
       "mcp-tool": 192,
       "workflow-dag": 41
@@ -28305,17 +28305,23 @@
       "role": "workflow-dag",
       "exports": [
         "check(name, cond)",
+        "df(v, total)",
         "run(vals, extra=None, command=None, state=None)",
+        "level(i, free, command=None)",
+        "mutant(name, old, new, probe)",
         "dropped(times, command=None)",
         "reds(name, mutated_cmd=None, extra=None, vals=None, expect_alert=True)"
       ],
       "imports": [
-        "os",
+        "json",
         "yaml"
       ],
       "symbols": [
         "check(name, cond)",
+        "df(v, total)",
         "run(vals, extra=None, command=None, state=None)",
+        "level(i, free, command=None)",
+        "mutant(name, old, new, probe)",
         "dropped(times, command=None)",
         "reds(name, mutated_cmd=None, extra=None, vals=None, expect_alert=True)"
       ]
@@ -30258,6 +30264,31 @@
       ]
     },
     {
+      "path": "infra-obs_reports/src/src/cloud-health-full-daily/src/disk_reserve.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "vm_alert",
+        "DiskAlert"
+      ],
+      "imports": [
+        "serde::",
+        "super::DiskAlert::",
+        "super::"
+      ],
+      "symbols": [
+        "reserve_mib(total_mib: u64, os_reserve_gb: u64)",
+        "alert(df: &str, vm: &str, declaration: &str)",
+        "vm_alert(df: &str, vm: &str)",
+        "at(free: u64, vm: &str)",
+        "reserve_is_five_percent_of_disk_minus_os_rounded_up()",
+        "crit_under_the_reserve_warn_under_reserve_plus_burst_plus_one_gib()",
+        "ninety_percent_used_with_15_gib_free_is_no_finding()",
+        "an_undeclared_vm_gets_the_whole_disk_and_one_gib()",
+        "an_unreadable_df_is_no_finding()"
+      ]
+    },
+    {
       "path": "infra-obs_reports/src/src/cloud-health-full-daily/src/evidence.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -31165,6 +31196,7 @@
         "collect_vm"
       ],
       "imports": [
+        "crate::disk_reserve::DiskAlert",
         "crate::types::",
         "anyhow::Result",
         "std::time::Duration",
