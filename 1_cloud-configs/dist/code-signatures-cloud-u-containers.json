@@ -60932,6 +60932,8 @@
         "GATEWAY_URL",
         "TIER1_MODE",
         "TIER1_TARGET_PRECISION",
+        "TIER1_MIN_HOLDOUT",
+        "TIER1_DAILY_WRITE_CAP",
         "OWN_DOMAINS",
         "RUST_LOG",
         "volumes",
@@ -60941,9 +60943,7 @@
         "timeout",
         "retries",
         "start_period",
-        "limits",
-        "reservations",
-        "cloud_mail_intel_data"
+        "limits"
       ]
     },
     {
@@ -60982,6 +60982,7 @@
         "get_switches(State(st)",
         "put_switches(State(st)",
         "classification(State(st)",
+        "score_distribution(store: &crate::store::ModuleStore)",
         "tier1_json(store: &crate::store::ModuleStore)",
         "search(State(st)",
         "reindex(State(st)",
@@ -61365,6 +61366,7 @@
         "record_write",
         "forget_write",
         "writes",
+        "score_distribution",
         "write_counts",
         "record_manual",
         "manual_labels",
@@ -61405,6 +61407,7 @@
         "record_write(&self, email_id: &str, keyword: &str, now: i64)",
         "forget_write(&self, email_id: &str)",
         "writes(&self, offset: usize, limit: usize)",
+        "score_distribution(&self)",
         "write_counts(&self, since: i64)",
         "record_manual(&self, email_id: &str, axis: &str, keyword: &str, now: i64)",
         "manual_labels(&self, axis: &str)",
@@ -61465,6 +61468,8 @@
         "from_store",
         "check",
         "effective_mode",
+        "daily_cap",
+        "paused_by_cap",
         "mode_word",
         "score_queue",
         "score_queue_mode",
@@ -61476,9 +61481,7 @@
         "Export",
         "Gateway",
         "ApplyGate",
-        "Mode",
-        "ShadowReport",
-        "RollbackReport"
+        "Mode"
       ],
       "imports": [
         "anyhow::",
@@ -61510,6 +61513,8 @@
         "from_store(store: &ModuleStore, target_key: &str)",
         "check(&self, label: &str, confidence: f64, tier0: Option<&str>)",
         "effective_mode(declared_apply: bool, target: &str, store: &ModuleStore)",
+        "daily_cap(store: &ModuleStore)",
+        "paused_by_cap(store: &ModuleStore, now: i64)",
         "mode_word(declared_apply: bool, store: &ModuleStore)",
         "score_queue(jmap: &Jmap, gw: &Gateway, store: &ModuleStore, groups: &[Group], batch: usize, now: i64)",
         "score_queue_mode(jmap: &Jmap, gw: &Gateway, store: &ModuleStore, groups: &[Group], batch: usize, now: i64, mode: &Mode)",
@@ -61654,7 +61659,8 @@
         "mail_intel::jmap::Jmap",
         "mail_intel::store::ModuleStore",
         "mail_intel::tier1::",
-        "axum::response::IntoResponse"
+        "axum::response::IntoResponse",
+        "has"
       ],
       "symbols": [
         "mailboxes()",
@@ -61669,7 +61675,9 @@
         "new_mail_is_scored_in_shadow_and_the_queue_survives_an_outage()",
         "kws(list: &[&str])",
         "apply_writes_only_gated_keywords_and_a_rollback_undoes_them()",
-        "the_client_refuses_any_patch_beyond_c3_keywords_before_sending()"
+        "the_client_refuses_any_patch_beyond_c3_keywords_before_sending()",
+        "a_label_under_the_declared_holdout_minimum_is_not_written()",
+        "the_daily_write_cap_pauses_apply_and_keeps_scoring()"
       ]
     },
     {
