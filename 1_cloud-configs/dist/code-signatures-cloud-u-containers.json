@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3261,
+    "files": 3265,
     "by_lang": {
       "sh": 285,
       "js": 179,
       "nix": 248,
       "py": 581,
-      "ts": 1528,
+      "ts": 1532,
       "rust": 440
     },
     "by_role": {
@@ -21,7 +21,7 @@
       "hook": 87,
       "nix-module": 20,
       "python": 546,
-      "module": 1002,
+      "module": 1006,
       "script": 13,
       "flake": 115,
       "compose": 113,
@@ -15268,16 +15268,33 @@
       "role": "module",
       "exports": [
         "validate",
+        "CallContext",
         "Facade"
       ],
       "imports": [
         "./router.ts",
-        "./search.ts"
+        "./search.ts",
+        "./mail-switches.ts"
       ],
       "symbols": [
         "validate(schema: Record<string, any>, args: Record<string, unknown>)",
         "exampleArgs(schema: Record<string, any>)",
         "class Facade"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-all-mcp/src/code/mcp/gate.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "meshDirect",
+        "GateReq"
+      ],
+      "imports": [],
+      "symbols": [
+        "ipv4ToInt(ip: string)",
+        "inCidr(ip: string, cidr: string)",
+        "meshDirect(req: GateReq, env: Record<string, string | undefined> = process.env)"
       ]
     },
     {
@@ -15298,12 +15315,13 @@
         "./router.ts",
         "./catalog.ts",
         "./facade.ts",
+        "./gate.ts",
         "./probe.ts",
         "./client-backend.ts",
         "./tools/router-tools.ts"
       ],
       "symbols": [
-        "createMcpServer()",
+        "createMcpServer(ctx?: CallContext)",
         "handle(req: IncomingMessage, res: ServerResponse)",
         "startMcpHttpServer(port: number)"
       ]
@@ -15318,6 +15336,68 @@
       ],
       "symbols": [
         "main()"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-all-mcp/src/code/mcp/mail-switch-drift.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "drift",
+        "declaredSwitches"
+      ],
+      "imports": [
+        "node:fs",
+        "./mail-switches.ts"
+      ],
+      "symbols": [
+        "drift(declared: Record<string, boolean>, running: Record<string, boolean>, modules = POLICY.modules)",
+        "declaredSwitches(buildJsonText: string)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-all-mcp/src/code/mcp/mail-switches.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "node:fs",
+        "./mail-switches.ts",
+        "./mail-switch-drift.ts",
+        "./gate.ts",
+        "./facade.ts",
+        "./router.ts",
+        "./catalog.ts"
+      ],
+      "symbols": [
+        "service(switches: Record<string, boolean>, index: unknown = { active_model: \"local/e5-small\", building_model: null })",
+        "run(args: Record<string, unknown>, opts: { sw?: Record<string, boolean>; index?: unknown; policy?: Policy; meshDirect?: boolean; bearer?: string } = {})",
+        "assertRefusesPaid(policy: Policy)"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-all-mcp/src/code/mcp/mail-switches.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "readSwitches",
+        "mailSwitches",
+        "MAIL_INTEL_URL",
+        "DECLARATION",
+        "Policy",
+        "POLICY",
+        "SwitchDeps"
+      ],
+      "imports": [
+        "./router.ts"
+      ],
+      "symbols": [
+        "getJson(f: typeof fetch, url: string)",
+        "readSwitches(f: typeof fetch = fetch, baseUrl = MAIL_INTEL_URL)",
+        "paidEmbedding(f: typeof fetch, baseUrl: string, module: string, policy: Policy)",
+        "mailSwitches(args: Record<string, unknown>, deps: SwitchDeps)"
       ]
     },
     {
@@ -15424,7 +15504,7 @@
         "../surface.ts"
       ],
       "symbols": [
-        "registerRouterTools(server: Server, router: Router, facade: Facade)",
+        "registerRouterTools(server: Server, router: Router, facade: Facade, ctx?: CallContext)",
         "registerLegacySurface(server: McpServer, router: Router)"
       ]
     },

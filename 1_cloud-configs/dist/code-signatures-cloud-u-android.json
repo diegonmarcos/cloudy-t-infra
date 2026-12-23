@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26570,
+    "files": 26574,
     "by_lang": {
       "js": 604,
-      "sh": 1044,
+      "sh": 1045,
       "py": 381,
-      "kotlin": 15258,
+      "kotlin": 15261,
       "ts": 8410,
       "java": 665,
       "nix": 36,
@@ -21,11 +21,11 @@
       "file": 2281,
       "shell": 814,
       "hook": 184,
-      "script": 463,
+      "script": 464,
       "python": 145,
       "module": 6500,
       "java": 664,
-      "kotlin": 15255,
+      "kotlin": 15258,
       "flake": 32,
       "rust-module": 172,
       "nix-module": 4,
@@ -11176,6 +11176,24 @@
         "ok()",
         "bad()",
         "_rc()"
+      ]
+    },
+    {
+      "path": "1_cicd/src/scripts/test/publish-identity-cache-neutral.test.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "ok()",
+        "fail()",
+        "ident()",
+        "commit()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "fail()",
+        "ident()",
+        "commit()"
       ]
     },
     {
@@ -168279,7 +168297,7 @@
         "convert(value: String, from: String, to: String)",
         "options(base: String, overrides: Map<String, Int>)",
         "result(json: String)",
-        "shown(text: String, outBase: Int = 10)",
+        "shown(text: String, outBase: Int = 10, rounding: Rounding.Setting? = null)",
         "copied(r: Result)",
         "optionValue(options: String, key: String, def: Int)",
         "items(json: String)",
@@ -168450,6 +168468,32 @@
         "retryOrStop(ok: Boolean, attempt: Int, max: Int)",
         "schedule(ctx: Context)",
         "class RatesWorker"
+      ]
+    },
+    {
+      "path": "ac_cloud-calc/app/src/main/java/com/diegonmarcos/cloudcalc/Rounding.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Rounding"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "java.math.BigDecimal",
+        "java.math.RoundingMode"
+      ],
+      "symbols": [
+        "mode(id: String?)",
+        "parse(spec: String)",
+        "appliesTo(modeId: String, s: Spec = spec)",
+        "decimals(typed: String, s: Spec = spec)",
+        "restore(modeId: String?, decimals: Int?, s: Spec = spec)",
+        "apply(text: String, s: Setting)",
+        "class Rounding",
+        "class Mode",
+        "class Setting",
+        "class Spec"
       ]
     },
     {
@@ -168817,6 +168861,8 @@
       ],
       "symbols": [
         "role(k: Declarations.Key)",
+        "inputRole(c: Char)",
+        "coloured(text: String, palette: PadPalette)",
         "fill(r: PadRole)",
         "ink(r: PadRole)",
         "brush(r: PadRole)",
@@ -168898,6 +168944,10 @@
         "historyDelete(i: Int)",
         "historyKind(i: Int)",
         "historyFilter(id: String)",
+        "tapeRow(i: Int)",
+        "tapeExpr(i: Int)",
+        "tapeResult(i: Int)",
+        "roundPreview(i: Int)",
         "tab(id: String)",
         "mode(id: String)",
         "form(id: String)",
@@ -168933,6 +168983,7 @@
         "com.diegonmarcos.cloudcalc.ConvertSearch",
         "com.diegonmarcos.cloudcalc.Declarations",
         "com.diegonmarcos.cloudcalc.Logic",
+        "com.diegonmarcos.cloudcalc.Rounding",
         "com.diegonmarcos.cloudcalc.engine.CalcApi"
       ],
       "symbols": [
@@ -168946,6 +168997,7 @@
         "openExchange(modeId: String, from: String, amount: String, to: String)",
         "deleteHistory(index: Int)",
         "save(next: List<Logic.Entry>)",
+        "setRounding(next: Rounding.Setting)",
         "clearHistory()",
         "open(e: ConvertSearch.Entry)",
         "send(modeId: String, text: String)",
@@ -169074,10 +169126,19 @@
         "FleetGeneralMode",
         "FleetPermsMode",
         "FleetAboutMode",
-        "FleetTailMode"
+        "FleetTailMode",
+        "CalcRoundingMode"
       ],
       "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.text.KeyboardOptions",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.OutlinedTextField",
+        "androidx.compose.material3.Text",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.verticalScroll",
@@ -169085,10 +169146,17 @@
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.text.input.KeyboardType",
+        "androidx.compose.ui.text.style.TextAlign",
+        "com.diegonmarcos.cloudcalc.Logic",
+        "com.diegonmarcos.cloudcalc.R",
+        "com.diegonmarcos.cloudcalc.Rounding",
         "androidx.compose.ui.unit.dp",
         "com.diegonmarcos.superapp.fleetconfigs.FleetAboutPage",
         "com.diegonmarcos.superapp.fleetconfigs.FleetConfigs",
@@ -169102,7 +169170,8 @@
         "FleetGeneralMode()",
         "FleetPermsMode()",
         "FleetAboutMode()",
-        "FleetTailMode(id: String)"
+        "FleetTailMode(id: String)",
+        "CalcRoundingMode(@Suppress(\"UNUSED_PARAMETER\")"
       ]
     },
     {
@@ -169942,9 +170011,10 @@
         "ExpressionMode(mode: Declarations.Mode)",
         "current()",
         "setEdit(e: Edit)",
+        "CalcTape(rows: List<Logic.Entry>, outBase: Int, rounding: Rounding.Setting?, onReuse: (String)",
         "historyMax()",
         "ChoiceRow(choices: List<Declarations.Choice>, options: String, onPick: (Declarations.Choice)",
-        "ResultBlock(result: Logic.Result?, outBase: Int = 10, style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineMedium)",
+        "ResultBlock( result: Logic.Result?, outBase: Int = 10, style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineMedium, rounding: Rounding.Setting? = null, align: TextAlign = TextAlign.Start, )",
         "CatalogMode(mode: Declarations.Mode)",
         "ConverterMode(mode: Declarations.Mode)",
         "RatesMatrix(mode: Declarations.Mode, ratesTime: Long, ratesText: String)",
@@ -170571,6 +170641,67 @@
       ],
       "symbols": [
         "class AttachmentsTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-calc/app/src/test/java/com/diegonmarcos/cloudcalc/CalcBasic2240Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CalcBasic2240Test"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.ui.semantics.SemanticsActions",
+        "androidx.compose.ui.test.SemanticsNodeInteraction",
+        "androidx.compose.ui.test.assertTextContains",
+        "androidx.compose.ui.test.getBoundsInRoot",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onAllNodesWithText",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performTextReplacement",
+        "androidx.compose.ui.text.TextLayoutResult",
+        "com.diegonmarcos.cloudcalc.engine.CalcApi",
+        "com.diegonmarcos.cloudcalc.ui.CalcPad",
+        "com.diegonmarcos.cloudcalc.ui.CalcShell",
+        "com.diegonmarcos.cloudcalc.ui.CalcState",
+        "com.diegonmarcos.cloudcalc.ui.CalcTags",
+        "com.diegonmarcos.cloudcalc.ui.CalcTheme",
+        "com.diegonmarcos.cloudcalc.ui.PadPalette",
+        "com.diegonmarcos.cloudcalc.ui.PadRole",
+        "com.diegonmarcos.superapp.bottomnav.PageTabsTags",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode"
+      ],
+      "symbols": [
+        "evaluate()",
+        "info()",
+        "eval(expr: String, options: String)",
+        "plot(expr: String, xmin: Double, xmax: Double, steps: Int)",
+        "complete(prefix: String, max: Int)",
+        "items(kind: String, category: String, max: Int)",
+        "ratesInfo()",
+        "fetchRates()",
+        "launch(state: CalcState)",
+        "layout(n: SemanticsNodeInteraction)",
+        "typeAndWait(state: CalcState, keys: List<String>, shown: String)",
+        "class CalcBasic2240Test",
+        "class FakeEngine"
       ]
     },
     {
@@ -171427,6 +171558,27 @@
         "theJobIsDeclaredAndRunsOnAnyNetwork()",
         "aFailedRefreshRetriesFiveTimesThenWaitsForTheNextDay()",
         "class RatesWorker2039Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-calc/app/src/test/java/com/diegonmarcos/cloudcalc/RoundingTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RoundingTest"
+      ],
+      "imports": [
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "all(text: String, d: Int)",
+        "class RoundingTest"
       ]
     },
     {
