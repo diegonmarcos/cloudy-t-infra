@@ -60938,13 +60938,13 @@
         "TIER1_OOD",
         "TIER1_LABEL_DAILY_WRITE_CAP",
         "TIER1_MIN_UNFILED_N",
-        "TIER1_MIN_UNFILED_SPREAD",
+        "TIER1_COLLAPSE_MIN_DOMAINS",
+        "TIER1_COLLAPSE_MAX_SD",
         "OWN_DOMAINS",
+        "GRAPH_NO_PERSON_MERGE",
         "RUST_LOG",
         "volumes",
-        "healthcheck",
-        "test",
-        "interval"
+        "healthcheck"
       ]
     },
     {
@@ -61083,13 +61083,17 @@
       "lang": "rust",
       "role": "rust-module",
       "exports": [
+        "no_person_merge",
+        "is_automated",
         "init",
         "parse_utc",
         "folder_codes",
         "is_own",
         "ingest",
+        "ingest_with",
         "own_domains",
         "build_pass",
+        "build_pass_with",
         "resolve",
         "neighbors",
         "path",
@@ -61110,6 +61114,8 @@
         "super::"
       ],
       "symbols": [
+        "no_person_merge(raw: &str)",
+        "is_automated(addr: &str, patterns: &[String])",
         "init(conn: &Connection)",
         "parse_utc(s: &str)",
         "addrs(em: &Value, field: &str)",
@@ -61120,9 +61126,11 @@
         "domain_of(addr: &str)",
         "is_own(addr: &str, own: &[String])",
         "ingest(conn: &mut Connection, em: &Value, folders: &HashMap<String, String>, own: &[String])",
+        "ingest_with(conn: &mut Connection, em: &Value, folders: &HashMap<String, String>, own: &[String], no_merge: &[String])",
         "own_domains(raw: &str)",
-        "ingest_all(store: &ModuleStore, emails: &[Value], folders: &HashMap<String, String>, own: &[String])",
+        "ingest_all(store: &ModuleStore, emails: &[Value], folders: &HashMap<String, String>, own: &[String], no_merge: &[String])",
         "build_pass(jmap: &Jmap, store: &ModuleStore, taxonomy: &Value, own: &[String], budget: std::time::Duration)",
+        "build_pass_with(jmap: &Jmap, store: &ModuleStore, taxonomy: &Value, own: &[String], no_merge: &[String], budget: std::time::Duration)",
         "node_by_id(conn: &Connection, id: i64)",
         "resolve(conn: &Connection, s: &str)",
         "adjacent(conn: &Connection, id: i64, edge: Option<&str>, cap: usize)",
@@ -61368,7 +61376,8 @@
         "forget_write",
         "writes",
         "score_distribution",
-        "unfiled_spread",
+        "set_decision_domain",
+        "unfiled_by_domain",
         "write_counts",
         "record_manual",
         "manual_labels",
@@ -61377,8 +61386,7 @@
         "agreement",
         "bump",
         "counters",
-        "ModuleStore",
-        "Decision"
+        "ModuleStore"
       ],
       "imports": [
         "anyhow::",
@@ -61409,7 +61417,8 @@
         "forget_write(&self, email_id: &str)",
         "writes(&self, offset: usize, limit: usize)",
         "score_distribution(&self)",
-        "unfiled_spread(&self)",
+        "set_decision_domain(&self, email_id: &str, domain: Option<&str>)",
+        "unfiled_by_domain(&self)",
         "write_counts(&self, since: i64)",
         "record_manual(&self, email_id: &str, axis: &str, keyword: &str, now: i64)",
         "manual_labels(&self, axis: &str)",
@@ -61471,6 +61480,7 @@
         "from_store",
         "check",
         "check_unfiled",
+        "collapsed",
         "label_daily_cap",
         "effective_mode",
         "daily_cap",
@@ -61482,8 +61492,7 @@
         "resume",
         "Group",
         "TagIndex",
-        "Sample",
-        "Export"
+        "Sample"
       ],
       "imports": [
         "anyhow::",
@@ -61494,7 +61503,8 @@
         "crate::jmap::",
         "crate::store::",
         "tier",
-        "super::"
+        "super::",
+        "the"
       ],
       "symbols": [
         "label_domains(ex: &Export)",
@@ -61516,6 +61526,7 @@
         "from_store(store: &ModuleStore, target_key: &str)",
         "check(&self, label: &str, confidence: f64, tier0: Option<&str>)",
         "check_unfiled(&self, label: &str, from_domain: Option<&str>)",
+        "collapsed(domains: &[(String, usize, f64)",
         "label_daily_cap(store: &ModuleStore)",
         "effective_mode(declared_apply: bool, target: &str, store: &ModuleStore)",
         "daily_cap(store: &ModuleStore)",
@@ -61532,11 +61543,10 @@
         "a_manual_label_replaces_the_weak_ones_survives_the_cap_and_weighs_five()",
         "gate()",
         "the_apply_gate_lets_through_only_confident_decisions_on_mail_no_rule_files()",
-        "todays_24_unfiled_mails_replayed_through_the_unfiled_gates()",
-        "the_training_domains_are_recorded_per_label()",
-        "the_gate_reads_the_served_model_and_a_rollback_halts_apply()",
-        "a_worse_model_is_not_promoted()",
-        "weighted_precision_weights_by_class_size()"
+        "unfiled(st: &ModuleStore, id: &str, label: &str, c: f64, domain: &str)",
+        "todays_24_unfiled_mails_replayed_pass_the_collapse_gate_and_abstain_on_ood()",
+        "a_six_domain_collapse_is_refused_and_a_varied_six_domain_set_passes()",
+        "a_served_model_without_its_training_domains_is_retrained_within_the_hour()"
       ]
     },
     {
@@ -61616,7 +61626,11 @@
         "start(w: Shared)",
         "folders()",
         "the_backfill_builds_the_graph_once_and_walks_answer_multi_hop_questions()",
-        "replied_to_resolves_in_either_order_and_a_move_replaces_filed_as()"
+        "replied_to_resolves_in_either_order_and_a_move_replaces_filed_as()",
+        "a_notification_address_never_joins_the_owner_and_an_old_merge_is_removed()",
+        "the_no_merge_patterns_are_the_declared_ones()",
+        "a_domain_to_domain_path_resolves_past_a_hub()",
+        "a_new_graph_epoch_re_reads_the_history_once_without_duplicates()"
       ]
     },
     {
@@ -61683,7 +61697,6 @@
         "the_daily_write_cap_pauses_apply_and_keeps_scoring()",
         "earlier_gates_only(store: &ModuleStore)",
         "an_unseen_sender_domain_abstains_and_a_seen_one_is_written()",
-        "a_label_with_no_spread_on_unfiled_mail_is_not_written()",
         "the_per_label_daily_cap_holds_a_label()"
       ]
     },
