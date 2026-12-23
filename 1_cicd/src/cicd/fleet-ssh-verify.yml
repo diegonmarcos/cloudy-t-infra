@@ -1,0 +1,47 @@
+name: "Fleet SSH verify (the fleet key reaches exactly the declared repos)"
+
+# #2220: logic in 1_cicd/src/scripts/fleet-ssh-verify.sh (tested by 9_others/test/fleet-ssh-verify.test.sh).
+# workflow_dispatch ONLY, on purpose: until the machine user's login is final and its keys are on the account this job can only
+# be red. The daily schedule of the plan is added once a dispatch is green.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fleet-ssh-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: "Check out the verify script and the pinned host keys (this repo)"
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            1_cicd/dist/scripts/fleet-ssh-verify.sh
+            1_cicd/dist/scripts/fleet-github-known-hosts.conf
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          path: .infra
+      - name: Read the declaration and the public keys from the vault (read-only key, two files)
+        env:
+          VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+        run: |
+          set -eu
+          [ -n "$VAULT_DEPLOY_KEY" ] || { echo "::error::VAULT_DEPLOY_KEY secret missing"; exit 1; }
+          umask 077
+          K="$(mktemp -p /dev/shm)"
+          trap 'shred -u "$K"' EXIT
+          printf '%s\n' "$VAULT_DEPLOY_KEY" > "$K"
+          export GIT_SSH_COMMAND="ssh -i $K -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$PWD/.infra/1_cicd/dist/scripts/fleet-github-known-hosts.conf"
+          git clone -q --depth 1 --filter=blob:none --no-checkout git@github.com:diegonmarcos/cloud-me-pvt-vault.git vault
+          git -C vault sparse-checkout set --no-cone Shared/configs/github-actions-secrets.json Shared/others/A0_keys/fleet-ssh-pub.json
+          git -C vault checkout -q
+      - name: Verify the fleet key
+        env:
+          FLEET_SSH_KEY: ${{ secrets.FLEET_SSH_KEY }}
+        run: bash .infra/1_cicd/dist/scripts/fleet-ssh-verify.sh vault/Shared/configs/github-actions-secrets.json vault/Shared/others/A0_keys/fleet-ssh-pub.json
