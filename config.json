@@ -76,8 +76,8 @@
       "method": "key",
       "ssh_alias": "oci-apps",
       "rescue_port": 2200,
-      "runner_label": "",
-      "_runner_label_doc": "#2166 step 4: EMPTY on purpose, for now. Deploy -> oci-apps on the ship runners (label oci-apps-ship, on this same host) works (run 50097727249 reached the builder) but the deploy pulls the 4.5 GB cloud-builder image into the HOST docker and Ship's disk-headroom gate (5 GB) then fails: oci-apps is 95% full (51 GB images, 63 GB volumes, 7 GB free). Set oci-apps-ship once the disk is freed or grown. Until then this leg runs on ubuntu-latest over the wg-public bridge, as before.",
+      "runner_label": "oci-apps-ship",
+      "_runner_label_doc": "#2166 step 4: Deploy -> oci-apps runs on the ephemeral ship runners on this same host (label oci-apps-ship), like oci-mail and oci-analytics; a leg that ships the runner itself stays hosted (test_ship_runner_not_self.sh). Switched 2026-12-23 once the disk condition held: 15.6 GB free against the 5 GB headroom gate, cloud-builder already cached in host docker, 3 infra ship runners up; the hosted leg had held the oci-apps lane behind the account-wide hosted-runner queue. Fallback: set to an empty string and the leg is back on ubuntu-latest over the wg-public bridge, as before.",
       "description": "Oracle Free - A1 Flex 0 (4 OCPUs / 24GB / 100GB) — Consolidated",
       "specs": {
         "cpu": 4,
