@@ -37,7 +37,7 @@ guards() {  # <wf> <closure.sh> <activate.sh> <engine.sh>; prints one token per 
   printf '%s' "$imp" | grep -q 'WG_PRIVATE_KEY' && echo IMPORT_HAS_WG_KEY
   printf '%s' "$imp" | grep -qE 'nix copy|nix-store --import|nix-store --export' && echo IMPORT_JOB_RUNS_NIX_LOCALLY
   printf '%s' "$imp" | grep -q "trap 'rm -rf \"\$HM_ART\"' EXIT" || echo IMPORT_NO_TRAP
-  printf '%s' "$imp" | grep -q 'group: ship-deploy-\${{ matrix.vm }}' || echo IMPORT_NO_PER_VM_GROUP
+  printf '%s' "$imp" | grep -q 'group: ship-deploy-oci-apps-ship$' || echo IMPORT_NO_HOST_GROUP
   fn=$(awk '/^hm_closure_import\(\)/{f=1} f{print} f&&/^}/{exit}' "$cl")
   printf '%s' "$fn" | grep -q 'zstd -dc .* | ssh .*nix-store --import' || echo IMPORT_NOT_STREAMED
   printf '%s' "$fn" | grep -qE 'nix copy|nix-store --import.*<|mktemp|> *"?\$_d/[a-z]' && echo IMPORT_FN_WRITES_OR_COPIES
@@ -59,7 +59,7 @@ mut "import job gets the WG key" IMPORT_HAS_WG_KEY wf 's|HM_ART: \${{ runner.tem
 mut "import job runs nix copy locally" IMPORT_JOB_RUNS_NIX_LOCALLY wf 's|bash 1_cicd/src/scripts/cloud-ship-orchestrate-homemanager.sh "\${{ matrix.vm }}"|nix copy --from file:///x /nix/store/y|'
 mut "import job imports locally" IMPORT_JOB_RUNS_NIX_LOCALLY wf 's|export HM_MODE=ship-import|nix-store --import < f; export HM_MODE=ship-import|'
 mut "artifact temp file has no trap" IMPORT_NO_TRAP wf "s|trap 'rm -rf \"\$HM_ART\"' EXIT|true|"
-mut "import job has no per-VM group" IMPORT_NO_PER_VM_GROUP wf 's|group: ship-deploy-\${{ matrix.vm }}|group: x|'
+mut "import job leaves the runner-host group" IMPORT_NO_HOST_GROUP wf 's|group: ship-deploy-oci-apps-ship$|group: x|'
 mut "closure is not streamed" IMPORT_NOT_STREAMED cl 's/zstd -dc "\$_d\/closure.nar.zst" | ssh/cat "$_d\/closure.nar.zst" | ssh/'
 mut "import function writes a temp file" IMPORT_FN_WRITES_OR_COPIES cl 's|^    local _rc$|    local _rc; t=$(mktemp)|'
 mut "activate not wired to the import" ACTIVATE_NOT_WIRED ac 's/HM_IMPORT_DIR/HM_X/g'

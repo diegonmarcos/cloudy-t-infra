@@ -611,6 +611,8 @@ jobs:
           done
           echo "deploy lanes: $LANE_MAP"
 
+          # #2249: every labelled leg runs its cloud-builder on the ONE runner host (oci-apps), whatever VM it deploys to, so
+          # all of them share one group per runner label (concurrency 1). Keep ship-home-manager.yml's import job in it too.
           # ── Build matrix JSON ──
           # #2166 step 4: a VM leg that deploys infra-bld_gha-runner (or everything: changed == "") never runs on the self-hosted ship
           # runners: the deploy would recreate the runner container that executes it. Those legs use ubuntu-latest.
@@ -625,7 +627,7 @@ jobs:
                   if ($cl | length) == 0 then "" else [$cl[] | select(. as $d | $a | any(. == $d))] | join(" ") end)
               })
             | map(select(($vm_filter == "" or .vm == $vm_filter) and (($cl | length) == 0 or (.changed | length) > 0)))
-            | map((if (.changed == "" or ((.changed | split(" ")) | index("infra-bld_gha-runner")) != null) then "" else ($runner_label_map[.vm] // "") end) as $rl | {vm: .vm, changed_dirs: .changed, runner: ($runner_map[.vm] // "ubuntu-latest"), runner_label: $rl, deploy_group: (if $rl != "" then ("ship-deploy-" + .vm) else ($lane_map[.vm].group // "ship-wg-runner") end), deploy_profile: ($lane_map[.vm].profile // "")})
+            | map((if (.changed == "" or ((.changed | split(" ")) | index("infra-bld_gha-runner")) != null) then "" else ($runner_label_map[.vm] // "") end) as $rl | {vm: .vm, changed_dirs: .changed, runner: ($runner_map[.vm] // "ubuntu-latest"), runner_label: $rl, deploy_group: (if $rl != "" then ("ship-deploy-" + $rl) else ($lane_map[.vm].group // "ship-wg-runner") end), deploy_profile: ($lane_map[.vm].profile // "")})
           ' "$GHA_CONFIG")
 
           echo "matrix={\"include\":$MATRIX_JSON}" >> "$GITHUB_OUTPUT"
@@ -1375,9 +1377,18 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_SHA: ${{ github.sha }}
           TRACE_DIR: ${{ runner.temp }}/traces
+          # #2249 runner-host disk: assumed burst until measured, jobs measured warn-only, margin over the largest one
+          SHIP_BURST_GB: "4"
+          SHIP_BURST_SAMPLES: "10"
+          SHIP_BURST_MARGIN_GB: "1"
         run: |
           export SHIP_DEADLINE_EPOCH=$(( $(date +%s) + 4620 ))
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # #2249: never pull, extract or build into the runner host's disk floor; measure what each job takes from it
+          . 1_cicd/src/scripts/cloud-ship-disk-headroom.sh
+          ship_runner_preflight "$(jq -r '[.vms[] | .gha.min_free_gb // empty] | max' config.json)"
+          ship_burst_start
+          trap ship_burst_stop EXIT
           IMAGE="$BUILDER_IMAGE"
           docker pull "$IMAGE"
           mkdir -p "$TRACE_DIR"

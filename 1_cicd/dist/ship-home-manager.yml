@@ -629,8 +629,10 @@ jobs:
     # <vm> whose step "Ship" succeeded (cloud-ship-hm-content-consent.sh); for a split VM that is this job.
     name: ${{ matrix.vm }}
     concurrency:
-      group: ship-deploy-${{ matrix.vm }}
+      # #2249: the runner host (oci-apps) takes one deploy leg at a time, Ship's and these: same group, FIFO.
+      group: ship-deploy-oci-apps-ship
       cancel-in-progress: false
+      queue: max
     env:
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
     steps:

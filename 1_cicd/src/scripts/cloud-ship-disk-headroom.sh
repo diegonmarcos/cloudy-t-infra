@@ -143,3 +143,76 @@ ship_prune_replaced_images() { # $1 = vm
   [ -z "$out" ] || printf '%s\n' "$out" | sed 's/^/    /'
   return 0
 }
+
+# ── #2249 runner-host disk: a self-hosted leg pulls, extracts and builds on the runner HOST (oci-apps), whatever VM it
+# deploys to. Every such job records how far it took / down (free before, lowest while running, after). Until
+# SHIP_BURST_SAMPLES jobs are recorded a short disk only warns; from then on a job starts only while
+# free >= floor + largest recorded burst + SHIP_BURST_MARGIN_GB (bounded wait, then it fails loudly). An unreadable disk
+# or record fails once enforcing. GitHub-hosted legs are not touched.
+_ship_free_mib() { df -Pm / 2>/dev/null | awk 'NR==2{printf "%d", $4}'; }
+# the record outlives the ephemeral runners: a docker volume on the host, reached with an image every ship runner already has
+_ship_burst_store() { # cat | add <line>
+  docker run --rm -v ship-disk-burst:/s --entrypoint sh "${SHIP_BURST_IMAGE:-ghcr.io/diegonmarcos/gha-runner-ship:latest}" \
+    -c 'touch /s/bursts; if [ "$1" = add ]; then printf "%s\n" "$2" >> /s/bursts; else cat /s/bursts; fi' _ "$@"
+}
+
+# Usage: ship_runner_preflight <floor_gb>
+ship_runner_preflight() {
+  [ "${RUNNER_ENVIRONMENT:-}" = "self-hosted" ] || return 0
+  local floor="$1" assumed="${SHIP_BURST_GB:-4}" min_n="${SHIP_BURST_SAMPLES:-10}" margin="${SHIP_BURST_MARGIN_GB:-1}"
+  local rec n max need free waited=0 wait_s="${SHIP_DISK_WAIT_S:-600}" step="${SHIP_DISK_WAIT_STEP_S:-30}"
+  case "$floor" in ''|*[!0-9]*) echo "::error::runner disk preflight: floor not declared ($floor)"; return 1 ;; esac
+  rec="$(_ship_burst_store cat)" || { echo "::error::runner disk preflight: burst record unreadable"; return 1; }
+  read -r n max <<< "$(printf '%s\n' "$rec" | awk '$1 ~ /^[0-9]+$/ {n++; if ($1 + 0 > m) m = $1 + 0} END {printf "%d %d", n, int((m + 1023) / 1024)}')"
+  if [ "$n" -lt "$min_n" ]; then
+    [ "$max" -ge "$assumed" ] || max="$assumed"
+    need=$((floor + max + margin)); free="$(_ship_free_mib)"
+    case "$free" in ''|*[!0-9]*) echo "::warning::runner disk preflight: free space unreadable (warn-only, $n/$min_n jobs measured)"; return 0 ;; esac
+    if [ "$free" -ge $((need * 1024)) ]; then echo "runner disk preflight: ${free} MiB free, needs ${need} GiB ($n/$min_n jobs measured, warn-only)"
+    else echo "::warning::runner disk preflight: ${free} MiB free < ${need} GiB (floor ${floor} + burst ${max} + ${margin}); warn-only, $n/$min_n jobs measured"; fi
+    return 0
+  fi
+  need=$((floor + max + margin))
+  while :; do
+    free="$(_ship_free_mib)"
+    case "$free" in ''|*[!0-9]*) echo "::error::runner disk preflight: free space unreadable"; return 1 ;; esac
+    if [ "$free" -ge $((need * 1024)) ]; then
+      echo "runner disk preflight: ${free} MiB free, needs ${need} GiB (floor ${floor} + measured burst ${max} + ${margin}, $n jobs)"; return 0
+    fi
+    [ "$waited" -ge "$wait_s" ] && break
+    echo "runner disk preflight: ${free} MiB free < ${need} GiB; waiting ${step}s (${waited}/${wait_s}s)"
+    sleep "$step"; waited=$((waited + step))
+  done
+  echo "::error::runner disk preflight: ${free} MiB free, a ship needs ${need} GiB (floor ${floor} + measured burst ${max} + ${margin}). Nothing was pulled. Free space on the runner host, or set runner_label to \"\" (GitHub-hosted lane) in config.json for this leg."
+  return 1
+}
+
+# Usage: ship_burst_start; trap ship_burst_stop EXIT
+ship_burst_start() {
+  [ "${RUNNER_ENVIRONMENT:-}" = "self-hosted" ] || return 0
+  SHIP_BURST_BEFORE="$(_ship_free_mib)"
+  SHIP_BURST_LOWFILE="$(mktemp)"
+  echo "$SHIP_BURST_BEFORE" > "$SHIP_BURST_LOWFILE"
+  ( low="$SHIP_BURST_BEFORE"
+    while sleep "${SHIP_BURST_EVERY_S:-5}"; do
+      f="$(_ship_free_mib)"
+      case "$f" in ''|*[!0-9]*) continue ;; esac
+      [ "$f" -ge "$low" ] || { low="$f"; echo "$low" > "$SHIP_BURST_LOWFILE"; }
+    done ) >/dev/null 2>&1 &
+  SHIP_BURST_PID=$!
+}
+
+ship_burst_stop() {
+  [ -n "${SHIP_BURST_PID:-}" ] || return 0
+  local before="$SHIP_BURST_BEFORE" after low burst
+  kill "$SHIP_BURST_PID" 2>/dev/null || true
+  SHIP_BURST_PID=""
+  after="$(_ship_free_mib)"; low="$(cat "$SHIP_BURST_LOWFILE" 2>/dev/null)"; rm -f "$SHIP_BURST_LOWFILE"
+  case "$before$after$low" in ''|*[!0-9]*) echo "::warning::runner disk burst not recorded (unreadable disk)"; return 0 ;; esac
+  [ "$after" -ge "$low" ] || low="$after"
+  burst=$((before - low)); [ "$burst" -gt 0 ] || burst=0
+  echo "::notice::runner disk burst ${burst} MiB (free before ${before}, lowest ${low}, after ${after} MiB)"
+  _ship_burst_store add "$burst before=$before low=$low after=$after run=${GITHUB_RUN_ID:-} vm=${SSH_ALIAS:-}" \
+    || echo "::warning::runner disk burst not recorded (store unreachable)"
+  return 0
+}
