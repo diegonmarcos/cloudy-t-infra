@@ -104,6 +104,7 @@
   ],
 
   "_iam_grants_doc": "#2063 least privilege (owner-approved 2026-12-12): diego-cli is the single GCP credential (CI GCP_SA_KEY: ship-terraform, gcp-free-tier-live, gcp-billing-sku, gcp-vm-control, cloud-run-verify, finterm-db-copy; the cloud-infra-mcp gcloud proxy; Workspace domain-wide delegation, which needs no project role). These roles cover every resource type in main.tf and every gcloud/bq call in those workflows; roles/owner is removed through absent.iam_members (adopt, then deleted). Billing budgets are billing-account bindings, not project roles, and are unaffected.",
+  "_iam_grants_2123_doc": "#2123 2026-12-23: serviceUsageAdmin and projectIamAdmin removed (see absent.iam_members). diego-cli can no longer change project IAM or APIs; only the owner user can. The project is to be shut down.",
   "iam_grants": [
     { "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com",
       "roles": [
@@ -116,12 +117,10 @@
         "roles/secretmanager.admin",
         "roles/artifactregistry.admin",
         "roles/storage.admin",
-        "roles/serviceusage.serviceUsageAdmin",
-        "roles/resourcemanager.projectIamAdmin",
         "roles/bigquery.jobUser",
         "roles/bigquery.dataViewer"
       ],
-      "why": "instance (VM, reset, serial), network + static IP, firewalls, act-as the VM and Cloud Run runtime SA, Cloud Run services + invoker IAM, Secret Manager secrets/versions/IAM + cloud-run-verify access, Artifact Registry repos + cleanup policies, GCS buckets + finterm copy, project services (absent.apis), project IAM members + audit config, billing export queries (gcp-billing-sku); viewer for every describe/list read"
+      "why": "instance (VM, reset, serial), network + static IP, firewalls, act-as the VM and Cloud Run runtime SA, Cloud Run services + invoker IAM, Secret Manager secrets/versions/IAM + cloud-run-verify access, Artifact Registry repos + cleanup policies, GCS buckets + finterm copy, billing export queries (gcp-billing-sku); viewer for every describe/list read"
     }
   ],
 
@@ -135,11 +134,16 @@
     ],
     "iam_members": [
       { "role": "roles/aiplatform.user", "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com", "phase": "deleted", "why": "Vertex AI (Veo 3, Gemini Image) cost 10.59 EUR on Dec 7-8 2026; no fleet code calls Vertex as this principal" },
-      { "role": "roles/owner", "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com", "phase": "deleted", "why": "#2063 owner-approved 2026-12-12: least privilege, replaced by iam_grants (every declared use covered)"}
+      { "role": "roles/owner", "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com", "phase": "deleted", "why": "#2063 owner-approved 2026-12-12: least privilege, replaced by iam_grants (every declared use covered)"},
+      { "role": "roles/serviceusage.serviceUsageAdmin", "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com", "phase": "deleted", "why": "#2123 2026-12-23: attacker-held diego-cli keys could re-enable APIs and grant roles; removed with owner approval" },
+      { "role": "roles/resourcemanager.projectIamAdmin", "member": "serviceAccount:diego-cli@diegonmarcos-infra-prod.iam.gserviceaccount.com", "phase": "deleted", "why": "#2123 2026-12-23: attacker-held diego-cli keys could re-enable APIs and grant roles; removed with owner approval" }
     ],
     "apis": [
       { "service": "aiplatform.googleapis.com", "phase": "deleted", "why": "Vertex AI API turned off by owner approval 2026-12-09 (Veo 3 + Gemini Image cost 10.59 EUR Dec 7-8); no declared fleet service, workflow or MCP calls it" },
-      { "service": "generativelanguage.googleapis.com", "phase": "deleted", "why": "#2123 2026-12-15: Gemini API (Generative Language) declared off with Vertex AI after 159.09 EUR of Gemini predictions by diego-cli in one day and the project suspension; no declared fleet service, workflow or MCP calls it; the hourly live guard fails if it is enabled" }
+      { "service": "generativelanguage.googleapis.com", "phase": "deleted", "why": "#2123 2026-12-15: Gemini API (Generative Language) declared off with Vertex AI after 159.09 EUR of Gemini predictions by diego-cli in one day and the project suspension; no declared fleet service, workflow or MCP calls it; the hourly live guard fails if it is enabled" },
+      { "service": "cloudaicompanion.googleapis.com", "phase": "deleted", "why": "#2123 2026-12-23: Gemini API turned off while the project is compromised and awaiting shutdown" },
+      { "service": "geminicloudassist.googleapis.com", "phase": "deleted", "why": "#2123 2026-12-23: Gemini API turned off while the project is compromised and awaiting shutdown" },
+      { "service": "geminidataanalytics.googleapis.com", "phase": "deleted", "why": "#2123 2026-12-23: Gemini API turned off while the project is compromised and awaiting shutdown" }
     ],
     "firewalls": [
       { "name": "default-allow-rdp", "network": "default", "protocol": "tcp", "ports": ["3389"], "source": "0.0.0.0/0", "priority": 65534, "description": "Allow RDP from anywhere", "phase": "deleted", "why": "#2063 owner-approved 2026-12-12: GCP auto-created rule opening RDP 3389 to 0.0.0.0/0; the fleet runs no Windows host (gcp-proxy is Fedora)" }
