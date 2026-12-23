@@ -13,8 +13,11 @@
 name: "Fleet signal (#2220)"
 description: |
   Cross-repo trigger without an API token (cloud-me-pvt-tasks 4___ASSETS___/2220/plan.md s5). One composite action over
-  1_cicd/dist/scripts/fleet-signal.sh of this repo, usable from every fleet repo because this repo is public:
-    uses: diegonmarcos/cloudy-t-infra/.github/actions/fleet-signal@main
+  1_cicd/dist/scripts/fleet-signal.sh of this repo, usable from every fleet repo because this repo is public. CHECK IT OUT,
+  never `uses:` it remotely (the runner copies the whole repository tarball and dies on this tree's dangling symlinks):
+    - uses: actions/checkout@v4
+      with: {repository: diegonmarcos/cloudy-t-infra, path: .fleet-t-infra, sparse-checkout: ".github/actions/fleet-signal\n1_cicd/dist/scripts"}
+    - uses: ./.fleet-t-infra/.github/actions/fleet-signal
   mode: dispatch (default)  the SENDER behind the declared switch. When fleet_ssh_key is set AND fleet_signals enables
                             signal_event (FLEET_SIGNALS = on | all | a comma list, distributed from fleet_signals of the
                             vault declaration github-actions-secrets.json), it pushes ONE annotated tag
