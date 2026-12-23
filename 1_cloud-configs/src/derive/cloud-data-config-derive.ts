@@ -1948,6 +1948,17 @@ function resolveMailAccounts(svcName: string, services: Record<string, any>): an
   };
 }
 
+/** #2215 notify-policy.json#chat_tree without its _comment (the provenance is the emitted file's _meta), or undefined when the policy
+ *  declares none. A policy that does not parse fails the derive loudly: a silent absence would flatten the Cloud Chat sidebar. */
+function readChatTree(): Record<string, unknown> | undefined {
+  const policyPath = join(resolve(import.meta.dirname!, "../inputs"), "notify-policy.json");
+  if (!existsSync(policyPath)) return undefined;
+  const tree = JSON.parse(readFileSync(policyPath, "utf-8")).chat_tree;
+  if (!tree || typeof tree !== "object") return undefined;
+  const { _comment, ...rest } = tree as Record<string, unknown>;
+  return rest;
+}
+
 function deriveContainerConfigs(c: any): DerivedFile[] {
   const serviceConnections = deriveServiceConnections(c).data as any;
   const services = c.services as Record<string, any>;
@@ -2079,6 +2090,12 @@ function deriveContainerConfigs(c: any): DerivedFile[] {
             .map((p) => ({ id: String(p.id), class: String(p.class ?? ""), status: String(p.status ?? "") }))
         : undefined);
 
+    // chat_tree propagation (#2215): the ONE channel-tree declaration (src/inputs/notify-policy.json#chat_tree) reaches chat-mattermost
+    // as container.chat_tree: compose.nix sets MM_CHAT_TREE for mm-provision (the flat category projection and the cloud_chat/channel_tree
+    // preference Cloud Chat renders). Never a copy in the container repo.
+    const chatTreeForMattermost: Record<string, unknown> | undefined =
+      (svcName === "chat-mattermost" ? readChatTree() : undefined);
+
     for (const [role, ct] of containerEntries) {
       const containerName = ct.container_name || svcName;
       if (SPECIAL_CASES.has(containerName)) continue;
@@ -2097,6 +2114,7 @@ function deriveContainerConfigs(c: any): DerivedFile[] {
         ...(mailAccounts ? { mail_accounts: mailAccounts } : {}),
         ...(ntfyTopicsForMattermost ? { ntfy_topics: ntfyTopicsForMattermost } : {}),
         ...(meshPeersForMattermost ? { mesh_peers: meshPeersForMattermost } : {}),
+        ...(chatTreeForMattermost ? { chat_tree: chatTreeForMattermost } : {}),
         // Forward any non-standard svc fields (came via entry.extra in the
         // source build.json) so per-service consumers can read their slice
         // from build-{containerName}.json instead of the global consolidated.
