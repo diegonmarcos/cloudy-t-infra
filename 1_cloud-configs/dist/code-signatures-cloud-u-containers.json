@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3233,
+    "files": 3235,
     "by_lang": {
       "sh": 276,
       "js": 178,
       "nix": 248,
       "py": 580,
       "ts": 1521,
-      "rust": 430
+      "rust": 432
     },
     "by_role": {
       "shell": 236,
@@ -25,7 +25,7 @@
       "script": 12,
       "flake": 115,
       "compose": 113,
-      "rust-module": 426,
+      "rust-module": 428,
       "entrypoint": 73,
       "mcp-tool": 190,
       "workflow-dag": 26
@@ -60776,7 +60776,8 @@
         "crate::config::Config",
         "crate::feed::ModuleReport",
         "crate::store::Stores",
-        "crate::switches::Switches"
+        "crate::switches::Switches",
+        "keyword"
       ],
       "symbols": [
         "router(state: Arc<AppState>)",
@@ -60788,6 +60789,8 @@
         "put_switches(State(st)",
         "classification(State(st)",
         "tier1_json(store: &crate::store::ModuleStore)",
+        "search(State(st)",
+        "reindex(State(st)",
         "taxonomy(State(st)"
       ]
     },
@@ -60855,6 +60858,7 @@
         "mailboxes",
         "email_query",
         "email_get",
+        "email_get_text",
         "Jmap",
         "Changes",
         "ChangesError",
@@ -60874,7 +60878,8 @@
         "email_changes(&self, since: &str, max: usize)",
         "mailboxes(&self)",
         "email_query(&self, filter: Value, limit: usize)",
-        "email_get(&self, ids: &[String], properties: &[&str])"
+        "email_get(&self, ids: &[String], properties: &[&str])",
+        "email_get_text(&self, ids: &[String], max_bytes: usize)"
       ]
     },
     {
@@ -60910,11 +60915,101 @@
       ]
     },
     {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/search.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "init",
+        "strip_html",
+        "clean_body",
+        "chunks",
+        "text",
+        "doc_of",
+        "quantize",
+        "cosine_q",
+        "unit",
+        "rank_semantic",
+        "rrf",
+        "fts_query",
+        "put_doc",
+        "drop_doc",
+        "load_vectors",
+        "bm25",
+        "namespaces",
+        "finish_build",
+        "new",
+        "embed",
+        "alert_boxes",
+        "index_queue",
+        "search",
+        "index_json",
+        "reindex_estimate",
+        "record_query_ms",
+        "query_p95",
+        "p95",
+        "Doc",
+        "Embedder"
+      ],
+      "imports": [
+        "anyhow::",
+        "rusqlite::",
+        "serde::Serialize",
+        "serde_json::",
+        "std::collections::",
+        "std::time::Duration",
+        "crate::jmap::Jmap",
+        "crate::store::ModuleStore",
+        "super::"
+      ],
+      "symbols": [
+        "init(conn: &Connection)",
+        "strip_html(html: &str)",
+        "clean_body(text: &str)",
+        "chunks(text: &str)",
+        "text(&self)",
+        "doc_of(em: &Value, alert_boxes: &HashSet<String>)",
+        "quantize(v: &[f32])",
+        "cosine_q(query: &[f32], scale: f32, q: &[i8])",
+        "unit(v: &[f32])",
+        "rank_semantic(query: &[f32], rows: &[(String, f32, Vec<i8>)",
+        "rrf(lists: &[Vec<String>], k: f64)",
+        "fts_query(q: &str)",
+        "put_doc(conn: &Connection, d: &Doc, ns: &str, vectors: &[Vec<f32>])",
+        "drop_doc(conn: &Connection, email_id: &str)",
+        "load_vectors(conn: &Connection, ns: &str)",
+        "bm25(conn: &Connection, q: &str, depth: usize)",
+        "namespaces(store: &ModuleStore)",
+        "finish_build(store: &ModuleStore)",
+        "new(base: &str)",
+        "embed(&self, model: &str, inputs: &[String])",
+        "alert_boxes(mailboxes: &[crate::jmap::MailboxRow], taxonomy: &Value)",
+        "index_queue(jmap: &Jmap, emb: &Embedder, store: &ModuleStore, taxonomy: &Value, batch: usize)",
+        "passes(conn: &Connection, id: &str, q: &Query)",
+        "search(emb: &Embedder, store: &ModuleStore, q: &Query)",
+        "index_json(store: &ModuleStore, dir: &std::path::Path, p95_ms: Option<u64>)",
+        "reindex_estimate(mails: usize, chunks_per_mail: f64, ms_per_chunk: f64, model: &str)",
+        "record_query_ms(ms: u64)",
+        "query_p95()",
+        "p95(samples: &[u64])",
+        "chunker_golden_cases()",
+        "quotes_signatures_and_html_are_cleaned()",
+        "an_alert_is_indexed_by_subject_only()",
+        "int8_keeps_the_cosine_order()",
+        "bow(text: &str)",
+        "ranking_on_a_fixture_corpus_and_the_fusion()",
+        "bm25_and_put_doc_on_a_real_fts5_table()",
+        "a_model_switch_keeps_the_old_namespace_until_the_new_one_is_complete()",
+        "the_estimate_and_p95()"
+      ]
+    },
+    {
       "path": "user-comm_cloud-mail-intel-api/src/crate/src/store.rs",
       "lang": "rust",
       "role": "rust-module",
       "exports": [
         "open",
+        "sql",
+        "file_bytes",
         "get",
         "set",
         "email_state",
@@ -60943,6 +61038,8 @@
       "symbols": [
         "open(dir: &Path, module: &str)",
         "lock(&self)",
+        "sql(&self)",
+        "file_bytes(&self, dir: &Path)",
         "get(&self, key: &str)",
         "set(&self, key: &str, value: &str)",
         "email_state(&self)",
@@ -61101,6 +61198,35 @@
         "a_new_module_starts_from_now_and_a_restart_resumes_without_a_rescan()",
         "an_off_module_is_untouched_and_catches_up_from_its_own_token()",
         "lost_history_re_anchors_and_a_full_queue_stops_the_token()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/tests/search.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "axum::extract::State",
+        "axum::routing::",
+        "axum::",
+        "serde_json::",
+        "std::sync::",
+        "mail_intel::jmap::Jmap",
+        "mail_intel::search::",
+        "mail_intel::store::ModuleStore",
+        "axum::response::IntoResponse"
+      ],
+      "symbols": [
+        "bow(text: &str)",
+        "mail(id: &str)",
+        "session()",
+        "jmap(Json(body)",
+        "embeddings(State(w)",
+        "start(w: Shared)",
+        "taxonomy()",
+        "q(text: &str, mode: &str)",
+        "queued_mail_is_indexed_and_ranked_in_every_mode()",
+        "a_paid_embedding_model_is_refused_before_any_call()"
       ]
     },
     {
