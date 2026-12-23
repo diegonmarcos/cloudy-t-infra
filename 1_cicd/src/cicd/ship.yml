@@ -595,6 +595,9 @@ jobs:
           # the mesh/WireGuard path whenever it's empty; that fallback (not a
           # value written here) is what keeps "no label set" behaviour-neutral.
           RUNNER_LABEL_MAP=$(jq -c '.vms | with_entries(.value = (.value.runner_label // ""))' "$GHA_CONFIG")
+          # #2249 temporary: a VM declared in config.json native.ship_hosted_fallback loses its label (GitHub-hosted leg)
+          HOSTED=$(jq -c '.native.ship_hosted_fallback.vms // []' config.json)
+          RUNNER_LABEL_MAP=$(jq -c --argjson h "$HOSTED" 'reduce $h[] as $v (.; .[$v] = "")' <<<"$RUNNER_LABEL_MAP")
 
           # ── Per-VM deploy lane (#2144) ──
           # Each matrix entry carries the concurrency group its "Deploy → <vm>" job queues in and the

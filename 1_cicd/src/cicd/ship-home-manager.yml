@@ -63,7 +63,9 @@ env:
   # (nix-store --export | zstd, an artifact, no WireGuard key, no ssh); the `import` job on the oci-apps-ship runner
   # downloads it and streams `zstd -d | ssh <vm> nix-store --import`, then runs the activate steps. The oci-apps disk never
   # holds a nix store. HM_SPLIT_DEFAULT=true since the proofs: oci-mail run 50259905421, oci-analytics run 50262448400 (the split_delivery input stays as an explicit opt-in).
-  HM_SPLIT_VMS: "oci-mail oci-analytics"
+  # #2249 temporary: oci-analytics deploys wholly on the hosted job (no artifact on the runner host). Restore it here when
+  # config.json native.ship_hosted_fallback drops it.
+  HM_SPLIT_VMS: "oci-mail"
   HM_SPLIT_DEFAULT: "true"
 
 # TWO locks, on purpose (2026-10-14).
