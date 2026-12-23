@@ -48,6 +48,11 @@ on:
         required: false
         default: "false"
         type: string
+      device_mesh_confirm:
+        description: "2009 = the one confirmed first apply of the device mesh (mode=apply device_mesh=true); it also sets device_mesh.enabled=true"
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   # Same group as ship-terraform: never two writers of terraform.tfstate.enc.
@@ -65,6 +70,7 @@ jobs:
       CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
       ZT_ADOPT_SETTINGS: ${{ inputs.adopt_settings }}
       ZT_DEVICE_MESH: ${{ inputs.device_mesh }}
+      ZT_DEVICE_MESH_CONFIRM: ${{ inputs.device_mesh_confirm }}
     steps:
       - uses: actions/checkout@v4
         with:

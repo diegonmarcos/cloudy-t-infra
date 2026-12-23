@@ -20,7 +20,9 @@
 #     enabled or a plan previews it (var.zt_device_mesh default ""), and warp-routing on zt_fleet is gated
 #     the same way, so ship-terraform (defaults) changes nothing while it is off;
 #  3. the new split tunnel and fallback list are bound to the new profile (policy_id) in include mode;
-#  4. the pilot refuses mode=apply with the preview flag while the declaration is disabled;
+#  4. the pilot refuses mode=apply with the preview flag while the declaration is disabled, except the one
+#     confirmed first apply (device_mesh_confirm=2009), which asserts 0 destroy on the full plan before
+#     applying and flips device_mesh.enabled in the same commit as the state, only after a successful apply;
 #  5. owner-only enrolment is not a terraform import (the v4 provider cannot import the warp app): the pilot
 #     reports it in plan, asserts it in drift and sets it only from apply, all gated on the declaration;
 #  6. the enrolment check (1_cicd/src/scripts/cloud-cf-zt-warp-enrol.sh) is green only when the warp app's
@@ -61,7 +63,15 @@ if gate and vdef and wr and names and len(res) == len(names) and all("zt_dm_n" i
 st, fb = block(dm, "zt_dm_include"), block(dm, "zt_dm_fallback")
 if ('policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id' in st and 'mode       = "include"' in st
     and 'policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id' in fb): out.append("bound-to-new-profile")
-if re.search(r'do_apply\(\) \{\n(?:\s*#[^\n]*\n)*\s*if \[ "\$\{ZT_DEVICE_MESH:-false\}" = "true" \] && \[ "\$\(jq -r \'\.zero_trust\.device_mesh\.enabled // false\' "\$CFG"\)" != "true" \]; then\n\s*echo "REFUSING[^\n]*"; return 1', pilot): out.append("apply-refused")
+da = pilot[pilot.find("do_apply() {"):pilot.find("\ndo_verify() {")]
+if (re.search(r'if \[ "\$\{ZT_DEVICE_MESH:-false\}" = "true" \] && ! dm_enabled; then\n\s*if \[ "\$\{ZT_DEVICE_MESH_CONFIRM:-\}" = "2009" \]; then DM_FIRST_APPLY=1;[^\n]*\n\s*else echo "REFUSING[^\n]*"; return 1; fi', da)
+    and da.find("REFUSING: device_mesh=true") < da.find("tf_prepare")
+    and re.search(r'select\(\.change\.actions \| index\("delete"\)\)', da)
+    and re.search(r'if \[ -n "\$DESTROYS" \]; then echo "REFUSING[^\n]*"; tf_cleanup; return 1; fi', da)
+    and da.find("DESTROYS=") < da.find("terraform apply ")
+    and re.search(r'if \[ "\$DM_FIRST_APPLY" = 1 \] && \[ "\$APPLY_RC" -eq 0 \]; then', da)
+    and '"$TF_DIR/terraform.tfstate.enc" "$TF_DIR/.terraform.lock.hcl" "${DM_PATHS[@]}"' in da):
+    out.append("apply-refused")
 if ('import {' not in dm and "zt_dm_warp" not in dm
     and re.search(r'^\s*enrol_drift\n\s*tf_cleanup\n\s*\[ "\$DRIFT" -eq 0 \]', pilot, re.M)
     and "plan)   do_probe; do_plan; enrol_report; tf_cleanup ;;" in pilot
@@ -96,7 +106,10 @@ mut "device mesh on without a decision (var default true)" zero-trust-device-mes
 mut "a resource outside the gate" zero-trust-device-mesh.tf 's.replace("count      = local.zt_dm_n\n  account_id = local.config.account_id\n  policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id\n  mode", "count      = 1\n  account_id = local.config.account_id\n  policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id\n  mode", 1)' gated
 mut "warp-routing always on" zero-trust.tf 's.replace("for_each = local.zt_dm_n == 1 ? [1] : []", "for_each = [1]")' gated
 mut "split tunnel lands on the default profile" zero-trust-device-mesh.tf 's.replace("  policy_id  = cloudflare_zero_trust_device_profiles.zt_dm_owner[0].id\n  mode       = \"include\"", "  mode       = \"include\"", 1)' bound-to-new-profile
-mut "pilot applies a preview" pilot.sh 's.replace("echo \"REFUSING: device_mesh=true", "true || echo \"REFUSING: device_mesh=true")' apply-refused
+mut "pilot applies a preview without the confirmation" pilot.sh 's.replace("= \"2009\" ]; then DM_FIRST_APPLY=1;", "!= \"\" ]; then DM_FIRST_APPLY=1;")' apply-refused
+mut "destroys no longer refused" pilot.sh 's.replace("if [ -n \"$DESTROYS\" ]; then echo \"REFUSING", "if false; then echo \"REFUSING")' apply-refused
+mut "enabled flipped even after a failed apply" pilot.sh 's.replace("[ \"$DM_FIRST_APPLY\" = 1 ] && [ \"$APPLY_RC\" -eq 0 ]; then", "[ \"$DM_FIRST_APPLY\" = 1 ]; then")' apply-refused
+mut "flip not committed with the state" pilot.sh 's.replace("\"$TF_DIR/.terraform.lock.hcl\" \"${DM_PATHS[@]}\"", "\"$TF_DIR/.terraform.lock.hcl\"")' apply-refused
 mut "drift no longer asserts the enrolment" pilot.sh 's.replace("  enrol_drift\n  tf_cleanup\n  [ \"$DRIFT\" -eq 0 ]", "  tf_cleanup\n  [ \"$DRIFT\" -eq 0 ]")' enrolment-via-api
 mut "enrolment set even while disabled" pilot.sh 's.replace("do_enrol() { # apply: set the declared enrolment rule once (only when device_mesh is enabled in code)\n  dm_enabled || {", "do_enrol() { # apply: set the declared enrolment rule once (only when device_mesh is enabled in code)\n  true || {")' enrolment-via-api
 mut "warp app back as a terraform import" zero-trust-device-mesh.tf 's + "\nimport {\n  to = cloudflare_zero_trust_access_application.zt_dm_warp[0]\n  id = \"x\"\n}\n"' enrolment-via-api

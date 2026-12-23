@@ -243,14 +243,24 @@ reconcile_orphan_tunnel() {
 }
 
 do_apply() {
-  # #2009 a device-mesh PREVIEW is plan-only: applying it needs .zero_trust.device_mesh.enabled=true in code.
-  if [ "${ZT_DEVICE_MESH:-false}" = "true" ] && [ "$(jq -r '.zero_trust.device_mesh.enabled // false' "$CFG")" != "true" ]; then
-    echo "REFUSING: device_mesh=true is a plan-only preview while .zero_trust.device_mesh.enabled is false"; return 1
+  # #2009 a device-mesh PREVIEW is plan-only, except the ONE confirmed first apply (Fable decision 2026-12-22):
+  # workflow_dispatch mode=apply device_mesh=true device_mesh_confirm=2009. That run applies the zero-trust
+  # creates, then flips .zero_trust.device_mesh.enabled to true in the SAME [skip ci] commit as the state, so no
+  # ship-terraform run ever sees the resources in state with the declaration still disabled (which would destroy
+  # them). Rollback: .zero_trust.device_mesh.enabled=false, then an apply (ship-terraform removes them).
+  DM_FIRST_APPLY=0
+  if [ "${ZT_DEVICE_MESH:-false}" = "true" ] && ! dm_enabled; then
+    if [ "${ZT_DEVICE_MESH_CONFIRM:-}" = "2009" ]; then DM_FIRST_APPLY=1; echo "#2009 confirmed first device-mesh apply"
+    else echo "REFUSING: device_mesh=true is a plan-only preview while .zero_trust.device_mesh.enabled is false (first apply needs device_mesh_confirm=2009)"; return 1; fi
   fi
   tf_prepare
   reconcile_orphan_tunnel
   do_plan
   cd "$TF_DIR"
+  # #2009 0 destroy asserted at apply time, on the FULL plan (not only the zero-trust targets).
+  DESTROYS="$(jq -r '[.resource_changes[] | select(.change.actions | index("delete"))] | map(.address) | join(" ")' tfplan.json)"
+  if [ -n "$DESTROYS" ]; then echo "REFUSING: the plan destroys or replaces: $DESTROYS"; tf_cleanup; return 1; fi
+  echo "asserted: 0 to destroy"
   mapfile -t TARGETS < <(jq -r '.resource_changes[] | select(.change.actions != ["no-op"] or .change.importing != null) | .address' tfplan.json | grep -E "$ZT_ADDR_RE" || true)  # imports (state-only, actions no-op) are targeted too; an import that also shows a change is refused below
   [ "${#TARGETS[@]}" -gt 0 ] || { echo "no zero-trust changes to apply"; tf_cleanup; return 0; }
   BAD="$(jq -r --arg re "$ZT_ADDR_RE" --arg ok "$ZT_UPDATE_OK" '.resource_changes[] | select((.address|test($re)) and .change.actions != ["create"] and .change.actions != ["no-op"] and (.address != $ok or .change.actions != ["update"])) | "\(.change.actions|join("+")) \(.address)"' tfplan.json)"
@@ -268,8 +278,18 @@ do_apply() {
   # apply must be recorded before anything else can fail.
   cp terraform.tfstate terraform.tfstate.enc
   sops -e -i --input-type json --output-type json terraform.tfstate.enc
+  DM_PATHS=()
+  if [ "$DM_FIRST_APPLY" = 1 ] && [ "$APPLY_RC" -eq 0 ]; then
+    python3 -c 'import sys
+p = sys.argv[1]; s = open(p).read()
+a = "\"enabled\": false,\n      \"profile\": { \"name\": \"Fleet mesh (owner)\""
+assert s.count(a) == 1, "device_mesh.enabled anchor not found"
+open(p, "w").write(s.replace(a, a.replace("false", "true", 1)))' "$CFG"
+    jq -e '.zero_trust.device_mesh.enabled == true' "$CFG" >/dev/null
+    DM_PATHS=("$CFG"); echo "#2009 .zero_trust.device_mesh.enabled -> true (committed with the state)"
+  fi
   commit_back "cloudflare: zero-trust state after pilot apply (rc=$APPLY_RC)" \
-    "$TF_DIR/terraform.tfstate.enc" "$TF_DIR/.terraform.lock.hcl"
+    "$TF_DIR/terraform.tfstate.enc" "$TF_DIR/.terraform.lock.hcl" "${DM_PATHS[@]}"
   cd "$TF_DIR"
   # Secrets out of state → sops (public age recipient only).
   export_secrets
