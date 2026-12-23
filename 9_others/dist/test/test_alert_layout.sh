@@ -163,6 +163,9 @@ check("unknown message is routed to c3-stores-4-run-dagu as unrouted", classify(
 
 # ── #2215 route parity of the channel-tree renames (plan 4___ASSETS___/2215/plan.md section 6) ─────────────────────────────────────────
 FROZEN = json.load(open(sys.argv[3]))["alert_layout"]
+# declared after the freeze: info_digest, the topic successes and recoveries are published to (alert topics carry errors only);
+# parity still covers every other field
+FROZEN["channels"]["c3_obsv_engines_ops-reports"]["legacy_topics"].append("info_digest")
 MAP = json.load(open(sys.argv[4]))
 TREE = json.load(open(sys.argv[1]))["chat_tree"]
 
