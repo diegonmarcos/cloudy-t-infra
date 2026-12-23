@@ -89,6 +89,16 @@ ck "replay with the builder's detached pinned checkout: still not deployed" "$(r
 a checkout -q main
 a reset -q --hard "$PIN"
 ck "a failed deploy is still retried while the run's tree is current main" "$(replay "$D" "$H" "$PIN")" "listed $S "
+# src ahead of its render at main's own head (am-api in runs 51265127681/51265650022): nothing to build yet
+mkdir -p "$A/$S"; touch "$A/$S/build.sh"; mkdir -p "$A/$S/dist"; echo d1 > "$A/$S/dist/c"; a add -A; a commit -qm rendered
+a update-ref refs/courier/announced HEAD; echo 2 > "$A/$S/src/x"; a add -A; a commit -qm src-only; WAIT=$(a rev-parse HEAD)
+ck "src ahead of its render: not retried" "$(replay "$D" "$H" "$WAIT")" "listed "
+ck "src ahead of its render: not retried by the dist copy either" "$(bash "$ROOT/1_cicd/dist/scripts/cloud-ship-deployed-sha.sh" current "$A" "$S" "$WAIT" 2>/dev/null; echo $?)" 1
+mkdir -p "$T/m/scripts"; cp "$ROOT/1_cicd/src/ship-auth-plane.json" "$T/m/"; cp "$(dirname "$H")/cloud-ship-detect-unrendered.sh" "$T/m/scripts/"
+grep -v 'case " $waiting "' "$H" > "$T/m/scripts/norender.sh"
+ck "mutation: without the render check it is retried" "$(replay "$D" "$T/m/scripts/norender.sh" "$WAIT")" "listed $S "
+echo d2 > "$A/$S/dist/c"; a commit -qam "ci(render-dist): re-render $S/dist from ${WAIT:0:12} [skip ci]"
+ck "once rendered it is retried again" "$(replay "$D" "$H" "$(a rev-parse HEAD)")" "listed $S "
 a reset -q --hard "$NEW"
 a remote set-url origin "$T/nowhere"
 ck "main unreadable: the unlisted service is not added" "$(replay "$D" "$H" "$PIN")" "listed "

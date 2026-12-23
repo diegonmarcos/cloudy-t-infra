@@ -32,7 +32,9 @@ repo=${1:?containers checkout}
 [ "${SHIP_RENDER_PENDING:-0}" -gt 0 ] 2>/dev/null || exit 0
 wm=$(git -C "$repo" rev-parse -q --verify refs/courier/announced) || exit 0
 git -C "$repo" merge-base --is-ancestor "$wm" HEAD || exit 0
-auth=" $(jq -r '.services[]' "$(dirname "$0")/../ship-auth-plane.json" | tr '\n' ' ')"
+ap="$(dirname "$0")/../ship-auth-plane.json"
+[ -f "$ap" ] || ap="$(dirname "$0")/../../src/ship-auth-plane.json"   # the generated dist/scripts copy
+auth=" $(jq -r '.services[]' "$ap" | tr '\n' ' ')"
 
 declare -A shared_last=()
 decide="$repo/_shared/courier-decide.sh"

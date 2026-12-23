@@ -14,8 +14,8 @@
 #       exit 1 when there is no usable marker (never mass-deploy on rollout),
 #       marker == head, nothing under the service changed, or <head> is not current (below).
 #   current <a_solutions-dir> <service-dir> <head-sha>
-#       exit 0 when the service (and _shared) at <head> equal CURRENT origin main, so building <head> builds
-#       main's render. exit 1 (says why on stderr) when they differ or main cannot be read. A RETRY adds a
+#       exit 0 when the service (and _shared) at <head> equal CURRENT origin main and no render is still owed, so
+#       building <head> builds main's render. exit 1 (says why on stderr) otherwise or if unreadable. A RETRY adds a
 #       service the run did not list, so it must pass this: run 51260767227, pinned to an apply-era tree,
 #       retried cloud-mail-intel-api ten minutes after main had gone back to shadow and deployed apply.
 #   lookup <markers-text> <service-dir>
@@ -34,9 +34,15 @@ is_current() { # <a_solutions> <service-dir> <head>
     echo "::warning::$2: current main could not be read; not retrying from the run's pinned tree" >&2; return 1
   fi
   git -C "$1" diff --quiet "$3" FETCH_HEAD -- "$2/src" "$2/dist" "$2/build.json" _shared \
-    ':(exclude)_shared/test' ':(exclude)_shared/lint' 2>/dev/null && return 0
-  echo "::notice::$2: main has a newer tree than this run's ${3}; not retrying the old one (the newer push ships it)" >&2
-  return 1
+    ':(exclude)_shared/test' ':(exclude)_shared/lint' 2>/dev/null \
+    || { echo "::notice::$2: main has a newer tree than this run's ${3}; not retrying the old one (the newer push ships it)" >&2; return 1; }
+  # the same tree can still be src ahead of its render: there is nothing of main's to build until render-dist lands
+  # (runs 51265127681/51265650022 retried am-api that way and went red on the drift guard). One definition: detect-unrendered.
+  git -C "$1" fetch -q origin '+refs/courier/*:refs/courier/*' 2>/dev/null || true
+  local waiting
+  waiting=$(SHIP_RENDER_PENDING=1 bash "$(dirname "${BASH_SOURCE[0]}")/cloud-ship-detect-unrendered.sh" "$1") \
+    || { echo "::warning::$2: pending renders could not be read; not retrying" >&2; return 1; }
+  case " $waiting " in *" $2 "*) echo "::notice::$2: waiting for its render; not retrying (the render dispatches its own Ship)" >&2; return 1 ;; esac
 }
 case "${1:-}" in
   current)
