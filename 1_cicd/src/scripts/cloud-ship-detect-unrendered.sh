@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# cloud-ship-detect-unrendered.sh — for a MANUAL Ship (workflow_dispatch) at the containers tip: which services are
+# still waiting for their render (#2236). Prints them space-separated; Ship defers them like the courier's `defer`
+# (cloud-ship-detect-defer.sh), and their render dispatches its own Ship.
+#
+#   usage: cloud-ship-detect-unrendered.sh <containers checkout, at the commit to ship>
+#   env:   SHIP_RENDER_PENDING  number of queued/running render-dist + courier runs; 0 = defer nothing, so a held or
+#                               failed render is never deferred forever (the dist drift guard decides, as before)
+#
+# Waiting = its render inputs (anything but dist/) changed since the courier's watermark (refs/courier/announced) and
+# no later dist/ commit covers that change. A render-dist commit covers only what its "from <sha>" contains.
+# Auth-plane services are never deferred: they ship only by a manual dispatch.
+set -euo pipefail
+repo=${1:?containers checkout}
+[ "${SHIP_RENDER_PENDING:-0}" -gt 0 ] 2>/dev/null || exit 0
+wm=$(git -C "$repo" rev-parse -q --verify refs/courier/announced) || exit 0
+git -C "$repo" merge-base --is-ancestor "$wm" HEAD || exit 0
+auth=" $(jq -r '.services[]' "$(dirname "$0")/../ship-auth-plane.json" | tr '\n' ' ')"
+
+out=""
+for svc in $(git -C "$repo" diff --no-renames --name-only "$wm" HEAD | awk -F/ 'NF>1 && $2!="dist"{print $1}' | sort -u); do
+  case "$auth" in *" $svc "*) continue ;; esac
+  [ -f "$repo/$svc/build.json" ] && [ -e "$repo/$svc/build.sh" ] || continue
+  [ -d "$repo/$svc/dist" ] || [ -f "$repo/$svc/src/flake.nix" ] || continue
+  last=$(git -C "$repo" log -1 --format=%H "$wm..HEAD" -- "$svc" ":(exclude)$svc/dist")
+  [ -n "$last" ] || continue
+  covered=""
+  while read -r c subject; do
+    from=$(printf '%s' "$subject" | sed -n 's/^ci(render-dist): .* from \([0-9a-f]\{7,40\}\).*/\1/p')
+    git -C "$repo" merge-base --is-ancestor "$last" "${from:-$c}" 2>/dev/null && { covered=1; break; }
+  done < <(git -C "$repo" log --format='%H %s' "$wm..HEAD" -- "$svc/dist")
+  [ -n "$covered" ] || out="${out:+$out }$svc"
+done
+printf '%s' "$out"

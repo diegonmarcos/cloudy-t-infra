@@ -106,6 +106,8 @@ jobs:
       verdict: ${{ steps.matrix.outputs.verdict || steps.paths.outputs.verdict }}
       # Auth-plane dirs the #1886 hold took out of this Ship (space-separated, may be empty).
       held: ${{ steps.matrix.outputs.held }}
+      # The containers commit detect decided from; a manual run's Build and Deploy check out the same one (#2236).
+      containers_sha: ${{ steps.matrix.outputs.containers_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -218,6 +220,7 @@ jobs:
           SHIP_CP_AFTER: ${{ github.event.client_payload.after }}
           SHIP_CP_BEFORE: ${{ github.event.client_payload.before }}
           SHIP_CP_DEFER: ${{ github.event.client_payload.defer }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Reuse the portable detect logic from ship.sh
           # 2026-04-27 migrated: cloud-data-gha-config.json -> build-gha.json
@@ -255,6 +258,8 @@ jobs:
           fi
           [ -n "$GHA_CONFIG" ] || { echo "::error::build-gha.json not found and no consolidated fallback available — run 9_others/build.sh" >&2; exit 1; }
 
+          echo "containers_sha=$(git -C a_solutions rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
           # ── Resolve args from GHA inputs ──
           if [ "${SHIP_EVENT_NAME}" = "workflow_dispatch" ]; then
             INPUT_SERVICES="${SHIP_INPUT_SERVICES}"
@@ -275,6 +280,29 @@ jobs:
               CHANGED_DIRS=$(SHIP_CANDIDATES="$ALL_DIRS" SHIP_DIRECT="" bash 1_cicd/src/scripts/cloud-ship-guard-auth-plane.sh auto)
             else
               CHANGED_DIRS=$(SHIP_CANDIDATES="$CHANGED_DIRS" bash 1_cicd/src/scripts/cloud-ship-guard-auth-plane.sh explicit)
+            fi
+
+            # #2236: a manual Ship at the tip takes the courier's deferral while a render is pending, instead of
+            # being refused by the drift guard. The render dispatches its own Ship for what is left out here.
+            git -C a_solutions fetch -q origin +refs/courier/announced:refs/courier/announced || echo "::notice::no courier watermark yet"
+            PENDING=0
+            for st in queued in_progress pending; do
+              n=$(gh api "repos/diegonmarcos/cloudy-u-containers/actions/runs?status=$st&per_page=100" \
+                --jq '[.workflow_runs[] | select(.path | test("/(render-dist|dispatch-cloud-infra)\\.yml"))] | length' 2>/dev/null) || n=0
+              PENDING=$((PENDING + ${n:-0}))
+            done
+            UNRENDERED=$(SHIP_RENDER_PENDING=$PENDING bash 1_cicd/src/scripts/cloud-ship-detect-unrendered.sh a_solutions)
+            BEFORE_DEFER="$CHANGED_DIRS"
+            CHANGED_DIRS=$(SHIP_CANDIDATES="$CHANGED_DIRS" SHIP_DEFER="$UNRENDERED" bash 1_cicd/src/scripts/cloud-ship-detect-defer.sh)
+            if [ -n "$UNRENDERED" ]; then
+              echo "::warning::waiting for their render, not shipped by this run: $UNRENDERED (their render dispatches its own Ship)"
+            fi
+            # An empty selection must not fall through: below, empty means "everything on the VM".
+            if [ -n "${BEFORE_DEFER// /}" ] && [ -z "$CHANGED_DIRS" ]; then
+              echo 'matrix={"include":[]}' >> "$GITHUB_OUTPUT"
+              echo "has_vms=false" >> "$GITHUB_OUTPUT"
+              echo "verdict=nothing-to-ship" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
           else
             # Pathspec NOTE: `a_solutions/*/src/` (with trailing slash) is
@@ -757,7 +785,7 @@ jobs:
           # decide from commit X while the build job checked out a newer Y —
           # a silent mismatch between what was detected and what was shipped.
           # Empty on all other events, which checks out the default branch.
-          ref: ${{ github.event.client_payload.after }}
+          ref: ${{ github.event.client_payload.after || needs.detect.outputs.containers_sha }}
 
       # Allowlist-based: `--init --recursive` aborts on the first submodule CI
       # cannot clone (vault/notes/cloud-data-lfs are private; cloud-master's
@@ -1209,7 +1237,7 @@ jobs:
           # decide from commit X while the build job checked out a newer Y —
           # a silent mismatch between what was detected and what was shipped.
           # Empty on all other events, which checks out the default branch.
-          ref: ${{ github.event.client_payload.after }}
+          ref: ${{ github.event.client_payload.after || needs.detect.outputs.containers_sha }}
 
       - name: Init submodules (cloud-data + unix)
         if: steps.newest.outputs.go == 'true'
