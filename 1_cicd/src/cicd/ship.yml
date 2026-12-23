@@ -217,6 +217,7 @@ jobs:
           SHIP_EVENT_BEFORE: ${{ github.event.before }}
           SHIP_CP_AFTER: ${{ github.event.client_payload.after }}
           SHIP_CP_BEFORE: ${{ github.event.client_payload.before }}
+          SHIP_CP_DEFER: ${{ github.event.client_payload.defer }}
         run: |
           # Reuse the portable detect logic from ship.sh
           # 2026-04-27 migrated: cloud-data-gha-config.json -> build-gha.json
@@ -476,6 +477,11 @@ jobs:
             HELD=$(cat "$HELD_FILE" 2>/dev/null || true)
             echo "held=$HELD" >> "$GITHUB_OUTPUT"
 
+            # #2236: services whose src is newer than their committed dist/ wait for their own render's Ship.
+            BEFORE_DEFER="$CHANGED_DIRS"
+            CHANGED_DIRS=$(SHIP_CANDIDATES="$CHANGED_DIRS" SHIP_DEFER="${SHIP_CP_DEFER:-}" \
+              bash 1_cicd/src/scripts/cloud-ship-detect-defer.sh)
+
             VM_FILTER=""
             if [ -z "$CHANGED_DIRS" ]; then
               echo 'matrix={"include":[]}' >> "$GITHUB_OUTPUT"
@@ -498,7 +504,10 @@ jobs:
               # gen-configs dist refresh landing as a no-op), so it stays green.
               #
               # Exception: only no-deploy paths (_dispatch/) = proven no-op.
-              if [ "${SHIP_EVENT_NAME}" = "repository_dispatch" ] \
+              if [ -n "${BEFORE_DEFER// /}" ] && [ -n "${SHIP_CP_DEFER:-}" ]; then
+                echo "::notice::every changed service is waiting for its render ($SHIP_CP_DEFER) — the render's own Ship deploys it"
+                echo "verdict=nothing-to-ship" >> "$GITHUB_OUTPUT"
+              elif [ "${SHIP_EVENT_NAME}" = "repository_dispatch" ] \
                  && ! printf '%s\n' "$SUB_CHANGED" | bash 1_cicd/src/scripts/cloud-ship-detect-nodeploy-only.sh; then
                 echo "verdict=empty" >> "$GITHUB_OUTPUT"
               else
