@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3231,
+    "files": 3233,
     "by_lang": {
       "sh": 276,
       "js": 178,
       "nix": 248,
       "py": 580,
       "ts": 1521,
-      "rust": 428
+      "rust": 430
     },
     "by_role": {
       "shell": 236,
@@ -25,7 +25,7 @@
       "script": 12,
       "flake": 115,
       "compose": 113,
-      "rust-module": 424,
+      "rust-module": 426,
       "entrypoint": 73,
       "mcp-tool": 190,
       "workflow-dag": 26
@@ -60739,6 +60739,7 @@
         "VERIFY_URL",
         "POLL_INTERVAL",
         "QUEUE_MAX",
+        "GATEWAY_URL",
         "RUST_LOG",
         "volumes",
         "healthcheck",
@@ -60759,10 +60760,11 @@
       "exports": [
         "router",
         "status_json",
+        "tier1_json",
         "AppState"
       ],
       "imports": [
-        "axum::extract::State",
+        "axum::extract::",
         "axum::http::",
         "axum::response::",
         "axum::routing::",
@@ -60784,6 +60786,8 @@
         "status(State(st)",
         "get_switches(State(st)",
         "put_switches(State(st)",
+        "classification(State(st)",
+        "tier1_json(store: &crate::store::ModuleStore)",
         "taxonomy(State(st)"
       ]
     },
@@ -60848,9 +60852,13 @@
         "new",
         "email_state",
         "email_changes",
+        "mailboxes",
+        "email_query",
+        "email_get",
         "Jmap",
         "Changes",
-        "ChangesError"
+        "ChangesError",
+        "MailboxRow"
       ],
       "imports": [
         "anyhow::",
@@ -60863,7 +60871,10 @@
         "account(&self)",
         "call(&self, name: &str, mut args: Value)",
         "email_state(&self)",
-        "email_changes(&self, since: &str, max: usize)"
+        "email_changes(&self, since: &str, max: usize)",
+        "mailboxes(&self)",
+        "email_query(&self, filter: Value, limit: usize)",
+        "email_get(&self, ids: &[String], properties: &[&str])"
       ]
     },
     {
@@ -60911,9 +60922,14 @@
         "enqueue",
         "backlog",
         "peek",
+        "remove",
+        "record_decision",
+        "decision",
+        "agreement",
         "bump",
         "counters",
         "ModuleStore",
+        "Decision",
         "Stores"
       ],
       "imports": [
@@ -60934,6 +60950,10 @@
         "enqueue(&self, ids: &[String], now: i64)",
         "backlog(&self)",
         "peek(&self, limit: usize)",
+        "remove(&self, ids: &[String])",
+        "record_decision(&self, d: &Decision)",
+        "decision(&self, email_id: &str)",
+        "agreement(&self)",
         "bump(&self, key: &str, by: i64)",
         "counters(&self)",
         "open(dir: &Path)",
@@ -60964,6 +60984,72 @@
         "update(&mut self, patch: &BTreeMap<String, bool>)",
         "defaults_overrides_and_off_by_default()",
         "unknown_modules_are_refused_whole()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/tier1.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "sender_groups",
+        "label_of",
+        "tag_index",
+        "tier0_of",
+        "fields_of",
+        "export_rows",
+        "weighted_precision",
+        "should_promote",
+        "new",
+        "train",
+        "classify",
+        "train_due",
+        "train_cycle",
+        "score_queue",
+        "Group",
+        "TagIndex",
+        "Sample",
+        "Export",
+        "Gateway",
+        "ShadowReport"
+      ],
+      "imports": [
+        "anyhow::",
+        "serde::Serialize",
+        "serde_json::",
+        "std::collections::",
+        "std::time::Duration",
+        "crate::jmap::",
+        "crate::store::",
+        "tier",
+        "super::"
+      ],
+      "symbols": [
+        "sender_groups(taxonomy: &Value)",
+        "label_of(code: &str)",
+        "tag_index(mailboxes: &[MailboxRow], groups: &[Group])",
+        "tier0_of(email: &Value, idx: &TagIndex)",
+        "fields_of(email: &Value)",
+        "stable_hash(s: &str)",
+        "export_rows(samples: &[Sample], cap: usize, min_class: usize)",
+        "weighted_precision(metrics: &Value)",
+        "should_promote(current: Option<f64>, candidate: f64)",
+        "new(base: &str)",
+        "post(&self, path: &str, body: &Value)",
+        "train(&self, export: &Export, promote: bool)",
+        "classify(&self, fields: &Value)",
+        "train_due(store: &ModuleStore, now: i64)",
+        "train_cycle(jmap: &Jmap, gw: &Gateway, store: &ModuleStore, groups: &[Group], now: i64)",
+        "score_queue(jmap: &Jmap, gw: &Gateway, store: &ModuleStore, groups: &[Group], batch: usize, now: i64)",
+        "sample(id: &str, label: &str)",
+        "corpus()",
+        "the_export_is_deterministic_whatever_the_input_order()",
+        "each_class_is_capped_small_classes_and_ambiguous_mail_are_left_out()",
+        "a_worse_model_is_not_promoted()",
+        "weighted_precision_weights_by_class_size()",
+        "groups()",
+        "tree()",
+        "tier0_is_the_group_of_the_sender_tag_and_the_fallback_is_no_label()",
+        "the_fields_are_the_four_the_gateway_trains_on()"
       ]
     },
     {
@@ -61015,6 +61101,35 @@
         "a_new_module_starts_from_now_and_a_restart_resumes_without_a_rescan()",
         "an_off_module_is_untouched_and_catches_up_from_its_own_token()",
         "lost_history_re_anchors_and_a_full_queue_stops_the_token()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/tests/tier1.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [],
+      "imports": [
+        "axum::extract::State",
+        "axum::routing::",
+        "axum::",
+        "serde_json::",
+        "std::sync::",
+        "mail_intel::jmap::Jmap",
+        "mail_intel::store::ModuleStore",
+        "mail_intel::tier1::",
+        "axum::response::IntoResponse"
+      ],
+      "symbols": [
+        "mailboxes()",
+        "email(id: &str)",
+        "session()",
+        "jmap(State(w)",
+        "train(State(w)",
+        "route(State(w)",
+        "start(w: Shared)",
+        "groups()",
+        "the_first_model_is_promoted_and_a_worse_one_is_kept_out()",
+        "new_mail_is_scored_in_shadow_and_the_queue_survives_an_outage()"
       ]
     },
     {
@@ -83712,8 +83827,6 @@
         "network_mode",
         "read_only",
         "command",
-        "user",
-        "volumes",
         "tmpfs",
         "environment",
         "PORT",

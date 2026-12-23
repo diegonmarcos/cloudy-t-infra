@@ -14601,17 +14601,19 @@
         "mail_intel": {
           "_doc": "#2214 the service's declaration, rendered by compose.nix into the environment. Every module starts OFF; spend starts at 0 USD (tier 2 and paid embeddings stay off, caps are the owner's on the OpenRouter page).",
           "switches": {
-            "folders_tier1": false,
+            "folders_tier1": true,
             "folders_tier2": false,
             "search_semantic": false,
             "search_graph": true
           },
-          "_doc_switches": "#2214 M3: search_graph is the first module ON, to run the live JMAP change feed: it reads headers only (Email/get of no ids, Email/changes), writes nothing to the mailbox and calls no model, so it costs 0 USD; its queue (bounded by queue_max) waits for the M7 graph builder. The other three stay OFF until their slice ships.",
+          "_doc_switches": "#2214 M3: search_graph is the first module ON, to run the live JMAP change feed: it reads headers only (Email/get of no ids, Email/changes), writes nothing to the mailbox and calls no model, so it costs 0 USD; its queue (bounded by queue_max) waits for the M7 graph builder. The other three stay OFF until their slice ships. M4: folders_tier1 ON in SHADOW: it trains the gateway's local linear classifier (mail-sender) on the sender groups tier 0 already filed, scores new mail and records the decisions in its own DB only; it writes nothing to the mailbox (the client has no Email/set; keywords are M4b) and calls no paid model, so it costs 0 USD. folders_tier2 and search_semantic stay OFF.",
           "poll_interval_s": 300,
           "queue_max": 20000,
           "jmap_url": "https://10.0.0.6:2443",
           "_doc_jmap_url": "Stalwart's JMAP listener on the oci-apps wg0 address (build.json extra_ports jmap_tls 2443, self-signed): the same server and account the jmap-sorter uses.",
           "verify_url": "http://10.0.0.6:4192/auth",
+          "gateway_url": "http://10.0.0.6:4190",
+          "_doc_gateway_url": "#2214 M4 the C3 ML Routing gateway (c3-ml-routing-api, wg0): /v1/train and /v1/route tabular/linear-classify, as service mail-smart-folders. Plain HTTP on the mesh.",
           "_doc_verify_url": "The fleet's bearer verifier (infra-sec_introspect-proxy /auth on wg0). 2xx = allowed; anything else, or no answer, refuses.",
           "jmap_user": "me@diegonmarcos.com",
           "_doc_jmap_user": "The sorter's account (mail-rules-profile-diego.json account), not a secret."
@@ -16587,17 +16589,17 @@
       "category": "tools",
       "vm": "oci-A1-f_0",
       "folder": "user-news_capital-stack-news-gdelt-go-api",
-      "description": "GDELT news aggregator (Go): fetch worker, SQLite cache and read API /news/articles /timeline /tone /topics, live on the news-gdelt cache volume since the #1882 cutover",
+      "description": "Go port of capital-stack-news-gdelt-api (GDELT news aggregator: fetch worker + SQLite cache + read API /news/articles /timeline /tone /topics), shadow stage: runs next to the Node container on its own port and its own cache, outside every request path (ticket #1882)",
       "enabled": true,
       "flake": "user-news_capital-stack-news-gdelt-go-api",
-      "port": 3019,
+      "port": 3142,
       "dns": "capital-stack-news-gdelt-go-api.mesh.diegonmarcos.com",
-      "upstream": "10.0.0.6:3019",
+      "upstream": "10.0.0.6:3142",
       "containers": {
         "app": {
           "container_name": "capital-stack-news-gdelt-go-api",
           "image": "ghcr.io/diegonmarcos/capital-stack-news-gdelt-go-api:latest",
-          "port": 3019,
+          "port": 3142,
           "port_env": "PORT",
           "public": false,
           "proxy": null,
@@ -16615,7 +16617,7 @@
         "capital-stack-news-gdelt-go-api"
       ],
       "all_ports": [
-        "3019"
+        "3142"
       ],
       "all_dns": [],
       "compose": {
@@ -16627,7 +16629,7 @@
         "app_hub": false
       },
       "declared_ports": {
-        "app": 3019
+        "app": 3142
       },
       "health": {
         "path": "/health"
@@ -16657,7 +16659,8 @@
           "_doc": "Mutation proof: the Go port is fed a skewed upstream; the harness must report differing requests (the grep passes only then, not on a build error)."
         }
       },
-      "_doc_cutover_2026-12-23": "#1882: the Go service is live on 10.0.0.6:3019 with the Node service's cache volume news-gdelt_news_gdelt_cache (ledger: 7 clean days 12-16..22, eligible_on 2026-12-23; Fable 2026-12-22 section 7). Runs as 0:0 with every capability dropped: the cache files are root-owned (the Node container, user appuser, could not write them and served 0 articles). The Node service stays declared under ship_hold, so its routes and aliases (derived from its declaration) still point at :3019. Rollback: lift that hold and move this service back to :3142.",
+      "_doc_shadow": "Shadow stage (#1882). The live Node news-gdelt (container capital-stack-news-gdelt-api, port 3019, volume news-gdelt_news_gdelt_cache) is untouched. This container has no env_file and no secret, caches on its own tmpfs and binds the oci-apps WG IP only. Two quirks of the Node service are reproduced on purpose for parity and listed for a follow-up: the freshness check reads row.fetchedAt (the column is fetched_at) so every on-demand request refetches upstream, and /news/topics therefore omits lastFetch for cached topics. Switch-over (Caddy route, mesh name) is a separate step after the live comparison.",
+      "_doc_cutover_reverted_2026-12-23": "#1882: the port swap of 882360db was reverted the same night. Keeping the Node service declared (held) on the same port is a port clash for _shared/test-host-port-unique.mjs, and moving it to another port would move the routes derived from its declaration. Cut over again only when the live comparison is proven and the Node folder can leave the port in a declared way (moving it to the archive needs the owner).",
       "api": {
         "has_api": true,
         "has_web_ui": false,
