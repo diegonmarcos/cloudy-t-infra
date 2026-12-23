@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║ pre-push — block non-main remote refs; rebase submodules         ║
+# ║ pre-push — block non-main remote refs; merge origin/main         ║
 # ║                                                                  ║
 # ║ Source: cloud/_dotfiles/git/src/hooks/pre-push                     ║
 # ║ Active via [core] hooksPath = _dotfiles/git/dist/hooks             ║
@@ -12,12 +12,9 @@
 # ║ destination ref isn't refs/heads/main or refs/heads/master,      ║
 # ║ before the network call happens.                                 ║
 # ║                                                                  ║
-# ║ Before every push, sync each submodule worktree to its remote    ║
-# ║ HEAD (rebased). Pointer bumps in the parent repo are NOT         ║
-# ║ auto-staged — the GHA sync-submodules workflow that used to do   ║
-# ║ that on main was removed, so bump the pins in a normal commit.   ║
-# ║ This hook only ensures the local worktree reflects upstream      ║
-# ║ before the push goes out.                                        ║
+# ║ Before every push, merge origin/main (never rebase), then check  ║
+# ║ out the submodule commits the parent pins. Pointer bumps in the  ║
+# ║ parent repo are NOT auto-staged: bump pins in a normal commit.   ║
 # ╚══════════════════════════════════════════════════════════════════╝
 set -uo pipefail
 
@@ -66,17 +63,21 @@ if [ -t 2 ]; then
   printf   '└───────────────────────────────────────────────────────────────┘\033[0m\n' >&2
 fi
 
-# ── Pull/rebase before pushing ──────────────────────────────────────────────
-# Ensures the push never fails due to diverged remote — mirrors `git sync`.
-git pull --rebase --no-recurse-submodules 2>&1 || \
-  echo "[pre-push] pull --rebase skipped — git will reject non-fast-forward natively." >&2
-
-# Skip during interactive rebase / merge / bisect — don't compound state.
-if [ -d "$(git rev-parse --git-path rebase-merge 2>/dev/null)" ] \
-   || [ -d "$(git rev-parse --git-path rebase-apply 2>/dev/null)" ] \
-   || [ -f "$(git rev-parse --git-path MERGE_HEAD   2>/dev/null)" ] \
-   || [ -f "$(git rev-parse --git-path BISECT_LOG   2>/dev/null)" ]; then
-  exit 0
+# ── Merge origin/main before pushing ────────────────────────────────────────
+# Fetch + merge only, never rebase: `pull --rebase --autostash` here left shared clones stuck mid-rebase. Same lock and refusal
+# rules as the Stop hooks (.claude/hooks/c3/_git-sync.sh): busy lock or an open rebase/merge -> nothing is written; a
+# conflicting merge is aborted. Each case exits 0 and leaves the verdict to git, which rejects a non-fast-forward push itself.
+_top="$(git rev-parse --show-toplevel)" || exit 0
+cd "$_top" || exit 0
+_lib="$_top/.claude/hooks/c3/_git-sync.sh"
+[ -f "$_lib" ] || { echo "[pre-push] $_lib missing: not merging origin/main." >&2; exit 0; }
+. "$_lib"
+GS_OWN_IDENTITY=1; GS_TRAILER=""
+gs_lock pre-push "[pre-push]"
+[ ! -f "$(git rev-parse --git-path BISECT_LOG)" ] || exit 0
+if [ "$(git branch --show-current)" = main ]; then
+  _before="$(git rev-parse HEAD)"
+  gs_merge && [ "$(git rev-parse HEAD)" != "$_before" ] && echo "[pre-push] merged origin/main: run git push again." >&2
 fi
 
 # Skip if no submodules declared
