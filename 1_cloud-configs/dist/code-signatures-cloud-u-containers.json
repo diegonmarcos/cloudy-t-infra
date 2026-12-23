@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3235,
+    "files": 3237,
     "by_lang": {
       "sh": 276,
       "js": 178,
       "nix": 248,
       "py": 580,
       "ts": 1521,
-      "rust": 432
+      "rust": 434
     },
     "by_role": {
       "shell": 236,
@@ -25,7 +25,7 @@
       "script": 12,
       "flake": 115,
       "compose": 113,
-      "rust-module": 428,
+      "rust-module": 430,
       "entrypoint": 73,
       "mcp-tool": 190,
       "workflow-dag": 26
@@ -60740,6 +60740,8 @@
         "POLL_INTERVAL",
         "QUEUE_MAX",
         "GATEWAY_URL",
+        "TIER1_MODE",
+        "TIER1_TARGET_PRECISION",
         "RUST_LOG",
         "volumes",
         "healthcheck",
@@ -60777,7 +60779,8 @@
         "crate::feed::ModuleReport",
         "crate::store::Stores",
         "crate::switches::Switches",
-        "keyword"
+        "keyword",
+        "crate::feedback::RefileError"
       ],
       "symbols": [
         "router(state: Arc<AppState>)",
@@ -60791,6 +60794,10 @@
         "tier1_json(store: &crate::store::ModuleStore)",
         "search(State(st)",
         "reindex(State(st)",
+        "jmap_of(cfg: &Config)",
+        "feedback(State(st)",
+        "tier1_rollback(State(st)",
+        "tier1_resume(State(st)",
         "taxonomy(State(st)"
       ]
     },
@@ -60814,6 +60821,7 @@
       "role": "rust-module",
       "exports": [
         "from_env",
+        "tier1_applies",
         "has_credential",
         "Config"
       ],
@@ -60823,6 +60831,7 @@
       "symbols": [
         "env(key: &str)",
         "from_env()",
+        "tier1_applies(&self)",
         "has_credential(&self)"
       ]
     },
@@ -60848,6 +60857,27 @@
       ]
     },
     {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/feedback.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "refile",
+        "RefileError",
+        "RefileOutcome"
+      ],
+      "imports": [
+        "serde::Serialize",
+        "serde_json::Value",
+        "std::collections::BTreeMap",
+        "crate::jmap::Jmap",
+        "crate::keywords::",
+        "crate::store::ModuleStore"
+      ],
+      "symbols": [
+        "refile(\n    jmap: &Jmap,\n    store: &ModuleStore,\n    declared: &BTreeMap<String, String>,\n    email_id: &str,\n    keyword: &str,\n    now: i64,\n)"
+      ]
+    },
+    {
       "path": "user-comm_cloud-mail-intel-api/src/crate/src/jmap.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -60859,9 +60889,11 @@
         "email_query",
         "email_get",
         "email_get_text",
+        "email_set_keywords",
         "Jmap",
         "Changes",
         "ChangesError",
+        "SetOutcome",
         "MailboxRow"
       ],
       "imports": [
@@ -60879,7 +60911,55 @@
         "mailboxes(&self)",
         "email_query(&self, filter: Value, limit: usize)",
         "email_get(&self, ids: &[String], properties: &[&str])",
-        "email_get_text(&self, ids: &[String], max_bytes: usize)"
+        "email_get_text(&self, ids: &[String], max_bytes: usize)",
+        "email_set_keywords(&self, patches: &std::collections::BTreeMap<String, serde_json::Map<String, Value>>)"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/keywords.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "suffix",
+        "parse",
+        "provenance",
+        "axis_state",
+        "keywords_of",
+        "plan",
+        "plan_rollback",
+        "is_c3_keyword_patch",
+        "declared",
+        "Tier",
+        "AxisState",
+        "Plan"
+      ],
+      "imports": [
+        "serde_json::",
+        "std::collections::BTreeMap",
+        "super::",
+        "serde_json::json"
+      ],
+      "symbols": [
+        "suffix(self)",
+        "parse(keyword: &str)",
+        "provenance(axis: &str, tier: Tier)",
+        "axis_state(keywords: &Map<String, Value>, axis: &str)",
+        "keywords_of(email: &Value)",
+        "path(k: &str)",
+        "plan(keywords: &Map<String, Value>, keyword: &str, tier: Tier)",
+        "plan_rollback(keywords: &Map<String, Value>, keyword: &str)",
+        "is_c3_keyword_patch(patch: &Map<String, Value>)",
+        "declared(taxonomy: &Value)",
+        "kws(list: &[&str])",
+        "apply(mut k: Map<String, Value>, p: &Plan)",
+        "parse_keeps_to_the_scheme()",
+        "tier1_writes_the_value_and_its_provenance_and_is_idempotent()",
+        "one_value_per_axis_replaced_in_the_same_patch()",
+        "a_manual_or_tier2_axis_is_never_overwritten_by_tier1()",
+        "a_manual_refile_replaces_value_and_provenance()",
+        "rollback_removes_only_a_tier1_decision()",
+        "only_c3_keyword_paths_pass_the_patch_guard()",
+        "declared_keywords_come_from_the_taxonomy()"
       ]
     },
     {
@@ -61019,6 +61099,16 @@
         "peek",
         "remove",
         "record_decision",
+        "set_applied",
+        "applied",
+        "applied_counts",
+        "record_write",
+        "forget_write",
+        "writes",
+        "write_counts",
+        "record_manual",
+        "manual_labels",
+        "manual_counts",
         "decision",
         "agreement",
         "bump",
@@ -61049,6 +61139,16 @@
         "peek(&self, limit: usize)",
         "remove(&self, ids: &[String])",
         "record_decision(&self, d: &Decision)",
+        "set_applied(&self, email_id: &str, outcome: &str)",
+        "applied(&self, email_id: &str)",
+        "applied_counts(&self)",
+        "record_write(&self, email_id: &str, keyword: &str, now: i64)",
+        "forget_write(&self, email_id: &str)",
+        "writes(&self, offset: usize, limit: usize)",
+        "write_counts(&self, since: i64)",
+        "record_manual(&self, email_id: &str, axis: &str, keyword: &str, now: i64)",
+        "manual_labels(&self, axis: &str)",
+        "manual_counts(&self)",
         "decision(&self, email_id: &str)",
         "agreement(&self)",
         "bump(&self, key: &str, by: i64)",
@@ -61056,6 +61156,7 @@
         "open(dir: &Path)",
         "get(&self, module: &str)",
         "state_queue_and_counters_survive_a_reopen()",
+        "an_m4_decisions_table_gains_the_apply_column_in_place()",
         "each_module_has_its_own_file()"
       ]
     },
@@ -61101,13 +61202,23 @@
         "classify",
         "train_due",
         "train_cycle",
+        "from_store",
+        "check",
+        "effective_mode",
+        "mode_word",
         "score_queue",
+        "score_queue_mode",
+        "rollback",
+        "resume",
         "Group",
         "TagIndex",
         "Sample",
         "Export",
         "Gateway",
-        "ShadowReport"
+        "ApplyGate",
+        "Mode",
+        "ShadowReport",
+        "RollbackReport"
       ],
       "imports": [
         "anyhow::",
@@ -61136,11 +61247,22 @@
         "classify(&self, fields: &Value)",
         "train_due(store: &ModuleStore, now: i64)",
         "train_cycle(jmap: &Jmap, gw: &Gateway, store: &ModuleStore, groups: &[Group], now: i64)",
+        "from_store(store: &ModuleStore, target_key: &str)",
+        "check(&self, label: &str, confidence: f64, tier0: Option<&str>)",
+        "effective_mode(declared_apply: bool, target: &str, store: &ModuleStore)",
+        "mode_word(declared_apply: bool, store: &ModuleStore)",
         "score_queue(jmap: &Jmap, gw: &Gateway, store: &ModuleStore, groups: &[Group], batch: usize, now: i64)",
+        "score_queue_mode(jmap: &Jmap, gw: &Gateway, store: &ModuleStore, groups: &[Group], batch: usize, now: i64, mode: &Mode)",
+        "rollback(jmap: &Jmap, store: &ModuleStore, dry_run: bool, now: i64)",
+        "resume(store: &ModuleStore)",
         "sample(id: &str, label: &str)",
         "corpus()",
         "the_export_is_deterministic_whatever_the_input_order()",
         "each_class_is_capped_small_classes_and_ambiguous_mail_are_left_out()",
+        "a_manual_label_replaces_the_weak_ones_survives_the_cap_and_weighs_five()",
+        "gate()",
+        "the_apply_gate_lets_through_only_confident_decisions_on_mail_no_rule_files()",
+        "the_gate_reads_the_served_model_and_a_rollback_halts_apply()",
         "a_worse_model_is_not_promoted()",
         "weighted_precision_weights_by_class_size()",
         "groups()",
@@ -61247,7 +61369,7 @@
       ],
       "symbols": [
         "mailboxes()",
-        "email(id: &str)",
+        "email(id: &str, keywords: Option<&serde_json::Map<String, Value>>)",
         "session()",
         "jmap(State(w)",
         "train(State(w)",
@@ -61255,7 +61377,10 @@
         "start(w: Shared)",
         "groups()",
         "the_first_model_is_promoted_and_a_worse_one_is_kept_out()",
-        "new_mail_is_scored_in_shadow_and_the_queue_survives_an_outage()"
+        "new_mail_is_scored_in_shadow_and_the_queue_survives_an_outage()",
+        "kws(list: &[&str])",
+        "apply_writes_only_gated_keywords_and_a_rollback_undoes_them()",
+        "the_client_refuses_any_patch_beyond_c3_keywords_before_sending()"
       ]
     },
     {
