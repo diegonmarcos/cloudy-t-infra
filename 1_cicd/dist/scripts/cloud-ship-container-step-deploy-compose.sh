@@ -515,6 +515,8 @@ $TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LE
         compose_run "$PAYLOAD" "compose-$(basename "$DEPLOY_PATH")" "$_cnames"
     fi
 
+    stop_on_demand_containers || return 1
+
     # ── Post-hook, with a REVISION-SCOPED run receipt ──────────────────
     # The hook is the only thing that turns freshly-synced config into live
     # state (stalwart's activate.sh creates the mail accounts). Before this
@@ -565,6 +567,20 @@ $TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LE
     sleep 3
     assert_declared_containers_live || return 1
     log "Done."
+}
+
+# ── On-demand containers stay stopped (#2133) ────────────────────────
+# build.json containers.<role>.on_demand: true = stopped by default, started by its front on a request. `compose up`
+# starts every service, so a deploy left the embeddings model (several GB, 2 cores) running for no request.
+on_demand_containers() {
+    jq -r '(.containers // {}) | to_entries[] | .value | select(type == "object" and .on_demand == true) | .container_name // empty' "$1"
+}
+stop_on_demand_containers() {
+    local od
+    od="$(on_demand_containers "$SERVICE_DIR/build.json" | tr '\n' ' ')"
+    [ -n "${od// /}" ] || return 0
+    log "Stopping on-demand container(s) after up (their front starts them on a request): $od"
+    ssh_with_retry "$DEPLOY_HOST" "docker stop $od >/dev/null" || { log_error "could not stop on-demand container(s) $od on $DEPLOY_HOST"; return 1; }
 }
 
 # ── Address-aware socket eviction: the VM-side text ─────────────────────────

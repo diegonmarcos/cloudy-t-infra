@@ -117,12 +117,14 @@ _assert_published_ports() {
 # on-demand or run outside compose (the reconcile's `absent` list). Make it
 # fatal once build.json can say which containers a deploy must create.
 _container_liveness() {
-    local declared="$1" oneshot="$2" states name line st code dead=0
+    local declared="$1" oneshot="$2" ondemand="${3:-}" states name line st code dead=0
     states="$(cat)"
     for name in $declared; do
         line="$(printf '%s\n' "$states" | awk -F'|' -v n="$name" '{sub(/^\//, "", $1)} $1 == n {print $2 "|" $3; exit}')"
         if [ -z "$line" ]; then echo "MISSING $name"; continue; fi
         st="${line%%|*}"; code="${line#*|}"
+        # a declared on_demand container is stopped by design (its front starts it): stopped is not dead
+        case " $ondemand " in *" $name "*) case "$st" in running|restarting|exited|created) continue ;; esac ;; esac
         case "$st" in
             running|restarting) ;;
             exited)
@@ -173,7 +175,7 @@ assert_declared_containers_live() {
         *) log_error "liveness: $DEPLOY_HOST did not answer the container-state probe — refusing to call $names live"; return 1 ;;
     esac
 
-    verdict="$(printf '%s\n' "$out" | grep -v '^__liveness_probed__$' | _container_liveness "$names" "$oneshot")" || rc=$?
+    verdict="$(printf '%s\n' "$out" | grep -v '^__liveness_probed__$' | _container_liveness "$names" "$oneshot" "$(on_demand_containers "$bj" | tr '\n' ' ')")" || rc=$?
     [ -n "$verdict" ] && printf '%s\n' "$verdict" | while read -r l; do log "  liveness: $l"; done
     if [ "$rc" -ne 0 ]; then
         log_error "liveness: declared container(s) are not live on $DEPLOY_HOST — the deploy did not finish (#560)."
