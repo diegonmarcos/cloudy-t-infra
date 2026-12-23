@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3296,
+    "files": 3297,
     "by_lang": {
       "sh": 292,
       "js": 181,
       "nix": 248,
-      "py": 593,
+      "py": 594,
       "ts": 1539,
       "rust": 443
     },
@@ -28,7 +28,7 @@
       "rust-module": 439,
       "entrypoint": 73,
       "mcp-tool": 192,
-      "workflow-dag": 41
+      "workflow-dag": 42
     }
   },
   "files": [
@@ -8450,6 +8450,7 @@
         "gateKey",
         "nextProbe",
         "parseCurlLine",
+        "reportTarget",
         "buildReport",
         "GateDecision",
         "PostGate",
@@ -8470,6 +8471,7 @@
         "gateKey(channel: string, fingerprint: string)",
         "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {}, held = false)",
         "parseCurlLine(line: string)",
+        "reportTarget(rep: { priority: number; tags: string }, healthTopic: string, infoTopic: string)",
         "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
         "class PostGate"
       ]
@@ -18523,6 +18525,7 @@
         "gateKey",
         "nextProbe",
         "parseCurlLine",
+        "reportTarget",
         "buildReport",
         "GateDecision",
         "PostGate",
@@ -18543,6 +18546,7 @@
         "gateKey(channel: string, fingerprint: string)",
         "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {}, held = false)",
         "parseCurlLine(line: string)",
+        "reportTarget(rep: { priority: number; tags: string }, healthTopic: string, infoTopic: string)",
         "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
         "class PostGate"
       ]
@@ -28129,6 +28133,35 @@
       ]
     },
     {
+      "path": "infra-obs_dagu/src/dags/test_errors_only_routing.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "check(name, cond, detail=\"\")",
+        "posts(src)",
+        "static(dags)",
+        "gha(src, runs, times=2)",
+        "gha_check(src)",
+        "lib_check(lib)",
+        "prio_check(dags)",
+        "mutate(src, old, new)"
+      ],
+      "imports": [
+        "json",
+        "yaml"
+      ],
+      "symbols": [
+        "check(name, cond, detail=\"\")",
+        "posts(src)",
+        "static(dags)",
+        "gha(src, runs, times=2)",
+        "gha_check(src)",
+        "lib_check(lib)",
+        "prio_check(dags)",
+        "mutate(src, old, new)"
+      ]
+    },
+    {
       "path": "infra-obs_dagu/src/dags/test_gha_status_repos.py",
       "lang": "py",
       "role": "workflow-dag",
@@ -28478,14 +28511,16 @@
       "role": "workflow-dag",
       "exports": [
         "cmd(s)",
-        "probed(s)"
+        "probed(s)",
+        "sustained(s)"
       ],
       "imports": [
         "os"
       ],
       "symbols": [
         "cmd(s)",
-        "probed(s)"
+        "probed(s)",
+        "sustained(s)"
       ]
     },
     {
@@ -28598,6 +28633,7 @@
         "fail(msg)",
         "stub(path, body)",
         "run(pull, notify, broken)",
+        "transient(pull)",
         "lfs_checkout(lfsconfig)"
       ],
       "imports": [
@@ -28608,6 +28644,7 @@
         "fail(msg)",
         "stub(path, body)",
         "run(pull, notify, broken)",
+        "transient(pull)",
         "lfs_checkout(lfsconfig)"
       ]
     },
@@ -38217,6 +38254,7 @@
         "gateKey",
         "nextProbe",
         "parseCurlLine",
+        "reportTarget",
         "buildReport",
         "GateDecision",
         "PostGate",
@@ -38237,6 +38275,7 @@
         "gateKey(channel: string, fingerprint: string)",
         "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {}, held = false)",
         "parseCurlLine(line: string)",
+        "reportTarget(rep: { priority: number; tags: string }, healthTopic: string, infoTopic: string)",
         "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
         "class PostGate"
       ]
@@ -40937,6 +40976,7 @@
         "gateKey",
         "nextProbe",
         "parseCurlLine",
+        "reportTarget",
         "buildReport",
         "GateDecision",
         "PostGate",
@@ -40957,6 +40997,7 @@
         "gateKey(channel: string, fingerprint: string)",
         "nextProbe(prev: TargetState | undefined, ok: boolean | null, reason: string | null, nowMs: number, cfg: { down_after?: number; up_after?: number } = {}, held = false)",
         "parseCurlLine(line: string)",
+        "reportTarget(rep: { priority: number; tags: string }, healthTopic: string, infoTopic: string)",
         "buildReport(rows: ProbeOutcome[], nowIso: string, tlsWarnDays = 14)",
         "class PostGate"
       ]
@@ -61820,10 +61861,12 @@
       "exports": [
         "check(name, cond)",
         "router(posts)",
+        "commits_bad(rt)",
         "trouter(posts, decl=DECL)",
         "api3(method, path, **kw)",
         "renames_of(r)",
         "route_parity(old_r, new_r)",
+        "declared_since_freeze(r)",
         "mut(f)",
         "class API",
         "class FP",
@@ -61834,18 +61877,19 @@
         "class LegacyAPI"
       ],
       "imports": [
-        "importlib.util",
-        "re",
-        "copy"
+        "copy",
+        "re"
       ],
       "symbols": [
         "_tree()",
         "check(name, cond)",
         "router(posts)",
+        "commits_bad(rt)",
         "trouter(posts, decl=DECL)",
         "api3(method, path, **kw)",
         "renames_of(r)",
         "route_parity(old_r, new_r)",
+        "declared_since_freeze(r)",
         "mut(f)",
         "class API",
         "class FP",
