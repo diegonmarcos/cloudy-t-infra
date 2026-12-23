@@ -18,7 +18,7 @@ name: "Sops cover (add the _credentials entry for one existing key of a vault se
 # the ONE named key with the fleet age key, writes _credentials.<key> = {type, <type>: value, note} INTO THE SAME FILE
 # with `sops set` (value on stdin, masked), checks the file is still encrypted and carries no plaintext, and hands the
 # re-encrypted file back as a one-day artifact. Nothing else in the file changes and the value itself is unchanged
-# (no rotation). The caller commits the file to the vault; this workflow never pushes anywhere.
+# (no rotation). An entry that already exists keeps its type and note and only gains the value. The caller commits the file to the vault; this workflow never pushes anywhere.
 on:
   workflow_dispatch:
     inputs:
@@ -84,9 +84,14 @@ jobs:
           VAL="$(sops -d --extract "[\"$T_KEY\"]" "$F")"
           [ -n "$VAL" ] || { echo "::error::key is empty or missing"; exit 1; }
           echo "::add-mask::$VAL"
-          ENTRY="$(VAL="$VAL" T_TYPE="$T_TYPE" T_NOTE="$T_NOTE" T_KEY="$T_KEY" python3 -c 'import json,os; print(json.dumps({"type": os.environ["T_TYPE"], os.environ["T_TYPE"]: os.environ["VAL"], "note": os.environ["T_NOTE"] + " (entry added in CI by sops-cover for " + os.environ["T_KEY"] + ")"}))')"
-          printf '%s' "$ENTRY" | sops set --value-stdin "$F" "[\"_credentials\"][\"$T_KEY\"]"
-          unset ENTRY
+          if sops -d --extract "[\"_credentials\"][\"$T_KEY\"][\"type\"]" "$F" >/dev/null 2>&1; then
+            # An entry without the value: add only that field, so its type and note survive.
+            VAL="$VAL" python3 -c 'import json,os; print(json.dumps(os.environ["VAL"]), end="")' | sops set --value-stdin "$F" "[\"_credentials\"][\"$T_KEY\"][\"$T_TYPE\"]"
+          else
+            ENTRY="$(VAL="$VAL" T_TYPE="$T_TYPE" T_NOTE="$T_NOTE" T_KEY="$T_KEY" python3 -c 'import json,os; print(json.dumps({"type": os.environ["T_TYPE"], os.environ["T_TYPE"]: os.environ["VAL"], "note": os.environ["T_NOTE"] + " (entry added in CI by sops-cover for " + os.environ["T_KEY"] + ")"}))')"
+            printf '%s' "$ENTRY" | sops set --value-stdin "$F" "[\"_credentials\"][\"$T_KEY\"]"
+            unset ENTRY
+          fi
           grep -q '^sops:' "$F"
           if grep -qF "$VAL" "$F"; then echo "::error::plaintext leaked into the encrypted file"; exit 1; fi
           [ "$(sops -d --extract "[\"_credentials\"][\"$T_KEY\"][\"$T_TYPE\"]" "$F")" = "$VAL" ] || { echo "::error::entry does not hold the key's value"; exit 1; }
