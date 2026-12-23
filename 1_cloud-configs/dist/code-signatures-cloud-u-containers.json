@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3265,
+    "files": 3267,
     "by_lang": {
       "sh": 285,
       "js": 179,
       "nix": 248,
       "py": 581,
       "ts": 1532,
-      "rust": 440
+      "rust": 442
     },
     "by_role": {
       "shell": 236,
@@ -25,7 +25,7 @@
       "script": 13,
       "flake": 115,
       "compose": 113,
-      "rust-module": 436,
+      "rust-module": 438,
       "entrypoint": 73,
       "mcp-tool": 191,
       "workflow-dag": 27
@@ -61372,7 +61372,12 @@
       "role": "rust-module",
       "exports": [
         "router",
+        "module_block",
         "status_json",
+        "publish_module",
+        "publish_all",
+        "stale_after_s",
+        "snapshot_status_json",
         "tier1_json",
         "AppState"
       ],
@@ -61397,7 +61402,14 @@
         "router(state: Arc<AppState>)",
         "err(code: StatusCode, kind: &str, message: &str)",
         "later(slice: &'static str)",
+        "module_block(st: &AppState, m: &str)",
+        "with_switch_and_health(mut block: Value, on: bool, credential: bool, jmap_error: bool)",
         "status_json(st: &AppState)",
+        "publish_module(st: &AppState, m: &str)",
+        "publish_all(st: &AppState)",
+        "republish(st: &Arc<AppState>, m: &'static str)",
+        "stale_after_s(cfg: &Config)",
+        "snapshot_status_json(st: &AppState)",
         "status(State(st)",
         "get_switches(State(st)",
         "put_switches(State(st)",
@@ -61684,6 +61696,24 @@
       ]
     },
     {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/pass.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "run_pass"
+      ],
+      "imports": [
+        "std::time::Duration",
+        "crate::api::",
+        "crate::jmap::Jmap",
+        "crate::search::Embedder",
+        "crate::tier1::"
+      ],
+      "symbols": [
+        "run_pass(st: &AppState, jmap: &Jmap, gateway: &Gateway, embedder: &Embedder, groups: &[Group])"
+      ]
+    },
+    {
       "path": "user-comm_cloud-mail-intel-api/src/crate/src/search.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -61769,6 +61799,34 @@
         "bm25_and_put_doc_on_a_real_fts5_table()",
         "a_model_switch_keeps_the_old_namespace_until_the_new_one_is_complete()",
         "the_estimate_and_p95()"
+      ]
+    },
+    {
+      "path": "user-comm_cloud-mail-intel-api/src/crate/src/status.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "new",
+        "next_seq",
+        "publish",
+        "latest",
+        "health",
+        "ModuleSnapshot",
+        "StatusSnapshots"
+      ],
+      "imports": [
+        "serde_json::Value",
+        "std::collections::BTreeMap",
+        "std::sync::atomic::",
+        "std::sync::"
+      ],
+      "symbols": [
+        "default()",
+        "new()",
+        "next_seq(&self)",
+        "publish(&self, module: &str, snap: ModuleSnapshot)",
+        "latest(&self, module: &str)",
+        "health(on: bool, credential: bool, jmap_error: bool, outcome: Option<&str>, token: bool)"
       ]
     },
     {
@@ -61980,17 +62038,26 @@
         "std::sync::Arc",
         "tokio::sync::RwLock",
         "mail_intel::api::",
+        "mail_intel::status::",
         "mail_intel::config::Config",
         "mail_intel::store::Stores",
         "mail_intel::switches::Switches",
-        "tower::ServiceExt"
+        "tower::ServiceExt",
+        "std::sync::atomic::",
+        "axum::routing::"
       ],
       "symbols": [
         "state(dir: &std::path::Path, verify_url: &str)",
         "send(app: axum::Router, req: Request<Body>)",
         "status_reports_every_module_and_the_missing_credential()",
         "switch_writes_fail_closed_and_reads_and_taxonomy_are_served()",
-        "graph_routes_say_switched_off_when_the_module_is_off()"
+        "graph_routes_say_switched_off_when_the_module_is_off()",
+        "status_answers_within_50_ms_while_the_main_loop_and_a_graph_build_hold_every_store_lock()",
+        "the_snapshot_status_keeps_every_field_of_the_store_status()",
+        "an_old_or_missing_snapshot_makes_the_status_stale_and_says_why()",
+        "fake_jmap(n: usize)",
+        "session()",
+        "the_status_snapshot_updates_after_a_pass()"
       ]
     },
     {
