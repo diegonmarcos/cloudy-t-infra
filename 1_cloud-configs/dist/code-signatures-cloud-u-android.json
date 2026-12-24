@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26688,
+    "files": 26695,
     "by_lang": {
       "js": 605,
       "sh": 1057,
       "py": 393,
-      "kotlin": 15313,
+      "kotlin": 15320,
       "ts": 8445,
       "java": 665,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 151,
       "module": 6521,
       "java": 664,
-      "kotlin": 15310,
+      "kotlin": 15317,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -67743,6 +67743,7 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.hasScrollAction",
         "androidx.compose.ui.test.junit4.createAndroidComposeRule",
         "androidx.compose.ui.test.onAllNodesWithTag",
         "androidx.compose.ui.test.onNodeWithTag",
@@ -88888,8 +88889,11 @@
       ],
       "imports": [
         "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsExtensions",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsTab",
         "org.junit.After",
         "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
         "org.junit.Assert.assertNotEquals",
         "org.junit.Before",
         "org.junit.Test"
@@ -88898,6 +88902,7 @@
         "clean()",
         "reset()",
         "registers_the_agents_tab_second_in_the_shared_tail_after_general()",
+        "agentsInPlace(ids: List<String>)",
         "agents_is_never_first_and_the_separator_follows_the_own_tabs()",
         "class FleetAgentsTabTest"
       ]
@@ -89231,6 +89236,71 @@
         "class Row",
         "class Section",
         "class Profile"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/fleetconfigs-xray/src/main/java/com/diegonmarcos/superapp/fleetxray/export/XrayBundle.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "XrayPart",
+        "XrayEntry",
+        "XrayBundle"
+      ],
+      "imports": [
+        "java.io.File",
+        "java.io.InputStream",
+        "java.io.OutputStream",
+        "java.util.zip.ZipEntry",
+        "java.util.zip.ZipOutputStream"
+      ],
+      "symbols": [
+        "parts()",
+        "text(path: String, body: String)",
+        "tree(root: File?, prefix: String, skip: Set<String> = emptySet()",
+        "write(out: OutputStream, header: String, entries: Sequence<XrayEntry>)",
+        "class XrayPart",
+        "class XrayEntry",
+        "class XrayBundle"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/fleetconfigs-xray/src/main/java/com/diegonmarcos/superapp/fleetxray/export/XrayCollect.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "XrayCollect"
+      ],
+      "imports": [
+        "android.app.ActivityManager",
+        "android.content.Context",
+        "android.os.BatteryManager",
+        "android.os.Build",
+        "android.os.StatFs",
+        "java.io.File"
+      ],
+      "symbols": [
+        "entries(ctx: Context, part: XrayPart, profile: ()",
+        "logcat()",
+        "exits(ctx: Context)",
+        "device(ctx: Context)",
+        "row(k: String, v: Any?)",
+        "class XrayCollect"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/fleetconfigs-xray/src/main/java/com/diegonmarcos/superapp/fleetxray/export/XrayFileProvider.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "XrayFileProvider"
+      ],
+      "imports": [
+        "androidx.core.content.FileProvider"
+      ],
+      "symbols": [
+        "class and",
+        "class XrayFileProvider"
       ]
     },
     {
@@ -89599,6 +89669,159 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/fleetconfigs-xray/src/main/java/com/diegonmarcos/superapp/fleetxray/tests/XraySelfTests.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "XraySelfTests"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "android.content.Context",
+        "android.content.pm.ComponentInfo",
+        "android.content.pm.PackageManager",
+        "android.database.sqlite.SQLiteDatabase",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigs",
+        "com.diegonmarcos.superapp.fleetxray.perf.XrayBenchmarks",
+        "java.io.File"
+      ],
+      "symbols": [
+        "all()",
+        "components(ctx: Context)",
+        "missingClasses(ctx: Context)",
+        "deadProviders(ctx: Context)",
+        "roundTrip(dir: File)",
+        "badPrefs(dir: File)",
+        "badDatabases(ctx: Context)",
+        "class XraySelfTests",
+        "class is"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/fleetconfigs-xray/src/main/java/com/diegonmarcos/superapp/fleetxray/tests/XrayTests.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "XraySkip",
+        "XrayTest",
+        "XrayState",
+        "XrayResult",
+        "XraySummary",
+        "XrayTests"
+      ],
+      "imports": [
+        "android.content.Context",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.async",
+        "kotlinx.coroutines.withContext",
+        "kotlinx.coroutines.withTimeoutOrNull"
+      ],
+      "symbols": [
+        "line()",
+        "markdown()",
+        "register(vararg t: XrayTest)",
+        "declared()",
+        "clearForTest()",
+        "run(ctx: Context, tests: List<XrayTest>, onResult: (XrayResult)",
+        "one(ctx: Context, t: XrayTest)",
+        "class XraySkip",
+        "class XrayTest",
+        "class XrayState",
+        "class XrayResult",
+        "class XraySummary",
+        "class XrayTests"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/fleetconfigs-xray/src/main/java/com/diegonmarcos/superapp/fleetxray/XrayToolsSection.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "XrayToolsTags",
+        "XrayToolsSection"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.content.Intent",
+        "androidx.activity.compose.rememberLauncherForActivityResult",
+        "androidx.activity.result.contract.ActivityResultContracts",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ColumnScope",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateListOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.fleetxray.export.XrayBundle",
+        "com.diegonmarcos.superapp.fleetxray.export.XrayCollect",
+        "com.diegonmarcos.superapp.fleetxray.export.XrayEntry",
+        "com.diegonmarcos.superapp.fleetxray.export.XrayPart",
+        "com.diegonmarcos.superapp.fleetxray.perf.XrayPerfReport",
+        "com.diegonmarcos.superapp.fleetxray.perf.XrayProfiler",
+        "com.diegonmarcos.superapp.fleetxray.perf.perfDevice",
+        "com.diegonmarcos.superapp.fleetxray.tests.XrayResult"
+      ],
+      "symbols": [
+        "save(p: XrayPart)",
+        "share(p: XrayPart)",
+        "result(id: String)",
+        "XrayToolsSection(dark: Boolean)",
+        "profileEntries(ctx: Context)",
+        "writeZip(ctx: Context, part: XrayPart, out: OutputStream)",
+        "fileName(ctx: Context, part: XrayPart)",
+        "report(n: Pair<Int, Int>)",
+        "ExportCard(c: ThemeColors)",
+        "share(part: XrayPart)",
+        "TestsCard(c: ThemeColors)",
+        "ToolCard(title: String, c: ThemeColors, tag: String, body: @Composable ColumnScope.()",
+        "ToolButton(label: String, c: ThemeColors, tag: String, onClick: ()",
+        "class XrayToolsTags"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/fleetconfigs-xray/src/test/java/com/diegonmarcos/superapp/fleetxray/export/XrayBundleTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "XrayBundleTest"
+      ],
+      "imports": [
+        "java.io.ByteArrayOutputStream",
+        "java.io.File",
+        "java.util.zip.ZipInputStream",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "unzip(bytes: ByteArray)",
+        "all_is_every_other_part_in_the_declared_order()",
+        "a_tree_keeps_paths_skips_the_named_children_and_lists_what_it_could_not_read()",
+        "class XrayBundleTest"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/fleetconfigs-xray/src/test/java/com/diegonmarcos/superapp/fleetxray/FleetXrayExportTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -89662,6 +89885,23 @@
         "fileNameIsSafe()",
         "class XrayPerfTest",
         "class FakeClock"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/fleetconfigs-xray/src/test/java/com/diegonmarcos/superapp/fleetxray/tests/XraySummaryTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "XraySummaryTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "the_summary_counts_a_timeout_as_failed_and_the_report_names_every_test()",
+        "class XraySummaryTest"
       ]
     },
     {
@@ -136876,6 +137116,7 @@
         "register(tab: FleetConfigsTab)",
         "all()",
         "byId(id: String)",
+        "notificationsTab(extras: List<FleetConfigsTab>)",
         "hostDrawsCache()",
         "setHostDrawsCache(v: Boolean)",
         "cacheTab(extras: List<FleetConfigsTab>)",
@@ -136903,7 +137144,9 @@
         "FleetConfigsTabs",
         "isFleetConfigsPage",
         "FleetConfigsPageBody",
-        "FleetPermsPage"
+        "FleetPermsPage",
+        "FleetNotificationsPage",
+        "FleetNotificationsSection"
       ],
       "imports": [
         "com.diegonmarcos.superapp.navbartop1.platformTestTagsAsResourceId",
@@ -136962,6 +137205,8 @@
         "isFleetConfigsPage(id: String?)",
         "FleetConfigsPageBody(id: String, dark: Boolean = true, onAppConfigs: ()",
         "FleetPermsPage(c: ThemeColors)",
+        "FleetNotificationsPage(dark: Boolean)",
+        "FleetNotificationsSection(dark: Boolean)",
         "UpdateSection(decl: FleetConfigsDecl, c: ThemeColors)",
         "class FleetConfigsPage",
         "class FleetConfigsTags"
@@ -137528,9 +137773,9 @@
         "androidx.compose.runtime.staticCompositionLocalOf",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.ExperimentalComposeUiApi",
+        "androidx.compose.foundation.layout.Column",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.graphics.painter.Painter"
+        "androidx.compose.ui.draw.clip"
       ],
       "symbols": [
         "tab(id: String)",
@@ -137545,6 +137790,7 @@
         "holds(id: String)",
         "isOn(selectedId: String?)",
         "NavBarTopSecondRow( pages: List<NavPage>, selectedId: String?, onSelect: (NavPage)",
+        "SecondRowLine( shown: List<NavPage>, tagged: Modifier, selectedId: String?, onSelect: (NavPage)",
         "selectedFill(p: ThemeColors)",
         "selectedInk(p: ThemeColors)",
         "SecondRowTab( page: NavPage, index: Int, count: Int, on: Boolean, named: Boolean, palette: ThemeColors, tabHeight: Dp, tab: androidx.compose.ui.graphics.Shape, iconFor: @Composable (NavPage)",
@@ -138178,7 +138424,6 @@
       ],
       "imports": [
         "android.content.Context",
-        "android.content.Intent",
         "android.graphics.BitmapFactory",
         "android.util.Base64",
         "android.widget.Toast",
@@ -138216,7 +138461,8 @@
         "androidx.compose.ui.text.font.FontFamily",
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp"
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.themebg.ThemeBackground"
       ],
       "symbols": [
         "tool(id: String)",
@@ -138241,11 +138487,8 @@
         "android.net.Uri",
         "android.os.Bundle",
         "android.provider.Settings",
-        "com.diegonmarcos.superapp.devtools.AppDebugServer",
-        "com.diegonmarcos.superapp.devtools.FleetIpcWire",
-        "com.diegonmarcos.superapp.devtools.FleetToken",
-        "com.diegonmarcos.superapp.screen.ScreenApi",
-        "com.diegonmarcos.superapp.screen.UiTree",
+        "com.diegonmarcos.superapp.perms.Perms",
+        "com.diegonmarcos.superapp.perms.PermsSettings",
         "org.json.JSONObject",
         "java.text.SimpleDateFormat",
         "java.util.Date",
@@ -138260,7 +138503,9 @@
         "ask(ctx: Context, authority: String, method: String, arg: String = \"{}\")",
         "version(ctx: Context, pkg: String)",
         "launch(pkg: String)",
-        "own(ctx: Context, method: String, args: Map<String, String> = emptyMap()",
+        "ping(port: Int, pkg: String)",
+        "own(ctx: Context, method: String, arg: JSONObject = JSONObject()",
+        "strings(a: org.json.JSONArray?)",
         "flag(k: String)",
         "class FleetRemoteTools",
         "class State",
@@ -138517,11 +138762,12 @@
         "isFleetConfigsPage_covers_base_and_registered_extras()",
         "reg(id: String, label: String = id)",
         "the_shared_tail_is_exactly_the_declared_order()",
+        "the_default_row_starts_on_general_and_carries_notifications()",
         "cache_and_data_sits_right_before_perms_and_the_former_tail_is_intact()",
         "cache_and_data_is_drawn_for_every_app_with_no_registration()",
         "an_app_page_registered_as_cache_replaces_the_generic_one_and_keeps_the_place()",
         "a_host_page_cache_is_moved_before_perms_and_stays_the_hosts_own_page()",
-        "strip_with_no_own_tab_and_no_opt_in_is_general_perms_about_without_a_leading_divider()",
+        "strip_with_no_own_tab_and_no_opt_in_is_the_default_row_without_a_leading_divider()",
         "strip_puts_the_six_shared_tabs_in_exact_order_whatever_the_registration_order()",
         "app_own_tabs_come_first_then_the_divider_then_the_shared_tabs_and_none_is_lost()",
         "custom_xray_hook_registers_the_tab_when_the_lib_is_not_linked()",
@@ -138641,6 +138887,7 @@
         "FleetPermsPage(\")",
         "FleetGeneralPage(\")",
         "AnchorGrid(\")",
+        "FleetNotificationsSection(\")",
         "class GeneralTabOwnedTest"
       ]
     },
@@ -139400,6 +139647,40 @@
         "buildJson(app: String)",
         "decl(app: String)",
         "class SubPageIconGuardTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/test/kotlin/com/diegonmarcos/superapp/navbartop2/TwoRowStripTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TwoRowStripTest"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode"
+      ],
+      "symbols": [
+        "evaluate()",
+        "top(id: String)",
+        "class TwoRowStripTest"
       ]
     },
     {
@@ -171499,7 +171780,7 @@
         "CalcShell(api: CalcApi, state: CalcState)",
         "TopRow(state: CalcState)",
         "TabContent(tabId: String)",
-        "ModeIcons(modes: List<Declarations.Mode>, selectedId: String, pageIcon: String, separatorBefore: String?, onSelect: (String)",
+        "ModeIcons(modes: List<Declarations.Mode>, selectedId: String, pageIcon: String, onSelect: (String)",
         "homeGroup(id: String)",
         "searchHit(i: Int)",
         "matrixCell(row: String, col: String)",
@@ -172083,6 +172364,7 @@
         "androidx.compose.material.icons.filled.Bluetooth",
         "androidx.compose.material.icons.filled.BluetoothSearching",
         "androidx.compose.material.icons.filled.Devices",
+        "androidx.compose.material.icons.filled.Notifications",
         "androidx.compose.material.icons.filled.Edit",
         "androidx.compose.material.icons.filled.Nfc",
         "androidx.compose.material.icons.filled.Usb",
@@ -172113,8 +172395,7 @@
         "androidx.compose.material.icons.filled.Mic",
         "androidx.compose.material.icons.filled.PhotoCamera",
         "androidx.compose.material.icons.filled.Psychology",
-        "androidx.compose.material.icons.filled.QuestionAnswer",
-        "androidx.compose.material.icons.filled.Settings"
+        "androidx.compose.material.icons.filled.QuestionAnswer"
       ],
       "symbols": [
         "vector(name: String)",
@@ -189626,6 +189907,7 @@
         "PREVIEW_HEIGHT",
         "rowHeight",
         "denseStyles",
+        "denseIcon",
         "DenseColumns",
         "DensePreview"
       ],
@@ -608096,10 +608378,10 @@
       "role": "kotlin",
       "exports": [
         "ConfigsPages",
+        "registerStoreNotifications",
         "ConfigsPage"
       ],
       "imports": [
-        "android.content.Context",
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.Row",
@@ -608109,7 +608391,6 @@
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.verticalScroll",
         "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.OutlinedTextField",
         "androidx.compose.material3.Button",
         "androidx.compose.material3.Switch",
         "androidx.compose.material3.Text",
@@ -608122,18 +608403,9 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.TextStyle",
-        "androidx.compose.ui.text.input.PasswordVisualTransformation",
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.unit.sp",
-        "com.diegonmarcos.superapp.ai.AiFleetChat",
-        "com.diegonmarcos.superapp.ai.AiSettingsPickers",
-        "com.diegonmarcos.superapp.ai.materialAiTheme",
-        "com.diegonmarcos.superapp.appstore.FeedViewer",
-        "com.diegonmarcos.superapp.appstore.FleetBearer",
-        "com.diegonmarcos.superapp.appstore.PhoneAppActions",
         "com.diegonmarcos.superapp.appstore.StoreDensity",
-        "com.diegonmarcos.superapp.appstore.StoreSourcePrefs",
         "com.diegonmarcos.superapp.core.StoreNotifyPrefs",
         "com.diegonmarcos.superapp.fleetdata.FleetDataRouting",
         "com.diegonmarcos.superapp.fleetdata.provider.FleetDataEndpoint",
@@ -608142,17 +608414,14 @@
       ],
       "symbols": [
         "body(page: String)",
-        "feedSwitch(id: String)",
         "notifySwitch(kind: StoreNotifyPrefs.Kind, channel: StoreNotifyPrefs.Channel)",
+        "registerStoreNotifications()",
         "ConfigsPage(page: String)",
         "Head(text: String)",
         "Note(text: String)",
         "Body(text: String)",
         "SwitchRow(label: String, sub: String?, on: Boolean, tag: String, onChange: (Boolean)",
-        "SourcesPage()",
-        "FleetTokenEntry(ctx: Context)",
-        "AdbPage()",
-        "AiPage()",
+        "PhonePage()",
         "NotificationsPage()",
         "AboutPage()",
         "DataPage()",
@@ -608324,21 +608593,6 @@
         "choose(section: String, requested: String)",
         "tabFrom(i: Intent?)",
         "class MainActivity"
-      ]
-    },
-    {
-      "path": "ac_cloud-store/app/src/main/java/com/diegonmarcos/cloudstore/ShellBrokerPage.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "ShellBrokerPage"
-      ],
-      "imports": [
-        "com.diegonmarcos.superapp.shellclient.ShellStatus"
-      ],
-      "symbols": [
-        "lines(s: ShellStatus?)",
-        "class ShellBrokerPage"
       ]
     },
     {
@@ -609032,26 +609286,6 @@
       ]
     },
     {
-      "path": "ac_cloud-store/app/src/test/java/com/diegonmarcos/cloudstore/ShellBrokerPageTest.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "ShellBrokerPageTest"
-      ],
-      "imports": [
-        "com.diegonmarcos.superapp.shellclient.ShellStatus",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test"
-      ],
-      "symbols": [
-        "anArmedBrokerSaysInstallsNeedNoTap()",
-        "anUnarmedBrokerSaysWhy()",
-        "aMissingSuperAppSaysToInstallIt()",
-        "beforeTheFirstAnswerItSaysChecking()",
-        "class ShellBrokerPageTest"
-      ]
-    },
-    {
       "path": "ac_cloud-store/app/src/test/java/com/diegonmarcos/cloudstore/SilentUpdateTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -609334,8 +609568,8 @@
         "com.diegonmarcos.superapp.appstore.StorePages",
         "com.diegonmarcos.superapp.appstore.StorePhoneFragment",
         "com.diegonmarcos.superapp.appstore.BuildConfig",
-        "com.diegonmarcos.superapp.fleetdata.DeviceAccess",
-        "com.diegonmarcos.superapp.navbarbottom.NavBarBottomHost"
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsExtensions",
+        "com.diegonmarcos.superapp.fleetdata.DeviceAccess"
       ],
       "symbols": [
         "evaluate()",
