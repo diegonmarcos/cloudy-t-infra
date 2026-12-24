@@ -6,28 +6,28 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3302,
+    "files": 3305,
     "by_lang": {
       "sh": 293,
       "js": 181,
       "nix": 248,
       "py": 597,
-      "ts": 1540,
+      "ts": 1543,
       "rust": 443
     },
     "by_role": {
       "shell": 238,
-      "file": 404,
+      "file": 405,
       "hook": 87,
       "nix-module": 20,
       "python": 548,
-      "module": 1012,
+      "module": 1013,
       "script": 14,
       "flake": 115,
       "compose": 113,
       "rust-module": 439,
       "entrypoint": 73,
-      "mcp-tool": 193,
+      "mcp-tool": 194,
       "workflow-dag": 46
     }
   },
@@ -6740,6 +6740,7 @@
         "./tools/plugin.js",
         "./tools/peers-control.js",
         "./tools/mesh-peers.js",
+        "./tools/peers-versions.js",
         "./tools/peers-webview.js",
         "./tools/backlog.js",
         "./resources/index.js"
@@ -6846,6 +6847,7 @@
         "call",
         "meshUrls",
         "setMeshHttp",
+        "gatewayDown",
         "meshOrigin",
         "parseMeshUrls",
         "meshRoute",
@@ -6858,8 +6860,7 @@
         "PORT_LAST",
         "App",
         "MESH_PORT",
-        "MeshReq",
-        "HttpLike"
+        "MeshReq"
       ],
       "imports": [
         "node:child_process",
@@ -6887,6 +6888,7 @@
         "viaMesh(url: string, timeoutSec: number, errors: string[])",
         "fetchUrl(url: string, timeoutSec: number)",
         "fetchUrlSsh(url: string, timeoutSec: number)",
+        "gatewayDown(phone: string, upAt: number | undefined)",
         "meshOrigin(raw: string)",
         "parseMeshUrls(raw: string | undefined)",
         "meshRoute(loopbackUrl: string, timeoutSec = 30)",
@@ -7185,6 +7187,34 @@
       ],
       "symbols": [
         "loadModules()"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/mcp/peers/versions.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseInstalled",
+        "verdict",
+        "line",
+        "fleetIds",
+        "published",
+        "HISTORY",
+        "FLEET",
+        "Build",
+        "Verdict",
+        "GetText",
+        "getText"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseInstalled(body: string)",
+        "parts(name: string)",
+        "verdict(installed: Build | null, published: Build | null)",
+        "line(app: string, installed: Build | null, published: Build | null)",
+        "cached(url: string, get: GetText)",
+        "fleetIds(get: GetText)",
+        "published(id: string, get: GetText)"
       ]
     },
     {
@@ -7907,6 +7937,7 @@
       "lang": "ts",
       "role": "mcp-tool",
       "exports": [
+        "apps",
         "resolve",
         "registerPeersControlTools",
         "ROUTE_RE",
@@ -7916,6 +7947,7 @@
         "@modelcontextprotocol/sdk/server/mcp.js",
         "zod",
         "../peers/device.js",
+        "./peers-versions.js",
         "../peers/registry.js",
         "../peers/mesh-route.js",
         "./mesh-peers.js",
@@ -7931,6 +7963,27 @@
         "pkgOf(query: string)",
         "adbExec(cmd: string, timeoutSec = 30)",
         "class escape"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/mcp/tools/peers-versions.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "preflight",
+        "registerPeersVersionTools"
+      ],
+      "imports": [
+        "@modelcontextprotocol/sdk/server/mcp.js",
+        "zod",
+        "../peers/device.js",
+        "../peers/versions.js",
+        "./peers-control.js"
+      ],
+      "symbols": [
+        "row(a: ReturnType<typeof resolve>, ids: Map<string, string>)",
+        "preflight(phone: string | null, app: string)",
+        "registerPeersVersionTools(server: McpServer)"
       ]
     },
     {
@@ -10939,6 +10992,20 @@
         "node:child_process",
         "./mcp/peers/device.ts",
         "./mcp/peers/core.ts"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/test-peers-versions.mts",
+      "lang": "ts",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:os",
+        "node:path",
+        "./mcp/peers/versions.ts"
       ],
       "symbols": []
     },
