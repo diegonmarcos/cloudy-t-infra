@@ -661,6 +661,7 @@ for _step in \
     cloud-ship-container-step-deploy-run-hold.sh \
     cloud-ship-container-step-deploy-health.sh \
     cloud-ship-container-step-deploy-cutover.sh \
+    cloud-ship-container-step-deploy-hitless.sh \
     cloud-ship-container-step-ship-window.sh \
     cloud-ship-container-step-image-gc.sh \
     cloud-ship-container-step-status.sh \

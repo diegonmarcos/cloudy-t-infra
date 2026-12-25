@@ -378,7 +378,18 @@ echo "[ghcr] $_me: had no working ghcr.io credential — mirrored root'"'"'s (VM
     if command -v run_hold_lines >/dev/null 2>&1; then run_hold_lines || return 1
     elif [ -n "$(get_config deploy.run_hold.container)" ]; then log_error "deploy.run_hold declared but its step file is not sourced"; return 1; fi
 
-    if [ "$COMPOSE_CUSTOM" = "true" ]; then
+    # #2420: a service that declares deploy.hitless is never taken down while it runs
+    # (cloud-ship-container-step-deploy-hitless.sh); only a stack that is not running takes the paths below.
+    _hitless_done=""
+    if [ -n "$(get_config deploy.hitless.container)" ]; then
+        command -v step_compose_hitless >/dev/null 2>&1 || { log_error "deploy.hitless declared but its step file is not sourced: refusing a redeploy with a gap"; return 1; }
+        _hl_rc=0; step_compose_hitless || _hl_rc=$?
+        case "$_hl_rc" in 0) _hitless_done=1 ;; 10) ;; *) return 1 ;; esac
+    fi
+
+    if [ -n "$_hitless_done" ]; then
+        :
+    elif [ "$COMPOSE_CUSTOM" = "true" ]; then
         # ── Custom compose script: self-contained, used by both ship + container-init ──
         # Generated in a tmpdir (ship transient — never pollutes dist/ or git working tree).
         SCRIPT_NAME="build-step-compose-custom.sh"

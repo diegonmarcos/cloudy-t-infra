@@ -1,0 +1,158 @@
+# Step: redeploy an edge service without a gap (#2420) — build.json deploy.hitless
+# Sourced by cloud-ship-container-engine.sh — do not execute directly
+#
+# WHY. Every redeploy of the edge Caddy was `compose down` + `up`: the public socket was closed
+# for the whole recreate, and the mail Worker's maddy and stalwart deliveries that fell into the
+# gap were lost until the 3-hourly reconcile repaired them (#2379).
+#
+# HOW. The decision is taken ON THE VM, from what is running, not from CI flags:
+#   * compose would not recreate it (`up --dry-run`), same image id, no secret changed, mounted files current
+#       -> deploy.hitless.reload inside the running container (Caddy swaps config in-process).
+#   * otherwise (new image, compose or env change) -> start the new one before stopping the old:
+#       1. a standby (`compose run`, same definition: host network, volumes, env) starts beside
+#          the running container; host-network listeners share the port (SO_REUSEPORT);
+#       2. once the standby logs deploy.hitless.ready_log, deploy.hitless.drain closes the OLD
+#          container's listeners; its open connections finish for drain_seconds;
+#       3. `compose up --force-recreate` replaces the drained container by the new one;
+#       4. once the new one is ready the standby is drained and removed.
+#     The container that accepts connections is never stopped before another one accepts them.
+#     A standby that never gets ready is removed and the running container is left untouched.
+# A service with no running container (first deploy, stopped stack) takes the normal compose path.
+#
+# build.json deploy.hitless = { container, service, reload, drain, ready_log, ready_timeout_seconds,
+#   drain_seconds, mounted{<file under deploy path>: <path in container>}, require{file, contains}, sysctls[] }
+
+hitless_declared() { [ -n "$(get_config deploy.hitless.container)" ]; }
+
+# hitless_payload <secrets changed: ""|true>  — the VM-side POSIX sh script, run in $DEPLOY_PATH.
+hitless_payload() {
+    _hl_c="$(get_config deploy.hitless.container)"
+    _hl_s="$(get_config deploy.hitless.service)"
+    _hl_reload="$(get_config deploy.hitless.reload)"
+    _hl_drain="$(get_config deploy.hitless.drain)"
+    _hl_ready="$(get_config deploy.hitless.ready_log)"
+    _hl_rt="$(get_config deploy.hitless.ready_timeout_seconds)"
+    _hl_ds="$(get_config deploy.hitless.drain_seconds)"
+    for _hl_v in "$_hl_c" "$_hl_s" "$_hl_reload" "$_hl_drain" "$_hl_ready"; do
+        [ -n "$_hl_v" ] || { log_error "deploy.hitless needs container, service, reload, drain and ready_log"; return 1; }
+    done
+    case "${_hl_rt:-x}${_hl_ds:-x}" in *[!0-9]*) log_error "deploy.hitless: ready_timeout_seconds and drain_seconds must be integers"; return 1 ;; esac
+    _hl_mounted="$(jq -r '.deploy.hitless.mounted // {} | to_entries[] | "\(.key)=\(.value)"' "$SERVICE_DIR/build.json" | tr '\n' ' ')" || return 1
+    _hl_sysctls="$(jq -r '.deploy.hitless.sysctls // [] | .[]' "$SERVICE_DIR/build.json" | tr '\n' ' ')" || return 1
+
+    _hl_rf="$(get_config deploy.hitless.require.file)"; _hl_rc="$(get_config deploy.hitless.require.contains)"
+
+    printf 'cd "%s" || exit 1\n' "$DEPLOY_PATH"
+    printf '_h_rf="%s"; _h_rq="$(echo %s | base64 -d)"\n' "$_hl_rf" "$(printf '%s' "$_hl_rc" | base64 -w0)"
+    printf '_h_c="%s"; _h_s="%s"; _h_rt="%s"; _h_ds="%s"; _h_secrets="%s"\n' "$_hl_c" "$_hl_s" "$_hl_rt" "$_hl_ds" "${1:-}"
+    printf '_h_cf="-f %s --project-directory ."; _h_mounted="%s"; _h_sysctls="%s"\n' "$REMOTE_COMPOSE_REL" "$_hl_mounted" "$_hl_sysctls"
+    # base64: the declared commands carry quotes and JSON
+    printf '_h_reload="$(echo %s | base64 -d)"\n' "$(printf '%s' "$_hl_reload" | base64 -w0)"
+    printf '_h_drain="$(echo %s | base64 -d)"\n' "$(printf '%s' "$_hl_drain" | base64 -w0)"
+    printf '_h_ready="$(echo %s | base64 -d)"\n' "$(printf '%s' "$_hl_ready" | base64 -w0)"
+    cat <<'HITLESS'
+set -e
+if [ -f compose/.secrets ]; then
+  [ -e .secrets ] || ln -sf compose/.secrets .secrets
+fi
+[ -f .secrets ] && _h_cf="$_h_cf --env-file .secrets"
+_h_sb="$_h_c-standby"
+_h_dc() { docker compose $_h_cf "$@"; }
+_h_say() { echo "[hitless] $*"; }
+
+# wait until container $1 runs and has logged the declared ready line
+_h_wait() {
+  _h_w=0
+  while [ "$_h_w" -lt "$_h_rt" ]; do
+    [ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" = true ] || { _h_say "$1 is not running"; break; }
+    if docker logs "$1" 2>&1 | grep -F -- "$_h_ready" >/dev/null; then
+      sleep 2
+      [ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" = true ] && return 0
+      break
+    fi
+    sleep 1; _h_w=$((_h_w + 1))
+  done
+  _h_say "ERROR: $1 did not become ready within ${_h_rt}s; last log lines:" >&2
+  docker logs --tail 40 "$1" 2>&1 | cut -c1-300 >&2 || true
+  return 1
+}
+
+# close the listeners of container $1, then give its open connections drain_seconds
+_h_drain_one() {
+  _h_rc=0; timeout 60 docker exec "$1" sh -c "$_h_drain" || _h_rc=$?
+  # 124: the listeners are closed and a long request is still finishing
+  [ "$_h_rc" = 0 ] || [ "$_h_rc" = 124 ] || { _h_say "ERROR: drain of $1 failed (exit $_h_rc)" >&2; return 1; }
+  _h_say "$1 stopped accepting; ${_h_ds}s for its open connections"
+  sleep "$_h_ds"
+}
+
+# two instances run side by side during a swap: the config must let each be addressed alone
+if [ -n "$_h_rf" ] && ! grep -F -- "$_h_rq" "$_h_rf" >/dev/null; then
+  _h_say "ERROR: $_h_rf does not contain '$_h_rq' (not re-rendered yet?): nothing changed" >&2
+  exit 1
+fi
+
+_h_dc pull "$_h_s" || {
+  for _h_i in $(_h_dc config --images "$_h_s"); do
+    docker image inspect "$_h_i" >/dev/null 2>&1 || { _h_say "ERROR: $_h_i neither pullable nor cached: nothing changed" >&2; exit 1; }
+  done
+}
+_h_img=$(_h_dc config --images "$_h_s" | head -1)
+_h_want_img=$(docker image inspect -f '{{.Id}}' "$_h_img")
+# compose's own verdict: `config --hash` differs from the container's label on compose 2.30 even when nothing changed
+_h_plan=$(_h_dc up -d --no-deps --no-build --pull never --dry-run "$_h_s" 2>&1) || _h_plan="Recreate (dry run failed)"
+_h_have_img=$(docker inspect -f '{{.Image}}' "$_h_c")
+
+_h_why=""
+[ "$_h_want_img" = "$_h_have_img" ] || _h_why="image changed"
+case "$_h_plan" in *Recreat*) _h_why="${_h_why:+$_h_why, }compose definition changed" ;; esac
+[ -z "$_h_secrets" ] || _h_why="${_h_why:+$_h_why, }secrets changed"
+for _h_m in $_h_mounted; do
+  _h_host=$(sha256sum "${_h_m%%=*}" | awk '{print $1}')
+  _h_in=$(docker exec "$_h_c" sha256sum "${_h_m#*=}" | awk '{print $1}')
+  [ "$_h_host" = "$_h_in" ] || _h_why="${_h_why:+$_h_why, }${_h_m%%=*} is not what the container mounts"
+done
+
+# a standby left by an interrupted run: the running container is ready, so it is surplus
+docker rm -f "$_h_sb" >/dev/null 2>&1 || true
+
+if [ -z "$_h_why" ]; then
+  _h_say "only mounted config can differ: reload in place"
+  docker exec "$_h_c" sh -c "$_h_reload" || { _h_say "ERROR: reload refused: the old config keeps serving" >&2; exit 1; }
+  _h_say "reloaded $_h_c"
+  exit 0
+fi
+
+_h_say "$_h_why: start the new container before stopping the old one"
+for _h_k in $_h_sysctls; do sudo -n sysctl -qw "$_h_k" 2>/dev/null || _h_say "WARNING: could not set $_h_k"; done
+_h_dc run -d --no-deps --name "$_h_sb" "$_h_s" >/dev/null
+if ! _h_wait "$_h_sb"; then
+  docker rm -f "$_h_sb" >/dev/null 2>&1 || true
+  _h_say "ERROR: standby removed; $_h_c was not touched" >&2
+  exit 1
+fi
+_h_say "$_h_sb is ready"
+_h_drain_one "$_h_c"
+_h_dc up -d --no-deps --no-build --pull never --force-recreate "$_h_s"
+# if the new one fails, the standby stays and keeps serving
+_h_wait "$_h_c" || { _h_say "ERROR: $_h_sb keeps serving" >&2; exit 1; }
+_h_say "$_h_c is ready"
+_h_drain_one "$_h_sb"
+docker rm -f "$_h_sb" >/dev/null
+_h_say "swap done"
+HITLESS
+}
+
+# step_compose_hitless <declared container names>
+# rc 0 done; rc 10 nothing running to hand over from (take the normal path); else failed.
+step_compose_hitless() {
+    _hs_c="$(get_config deploy.hitless.container)"
+    _hs_state="$(ssh_with_retry "$DEPLOY_HOST" "docker inspect -f '{{.State.Running}}' '$_hs_c' 2>/dev/null || echo absent")" \
+        || { log_error "hitless: cannot ask $DEPLOY_HOST about $_hs_c: nothing changed"; return 1; }
+    case "$_hs_state" in
+        *true*) ;;
+        *) log "hitless: $_hs_c is not running on $DEPLOY_HOST: normal compose path"; return 10 ;;
+    esac
+    _hs_payload="$(hitless_payload "${SECRETS_CHANGED:-}")" || return 1
+    ssh_run_detached "$DEPLOY_HOST" "$_hs_payload" "hitless-$(basename "$DEPLOY_PATH")"
+}
