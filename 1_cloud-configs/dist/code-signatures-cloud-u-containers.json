@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3363,
+    "files": 3364,
     "by_lang": {
       "sh": 307,
       "js": 186,
       "nix": 248,
-      "py": 609,
+      "py": 610,
       "ts": 1570,
       "rust": 443
     },
@@ -20,7 +20,7 @@
       "file": 416,
       "hook": 99,
       "nix-module": 20,
-      "python": 553,
+      "python": 554,
       "module": 1033,
       "script": 14,
       "flake": 115,
@@ -32489,9 +32489,11 @@
       "role": "rust-module",
       "exports": [
         "resolved_nothing",
+        "fingerprint",
         "load_config",
         "run",
         "RepoScanConfig",
+        "AllowEntry",
         "RepoSpec",
         "Pattern"
       ],
@@ -32501,13 +32503,13 @@
         "reports_common::types::",
         "regex::RegexSet",
         "serde::Deserialize",
+        "sha2::",
         "std::path::PathBuf",
         "std::process::Stdio",
         "std::time::",
+        "tokio::io::",
         "tokio::process::Command",
         "tokio::time::timeout",
-        "the",
-        "tokio::io::",
         "super::"
       ],
       "symbols": [
@@ -32516,6 +32518,16 @@
         "git_failed(what: &str)",
         "default_history_commits()",
         "default_history_budget()",
+        "default_tree_budget()",
+        "fingerprint(matched: &str)",
+        "of(cfg: &'a RepoScanConfig, repo: &str)",
+        "file(&self, path: &str, rule: &str)",
+        "matched(&self, path: &str, rule: &str, matched: &str)",
+        "check_allow(cfg: &RepoScanConfig)",
+        "has_material(text: &str)",
+        "marker_has_secret(rule: &str, line: &str, end: usize, next: Option<&str>)",
+        "compile(patterns: &[Pattern])",
+        "hits(&self, path: &str, line: &str, next: Option<&str>, allowed: &Allowed)",
         "yes()",
         "load_config()",
         "expand(p: &str)",
@@ -32524,13 +32536,19 @@
         "run(cfg: &RepoScanConfig)",
         "fail(name: &str, err: String)",
         "shortname(p: &str)",
-        "scan_tree(\n    repo: &std::path::Path,\n    combined_content: &str,\n    content_compiled: &[(String, Severity, regex::Regex)",
-        "scan_history(\n    repo: &std::path::Path,\n    content_compiled: &[(String, Severity, regex::Regex)",
+        "scan_tree(\n    repo: &std::path::Path,\n    content: &Content,\n    allowed: &Allowed<'_>,\n    skip_re: &RegexSet,\n    allowlist_re: &RegexSet,\n    filename_set: &RegexSet,\n    filename_patterns: &[Pattern],\n    expected_enc_re: &RegexSet,\n    ignore_markers: &[String],\n    activation_script_re: &RegexSet,\n    budget: Duration,\n)",
+        "scan_blobs(\n    repo: &std::path::Path,\n    content: &Content,\n    allowed: &Allowed<'_>,\n    skip_re: &RegexSet,\n    allowlist_re: &RegexSet,\n    ignore_markers: &[String],\n    activation_script_re: &RegexSet,\n    findings: &mut Vec<(String, Severity, String)",
+        "scan_history(\n    repo: &std::path::Path,\n    content: &Content,\n    allowed: &Allowed<'_>,\n    max_commits: u32,\n    budget: Duration,\n    skip_re: &RegexSet,\n    allowlist_re: &RegexSet,\n    ignore_markers: &[String],\n    activation_script_re: &RegexSet,\n)",
         "repo_scan_git_calls_have_bounded_deadlines()",
         "config(path: &str)",
         "a_list_that_resolves_to_nothing_fails()",
         "a_planted_secret_is_found_in_tree_and_history_without_being_printed()",
-        "grep_respects_deadline_guard()"
+        "repo_with(files: &[(&str, &[u8])",
+        "an_allow_entry_silences_only_what_it_lists()",
+        "an_allowed_key_header_does_not_silence_a_key()",
+        "a_content_allow_entry_without_fingerprints_is_refused()",
+        "bytes_that_are_not_utf8_do_not_stop_the_scan()",
+        "a_partial_scan_is_a_finding()"
       ]
     },
     {
@@ -33904,6 +33922,28 @@
         "probes(constants, phases)",
         "problems(constants, phases)",
         "main()"
+      ]
+    },
+    {
+      "path": "infra-obs_reports/src/test-repo-scan-allow.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "rand(n, alphabet=string.ascii_letters + string.digits)",
+        "fingerprint(text)",
+        "verdict(cfg)",
+        "mutant(change)",
+        "entry(**over)"
+      ],
+      "imports": [
+        "copy"
+      ],
+      "symbols": [
+        "rand(n, alphabet=string.ascii_letters + string.digits)",
+        "fingerprint(text)",
+        "verdict(cfg)",
+        "mutant(change)",
+        "entry(**over)"
       ]
     },
     {

@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26799,
+    "files": 26801,
     "by_lang": {
       "js": 605,
       "sh": 1071,
       "py": 395,
-      "kotlin": 15404,
+      "kotlin": 15406,
       "ts": 8448,
       "java": 666,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 151,
       "module": 6523,
       "java": 665,
-      "kotlin": 15401,
+      "kotlin": 15403,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -149814,6 +149814,7 @@
         "openSection(id: String)",
         "openHistory()",
         "openLocalFolder()",
+        "openCloudyLink(intent: Intent?)",
         "openUrl(url: String)",
         "openConfigsPage(id: String)",
         "onNewIntent(intent: Intent)",
@@ -150270,6 +150271,44 @@
       ]
     },
     {
+      "path": "ac_cloud-browser/app/src/main/java/com/diegonmarcos/cloudbrowser/sites/CloudyTabs.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CloudyLnktree",
+        "CloudyWebSite",
+        "CloudyGhPages",
+        "CloudyC3",
+        "CloudyTarget",
+        "CloudyLink"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "java.net.URI"
+      ],
+      "symbols": [
+        "parsed(json: String?)",
+        "derive(decl: JSONObject)",
+        "walk(sid: String, path: String, p: JSONObject)",
+        "add(key: String, name: String, url: String)",
+        "value(table: JSONArray, i: Int, depth: Int = 0)",
+        "groups(json: String?)",
+        "folders(siteJson: String?, decl: JSONObject, rows: List<WebyFolder>)",
+        "folders(decl: JSONObject, topologyJson: String?, reposPagesJson: String?, listed: List<CloudyEntry>)",
+        "folderOf(url: String)",
+        "add(url: String, name: String, repo: String? = null, topologyCategory: String = \"\")",
+        "folders(routes: JSONArray?, private_: Boolean, privateScheme: String, publicScheme: String)",
+        "parse(link: String?)",
+        "class CloudyLnktree",
+        "class CloudyWebSite",
+        "class CloudyGhPages",
+        "class CloudyC3",
+        "class CloudyTarget",
+        "class CloudyLink"
+      ]
+    },
+    {
       "path": "ac_cloud-browser/app/src/main/java/com/diegonmarcos/cloudbrowser/sites/Domains.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -150435,7 +150474,8 @@
         "CloudyCache",
         "iconGet",
         "onMain",
-        "WebyInstalledApps"
+        "WebyInstalledApps",
+        "Reach"
       ],
       "imports": [
         "android.content.Context",
@@ -150467,15 +150507,18 @@
         "refreshLinks(url: String, timeoutMs: Int)",
         "topologyJson()",
         "refreshTopology(url: String, timeoutMs: Int)",
+        "text(key: String)",
         "fetch(url: String, timeoutMs: Int, key: String)",
         "iconGet(url: String, max: Int, userAgent: String)",
         "onMain(f: ()",
         "read(ctx: android.content.Context)",
         "launch(ctx: android.content.Context, pkg: String)",
+        "check(url: String, private_: Boolean, timeoutMs: Int)",
         "class VisitLogStore",
         "class AndroidSiteExec",
         "class CloudyCache",
-        "class WebyInstalledApps"
+        "class WebyInstalledApps",
+        "class Reach"
       ]
     },
     {
@@ -150569,15 +150612,18 @@
         "WebyIcon(tile: WebyTile, sz: androidx.compose.ui.unit.Dp, icons: WebyIconCache, rev: Int, glyphs: Map<String, WebyGlyph> = emptyMap()",
         "WebyGlyphIcon(g: WebyGlyph, sz: androidx.compose.ui.unit.Dp, id: String)",
         "WebyCell( cell: WebyLayout.Cell, path: String, modifier: Modifier, icons: WebyIconCache, rev: Int, launchable: Set<String?>, glyphs: Map<String, WebyGlyph>, onTile: (WebyTile)",
-        "WebyPage(decl: SitesDecl, fixed: List<WebyFolder>? = null, down: Set<String> = emptySet()",
+        "WebyPage( decl: SitesDecl, fixed: List<WebyFolder>? = null, down: Set<String> = emptySet()",
         "launch(tile: WebyTile)",
         "commit(n: List<WebyFolder>)",
         "editable(path: String)",
-        "CloudyPage(page: String?, decl: SitesDecl, onOpen: (String)",
+        "CloudyPage(page: String?, decl: SitesDecl, c3Tab: String? = null, onOpen: (String)",
+        "CloudyLnktreePage(decl: SitesDecl, c: org.json.JSONObject, t: (String)",
         "CloudyWebAppsPage(decl: SitesDecl, c: org.json.JSONObject, onOpen: (String)",
-        "CloudyGhPagesPage(decl: SitesDecl, c: org.json.JSONObject, onOpen: (String)",
+        "CloudyGhPagesPage(decl: SitesDecl, c: org.json.JSONObject, t: (String)",
+        "reachability(tiles: List<WebyTile>, private_: Boolean, timeout: Int)",
         "CloudyLocalPage(decl: SitesDecl, c: org.json.JSONObject, t: (String)",
-        "C3UrlsPage(c: org.json.JSONObject, t: (String)",
+        "C3UrlsPage(decl: SitesDecl, c: org.json.JSONObject, t: (String)",
+        "openCloudMe(ctx: android.content.Context, decl: org.json.JSONObject, page: String, missing: String)",
         "copyUrl(ctx: android.content.Context, url: String, said: String)",
         "openWebserver(ctx: android.content.Context, ws: org.json.JSONObject, t: (String)",
         "DomainsPage(page: String?, decl: SitesDecl, onOpen: (String)",
@@ -150659,10 +150705,10 @@
         "links(json: String?)",
         "webApps(decl: JSONObject, links: Map<String, String>)",
         "tiles(es: List<CloudyEntry>)",
-        "ghPages(gh: List<CloudyEntry>, site: List<Pair<String, List<CloudyEntry>>>, siteTitle: String)",
         "local(explorers: List<CloudyEntry>, pages: List<CloudyEntry>)",
         "derive(decl: JSONObject, links: Map<String, String>, gh: List<CloudyEntry>, local: List<CloudyEntry>)",
-        "class WebyTile"
+        "class WebyTile",
+        "class WebyFolder"
       ]
     },
     {
@@ -153085,6 +153131,36 @@
       "symbols": [
         "searchCfg()",
         "class SearchAddonRelayTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-browser/app/src/test/java/com/diegonmarcos/cloudbrowser/sites/CloudyTabsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CloudyTabsTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudbrowser.BuildConfig",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "arr(a: JSONArray?)",
+        "leaves()",
+        "walk(sid: String, p: JSONObject)",
+        "shown(folders: List<WebyFolder>)",
+        "flat(value: Any)",
+        "put(v: Any)",
+        "of(folder: String)",
+        "urls(private_: Boolean)",
+        "declared(key: String, scheme: String)",
+        "class CloudyTabsTest"
       ]
     },
     {
