@@ -71538,7 +71538,7 @@
       ],
       "symbols": [
         "url(homepage: String?, declared: String)",
-        "openOnStart(firstStart: Boolean, hasLastTab: Boolean, declared: String)",
+        "openOnStart(unclean: Boolean, hasLastTab: Boolean, declared: String)",
         "defaultEngine()",
         "engine(id: String?)",
         "parse(json: String?)",
@@ -71912,9 +71912,11 @@
       "role": "kotlin",
       "exports": [
         "FavBarItem",
+        "FavMenuEntry",
         "FavBarRules",
         "FavBarStore",
         "fetchFavicon",
+        "FavGlyphs",
         "BrowserFavBar"
       ],
       "imports": [
@@ -71934,43 +71936,52 @@
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.layout.size",
         "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.material3.DropdownMenu",
+        "androidx.compose.material3.DropdownMenuItem",
+        "androidx.compose.material3.Icon",
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
         "androidx.compose.runtime.key",
         "androidx.compose.runtime.remember",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.SolidColor",
         "androidx.compose.ui.graphics.asImageBitmap",
+        "androidx.compose.ui.graphics.vector.ImageVector",
+        "androidx.compose.ui.graphics.vector.PathParser",
         "androidx.compose.ui.layout.ContentScale",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.semantics.contentDescription",
         "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
-        "org.json.JSONArray",
-        "org.json.JSONObject",
-        "java.io.File",
-        "java.net.HttpURLConnection",
-        "java.net.URI",
-        "java.net.URL"
+        "androidx.compose.ui.unit.dp"
       ],
       "symbols": [
         "web(url: String)",
         "parse(a: JSONArray?)",
         "toJson(items: List<FavBarItem>)",
         "add(items: List<FavBarItem>, title: String, url: String)",
-        "remove(items: List<FavBarItem>, url: String)",
-        "reorder(items: List<FavBarItem>, urls: List<String>)",
+        "remove(items: List<FavBarItem>, key: String)",
+        "reorder(items: List<FavBarItem>, keys: List<String>)",
+        "merge(stored: List<FavBarItem>?, seen: Set<String>, declared: List<FavBarItem>)",
         "iconCandidates(item: FavBarItem)",
         "items(declared: List<FavBarItem>)",
-        "save(items: List<FavBarItem>)",
+        "save(items: List<FavBarItem>, declared: List<FavBarItem>)",
         "fetchFavicon(item: FavBarItem, file: File)",
+        "has(name: String)",
+        "vector(name: String)",
         "BrowserFavBar( items: List<FavBarItem>, /** The cached favicon's path, null = not cached (the chip shows the title's letter)",
+        "FavIcon(item: FavBarItem, iconPath: (FavBarItem)",
         "class FavBarItem",
+        "class FavMenuEntry",
         "class FavBarRules",
-        "class FavBarStore"
+        "class FavBarStore",
+        "class FavGlyphs"
       ]
     },
     {
@@ -150725,6 +150736,7 @@
         "openIncoming(i: Intent?, done: (String?)",
         "onCreate(savedInstanceState: Bundle?)",
         "show(openUrl: String?)",
+        "favMenu(menu: String)",
         "Island()",
         "Chrome()",
         "onWebScroll(delta: Float)",
@@ -151478,6 +151490,7 @@
       "role": "kotlin",
       "exports": [
         "WebyPage",
+        "ROW_ICONS",
         "CloudyPage",
         "DomainsPage"
       ],
@@ -151533,6 +151546,7 @@
         "launch(tile: WebyTile)",
         "commit(n: List<WebyFolder>)",
         "editable(path: String)",
+        "LevelTitle(text: String, depth: Int, modifier: Modifier = Modifier)",
         "CloudyPage(page: String?, decl: SitesDecl, c3Tab: String? = null, onOpen: (String)",
         "CloudyLnktreePage(decl: SitesDecl, c: org.json.JSONObject, t: (String)",
         "CloudyWebAppsPage(decl: SitesDecl, c: org.json.JSONObject, onOpen: (String)",
@@ -151576,7 +151590,8 @@
         "WebyGlyph",
         "WebyGlyphs",
         "WebyBookmarks",
-        "CloudyWebApps"
+        "CloudyWebApps",
+        "FavMenus"
       ],
       "imports": [
         "android.content.Context",
@@ -151624,8 +151639,8 @@
         "tiles(es: List<CloudyEntry>)",
         "local(explorers: List<CloudyEntry>, pages: List<CloudyEntry>)",
         "derive(decl: JSONObject, links: Map<String, String>, gh: List<CloudyEntry>, local: List<CloudyEntry>)",
-        "class WebyTile",
-        "class WebyFolder"
+        "weby(folders: List<WebyFolder>)",
+        "class WebyTile"
       ]
     },
     {
@@ -153417,6 +153432,13 @@
         "com.diegonmarcos.superapp.browser.FavBarItem",
         "com.diegonmarcos.superapp.browser.FavBarRules",
         "com.diegonmarcos.superapp.browser.FavBarStore",
+        "com.diegonmarcos.superapp.browser.FavGlyphs",
+        "com.diegonmarcos.superapp.browser.FavMenuEntry",
+        "com.diegonmarcos.cloudbrowser.sites.ROW_ICONS",
+        "com.diegonmarcos.cloudbrowser.sites.SitesDecl",
+        "com.diegonmarcos.cloudbrowser.sites.WebyFolder",
+        "com.diegonmarcos.cloudbrowser.sites.WebyPage",
+        "com.diegonmarcos.cloudbrowser.sites.WebyTile",
         "com.diegonmarcos.superapp.browser.RowDrag",
         "com.diegonmarcos.superapp.browser.StripStyle",
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
@@ -153431,14 +153453,7 @@
         "org.junit.Test",
         "org.junit.rules.RuleChain",
         "org.junit.rules.TestRule",
-        "org.junit.runner.RunWith",
-        "org.junit.runners.model.Statement",
-        "org.robolectric.RobolectricTestRunner",
-        "org.robolectric.RuntimeEnvironment",
-        "org.robolectric.Shadows.shadowOf",
-        "org.robolectric.annotation.Config",
-        "org.robolectric.annotation.GraphicsMode",
-        "java.io.File"
+        "org.junit.runner.RunWith"
       ],
       "symbols": [
         "evaluate()",
