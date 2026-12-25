@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26830,
+    "files": 26836,
     "by_lang": {
       "js": 605,
-      "sh": 1071,
+      "sh": 1072,
       "py": 397,
-      "kotlin": 15433,
+      "kotlin": 15438,
       "ts": 8448,
       "java": 666,
       "nix": 36,
@@ -21,11 +21,11 @@
       "file": 2297,
       "shell": 822,
       "hook": 196,
-      "script": 480,
+      "script": 482,
       "python": 151,
       "module": 6523,
       "java": 665,
-      "kotlin": 15430,
+      "kotlin": 15434,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -10897,6 +10897,46 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/test/debug-gateway-keeper.test.kt",
+      "lang": "kotlin",
+      "role": "script",
+      "exports": [
+        "main"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.devcontrol.ListenerKeeper",
+        "com.diegonmarcos.superapp.network.ProbeTimeout",
+        "java.net.InetAddress",
+        "java.net.ServerSocket",
+        "java.net.Socket",
+        "java.util.concurrent.atomic.AtomicInteger",
+        "kotlin.system.exitProcess"
+      ],
+      "symbols": [
+        "check(what: String, ok: Boolean)",
+        "freePort()",
+        "until(ms: Long, cond: ()",
+        "ask(port: Int)",
+        "serve(s: Socket, mute: ()",
+        "keeper(port: Int, opened: (ServerSocket)",
+        "main()"
+      ]
+    },
+    {
+      "path": "1_cicd/src/scripts/test/debug-gateway-keeper.test.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "build_and_run()",
+        "mutate()"
+      ],
+      "imports": [],
+      "symbols": [
+        "build_and_run()",
+        "mutate()"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/test/debug-ports-guard.test.sh",
       "lang": "sh",
       "role": "script",
@@ -14552,6 +14592,8 @@
         "warmUp(ctx: Context)",
         "snapshot(ctx: Context)",
         "listsPackage(pkg: String, allowed: Set<String>?)",
+        "stale(ctx: Context)",
+        "seed(apps: List<PhoneApp>)",
         "collectLaunchableAppsStatic(ctx: Context)",
         "class PhoneAppsFragment",
         "class SmartRendered",
@@ -14625,7 +14667,7 @@
         "FolderSheetFrame(label: String, onDismiss: ()",
         "FolderSheetCard(label: String, content: @Composable ()",
         "ExpandedAppTile( tag: String, label: String, icon: Drawable?, installed: Boolean, cols: Int, iconDp: Dp, desc: String?, modifier: Modifier = Modifier, starPkg: String? = null, dim: Boolean = false, onClick: ()",
-        "PhoneFolderSheet(open: OpenFolder, /** #2329 Cloud ▸ Apps only: its tile_groups, so a removed app's tile carries the outline star. */ cloudStars: List<com.diegonmarcos.superapp.launcher.Sections.TileGroup> = emptyList()",
+        "PhoneFolderSheet(open: OpenFolder, onDismiss: ()",
         "class OpenFolder",
         "class AllAppsSection",
         "class AllApps"
@@ -14704,6 +14746,16 @@
       ],
       "imports": [
         "android.content.Context",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.material3.TextButton",
+        "androidx.compose.material3.Snackbar",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.offset",
         "androidx.compose.foundation.layout.size",
@@ -14724,25 +14776,41 @@
       "symbols": [
         "curatedPkgs(groups: List<SuitePhoneAppsFragment.Group>)",
         "isQuickmark(curated: Set<String>, st: State, pkg: String)",
+        "isQuickmark(st: State, pkg: String)",
+        "remove(st: State, pkg: String)",
+        "restore(st: State, pkg: String)",
+        "fill(groups: List<SuitePhoneAppsFragment.Group>, declared: List<SuitePhoneAppsFragment.Group>, st: State, installed: List<Installed>)",
+        "sorted(e: List<SuitePhoneAppsFragment.Entry>)",
         "label(isQuickmark: Boolean)",
         "toggle(curated: Set<String>, st: State, pkg: String, group: String, label: String)",
         "norm(s: String)",
         "groupFor(folderLabel: String?, groups: List<SuitePhoneAppsFragment.Group>)",
+        "installed(all: AllApps)",
         "apply(groups: List<SuitePhoneAppsFragment.Group>, st: State)",
         "serialize(st: State)",
         "parse(json: String?)",
         "file(ctx: Context)",
         "load(ctx: Context)",
         "save(ctx: Context, st: State)",
+        "fleet(ctx: Context)",
+        "isFleet(ctx: Context, pkg: String)",
         "isQuickmark(ctx: Context, pkg: String)",
+        "isRemoved(ctx: Context, pkg: String)",
+        "setRemoved(ctx: Context, pkg: String, removed: Boolean)",
         "toggle(ctx: Context, pkg: String, label: String)",
         "folderLabelOf(ctx: Context, pkg: String)",
         "starred(pkg: String)",
         "StarBadge(pkg: String, size: Dp, content: @Composable ()",
+        "buttonTag(pkg: String)",
+        "Star(pkg: String, label: String, filled: Boolean, modifier: Modifier = Modifier, onTap: ()",
+        "StarCell(pkg: String, label: String, filled: Boolean, modifier: Modifier = Modifier, onTap: ()",
+        "Restorable(pkg: String, label: String, modifier: Modifier = Modifier, content: @Composable ()",
+        "UndoBar(label: String, modifier: Modifier = Modifier, onUndo: ()",
         "isPin(pkg: String)",
         "class Quickmarks",
         "class Add",
         "class State",
+        "class Installed",
         "class PinnedKey"
       ]
     },
@@ -14858,20 +14926,20 @@
         "webInfo(pkg: String, label: String)",
         "curated(entry: Entry)",
         "openAllAppsFolder(id: String)",
+        "tile(a: AppInfo)",
         "usageSection(title: String, apps: List<SuitePhoneAppsFragment.AppInfo>, note: String? = null, key: String = \"u:$title\")",
         "TileStrip(tag: String, content: LazyListScope.()",
         "AppTile(app: AppInfo)",
         "LinkTile(link: SuitePhoneAppsFragment.Link)",
         "FolderTile(label: String, contents: List<AppInfo>, cover: AppInfo? = null, iconRes: String = \"\", onOpen: ()",
-        "SuiteFolderSheet(open: SuiteOpen, onDismiss: ()",
+        "SuiteFolderSheet(open: SuiteOpen, web: Boolean, undo: AppInfo?, onRemove: (AppInfo)",
         "asset(ctx: Context, pkg: String)",
         "host(url: String?)",
         "detail(app: AppInfo)",
         "open(ctx: Context, view: android.view.View, app: AppInfo)",
         "launch(ctx: Context, url: String)",
         "class SuitePhoneAppsFragment",
-        "class Entry",
-        "class Folder"
+        "class Entry"
       ]
     },
     {
@@ -19306,7 +19374,6 @@
         "isRunning()",
         "boundHost()",
         "isLoopbackOnly()",
-        "runServer(ctx: Context, port: Int, token: String)",
         "handle(ctx: Context, socket: Socket, startToken: String)",
         "statusOf(code: Int)",
         "canonicalOp(path: String)",
@@ -19340,7 +19407,8 @@
         "class and",
         "class the",
         "class Spec",
-        "class HostDispatch"
+        "class HostDispatch",
+        "class NavIslandSource"
       ]
     },
     {
@@ -19381,6 +19449,27 @@
         "mechanism(ctx: Context)",
         "class FleetLogcatHostFragment",
         "class SuperAppLogcatReader"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/devcontrol/ListenerKeeper.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ListenerKeeper"
+      ],
+      "imports": [
+        "java.net.InetSocketAddress",
+        "java.net.ServerSocket",
+        "java.net.Socket"
+      ],
+      "symbols": [
+        "start()",
+        "stop()",
+        "accept()",
+        "watch()",
+        "answers(s: ServerSocket)",
+        "class ListenerKeeper"
       ]
     },
     {
@@ -21467,57 +21556,6 @@
       ]
     },
     {
-      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/launcher/CloudQuickmarks.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "android.content.Context",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.offset",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.mutableIntStateOf",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.colorResource",
-        "androidx.compose.ui.semantics.Role",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "com.diegonmarcos.superapp.R",
-        "org.json.JSONArray",
-        "org.json.JSONObject",
-        "java.io.File"
-      ],
-      "symbols": [
-        "key(tile: Sections.AggTile)",
-        "isApp(tile: Sections.AggTile)",
-        "isQuickmark(removed: Set<String>, key: String)",
-        "remove(removed: Set<String>, key: String)",
-        "restore(removed: Set<String>, keys: Collection<String>)",
-        "layout(groups: List<Sections.TileGroup>, removed: Set<String>)",
-        "removedTiles(groups: List<Sections.TileGroup>, removed: Set<String>)",
-        "packagesOf(target: String, app: (String)",
-        "serialize(removed: Set<String>)",
-        "parse(json: String?)",
-        "file(ctx: Context)",
-        "load(ctx: Context)",
-        "save(ctx: Context, removed: Set<String>)",
-        "removedKeysFor(pkg: String, groups: List<Sections.TileGroup>, removed: Set<String>)",
-        "starTag(tile: Sections.AggTile)",
-        "StarCell(tile: Sections.AggTile, filled: Boolean?, onStar: ()",
-        "Star(filled: Boolean, label: String, modifier: Modifier, onTap: ()",
-        "class CloudQuickmarks"
-      ]
-    },
-    {
       "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/launcher/CloudSearchHandoff.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -21983,11 +22021,11 @@
         "androidx.compose.foundation.lazy.items",
         "androidx.compose.material3.Icon",
         "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.SnackbarDuration",
-        "androidx.compose.material3.SnackbarHost",
-        "androidx.compose.material3.SnackbarHostState",
-        "androidx.compose.material3.SnackbarResult",
-        "androidx.compose.material3.Text"
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.produceState"
       ],
       "symbols": [
         "palette()",
@@ -22000,8 +22038,6 @@
         "recentTiles(ctx: Context)",
         "newInstance(sectionId: String, search: Boolean = false)",
         "GroupedTilesPage(sectionId: String, click: (String)",
-        "restore(tile: Sections.AggTile)",
-        "remove(tile: Sections.AggTile)",
         "GroupTitle(text: String, glyph: String = \"\")",
         "TileStrip(tiles: List<Sections.AggTile>, click: (String)",
         "TileCell(tile: Sections.AggTile, click: (String)",
@@ -25071,6 +25107,7 @@
         "upstreamsFor(d: Decl, name: String, meshUp: Boolean, presetServers: List<String>, fleetResolvers: List<String>)",
         "meshDownKeys()",
         "key(k: String)",
+        "record(what: String)",
         "vpnServers(ctx: Context, fleetDnsCsv: String)",
         "meshRouted(allowedIps: List<String>, meshCidrs: List<String>)",
         "meshRouted(ctx: Context)",
@@ -25084,8 +25121,7 @@
         "meshResolve(ctx: Context, host: String)",
         "engineLabel(ctx: Context)",
         "live(ctx: Context)",
-        "syncAndCheck(ctx: Context, raiseNow: Boolean, settleMs: Long = 4_000)",
-        "readAndroid(ctx: Context)"
+        "syncAndCheck(ctx: Context, raiseNow: Boolean, settleMs: Long = 4_000)"
       ]
     },
     {
@@ -27038,6 +27074,19 @@
         "lastSeen(key: String)",
         "class PeerHistory",
         "class Sample"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/network/ProbeTimeout.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ProbeTimeout"
+      ],
+      "imports": [],
+      "symbols": [
+        "observe(latencyMs: Long?)",
+        "class ProbeTimeout"
       ]
     },
     {
@@ -34088,6 +34137,56 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/apps/Quickmarks2329Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Quickmarks2329Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.ComponentName",
+        "android.content.Intent",
+        "android.content.IntentFilter",
+        "android.graphics.drawable.ColorDrawable",
+        "androidx.compose.ui.test.assertCountEquals",
+        "androidx.compose.ui.test.getUnclippedBoundsInRoot",
+        "androidx.compose.ui.test.hasTestTag",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onAllNodesWithText",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onNodeWithText",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performScrollToNode",
+        "androidx.compose.ui.unit.dp",
+        "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.apps.Quickmarks.Installed",
+        "com.diegonmarcos.superapp.apps.SuitePhoneAppsFragment.Entry",
+        "com.diegonmarcos.superapp.apps.SuitePhoneAppsFragment.Folder",
+        "com.diegonmarcos.superapp.apps.SuitePhoneAppsFragment.Group",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "e(p: String, l: String = p)",
+        "clean()",
+        "fill(st: Quickmarks.State, vararg apps: Installed)",
+        "rest(g: List<Group>)",
+        "seedZeta()",
+        "count(tag: String)",
+        "class Quickmarks2329Test"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/apps/QuickmarksTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -38245,36 +38344,24 @@
       ]
     },
     {
-      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/launcher/CloudQuickmarks2329Test.kt",
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/launcher/CloudPageParity2329Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "CloudQuickmarks2329Test"
+        "CloudPageParity2329Test"
       ],
       "imports": [
         "android.app.Application",
-        "android.graphics.drawable.ColorDrawable",
         "androidx.compose.ui.test.assertCountEquals",
-        "androidx.compose.ui.test.getUnclippedBoundsInRoot",
         "androidx.compose.ui.test.hasTestTag",
         "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onAllNodesWithText",
         "androidx.compose.ui.test.onNodeWithTag",
-        "androidx.compose.ui.test.onNodeWithText",
-        "androidx.compose.ui.test.performClick",
         "androidx.compose.ui.test.performScrollToNode",
-        "androidx.compose.ui.unit.dp",
         "androidx.test.core.app.ApplicationProvider",
-        "com.diegonmarcos.superapp.apps.OpenFolder",
-        "com.diegonmarcos.superapp.apps.PhoneApp",
-        "com.diegonmarcos.superapp.apps.PhoneFolderSheet",
-        "com.diegonmarcos.superapp.apps.Quickmarks",
         "com.diegonmarcos.superapp.ui.KitPageHarness",
         "org.json.JSONObject",
-        "org.junit.After",
         "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNotEquals",
-        "org.junit.Assert.assertTrue",
         "org.junit.Test",
         "org.junit.runner.RunWith",
         "org.robolectric.RobolectricTestRunner",
@@ -38282,11 +38369,7 @@
         "java.io.File"
       ],
       "symbols": [
-        "clean()",
-        "t(id: String, target: String = \"extapp:$id\", sep: Boolean = false, soon: Boolean = false)",
-        "fake()",
-        "ids(g: List<Sections.TileGroup>)",
-        "class CloudQuickmarks2329Test"
+        "class CloudPageParity2329Test"
       ]
     },
     {
@@ -61822,6 +61905,24 @@
         "class Link",
         "class Live",
         "class State"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/StoreMirror.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoreMirror"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.net.Uri",
+        "java.util.concurrent.Executors",
+        "java.util.concurrent.atomic.AtomicReference"
+      ],
+      "symbols": [
+        "publish(ctx: Context, state: String)",
+        "class StoreMirror"
       ]
     },
     {
@@ -156145,6 +156246,7 @@
         "spy()",
         "the_committed_registry_is_valid_and_wires_the_declared_endpoints()",
         "a_woken_app_dispatches_to_its_providers_authority()",
+        "a_no_wake_apps_version_is_read_from_the_store_mirror_and_wakes_nothing()",
         "a_no_wake_app_is_refused_centrally_and_never_reaches_the_provider()",
         "the_acl_gates_each_route_by_the_peers_scopes()",
         "an_unknown_peer_is_refused()",
@@ -157655,6 +157757,43 @@
         "read(ctx: Context)",
         "merge(fields: List<Pair<String, String>>, services: Map<String, String>)",
         "class ServiceStatus"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/StoreMirrorDoor.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoreMirrorDoor"
+      ],
+      "imports": [
+        "android.content.ContentProvider",
+        "android.content.ContentValues",
+        "android.content.Context",
+        "android.content.pm.PackageManager",
+        "android.database.Cursor",
+        "android.net.Uri",
+        "android.os.Binder",
+        "android.os.Bundle",
+        "android.os.Process",
+        "org.json.JSONObject",
+        "java.io.File"
+      ],
+      "symbols": [
+        "onCreate()",
+        "call(method: String, arg: String?, extras: Bundle?)",
+        "file(ctx: Context)",
+        "read(ctx: Context)",
+        "put(ctx: Context, host: String, state: JSONObject)",
+        "version(ctx: Context, pkg: String)",
+        "ok(o: JSONObject)",
+        "fail(why: String)",
+        "query(u: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?)",
+        "getType(u: Uri)",
+        "insert(u: Uri, v: ContentValues?)",
+        "delete(u: Uri, s: String?, a: Array<String>?)",
+        "update(u: Uri, v: ContentValues?, s: String?, a: Array<String>?)",
+        "class StoreMirrorDoor"
       ]
     },
     {
