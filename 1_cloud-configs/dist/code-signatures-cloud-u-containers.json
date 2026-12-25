@@ -6,21 +6,21 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3356,
+    "files": 3358,
     "by_lang": {
-      "sh": 306,
-      "js": 185,
+      "sh": 305,
+      "js": 186,
       "nix": 248,
-      "py": 604,
+      "py": 606,
       "ts": 1570,
       "rust": 443
     },
     "by_role": {
       "shell": 238,
-      "file": 415,
-      "hook": 100,
+      "file": 416,
+      "hook": 99,
       "nix-module": 20,
-      "python": 551,
+      "python": 552,
       "module": 1033,
       "script": 14,
       "flake": 115,
@@ -28,7 +28,7 @@
       "rust-module": 439,
       "entrypoint": 73,
       "mcp-tool": 195,
-      "workflow-dag": 50
+      "workflow-dag": 51
     }
   },
   "files": [
@@ -94,6 +94,7 @@
       "lang": "sh",
       "role": "shell",
       "exports": [
+        "track()",
         "final_report()",
         "engine()"
       ],
@@ -102,6 +103,7 @@
         "prep.sh"
       ],
       "symbols": [
+        "track()",
         "final_report()",
         "engine()"
       ]
@@ -2112,6 +2114,26 @@
       ]
     },
     {
+      "path": "_shared/test/memory-budget-guard.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "mib(v)",
+        "load(root)",
+        "check(decl, projects)",
+        "self_test()"
+      ],
+      "imports": [
+        "glob"
+      ],
+      "symbols": [
+        "mib(v)",
+        "load(root)",
+        "check(decl, projects)",
+        "self_test()"
+      ]
+    },
+    {
       "path": "_shared/test/no-sops-in-public.sh",
       "lang": "sh",
       "role": "shell",
@@ -2841,22 +2863,6 @@
       ]
     },
     {
-      "path": ".claude/hooks/c3/tests/usage-heartbeat.sh",
-      "lang": "sh",
-      "role": "hook",
-      "exports": [
-        "ok()",
-        "run()",
-        "body()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "run()",
-        "body()"
-      ]
-    },
-    {
       "path": ".claude/mcp-connect.mjs",
       "lang": "js",
       "role": "file",
@@ -3205,6 +3211,7 @@
         "container_name",
         "port",
         "title",
+        "resources",
         "docker",
         "mkDockerCompose",
         "banner",
@@ -3214,7 +3221,8 @@
         "image",
         "build",
         "cpuLimit",
-        "memLimit",
+        "memReservation",
+        "extraYaml",
         "ports",
         "volumes",
         "environment",
@@ -28609,6 +28617,7 @@
       "role": "workflow-dag",
       "exports": [
         "run(i, wf, conclusion, minutes_ago)",
+        "proof(i, wf, conclusion, path, event)",
         "poll(d, runs)",
         "check(name, ok, got=\"\")"
       ],
@@ -28619,6 +28628,7 @@
       ],
       "symbols": [
         "run(i, wf, conclusion, minutes_ago)",
+        "proof(i, wf, conclusion, path, event)",
         "poll(d, runs)",
         "check(name, ok, got=\"\")"
       ]
@@ -29168,6 +29178,31 @@
         "check(name, cond, detail=\"\")",
         "run(token, status)",
         "class H"
+      ]
+    },
+    {
+      "path": "infra-obs_dagu/src/dags/test_report-routing.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "check(name, ok, got=\"\")",
+        "steps(name)",
+        "digest(script, restarts)",
+        "digest_ok(script)",
+        "report_topics(cmd, title)",
+        "present(names)"
+      ],
+      "imports": [
+        "os",
+        "yaml"
+      ],
+      "symbols": [
+        "check(name, ok, got=\"\")",
+        "steps(name)",
+        "digest(script, restarts)",
+        "digest_ok(script)",
+        "report_topics(cmd, title)",
+        "present(names)"
       ]
     },
     {
@@ -61066,6 +61101,21 @@
       "symbols": []
     },
     {
+      "path": "user-ai_cloudy-ai-claude-api/src/code/test-agent-tracker-carriers.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:path",
+        "node:url"
+      ],
+      "symbols": [
+        "missing(settings, run, services, engines)"
+      ]
+    },
+    {
       "path": "user-ai_cloudy-ai-claude-api/src/code/test-bootstrap-repos-declared.mjs",
       "lang": "js",
       "role": "file",
@@ -63117,6 +63167,7 @@
         "mut(f)",
         "gha_bad(cfg)",
         "mutated(f)",
+        "sent(topic, msg, router_mod=mmp)",
         "class API",
         "class FP",
         "class _R",
@@ -63127,7 +63178,8 @@
       ],
       "imports": [
         "copy",
-        "re"
+        "re",
+        "types"
       ],
       "symbols": [
         "_tree()",
@@ -63142,6 +63194,7 @@
         "mut(f)",
         "gha_bad(cfg)",
         "mutated(f)",
+        "sent(topic, msg, router_mod=mmp)",
         "class API",
         "class FP",
         "class _R",
