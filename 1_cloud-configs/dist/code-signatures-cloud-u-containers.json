@@ -6,28 +6,28 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3373,
+    "files": 3376,
     "by_lang": {
       "sh": 308,
       "js": 186,
       "nix": 248,
       "py": 617,
-      "ts": 1570,
+      "ts": 1573,
       "rust": 444
     },
     "by_role": {
       "shell": 239,
-      "file": 416,
+      "file": 417,
       "hook": 99,
       "nix-module": 20,
       "python": 559,
-      "module": 1033,
+      "module": 1034,
       "script": 14,
       "flake": 115,
       "compose": 113,
       "rust-module": 440,
       "entrypoint": 73,
-      "mcp-tool": 195,
+      "mcp-tool": 196,
       "workflow-dag": 57
     }
   },
@@ -7089,11 +7089,48 @@
         "./tools/peers-webview.js",
         "./tools/peers-app.js",
         "./tools/backlog.js",
+        "./tools/fleet-maint.js",
         "./resources/index.js"
       ],
       "symbols": [
         "buildRegistry()",
         "createMcpServer(env: NodeJS.ProcessEnv = process.env, variant: \"main\" | \"android\" = \"main\")"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/mcp/fleet-maint/core.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "scrub",
+        "callerOf",
+        "declaredFor",
+        "parseImages",
+        "planPrune",
+        "removalScript",
+        "runnerPreflight",
+        "preflightConstants",
+        "createHandlers",
+        "Run",
+        "Deps",
+        "Declared",
+        "IMAGES_SCRIPT",
+        "Image",
+        "Plan",
+        "Preflight"
+      ],
+      "imports": [],
+      "symbols": [
+        "scrub(text: string, env: Record<string, string | undefined>)",
+        "callerOf(extra: any)",
+        "sections(out: string)",
+        "declaredFor(topology: any, vmId: string)",
+        "parseImages(out: string)",
+        "planPrune(images: Image[], d: Declared, keep: \"running\" | \"declared\", includeStoppedDeclared: boolean)",
+        "removalScript(remove: Plan[\"remove\"])",
+        "runnerPreflight(totalMib: number, freeMib: number, bursts: string[], c: Preflight)",
+        "preflightConstants(shipYml: string, fallback: Preflight)",
+        "createHandlers(deps: Deps)"
       ]
     },
     {
@@ -8014,6 +8051,29 @@
         "finOpsAssets()",
         "safeRun(fn: ()",
         "registerFinOpsTools(server: McpServer)"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/mcp/tools/fleet-maint.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "registerFleetMaintTools"
+      ],
+      "imports": [
+        "node:fs",
+        "@modelcontextprotocol/sdk/server/mcp.js",
+        "zod",
+        "../../shared/libs/audit.js",
+        "../../shared/libs/config.js",
+        "../../shared/libs/exec.js",
+        "../fleet-maint/core.js",
+        "../../shared/libs/paths.js",
+        "../../shared/libs/ssh.js"
+      ],
+      "symbols": [
+        "shapeOf(name: string)",
+        "registerFleetMaintTools(server: McpServer)"
       ]
     },
     {
@@ -11295,6 +11355,20 @@
       "symbols": []
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/test-fleet-maint.mts",
+      "lang": "ts",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "node:fs"
+      ],
+      "symbols": [
+        "fakes(over: any = {})"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/test-gha-policy.mjs",
       "lang": "js",
       "role": "file",
@@ -11520,6 +11594,7 @@
         "healthPath",
         "mattermostUrl",
         "daguUrl",
+        "giteaUrl",
         "vmIp",
         "services",
         "cloud-infra-mcp",
@@ -11533,6 +11608,7 @@
         "MM_URL",
         "C3_CHAT_PUBLISH_URL",
         "DAGU_API",
+        "GITEA_URL",
         "MCP_HTTP_PORT",
         "C3_TELEGRAM_CHAT_ID",
         "MCP_HTTP_HOST",
