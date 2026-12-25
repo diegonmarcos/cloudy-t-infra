@@ -34,6 +34,9 @@
 #     gap). So: the swap waits for memory pressure below max_memory_pressure (else changes nothing),
 #     holds tier1-watchdog like the compose path does, and checks the standby is still ready before
 #     the old container is stopped; if it is not, the old one gets its listeners back (reload).
+#   * every recreate (with or without a standby) first pulls the new image and runs deploy.hitless.validate
+#     in a one-off container of the NEW image with the service's own env and mounts (caddy validate against
+#     the rendered Caddyfile). Nothing is stopped until both passed; a failure changes nothing.
 #   * a host smaller than min_overlap_host_mib (default 2048) gets NO standby: a new image or
 #     compose definition is a plain `up --force-recreate`, with a short gap. Measured on the 1 GB
 #     edge with a standby: memory PSI 60-64 %, the load shedder one sample from firing even with
@@ -42,7 +45,8 @@
 #
 # build.json deploy.hitless = { container, service, reload, drain, ready_log, ready_timeout_seconds,
 #   drain_seconds, mounted{<file under deploy path>: <path in container>}, require{file, contains}, sysctls[],
-#   max_memory_pressure (PSI "some avg10" percent), pressure_wait_seconds, min_overlap_host_mib }
+#   max_memory_pressure (PSI "some avg10" percent), pressure_wait_seconds, min_overlap_host_mib,
+#   validate, stop_timeout_seconds (default 5: caddy closes its listeners at SIGTERM, so this is gap) }
 
 hitless_declared() { [ -n "$(get_config deploy.hitless.container)" ]; }
 
@@ -60,7 +64,8 @@ hitless_payload() {
     done
     _hl_mp="$(get_config deploy.hitless.max_memory_pressure)"; _hl_pw="$(get_config deploy.hitless.pressure_wait_seconds)"
     _hl_min="$(get_config deploy.hitless.min_overlap_host_mib)"
-    case "${_hl_rt:-x}${_hl_ds:-x}${_hl_mp:-100}${_hl_pw:-600}${_hl_min:-2048}" in *[!0-9]*) log_error "deploy.hitless: the *_seconds and max_memory_pressure values must be integers"; return 1 ;; esac
+    _hl_validate="$(get_config deploy.hitless.validate)"; _hl_st="$(get_config deploy.hitless.stop_timeout_seconds)"
+    case "${_hl_st:-5}${_hl_rt:-x}${_hl_ds:-x}${_hl_mp:-100}${_hl_pw:-600}${_hl_min:-2048}" in *[!0-9]*) log_error "deploy.hitless: the *_seconds and max_memory_pressure values must be integers"; return 1 ;; esac
     _hl_mounted="$(jq -r '.deploy.hitless.mounted // {} | to_entries[] | "\(.key)=\(.value)"' "$SERVICE_DIR/build.json" | tr '\n' ' ')" || return 1
     _hl_sysctls="$(jq -r '.deploy.hitless.sysctls // [] | .[]' "$SERVICE_DIR/build.json" | tr '\n' ' ')" || return 1
 
@@ -72,6 +77,7 @@ hitless_payload() {
     printf '_h_min="%s"; _h_meminfo="${HITLESS_MEMINFO_FILE:-/proc/meminfo}"\n' "${_hl_min:-2048}"
     printf '_h_rf="%s"; _h_rq="$(echo %s | base64 -d)"\n' "$_hl_rf" "$(printf '%s' "$_hl_rc" | base64 -w0)"
     printf '_h_c="%s"; _h_s="%s"; _h_rt="%s"; _h_ds="%s"; _h_secrets="%s"\n' "$_hl_c" "$_hl_s" "$_hl_rt" "$_hl_ds" "${1:-}"
+    printf '_h_st="%s"; _h_validate="$(echo %s | base64 -d)"\n' "${_hl_st:-5}" "$(printf '%s' "$_hl_validate" | base64 -w0)"
     printf '_h_cf="-f %s --project-directory ."; _h_mounted="%s"; _h_sysctls="%s"\n' "$REMOTE_COMPOSE_REL" "$_hl_mounted" "$_hl_sysctls"
     # base64: the declared commands carry quotes and JSON
     printf '_h_reload="$(echo %s | base64 -d)"\n' "$(printf '%s' "$_hl_reload" | base64 -w0)"
@@ -85,7 +91,7 @@ fi
 [ -f .secrets ] && _h_cf="$_h_cf --env-file .secrets"
 _h_sb="$_h_c-standby"
 _h_dc() { docker compose $_h_cf "$@"; }
-_h_say() { echo "[hitless] $*"; }
+_h_say() { echo "[hitless] $(date -u +%T) $*"; }
 
 # wait until container $1 runs and has logged the declared ready line
 _h_wait() {
@@ -111,6 +117,25 @@ _h_drop_standby() {
   docker rm -f "$_h_sb" >/dev/null 2>&1 || true
   # if the load shedder stopped it, it must not try to start it again
   sudo -n sed -i "/^$_h_sb\$/d" /run/load-shedder.shed-list 2>/dev/null || true
+}
+
+# deploy.hitless.validate in a one-off container of the NEW image (the service's env and mounts). Runs before
+# anything is stopped. stdin closed: `compose run` would otherwise read the rest of a piped script.
+_h_validate_new() {
+  [ -n "$_h_validate" ] || return 0
+  _h_say "validating the new image and config"
+  _h_vc="$_h_c-validate"; docker rm -f "$_h_vc" >/dev/null 2>&1 || true
+  _h_rc=0; timeout 300 docker compose $_h_cf run --rm --no-deps -T --name "$_h_vc" "$_h_s" sh -c "$_h_validate" </dev/null >.hitless-validate.log 2>&1 || _h_rc=$?
+  docker rm -f "$_h_vc" >/dev/null 2>&1 || true
+  sudo -n sed -i "/^$_h_vc\$/d" /run/load-shedder.shed-list 2>/dev/null || true
+  if [ "$_h_rc" != 0 ]; then
+    tail -n 20 .hitless-validate.log | cut -c1-300 >&2 || true
+    rm -f .hitless-validate.log
+    _h_say "ERROR: validate failed (exit $_h_rc): $_h_c was not touched" >&2
+    return 1
+  fi
+  rm -f .hitless-validate.log
+  _h_say "new image and config are valid"
 }
 
 # close the listeners of container $1, then give its open connections drain_seconds
@@ -179,13 +204,16 @@ fi
 _h_mib=$(awk '/^MemTotal:/ { printf "%d", $2 / 1024 }' "$_h_meminfo" 2>/dev/null || true)
 if [ "${_h_mib:-0}" -lt "$_h_min" ]; then
   _h_say "$_h_why: host has ${_h_mib:-unknown} MiB (< $_h_min), no room for a second instance: recreate in place"
+  _h_validate_new || exit 1
   _h_hold
-  _h_dc up -d --no-deps --no-build --pull never --force-recreate -t 5 "$_h_s"
+  _h_say "stopping $_h_c and recreating it"
+  _h_dc up -d --no-deps --no-build --pull never --force-recreate -t "$_h_st" "$_h_s"
   _h_wait "$_h_c" || exit 1
   _h_say "recreated $_h_c"
   exit 0
 fi
 _h_say "$_h_why: start the new container before stopping the old one"
+_h_validate_new || exit 1
 _h_w=0
 while :; do
   _h_p=$(awk '/^some/ { split($2, a, "="); printf "%d", a[2] }' "$_h_psi" 2>/dev/null || true)
