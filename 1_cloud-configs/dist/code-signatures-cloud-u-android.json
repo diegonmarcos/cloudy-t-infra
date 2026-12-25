@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26852,
+    "files": 26862,
     "by_lang": {
       "js": 605,
       "sh": 1072,
       "py": 400,
-      "kotlin": 15451,
+      "kotlin": 15461,
       "ts": 8448,
       "java": 666,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 152,
       "module": 6523,
       "java": 665,
-      "kotlin": 15447,
+      "kotlin": 15457,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -60791,6 +60791,8 @@
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.items",
         "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.Image",
@@ -60815,9 +60817,7 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.graphics.asImageBitmap",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.core.graphics.drawable.toBitmap"
+        "androidx.compose.ui.platform.LocalContext"
       ],
       "symbols": [
         "StoreActivityPanel(updates: Int, onUpdateAll: ()",
@@ -60834,12 +60834,15 @@
         "resumeAll(q: StoreQueue.Q)",
         "stopAll(q: StoreQueue.Q)",
         "restartAll(q: StoreQueue.Q)",
-        "clear(q: StoreQueue.Q)",
+        "retry(r: StoreHistory.Record)",
+        "detailsOf(r: StoreHistory.Record)",
+        "clearHistory()",
         "storeQueueCardTap(ctx: Context, id: String)",
         "StoreQueuePage(onDetails: (String)",
         "off(f: ()",
         "StoreQueueContent( overall: StoreActivity.Overall, model: StoreQueue.Model, control: StoreQueue.Control, actions: StoreQueueActions, modifier: Modifier = Modifier, openFailed: Boolean = false, installFields: (String)",
-        "QueueButton(label: String, enabled: Boolean, fill: Color, modifier: Modifier, onClick: ()",
+        "QueueButton(label: String, enabled: Boolean, fill: Color, modifier: Modifier, ink: Color = Color.White, onClick: ()",
+        "HistoryRow(r: StoreHistory.Record, open: Boolean, actions: StoreQueueActions, onToggle: ()",
         "QueueRow( e: StoreQueue.Entry, open: Boolean, c: StoreQueue.Control, actions: StoreQueueActions, installFields: (String)",
         "toneInk(o: StoreActivity.Overall)",
         "appIcon(ctx: Context, pkg: String)",
@@ -61636,6 +61639,35 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/StoreHistory.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoreHistory"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.appstore.dl.DlText",
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "sizeText()",
+        "durationText()",
+        "again(q: StoreQueue.Q, key: String)",
+        "cleared()",
+        "observe( book: Book, entries: List<StoreQueue.Entry>, now: Long, cap: Int, addedAt: Map<String, Long> = emptyMap()",
+        "view(records: List<Record>, result: Result?, queue: StoreQueue.Q?)",
+        "failed(records: List<Record>)",
+        "toJson(b: Book)",
+        "fromJson(o: JSONObject?)",
+        "class StoreHistory",
+        "class Result",
+        "class Record",
+        "class Mark",
+        "class Book"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/StoreImport.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -62361,11 +62393,11 @@
         "restartable(list: List<Entry>)",
         "clearable(list: List<Entry>)",
         "bar(q: Q, list: List<Entry>, c: Control)",
+        "active(list: List<Entry>)",
         "count(list: List<Entry>)",
         "canPause(e: Entry)",
         "canResume(e: Entry, c: Control)",
-        "canStop(e: Entry)",
-        "canRestart(e: Entry)"
+        "canStop(e: Entry)"
       ]
     },
     {
@@ -62380,9 +62412,14 @@
         "android.content.Context",
         "android.util.Log",
         "com.diegonmarcos.superapp.appstore.dl.DlState",
+        "com.diegonmarcos.superapp.appstore.dl.DownloadStore",
         "com.diegonmarcos.superapp.appstore.dl.UserAction",
         "com.diegonmarcos.superapp.updater.Fleet",
         "com.diegonmarcos.superapp.updater.cache.ApkCache",
+        "java.io.File",
+        "java.util.concurrent.Executors",
+        "java.util.concurrent.TimeUnit",
+        "java.util.concurrent.atomic.AtomicBoolean",
         "kotlin.concurrent.thread",
         "org.json.JSONObject"
       ],
@@ -62397,6 +62434,13 @@
         "appOf(e: StoreQueue.Entry)",
         "model(ctx: Context, control: StoreQueue.Control = load(ctx)",
         "buildOf(ctx: Context, pkg: String)",
+        "watch(ctx: Context)",
+        "noteHistory(ctx: Context)",
+        "history(ctx: Context)",
+        "saveHistory(ctx: Context, book: StoreHistory.Book)",
+        "syncHistory(ctx: Context, now: Long = System.currentTimeMillis()",
+        "retry(ctx: Context, r: StoreHistory.Record)",
+        "clearHistory(ctx: Context)",
         "pause(ctx: Context, e: StoreQueue.Entry, by: UserAction)",
         "resume(ctx: Context, e: StoreQueue.Entry)",
         "stop(ctx: Context, e: StoreQueue.Entry, by: UserAction)",
@@ -62406,7 +62450,7 @@
         "resumeAll(ctx: Context, q: StoreQueue.Q)",
         "stopAll(ctx: Context, q: StoreQueue.Q, by: UserAction)",
         "restartAll(ctx: Context, q: StoreQueue.Q)",
-        "clear(ctx: Context, q: StoreQueue.Q)",
+        "clear(ctx: Context, q: StoreQueue.Q, keep: Set<String> = emptySet()",
         "markPaused(pkg: String, q: StoreQueue.Q)",
         "rerun(ctx: Context, entries: List<StoreQueue.Entry>)",
         "abandon(ctx: Context, pkg: String)",
@@ -64762,6 +64806,10 @@
         "board()",
         "model(c: StoreQueue.Control = asked, rows: List<JobBoard.Row> = board()",
         "has(k: String, v: (String)",
+        "all(m: StoreQueue.Model)",
+        "seen(now: Long = 1000, book: StoreHistory.Book = StoreHistory.Book()",
+        "m(j: List<DlJob>)",
+        "step(b: StoreHistory.Book, j: List<DlJob>, now: Long)",
         "class StoreQueueTest"
       ]
     },
@@ -139097,6 +139145,7 @@
         "register(tab: FleetConfigsTab)",
         "all()",
         "byId(id: String)",
+        "grouped(page: com.diegonmarcos.superapp.bottomnav.NavPage)",
         "notificationsTab(extras: List<FleetConfigsTab>)",
         "hostDrawsCache()",
         "setHostDrawsCache(v: Boolean)",
@@ -139806,6 +139855,7 @@
         "holds(id: String)",
         "isOn(selectedId: String?)",
         "NavBarTopSecondRow( pages: List<NavPage>, selectedId: String?, onSelect: (NavPage)",
+        "secondRowLines(shown: List<NavPage>)",
         "SecondRowLine( shown: List<NavPage>, tagged: Modifier, selectedId: String?, onSelect: (NavPage)",
         "selectedFill(p: ThemeColors)",
         "selectedInk(p: ThemeColors)",
@@ -140789,6 +140839,33 @@
         "host_strip_without_general_perms_or_about_gets_them_added()",
         "host_strip_with_no_own_tab_has_no_divider()",
         "class FleetConfigsExtensionsTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/test/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsGroupsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetConfigsGroupsTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.navbartop2.secondRowLines",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Before",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "clean()",
+        "done()",
+        "np(id: String)",
+        "allOptIns()",
+        "rows(pages: List<NavPage>)",
+        "every_shared_tab_is_in_exactly_one_group()",
+        "the_shared_screen_and_every_host_draw_the_same_grouping_and_keep_every_page()",
+        "a_host_page_that_shares_a_group_id_but_is_no_shared_tab_stays_on_the_hosts_row()",
+        "class FleetConfigsGroupsTest"
       ]
     },
     {
@@ -317559,6 +317636,7 @@
       ],
       "symbols": [
         "get(url: String, headers: Map<String, String> = emptyMap()",
+        "rpc(url: String, json: String, session: String? = null)",
         "write(method: String, url: String, json: String, headers: Map<String, String> = emptyMap()",
         "getAdmin(url: String, headers: Map<String, String> = emptyMap()",
         "publicOnly(method: String, url: String, body: okhttp3.RequestBody?, headers: Map<String, String>)",
@@ -325688,6 +325766,247 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/settings/MailConfigData.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "app.sterna.core.data.filter.FilterRule",
+        "app.sterna.core.data.filter.RuleField",
+        "app.sterna.core.data.filter.RuleMatch",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "java.security.MessageDigest"
+      ],
+      "symbols": [
+        "notAvailable(why: String)",
+        "tokenFingerprint(token: String?)",
+        "rpcObject(body: String)",
+        "toolNames(o: JSONObject?)",
+        "serverVersion(o: JSONObject?)",
+        "blockedSenders(rules: List<FilterRule>)",
+        "filtersExport(account: String, rules: List<FilterRule>)",
+        "txtAnswers(packet: ByteArray)",
+        "u16(i: Int)",
+        "skipName(from: Int)",
+        "class either"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/settings/MailConfigPages.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.app.Application",
+        "android.content.Context",
+        "android.net.DnsResolver",
+        "android.os.Build",
+        "android.os.CancellationSignal",
+        "androidx.activity.compose.rememberLauncherForActivityResult",
+        "androidx.activity.result.contract.ActivityResultContracts",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.horizontalScroll",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.OutlinedButton",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalClipboardManager",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.AnnotatedString",
+        "app.sterna.container",
+        "app.sterna.core.data.account.MailProtocol",
+        "app.sterna.core.data.account.StoredAccount",
+        "app.sterna.core.data.filter.FilterRule",
+        "app.sterna.core.data.mail.FilterRulesState",
+        "app.sterna.fleet.MailFleetServices",
+        "app.sterna.intel.IntelHttp",
+        "app.sterna.intel.IntelRepository",
+        "app.sterna.intel.IntelStatus"
+      ],
+      "symbols": [
+        "sterna()",
+        "ConfigPageBody(title: String, sub: String, facts: Facts?, buttons: List<Pair<String, ()",
+        "readFacts(vararg keys: Any?, read: suspend ()",
+        "intelRepository(context: Context)",
+        "intelStatus(context: Context)",
+        "time(ms: Long?)",
+        "epoch(s: Long?)",
+        "NoAccountPage()",
+        "AccountSummaryPage(account: StoredAccount?, onOpen: (String)",
+        "IdentitiesPage(account: StoredAccount?, onOpen: (String)",
+        "certificateFacts(host: String, port: Int)",
+        "txt(name: String)",
+        "onAnswer(answer: ByteArray, rcode: Int)",
+        "onError(error: DnsResolver.DnsException)",
+        "record(answers: List<String>?, prefix: String)",
+        "SecurityPage(account: StoredAccount?)",
+        "bytes(n: Long)",
+        "QuotaPage(account: StoredAccount?)",
+        "SyncPage(account: StoredAccount?, onOpen: (String)",
+        "LabelsPage()",
+        "filterRules(context: Context, account: StoredAccount)",
+        "BlockedPage(account: StoredAccount?, onOpen: (String)",
+        "SuppressionsPage(account: StoredAccount?)",
+        "MailIntelPage()",
+        "CostModelsPage(onOpen: (String)",
+        "probeMcp( base: String, mcp: MailMcp, router: EndpointRouter = FleetTransport.router, bearers: FleetBearers = FleetTransport.bearers, )",
+        "McpPage(mcp: MailMcp)",
+        "McpAccessPage()",
+        "IndexStatusPage()",
+        "HealthPage()",
+        "DataExportPage(account: StoredAccount?, onOpen: (String)",
+        "class MailMcp",
+        "class McpProbe"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/settings/MailConfigs.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "app.sterna.core.data.account.StoredAccount",
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsExtensions"
+      ],
+      "symbols": [
+        "app(row: String, id: String, label: String, icon: String, route: String = id, mailbox: Boolean = false)",
+        "fleet(id: String, fleetId: String, label: String, icon: String)",
+        "parentOf(page: ConfigPage)",
+        "firstPageOf(parent: ConfigParent)",
+        "sharedPageIds()",
+        "stripPages(parent: ConfigParent, feedSelected: Boolean, linked: Set<String> = sharedPageIds()",
+        "routeFor(page: ConfigPage, selectedId: String?, accounts: List<StoredAccount>)",
+        "pageForRoute(route: String?)",
+        "chromeShown(route: String?)",
+        "pageForTree(section: String)",
+        "class ConfigParent",
+        "class ConfigPage"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/settings/MailConfigsChrome.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.automirrored.filled.ArrowBack",
+        "androidx.compose.material3.DropdownMenu",
+        "androidx.compose.material3.DropdownMenuItem",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "app.sterna.R",
+        "app.sterna.core.data.account.StoredAccount",
+        "app.sterna.ui.components.Icon",
+        "app.sterna.ui.components.IconButton",
+        "app.sterna.ui.theme.LocalSternaDarkTheme"
+      ],
+      "symbols": [
+        "parent(p: ConfigParent)",
+        "account(id: String)",
+        "MailConfigsChrome( page: ConfigPage, accounts: List<AccountChip>, selectedId: String?, syncLine: String, onBack: ()",
+        "AccountsRow(accounts: List<AccountChip>, selectedId: String?, onSelect: (String)",
+        "Chip(label: String, tag: String, onClick: ()",
+        "class ConfigTags",
+        "class AccountDot",
+        "class AccountChip"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/settings/MailConfigsHost.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.app.Application",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.heightIn",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.statusBarsPadding",
+        "androidx.compose.foundation.layout.consumeWindowInsets",
+        "androidx.compose.foundation.layout.WindowInsets",
+        "androidx.compose.foundation.layout.statusBars",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.runtime.staticCompositionLocalOf",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalConfiguration",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.lifecycle.compose.collectAsStateWithLifecycle",
+        "androidx.navigation.NavController",
+        "androidx.navigation.NavGraphBuilder",
+        "androidx.navigation.compose.composable",
+        "androidx.navigation.compose.currentBackStackEntryAsState",
+        "app.sterna.container",
+        "app.sterna.core.data.account.StoredAccount",
+        "app.sterna.push.PushController",
+        "app.sterna.push.PushStatus",
+        "app.sterna.ui.inbox.lastSyncAgo",
+        "app.sterna.ui.navigateOnce",
+        "app.sterna.ui.rss.DefaultAlertRssAccount",
+        "app.sterna.ui.theme.MailMetrics"
+      ],
+      "symbols": [
+        "MailConfigsHost( nav: NavController, accountsViewModel: AccountsViewModel, onBack: ()",
+        "open(target: String)",
+        "configDestinations( accountsViewModel: AccountsViewModel, viewModel: SettingsViewModel, onOpen: (String)",
+        "current()"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/settings/NotificationSettingsState.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -325836,6 +326155,8 @@
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.BoxScope",
         "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.WindowInsets",
+        "androidx.compose.foundation.layout.navigationBars",
         "androidx.compose.foundation.layout.PaddingValues",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.Spacer",
@@ -325845,9 +326166,7 @@
         "androidx.compose.ui.focus.FocusRequester",
         "androidx.compose.ui.focus.focusRequester",
         "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.imePadding"
+        "androidx.compose.foundation.layout.fillMaxWidth"
       ],
       "symbols": [
         "SettingsScreen( onBack: ()",
@@ -325859,6 +326178,8 @@
         "densityLabel(context: Context, density: ListDensity)",
         "previewLabel(context: Context, preview: PreviewLines)",
         "ReadingScreen(viewModel: SettingsViewModel, onBack: ()",
+        "SwipeScreen(viewModel: SettingsViewModel, onBack: ()",
+        "DensityScreen(viewModel: SettingsViewModel, onBack: ()",
         "swipeLabel(context: Context, action: SwipeAction)",
         "markReadLabel(context: Context, on: MarkReadOn)",
         "textSizeLabel(context: Context, size: MessageTextSize)",
@@ -325887,9 +326208,7 @@
         "RelayAddressSection(accountId: String, viewModel: AccountsViewModel)",
         "RelayAddressNote(title: String, note: String)",
         "InlineDeviceApproval( userCode: String, verificationUri: String, verificationUriComplete: String?, onCancel: ()",
-        "PgpAccountSection( accountId: String, account: StoredAccount, viewModel: AccountsViewModel, )",
-        "pgpProviderLabel(context: Context, packageName: String)",
-        "pgpProviderDisplayName(declaredName: String?, packageName: String)"
+        "PgpAccountSection( accountId: String, account: StoredAccount, viewModel: AccountsViewModel, )"
       ]
     },
     {
@@ -325898,65 +326217,51 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "androidx.annotation.StringRes",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.selection.selectable",
-        "androidx.compose.material3.AlertDialog",
-        "androidx.compose.material3.HorizontalDivider",
         "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.RadioButton",
         "androidx.compose.material3.Text",
-        "androidx.compose.material3.TextButton",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.filled.Code",
+        "androidx.compose.material.icons.filled.Description",
+        "androidx.compose.material.icons.filled.Info",
+        "androidx.compose.material.icons.filled.Person",
+        "androidx.compose.ui.graphics.vector.ImageVector",
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.automirrored.filled.List",
-        "androidx.compose.material.icons.filled.Add",
-        "androidx.compose.material.icons.filled.AutoFixHigh",
-        "androidx.compose.material.icons.filled.BeachAccess",
-        "androidx.compose.material.icons.filled.Backup",
-        "androidx.compose.material.icons.filled.Code",
-        "androidx.compose.material.icons.filled.Devices",
-        "androidx.compose.material.icons.filled.Description",
-        "androidx.compose.material.icons.filled.Edit",
-        "androidx.compose.material.icons.filled.FilterAlt",
-        "androidx.compose.material.icons.filled.Folder",
-        "androidx.compose.material.icons.filled.Hub",
-        "androidx.compose.material.icons.filled.Info",
-        "androidx.compose.material.icons.filled.Lock",
-        "androidx.compose.material.icons.filled.MoreHoriz",
-        "androidx.compose.material.icons.filled.Notifications",
-        "androidx.compose.material.icons.filled.Palette"
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.lifecycle.compose.collectAsStateWithLifecycle",
+        "androidx.navigation.NavController",
+        "androidx.navigation.NavGraphBuilder",
+        "androidx.navigation.compose.composable",
+        "app.sterna.BuildConfig",
+        "app.sterna.R",
+        "app.sterna.core.data.account.StoredAccount",
+        "app.sterna.ui.mailNav",
+        "app.sterna.ui.navigateOnce",
+        "app.sterna.ui.rememberLeaveOnce",
+        "app.sterna.ui.theme.LocalSternaDarkTheme",
+        "app.sterna.ui.theme.MailMetrics",
+        "com.diegonmarcos.superapp.bottomnav.LocalNavModeStore",
+        "com.diegonmarcos.superapp.bottomnav.SecondRowMode",
+        "com.diegonmarcos.superapp.bottomnav.rememberNavModePrefs",
+        "com.diegonmarcos.superapp.navbartop2.navModeLabel",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsPageBody",
+        "com.diegonmarcos.superapp.fleetconfigs.isFleetConfigsPage"
       ],
       "symbols": [
-        "fleetNode(id: String, icon: ImageVector)",
-        "urlNode(id: String, @StringRes title: Int, icon: ImageVector)",
-        "page(id: String, route: String, @StringRes title: Int, icon: ImageVector, @StringRes summary: Int, group: String = \"\")",
-        "accountPage(focus: String, @StringRes title: Int, icon: ImageVector)",
-        "walk()",
-        "settingsTreeReach(tree: List<TreeNode> = SETTINGS_TREE)",
         "focusRouteFor(focus: String, accountId: String, accounts: List<StoredAccount>)",
         "settingsTreeDestinations( nav: NavController, accountsViewModel: AccountsViewModel, onBack: ()",
-        "fleetStrip()",
-        "SettingsTreePage( node: TreeNode?, onBack: ()",
-        "accountRouteFor(n: TreeNode, currentId: String?, accounts: List<StoredAccount>)",
-        "TreeRow( n: TreeNode, strip: List<NavPage>, currentAccountLabel: String, accounts: List<StoredAccount>, currentId: String?, onOpen: (String)",
-        "AccountSelectorRow( accounts: List<StoredAccount>, currentId: String?, onSelect: (String)",
         "NavigationModeRows()",
-        "AboutRow(n: TreeNode, onOpenUrl: (String)",
-        "class TreeKind",
-        "class TreeNode"
+        "AboutRow(n: AboutEntry, onOpenUrl: (String)",
+        "class AboutEntry"
       ]
     },
     {
@@ -338236,6 +338541,98 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/settings/MailConfigDataTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MailConfigDataTest"
+      ],
+      "imports": [
+        "app.sterna.core.data.filter.FilterRule",
+        "app.sterna.core.data.filter.RuleField",
+        "app.sterna.core.data.filter.RuleMatch",
+        "app.sterna.core.data.filter.blockRule",
+        "com.diegonmarcos.superapp.fleetendpoints.EndpointPolicy",
+        "com.diegonmarcos.superapp.fleetendpoints.EndpointRouter",
+        "com.diegonmarcos.superapp.fleetendpoints.FleetBearers",
+        "com.diegonmarcos.superapp.fleetendpoints.MeshProbe",
+        "okhttp3.mockwebserver.MockResponse",
+        "okhttp3.mockwebserver.MockWebServer",
+        "org.json.JSONObject",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "stop()",
+        "probe(mcp: MailMcp)",
+        "answer()",
+        "class MailConfigDataTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/settings/MailConfigsAccountsRowTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MailConfigsAccountsRowTest"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onNodeWithText",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performScrollTo",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "evaluate()",
+        "onAllNodesWithTextLast(text: String)",
+        "class MailConfigsAccountsRowTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/settings/MailConfigsParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MailConfigsParityTest"
+      ],
+      "imports": [
+        "app.sterna.core.data.account.StoredAccount",
+        "app.sterna.ui.mailNav",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsExtensions",
+        "com.diegonmarcos.superapp.navbartop2.SecondRowIcons",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "chromeRoutes()",
+        "gaps(all: List<ConfigPage>)",
+        "show(page: String)",
+        "page(id: String)",
+        "source(name: String)",
+        "class MailConfigsParityTest"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/settings/MailFleetEntryTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -338469,33 +338866,6 @@
         "stringFiles()",
         "indentWidth()",
         "class SettingsScreenHonestyTest"
-      ]
-    },
-    {
-      "path": "ac_cloud-mail/app/src/test/kotlin/app/sterna/ui/settings/SettingsTreeParityTest.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SettingsTreeParityTest"
-      ],
-      "imports": [
-        "app.sterna.R",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test",
-        "java.io.File"
-      ],
-      "symbols": [
-        "expectedKeys()",
-        "gaps(tree: List<TreeNode>)",
-        "without(route: String)",
-        "show(page: String)",
-        "SettingsTreePage(\")",
-        "accountRouteFor(\")",
-        "AccountSelectorRow(\")",
-        "NavigationModeRows(\")",
-        "stringOf(xml: String, key: String)",
-        "class SettingsTreeParityTest"
       ]
     },
     {
@@ -613925,7 +614295,9 @@
         "androidx.compose.ui.test.performScrollTo",
         "androidx.fragment.app.FragmentActivity",
         "com.diegonmarcos.superapp.appstore.StoreActivity",
+        "com.diegonmarcos.superapp.appstore.StoreActivityPanel",
         "com.diegonmarcos.superapp.appstore.StoreAuto",
+        "com.diegonmarcos.superapp.appstore.StoreHistory",
         "com.diegonmarcos.superapp.updater.cache.ApkCache",
         "com.diegonmarcos.superapp.appstore.StoreStages",
         "com.diegonmarcos.superapp.appstore.StoreJobs",
@@ -613948,9 +614320,7 @@
         "org.junit.runners.model.Statement",
         "org.junit.runner.RunWith",
         "org.robolectric.RobolectricTestRunner",
-        "org.robolectric.RuntimeEnvironment",
-        "org.robolectric.Shadows.shadowOf",
-        "org.robolectric.annotation.Config"
+        "org.robolectric.RuntimeEnvironment"
       ],
       "symbols": [
         "evaluate()",
@@ -613964,7 +614334,9 @@
         "resumeAll(q: StoreQueue.Q)",
         "stopAll(q: StoreQueue.Q)",
         "restartAll(q: StoreQueue.Q)",
-        "clear(q: StoreQueue.Q)",
+        "retry(r: StoreHistory.Record)",
+        "detailsOf(r: StoreHistory.Record)",
+        "clearHistory()",
         "job(id: String, state: DlState)",
         "show(jobs: List<DlJob>, control: StoreQueue.Control = StoreQueue.Control(intents = setOf(\"a\")",
         "tag(t: String)",
@@ -708792,6 +709164,37 @@
       ]
     },
     {
+      "path": "ad_Capital-Stack-FinTerminal/app/src/commonMain/kotlin/com/diegonmarcos/capitalfinterm/Catalog.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Feed",
+        "KeyIn",
+        "Source",
+        "Catalog"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject"
+      ],
+      "symbols": [
+        "feeds(tab: String, entry: String)",
+        "parse(json: String)",
+        "categories(json: String, sources: List<Source>)",
+        "byId(sources: List<Source>, id: String)",
+        "sourcesFor(sources: List<Source>, tab: String, entry: String)",
+        "ranked(sources: List<Source>, tab: String, entry: String)",
+        "unmapped(sources: List<Source>, entries: List<Pair<String, String>>)",
+        "str(o: JsonObject, key: String)",
+        "pathsOf(o: JsonObject?)",
+        "feedsOf(arr: JsonArray?)",
+        "class Feed",
+        "class KeyIn",
+        "class Source",
+        "class Catalog"
+      ]
+    },
+    {
       "path": "ad_Capital-Stack-FinTerminal/app/src/commonMain/kotlin/com/diegonmarcos/capitalfinterm/CbData.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -709012,6 +709415,62 @@
       ]
     },
     {
+      "path": "ad_Capital-Stack-FinTerminal/app/src/commonMain/kotlin/com/diegonmarcos/capitalfinterm/PmTables.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PmTable",
+        "PmRow",
+        "PmProfile",
+        "PmTables"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject"
+      ],
+      "symbols": [
+        "strings(a: JsonArray?)",
+        "table(o: JsonObject?, nameOf: (String)",
+        "parse(json: String, key: String, nameOf: (String)",
+        "profiles(json: String, key: String)",
+        "filter(rows: List<PmRow>, tab: String, riskOf: (String)",
+        "heat(rows: List<PmRow>, range: IntRange?)",
+        "matrixRows(rows: List<PmRow>)",
+        "class PmTable",
+        "class PmRow",
+        "class PmProfile",
+        "class PmTables"
+      ]
+    },
+    {
+      "path": "ad_Capital-Stack-FinTerminal/app/src/commonMain/kotlin/com/diegonmarcos/capitalfinterm/Providers.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SeriesData",
+        "CountryValue",
+        "Article",
+        "Providers"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject"
+      ],
+      "symbols": [
+        "latest()",
+        "dbnomics(json: String)",
+        "worldBank(json: String)",
+        "imf(json: String, indicator: String, countries: List<String>, names: Map<String, String>)",
+        "gdelt(json: String)",
+        "finceptSeries(json: String)",
+        "seen(raw: String)",
+        "class SeriesData",
+        "class CountryValue",
+        "class Article",
+        "class Providers"
+      ]
+    },
+    {
       "path": "ad_Capital-Stack-FinTerminal/app/src/commonMain/kotlin/com/diegonmarcos/capitalfinterm/RiskTabs.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -709048,6 +709507,39 @@
         "read(id: String)",
         "class SecretBox",
         "class SourceKeys"
+      ]
+    },
+    {
+      "path": "ad_Capital-Stack-FinTerminal/app/src/commonMain/kotlin/com/diegonmarcos/capitalfinterm/SovCurves.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CbCell",
+        "SovPoint",
+        "SovMeta",
+        "SovCurves",
+        "SovCurvesApi"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject"
+      ],
+      "symbols": [
+        "point(country: String, tenor: String)",
+        "stale(country: String)",
+        "tenorKey(t: String)",
+        "strs(a: JsonArray?)",
+        "liveRules(decl: CbDecl, indicators: List<String>)",
+        "path(source: CbSource, rules: List<CbRule>)",
+        "parse(json: String)",
+        "cell(decl: CbDecl, curves: SovCurves?, country: String, indicator: String)",
+        "covers(decl: CbDecl, indicators: List<String>, country: String)",
+        "status(curves: SovCurves?, country: String, unreached: String, staleWord: String, missingWord: String)",
+        "class CbCell",
+        "class SovPoint",
+        "class SovMeta",
+        "class SovCurves",
+        "class SovCurvesApi"
       ]
     },
     {
@@ -709123,34 +709615,15 @@
       ]
     },
     {
-      "path": "ad_Capital-Stack-FinTerminal/app/src/main/java/com/diegonmarcos/capitalfinterm/Catalog.kt",
+      "path": "ad_Capital-Stack-FinTerminal/app/src/main/java/com/diegonmarcos/capitalfinterm/CatalogJson.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "Feed",
-        "KeyIn",
-        "Source",
-        "Catalog"
-      ],
+      "exports": [],
       "imports": [
-        "org.json.JSONArray",
         "org.json.JSONObject"
       ],
       "symbols": [
-        "feeds(tab: String, entry: String)",
-        "parse(json: String)",
-        "categories(json: String, sources: List<Source>)",
-        "byId(sources: List<Source>, id: String)",
-        "sourcesFor(sources: List<Source>, tab: String, entry: String)",
-        "ranked(sources: List<Source>, tab: String, entry: String)",
-        "unmapped(sources: List<Source>, entries: List<Pair<String, String>>)",
-        "str(o: JSONObject, key: String)",
-        "pathsOf(o: JSONObject?)",
-        "feedsOf(arr: JSONArray?)",
-        "class Feed",
-        "class KeyIn",
-        "class Source",
-        "class Catalog"
+        "str(o: JSONObject, key: String)"
       ]
     },
     {
@@ -709758,7 +710231,6 @@
         "QuoteBox",
         "CbBoxCol",
         "CbBox",
-        "CbCell",
         "HomeBoxesDecl",
         "HomeBoxes"
       ],
@@ -709788,7 +710260,6 @@
         "class QuoteBox",
         "class CbBoxCol",
         "class CbBox",
-        "class CbCell",
         "class HomeBoxesDecl",
         "class HomeBoxes"
       ]
@@ -710265,62 +710736,6 @@
       ]
     },
     {
-      "path": "ad_Capital-Stack-FinTerminal/app/src/main/java/com/diegonmarcos/capitalfinterm/PmTables.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "PmTable",
-        "PmRow",
-        "PmProfile",
-        "PmTables"
-      ],
-      "imports": [
-        "org.json.JSONObject"
-      ],
-      "symbols": [
-        "strings(a: org.json.JSONArray?)",
-        "table(o: JSONObject?, nameOf: (String)",
-        "parse(json: String, key: String, nameOf: (String)",
-        "profiles(json: String, key: String)",
-        "filter(rows: List<PmRow>, tab: String, riskOf: (String)",
-        "heat(rows: List<PmRow>, range: IntRange?)",
-        "matrixRows(rows: List<PmRow>)",
-        "class PmTable",
-        "class PmRow",
-        "class PmProfile",
-        "class PmTables"
-      ]
-    },
-    {
-      "path": "ad_Capital-Stack-FinTerminal/app/src/main/java/com/diegonmarcos/capitalfinterm/Providers.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SeriesData",
-        "CountryValue",
-        "Article",
-        "Providers"
-      ],
-      "imports": [
-        "org.json.JSONArray",
-        "org.json.JSONObject"
-      ],
-      "symbols": [
-        "latest()",
-        "dbnomics(json: String)",
-        "worldBank(json: String)",
-        "imf(json: String, indicator: String, countries: List<String>, names: Map<String, String>)",
-        "gdelt(json: String)",
-        "finceptSeries(json: String)",
-        "seen(raw: String)",
-        "strings(arr: JSONArray?)",
-        "class SeriesData",
-        "class CountryValue",
-        "class Article",
-        "class Providers"
-      ]
-    },
-    {
       "path": "ad_Capital-Stack-FinTerminal/app/src/main/java/com/diegonmarcos/capitalfinterm/Quotes.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -710433,37 +710848,6 @@
         "fred(endpoint: String, seriesId: String, today: LocalDate, lookbackDays: Int)",
         "enc(s: String)",
         "class Requests"
-      ]
-    },
-    {
-      "path": "ad_Capital-Stack-FinTerminal/app/src/main/java/com/diegonmarcos/capitalfinterm/SovCurves.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SovPoint",
-        "SovMeta",
-        "SovCurves",
-        "SovCurvesApi"
-      ],
-      "imports": [
-        "org.json.JSONArray",
-        "org.json.JSONObject"
-      ],
-      "symbols": [
-        "point(country: String, tenor: String)",
-        "stale(country: String)",
-        "tenorKey(t: String)",
-        "strs(a: JSONArray?)",
-        "liveRules(decl: CbDecl, indicators: List<String>)",
-        "path(source: CbSource, rules: List<CbRule>)",
-        "parse(json: String)",
-        "cell(decl: CbDecl, curves: SovCurves?, country: String, indicator: String)",
-        "covers(decl: CbDecl, indicators: List<String>, country: String)",
-        "status(curves: SovCurves?, country: String, unreached: String, staleWord: String, missingWord: String)",
-        "class SovPoint",
-        "class SovMeta",
-        "class SovCurves",
-        "class SovCurvesApi"
       ]
     },
     {
