@@ -6,12 +6,14 @@
 { config, pkgs, lib, ... }:
 
 {
-  home.file.".local/share/c3-lynis/lynis-stale-pid.sh".source = ./lynis-stale-pid.sh;
-  home.file.".local/share/c3-lynis/10-c3.conf".text = ''
-    [Service]
-    ExecStartPre=/opt/scripts/lynis-stale-pid.sh
-    RuntimeMaxSec=1h
-  '';
+  home.file = {
+    ".local/share/c3-lynis/lynis-stale-pid.sh".source = ./lynis-stale-pid.sh;
+    ".local/share/c3-lynis/10-c3.conf".text = ''
+      [Service]
+      ExecStartPre=/opt/scripts/lynis-stale-pid.sh
+      RuntimeMaxSec=1h
+    '';
+  };
 
   home.activation.installLynisDropin = lib.hm.dag.entryAfter ["linkGeneration"] ''
     (
