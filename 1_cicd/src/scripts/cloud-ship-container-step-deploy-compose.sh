@@ -424,10 +424,10 @@ PULL_GATE
             fi
             # #1873: the park helper every eviction below calls.
             ship_park_lib
-            # #1886: a declared container this compose does not create must be live before `down`.
-            [ -n "$FOREIGN_GATE" ] && printf '%s\n' "$FOREIGN_GATE"
             # #2365: wait for the runs in flight first; what follows stays right before `down`.
             [ -n "$RUN_HOLD_PRE" ] && printf '%s\n' "$RUN_HOLD_PRE"
+            # #1886: a declared container this compose does not create must be live before `down`.
+            [ -n "$FOREIGN_GATE" ] && printf '%s\n' "$FOREIGN_GATE"
             # Before `down`: record which addresses our own containers listen on.
             [ -n "$EVICT_SOCKET_PRE" ] && printf '%s\n' "$EVICT_SOCKET_PRE"
             echo 'docker compose $COMPOSE_FILE_FLAG $ENV_FILE_FLAG down --remove-orphans 2>/dev/null || true'
