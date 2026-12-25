@@ -6,22 +6,22 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3376,
+    "files": 3392,
     "by_lang": {
       "sh": 308,
-      "js": 186,
+      "js": 190,
       "nix": 248,
-      "py": 617,
-      "ts": 1573,
+      "py": 618,
+      "ts": 1584,
       "rust": 444
     },
     "by_role": {
       "shell": 239,
-      "file": 417,
+      "file": 424,
       "hook": 99,
       "nix-module": 20,
-      "python": 559,
-      "module": 1034,
+      "python": 560,
+      "module": 1042,
       "script": 14,
       "flake": 115,
       "compose": 113,
@@ -62744,8 +62744,11 @@
         "./ui/api",
         "./ui/common",
         "./ui/details",
+        "./ui/groups",
         "./ui/menu",
+        "./ui/pages",
         "./ui/posts",
+        "./ui/shell",
         "./ui/sidebar",
         "./ui/styles"
       ],
@@ -62770,6 +62773,70 @@
       "imports": [],
       "symbols": [
         "parseC3CheckList(props: unknown)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/group.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseGroupMarker",
+        "buildGroupMarker",
+        "sortTopics",
+        "buildGroups",
+        "slugify",
+        "uniqueSlug",
+        "purposeWithMarker",
+        "checkGroupName",
+        "checkTopicLabel",
+        "newGroupTopic",
+        "newTopicOfGroup",
+        "railItems",
+        "GROUP_MARKER",
+        "PURPOSE_MAX_RUNES",
+        "TOPIC_LABEL_MAX",
+        "GROUP_NAME_MAX",
+        "ALL_TOPIC_ID",
+        "GroupMarker",
+        "TopicSource",
+        "GroupTopic",
+        "Group",
+        "topicChannelName",
+        "nextTopicOrder",
+        "FormCheck",
+        "RailItem",
+        "ChannelState"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseGroupMarker(purpose?: string | null)",
+        "buildGroupMarker(m: Omit<GroupMarker, 'v'>)",
+        "buildGroups(sources: TopicSource[])",
+        "slugify(text: string)",
+        "uniqueSlug(text: string, taken: Iterable<string>, fallback = 'topic')",
+        "purposeWithMarker(text: string, marker: string)",
+        "checkGroupName(name: string, takenNames: string[])",
+        "checkTopicLabel(label: string, takenLabels: string[])",
+        "newGroupTopic(name: string, takenSlugs: string[])",
+        "newTopicOfGroup(group: {slug: string; name: string; topics: Array<{t: string; o: number}>}, label: string, icon: string)",
+        "railItems(group: Group, state: Record<string, ChannelState | undefined>, allLabel = 'All')"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/grouped.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "groupCategories",
+        "GROUP_TYPE",
+        "groupKey"
+      ],
+      "imports": [
+        "./group",
+        "./types"
+      ],
+      "symbols": [
+        "groupCategories(categories: CategoryData[], collapsed: Set<string>)"
       ]
     },
     {
@@ -62893,6 +62960,28 @@
       ]
     },
     {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/servers.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "serverUrl",
+        "record",
+        "dot",
+        "browserServer",
+        "Route",
+        "Server",
+        "Probe",
+        "urlsOf"
+      ],
+      "imports": [],
+      "symbols": [
+        "serverUrl(input: string)",
+        "record(input: Partial<Server>)",
+        "dot(s: Server, probes: Record<string, Probe | undefined>)",
+        "browserServer(origin: string, siteUrl: string, siteName: string)"
+      ]
+    },
+    {
       "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/sidebar.ts",
       "lang": "ts",
       "role": "module",
@@ -62992,6 +63081,23 @@
       "symbols": []
     },
     {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/unread.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "unreadGroups",
+        "UnreadChannel",
+        "UnreadGroup"
+      ],
+      "imports": [
+        "./tree",
+        "./types"
+      ],
+      "symbols": [
+        "unreadGroups(categories: CategoryData[], tree: ChatTree | null, moves: Map<string, string>)"
+      ]
+    },
+    {
       "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/view.ts",
       "lang": "ts",
       "role": "module",
@@ -63000,6 +63106,7 @@
       ],
       "imports": [
         "./sidebar",
+        "./grouped",
         "./rows",
         "./tree",
         "./types"
@@ -63090,6 +63197,31 @@
       ]
     },
     {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/groups.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "addGroup",
+        "GroupRail"
+      ],
+      "imports": [
+        "../lib/group",
+        "../lib/model",
+        "./api",
+        "./common",
+        "./overlay",
+        "./posts"
+      ],
+      "symbols": [
+        "createTopic(store: any, channelName: string, displayName: string, marker: string)",
+        "addGroup(store: any)",
+        "newTopic(store: any, group: Group)",
+        "FeedPost({post, channel, team, user}: {post: any; channel: string; team: string; user: string})",
+        "AllFeed({store, ids, stamp}: {store: any; ids: string[]; stamp: number})",
+        "GroupRail()"
+      ]
+    },
+    {
       "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/menu.tsx",
       "lang": "ts",
       "role": "file",
@@ -63138,6 +63270,59 @@
       ]
     },
     {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/overlay.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "openPage",
+        "onPop",
+        "closeAll",
+        "PageFrame",
+        "Form",
+        "Field",
+        "Page",
+        "topPage",
+        "subscribePages",
+        "closePage"
+      ],
+      "imports": [
+        "./common"
+      ],
+      "symbols": [
+        "openPage(page: Page)",
+        "onPop(state: any)",
+        "closeAll()",
+        "PageFrame({title, testid, children}: {title: string; testid: string; children: any})",
+        "Form({page}: {page: Extract<Page, {kind: 'form'}>})"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/pages.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "Pages"
+      ],
+      "imports": [
+        "../lib/model",
+        "../lib/tree",
+        "../lib/servers",
+        "../lib/unread",
+        "./api",
+        "./common",
+        "./overlay",
+        "./shell"
+      ],
+      "symbols": [
+        "useProbes(list: Server[])",
+        "ServerList({store}: {store: any})",
+        "ServerPage({store, id}: {store: any; id: string})",
+        "Stats({store}: {store: any})",
+        "Profile({store}: {store: any})",
+        "Pages()"
+      ]
+    },
+    {
       "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/posts.tsx",
       "lang": "ts",
       "role": "file",
@@ -63159,6 +63344,37 @@
       ]
     },
     {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/shell.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "onShellMessage",
+        "startShell",
+        "servers",
+        "saveServer",
+        "removeServer",
+        "probe",
+        "ShellState",
+        "probes",
+        "subscribeShell",
+        "hasShell",
+        "shellState",
+        "post"
+      ],
+      "imports": [
+        "../lib/servers"
+      ],
+      "symbols": [
+        "onShellMessage(data: string, onShare: (text: string)",
+        "startShell(onShare: (text: string)",
+        "servers(siteUrl: string, siteName: string)",
+        "store(list: Server[])",
+        "saveServer(input: Partial<Server>, all: Server[])",
+        "removeServer(id: string, all: Server[])",
+        "probe(url: string)"
+      ]
+    },
+    {
       "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/sidebar.tsx",
       "lang": "ts",
       "role": "file",
@@ -63173,6 +63389,9 @@
         "./api",
         "./menus",
         "./common",
+        "./groups",
+        "./overlay",
+        "../lib/grouped",
         "../lib/types"
       ],
       "symbols": [
@@ -63197,6 +63416,16 @@
       "exports": [],
       "imports": [
         "../src/lib/checklist"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/group.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/lib/group"
       ],
       "symbols": []
     },
@@ -63231,6 +63460,16 @@
       "symbols": []
     },
     {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/servers.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/lib/servers"
+      ],
+      "symbols": []
+    },
+    {
       "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/stats.test.ts",
       "lang": "ts",
       "role": "module",
@@ -63253,6 +63492,19 @@
       "symbols": []
     },
     {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/unread.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/lib/grouped",
+        "../src/lib/group",
+        "../src/lib/unread",
+        "../src/lib/types"
+      ],
+      "symbols": []
+    },
+    {
       "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/view.test.ts",
       "lang": "ts",
       "role": "module",
@@ -63270,11 +63522,21 @@
       "exports": [],
       "imports": [
         "node:fs",
+        "@playwright/test",
+        "./helpers.mjs"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/compare.spec.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:fs",
         "@playwright/test"
       ],
-      "symbols": [
-        "login(page)"
-      ]
+      "symbols": []
     },
     {
       "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/harness.py",
@@ -63297,6 +63559,65 @@
         "serve()",
         "seed()"
       ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/helpers.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [
+        "login",
+        "row"
+      ],
+      "imports": [
+        "@playwright/test"
+      ],
+      "symbols": [
+        "login(page)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/mutants.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "run(cmd, cwd)",
+        "mutate(path, find, replace)",
+        "request(path, token=None, data=None, headers=None)",
+        "deploy()",
+        "main(kind)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "run(cmd, cwd)",
+        "mutate(path, find, replace)",
+        "request(path, token=None, data=None, headers=None)",
+        "deploy()",
+        "main(kind)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/pages.spec.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "@playwright/test",
+        "./helpers.mjs"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/parity.spec.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "@playwright/test",
+        "./helpers.mjs"
+      ],
+      "symbols": []
     },
     {
       "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/playwright.config.mjs",
