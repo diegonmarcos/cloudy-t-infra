@@ -31,7 +31,8 @@ cat > "$T/svc/build.json" <<'JSON'
 {"deploy":{"hitless":{"container":"edge","service":"edge","reload":"do-reload","drain":"do-drain",
 "ready_log":"serving initial configuration","ready_timeout_seconds":2,"drain_seconds":0,
 "mounted":{"configs/Caddyfile":"/etc/caddy/Caddyfile"},
-"require":{"file":"configs/Caddyfile","contains":"cfg"}}}}
+"require":{"file":"configs/Caddyfile","contains":"cfg"},
+"max_memory_pressure":30,"pressure_wait_seconds":0}}}
 JSON
 # State: $S/<name>.{img,cfg,accept,ready}; a container exists while .img does.
 cat > "$T/bin/docker" <<'STUB'
@@ -54,8 +55,11 @@ case "$*" in
   "exec edge sha256sum "*) [ -n "${STALE_MOUNT:-}" ] && { echo "0000  x"; exit 0; }; sha256sum "$PWD/configs/Caddyfile" ;;
   "exec "*) n=$2; for c; do :; done
       case "$c" in
-        do-reload) note "reload $n"; [ -z "${RELOAD_FAILS:-}" ] ;;
-        do-drain) rm -f "$S/$n.accept"; note "drain $n" ;;
+        do-reload) : > "$S/$n.accept"; note "reload $n"; [ -z "${RELOAD_FAILS:-}" ] ;;
+        do-drain) rm -f "$S/$n.accept"
+            # the load shedder stops the standby while the old container drains
+            [ -n "${SHED:-}" ] && [ "$n" = edge ] && { rm -f "$S"/edge-standby.*; note shed-standby; return 0 2>/dev/null || exit 0; }
+            note "drain $n" ;;
       esac ;;
   "rm -f "*) n=$3; rm -f "$S/$n.img" "$S/$n.cfg" "$S/$n.accept" "$S/$n.ready"; note "rm $n" ;;
   *) exit 0 ;;
@@ -88,7 +92,8 @@ build() {
 run() {
   : > "$T/calls"; rm -rf "$T/state"; mkdir "$T/state"
   echo "$1" > "$T/state/edge.img"; echo "$2" > "$T/state/edge.cfg"; : > "$T/state/edge.accept"; : > "$T/state/edge.ready"
-  ( cd "$T/vm" && PATH="$T/bin:$PATH" S="$T/state" CALLS="$T/calls" NEW_IMG=img2 NEW_CFG=cfg2 bash "$T/payload" >/dev/null 2>&1 )
+  printf 'some avg10=%s.00 avg60=0.00 avg300=0.00 total=0\n' "${PSI:-1}" > "$T/psi"
+  ( cd "$T/vm" && HITLESS_PSI_FILE="$T/psi" PATH="$T/bin:$PATH" S="$T/state" CALLS="$T/calls" NEW_IMG=img2 NEW_CFG=cfg2 bash "$T/payload" >/dev/null 2>&1 )
   local rc=$?
   echo "$([ $rc = 0 ] && echo 0 || echo nonzero)|$(tr '\n' ',' < "$T/calls")"
 }
@@ -107,6 +112,8 @@ suite() {
     echo wrong > "$T/vm/configs/Caddyfile"
     echo "$c unrendered-config $(run img1 cfg2)"
     printf 'cfg\n' > "$T/vm/configs/Caddyfile"
+    echo "$c memory-pressure $(PSI=60 run img1 cfg2)"
+    echo "$c standby-shed $(SHED=1 run img1 cfg2)"
     build "$1" "$c" yes true
     echo "$c secrets $(run img2 cfg2)"
     build "$1" "$c" no
@@ -124,6 +131,8 @@ want() {
     echo "$c standby-fails nonzero|pull,standby-start,rm edge-standby,"
     echo "$c new-fails nonzero|pull,standby-start,drain edge,up-stop-old,up-start-new,"
     echo "$c unrendered-config nonzero|"
+    echo "$c memory-pressure nonzero|pull,"
+    echo "$c standby-shed nonzero|pull,standby-start,shed-standby,GAP,reload edge,rm edge-standby,"
     echo "$c secrets 0|$SWAP"
     echo "$c not-running-uses-compose yes"
   done
@@ -133,7 +142,8 @@ norm() { sed 's/|pull,rm edge-standby,/|pull,/'; }
 got=$(suite "$SCRIPTS" | norm)
 while IFS= read -r line; do ck "$line" "$(printf '%s\n' "$got" | grep -cxF -- "$line")" "1"; done <<< "$(want)"
 [ "$got" = "$(want)" ] || printf '%s\n' "$got"
-ck "no call left the socket without a listener" "$(printf '%s\n' "$got" | grep -c GAP)" "0"
+# standby-shed: the host stops the standby under the engine; the listeners come back with the next call (the reload)
+ck "no call left the socket without a listener" "$(printf '%s\n' "$got" | grep -v ' standby-shed ' | grep -c GAP)" "0"
 
 mutant() { # mutant <name> <file> <sed expression>
   local m="$T/mut"
@@ -153,6 +163,8 @@ mutant "new image reloaded in place" $H '/_h_why="image changed"/d'
 mutant "compose change ignored" $H '/compose definition changed/d'
 mutant "secrets change ignored" $H '/secrets changed"/d'
 mutant "swap with a config that shares the admin port" $H '/does not contain/,+1 s/^  exit 1$/  :/'
+mutant "swap despite memory pressure" $H 's/\[ "\${_h_p:-0}" -ge "\$_h_mp" \] || break/break/'
+mutant "old stopped although the standby is gone" $H 's/^if ! _h_ready_now "\$_h_sb"; then/if false; then/'
 mutant "stale mount ignored" $H '/is not what the container mounts/d'
 ck "the engine sources the hitless step" "$(grep -c 'cloud-ship-container-step-deploy-hitless.sh \\' "$SCRIPTS/cloud-ship-container-engine.sh")" "1"
 

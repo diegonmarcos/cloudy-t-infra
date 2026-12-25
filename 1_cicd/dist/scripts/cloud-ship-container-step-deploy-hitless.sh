@@ -29,10 +29,16 @@
 #       4. once the new one is ready the standby is drained and removed.
 #     The container that accepts connections is never stopped before another one accepts them.
 #     A standby that never gets ready is removed and the running container is left untouched.
+#     On a small host two instances are real memory pressure (the first swap on the 1 GB edge: the
+#     load shedder stopped the standby and tier1-watchdog restarted the container mid-recreate, 30 s
+#     gap). So: the swap waits for memory pressure below max_memory_pressure (else changes nothing),
+#     holds tier1-watchdog like the compose path does, and checks the standby is still ready before
+#     the old container is stopped; if it is not, the old one gets its listeners back (reload).
 # A service with no running container (first deploy, stopped stack) takes the normal compose path.
 #
 # build.json deploy.hitless = { container, service, reload, drain, ready_log, ready_timeout_seconds,
-#   drain_seconds, mounted{<file under deploy path>: <path in container>}, require{file, contains}, sysctls[] }
+#   drain_seconds, mounted{<file under deploy path>: <path in container>}, require{file, contains}, sysctls[],
+#   max_memory_pressure (PSI "some avg10" percent), pressure_wait_seconds }
 
 hitless_declared() { [ -n "$(get_config deploy.hitless.container)" ]; }
 
@@ -48,13 +54,15 @@ hitless_payload() {
     for _hl_v in "$_hl_c" "$_hl_s" "$_hl_reload" "$_hl_drain" "$_hl_ready"; do
         [ -n "$_hl_v" ] || { log_error "deploy.hitless needs container, service, reload, drain and ready_log"; return 1; }
     done
-    case "${_hl_rt:-x}${_hl_ds:-x}" in *[!0-9]*) log_error "deploy.hitless: ready_timeout_seconds and drain_seconds must be integers"; return 1 ;; esac
+    _hl_mp="$(get_config deploy.hitless.max_memory_pressure)"; _hl_pw="$(get_config deploy.hitless.pressure_wait_seconds)"
+    case "${_hl_rt:-x}${_hl_ds:-x}${_hl_mp:-100}${_hl_pw:-600}" in *[!0-9]*) log_error "deploy.hitless: the *_seconds and max_memory_pressure values must be integers"; return 1 ;; esac
     _hl_mounted="$(jq -r '.deploy.hitless.mounted // {} | to_entries[] | "\(.key)=\(.value)"' "$SERVICE_DIR/build.json" | tr '\n' ' ')" || return 1
     _hl_sysctls="$(jq -r '.deploy.hitless.sysctls // [] | .[]' "$SERVICE_DIR/build.json" | tr '\n' ' ')" || return 1
 
     _hl_rf="$(get_config deploy.hitless.require.file)"; _hl_rc="$(get_config deploy.hitless.require.contains)"
 
     printf 'cd "%s" || exit 1\n' "$DEPLOY_PATH"
+    printf '_h_mp="%s"; _h_pw="%s"; _h_psi="${HITLESS_PSI_FILE:-/proc/pressure/memory}"\n' "${_hl_mp:-100}" "${_hl_pw:-600}"
     printf '_h_rf="%s"; _h_rq="$(echo %s | base64 -d)"\n' "$_hl_rf" "$(printf '%s' "$_hl_rc" | base64 -w0)"
     printf '_h_c="%s"; _h_s="%s"; _h_rt="%s"; _h_ds="%s"; _h_secrets="%s"\n' "$_hl_c" "$_hl_s" "$_hl_rt" "$_hl_ds" "${1:-}"
     printf '_h_cf="-f %s --project-directory ."; _h_mounted="%s"; _h_sysctls="%s"\n' "$REMOTE_COMPOSE_REL" "$_hl_mounted" "$_hl_sysctls"
@@ -89,13 +97,27 @@ _h_wait() {
   return 1
 }
 
+# a planned recreate: keep tier1-watchdog from restarting the container it sees stopped (as step_compose does)
+_h_hold() { sudo -n touch /run/tier1-watchdog.hold 2>/dev/null || true; }
+_h_ready_now() { [ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" = true ]; }
+_h_drop_standby() {
+  docker rm -f "$_h_sb" >/dev/null 2>&1 || true
+  # if the load shedder stopped it, it must not try to start it again
+  sudo -n sed -i "/^$_h_sb\$/d" /run/load-shedder.shed-list 2>/dev/null || true
+}
+
 # close the listeners of container $1, then give its open connections drain_seconds
 _h_drain_one() {
   _h_rc=0; timeout 60 docker exec "$1" sh -c "$_h_drain" || _h_rc=$?
   # 124: the listeners are closed and a long request is still finishing
   [ "$_h_rc" = 0 ] || [ "$_h_rc" = 124 ] || { _h_say "ERROR: drain of $1 failed (exit $_h_rc)" >&2; return 1; }
   _h_say "$1 stopped accepting; ${_h_ds}s for its open connections"
-  sleep "$_h_ds"
+  # $2: the container that must still be accepting meanwhile; stop waiting as soon as it is not
+  _h_i=0
+  while [ "$_h_i" -lt "$_h_ds" ]; do
+    [ -z "${2:-}" ] || _h_ready_now "$2" || return 0
+    sleep 1; _h_i=$((_h_i + 1))
+  done
 }
 
 # two instances run side by side during a swap: the config must let each be addressed alone
@@ -136,21 +158,39 @@ if [ -z "$_h_why" ]; then
 fi
 
 _h_say "$_h_why: start the new container before stopping the old one"
+_h_w=0
+while :; do
+  _h_p=$(awk '/^some/ { split($2, a, "="); printf "%d", a[2] }' "$_h_psi" 2>/dev/null || true)
+  [ "${_h_p:-0}" -ge "$_h_mp" ] || break
+  [ "$_h_w" -lt "$_h_pw" ] || { _h_say "ERROR: memory pressure ${_h_p}% >= ${_h_mp}% for ${_h_pw}s: no room for a second instance, nothing changed" >&2; exit 1; }
+  _h_say "memory pressure ${_h_p}% >= ${_h_mp}%: waiting"; sleep 10; _h_w=$((_h_w + 10))
+done
+_h_hold
 for _h_k in $_h_sysctls; do sudo -n sysctl -qw "$_h_k" 2>/dev/null || _h_say "WARNING: could not set $_h_k"; done
 _h_dc run -d --no-deps --name "$_h_sb" "$_h_s" >/dev/null
 if ! _h_wait "$_h_sb"; then
-  docker rm -f "$_h_sb" >/dev/null 2>&1 || true
+  _h_drop_standby
   _h_say "ERROR: standby removed; $_h_c was not touched" >&2
   exit 1
 fi
 _h_say "$_h_sb is ready"
-_h_drain_one "$_h_c"
-_h_dc up -d --no-deps --no-build --pull never --force-recreate "$_h_s"
+_h_hold
+_h_drain_one "$_h_c" "$_h_sb"
+if ! _h_ready_now "$_h_sb"; then
+  _h_say "ERROR: $_h_sb was stopped while $_h_c drained: giving $_h_c its listeners back" >&2
+  docker exec "$_h_c" sh -c "$_h_reload" || _h_say "ERROR: reload of $_h_c failed" >&2
+  _h_drop_standby
+  exit 1
+fi
+_h_hold
+_h_dc up -d --no-deps --no-build --pull never --force-recreate -t 5 "$_h_s"
 # if the new one fails, the standby stays and keeps serving
 _h_wait "$_h_c" || { _h_say "ERROR: $_h_sb keeps serving" >&2; exit 1; }
 _h_say "$_h_c is ready"
-_h_drain_one "$_h_sb"
-docker rm -f "$_h_sb" >/dev/null
+_h_hold
+# the new one serves: a standby that cannot be drained (stopped by the host) is simply removed
+if _h_ready_now "$_h_sb"; then _h_drain_one "$_h_sb" || _h_say "WARNING: removing $_h_sb undrained"; fi
+_h_drop_standby
 _h_say "swap done"
 HITLESS
 }
