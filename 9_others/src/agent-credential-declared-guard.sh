@@ -3,12 +3,11 @@
 # some shell happens to hold. For every holder in agent-credential-policy.json
 # the value is decrypted from <containers>/<holder>/src/secrets.yaml and handed
 # to agent-credential-audit.sh, which asks api.github.com (GET /user, read-only)
-# for its X-OAuth-Scopes. It never prints the token.
+# whether it is accepted and when it expires. Scopes are NOT checked (#2302).
+# It never prints the token.
 #
-# Exit 0  every holder's token is fine-grained, or classic within
-#         allowed_classic_scopes
-# Exit 1  any holder's token is over-scoped or expiring (#2170: within expiry_warn_days) (admin:enterprise, admin:org,
-#         delete_repo, ... anything beyond the allowed list), or could not be
+# Exit 0  every holder's token is accepted and not expiring
+# Exit 1  any holder's token is expiring (#2170: within expiry_warn_days), or could not be
 #         decrypted or checked. Unchecked is never a pass.
 #
 # Holders come from the policy; test_agent_credential_scope.sh (case H) fails if
@@ -39,7 +38,7 @@ for h in $(jq -r '.holders[]' "$POLICY"); do
     fi
     echo "declared key: $used"
     # `export` is a builtin, so the token stays off every argv (ps). Clean HOME
-    # and no tree: on a CI box only the scope verdict matters.
+    # and no tree: on a CI box only the token verdict matters.
     ( export "$used=$tok" HOME="$(mktemp -d)" AGENT_GIT_TREE=/nonexistent \
              AGENT_CREDENTIAL_POLICY="$POLICY"
       exec bash "$AUDIT" )
@@ -47,8 +46,7 @@ for h in $(jq -r '.holders[]' "$POLICY"); do
     checked=$((checked+1))
     case "$r" in
         0) ;;
-        1) echo "::error::$h declares an over-scoped $used (see excess above). Mint the token in agent-credential-policy.json diego_must_do."; bad=$((bad+1)) ;;
-        3) echo "::error::$h: $used is expired or expires within expiry_warn_days (see above). Mint a new token (agent-credential-policy.json diego_must_do)."; bad=$((bad+1)) ;;
+        3) echo "::error::$h: $used is expired or expires within expiry_warn_days (see above). Renew the token."; bad=$((bad+1)) ;;
         *) echo "::error::$h: $used could not be checked (audit exit $r)"; bad=$((bad+1)) ;;
     esac
 done

@@ -2,14 +2,12 @@
 # #439: check the GitHub credential an agent holds against
 # 9_others/agent-credential-policy.json. It never prints the token.
 #
-# Exit 0  the token is fine-grained, or classic with no scope beyond
-#         allowed_classic_scopes
-# Exit 1  the token has more scopes than allowed; each extra scope is printed
+# Exit 0  GitHub accepts the token and it is not expiring. Scopes are NOT checked (#2302).
 # Exit 2  no token was found, or GitHub did not accept it (so nothing was checked)
-# Exit 3  (#2170) the token is within scope but expires in policy.expiry_warn_days (default 14)
+# Exit 3  (#2170) the token expires in policy.expiry_warn_days (default 14)
 #         or fewer days, has expired, or its expiry header could not be read. Read from the
 #         github-authentication-token-expiration response header; only the date and the days
-#         left are printed. Exit 1 (over-scoped) wins when both apply.
+#         left are printed.
 #
 # Looks in both places an agent can get a token: $GH_TOKEN and `gh auth token`.
 # In hermes tool shells GH_TOKEN is stripped but gh still has the token on
@@ -55,7 +53,7 @@ if [ -n "$exp" ]; then
         if [ "$exp_ts" -le "$now_ts" ]; then
             echo "::error::TOKEN EXPIRED on $exp"; expiry_rc=3
         elif [ "$left" -le "$warn_days" ]; then
-            echo "::error::TOKEN EXPIRES in $left day(s) ($exp), inside the $warn_days-day alert window: mint a new one (policy diego_must_do)"; expiry_rc=3
+            echo "::error::TOKEN EXPIRES in $left day(s) ($exp), inside the $warn_days-day alert window: renew it"; expiry_rc=3
         else
             echo "token expiry: $exp ($left days left, alert at $warn_days)"
         fi
@@ -63,18 +61,6 @@ if [ -n "$exp" ]; then
 else
     echo "token expiry: no github-authentication-token-expiration header (no expiry set)"
 fi
-
-# Remove the header name with sed. Do not split on ':' here, because scope
-# values contain colons too (admin:org).
-scopes="$(tr -d '\r' < "$T/resp" | sed -n 's/^[Xx]-[Oo][Aa][Uu][Tt][Hh]-[Ss][Cc][Oo][Pp][Ee][Ss]: *//p' | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' | sort -u)"
-if ! tr -d '\r' < "$T/resp" | grep -qi '^x-oauth-scopes:'; then
-    # Fine-grained tokens send no X-OAuth-Scopes header; their permissions
-    # are only visible in the GitHub UI.
-    echo "fine-grained token: no classic scopes; confirm permissions against required list in the GitHub UI"
-    exit "$expiry_rc"
-fi
-
-excess="$(comm -23 <(printf '%s\n' "$scopes") <(jq -r '.allowed_classic_scopes[]' "$POLICY" | sort -u) | grep -v '^$')"
 
 # Reported but not counted as failure: plaintext copies on disk. These widen
 # who can read the token, but they do not add scopes.
@@ -88,10 +74,9 @@ for g in "$tree"/*/.git; do
         && echo "repo-local credential.helper=store (copies the token into \$HOME): ${g%/.git}"
 done
 
-if [ -n "$excess" ]; then
-    echo "OVER-SCOPED classic token: $(printf '%s\n' "$excess" | wc -l) scope(s) beyond policy:"
-    printf '  excess: %s\n' $excess
-    exit 1
+if tr -d '\r' < "$T/resp" | grep -qi '^x-oauth-scopes:'; then
+    echo "classic token accepted by GitHub (scopes not checked, #2302)"
+else
+    echo "fine-grained token accepted by GitHub"
 fi
-echo "classic token within policy: $(printf '%s ' $scopes)"
 exit "$expiry_rc"

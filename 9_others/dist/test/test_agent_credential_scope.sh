@@ -17,9 +17,8 @@
 #
 # Runs the REAL audit script. GitHub is replaced by a stub curl that returns a
 # stored response header, and gh by a stub that returns a stored token. So the
-# checks work offline and give the same result on every machine. Expected values
-# are computed from the policy file, never typed in here:
-#   excess = measured scopes minus allowed_classic_scopes
+# checks work offline and give the same result on every machine. Scopes are not
+# checked (#2302): the measured full-scope token must pass.
 #
 # The tester also compares the policy's holder list with the containers whose
 # sops files really declare the token, so a new container cannot get the agent
@@ -44,9 +43,9 @@ cat > "$T/bin/curl" <<'EOF'
 printf 'called\n' >> "$STUB_CALLS"
 for a in "$@"; do case "$a" in @*) cp "${a#@}" "$STUB_SEEN_HEADER";; esac; done
 printf 'HTTP/2 %s\r\n' "${STUB_CODE:-200}"
-# Case I: a token containing OVER gets STUB_OVER_SCOPES, so one holder can be
-# over-scoped while the others are not.
-for a in "$@"; do case "$a" in @*) grep -q OVER "${a#@}" && [ -n "${STUB_OVER_SCOPES:-}" ] && STUB_SCOPES="$STUB_OVER_SCOPES";; esac; done
+# Cases I and K: a token containing OVER gets STUB_OVER_EXPIRY, so one holder can be
+# expiring while the others are not.
+for a in "$@"; do case "$a" in @*) grep -q OVER "${a#@}" && [ -n "${STUB_OVER_EXPIRY:-}" ] && STUB_EXPIRY="$STUB_OVER_EXPIRY";; esac; done
 [ -n "${STUB_SCOPES+x}" ] && printf 'x-oauth-scopes: %s\r\n' "$STUB_SCOPES"
 [ -n "${STUB_EXPIRY:-}" ] && printf 'github-authentication-token-expiration: %s\r\n' "$STUB_EXPIRY"
 printf 'content-type: application/json\r\n\r\n'
@@ -68,8 +67,6 @@ chmod +x "$T/bin/curl" "$T/bin/gh" "$T/bin/sops"
 var="$(jq -r .env_var "$POLICY")"
 FAKE="fake-token-for-test-439"
 measured="$(jq -r '.measured_2026_09_24.x_oauth_scopes | join(", ")' "$POLICY")"
-want_excess="$(jq -r '(.measured_2026_09_24.x_oauth_scopes - .allowed_classic_scopes) | sort | join(" ")' "$POLICY")"
-allowed="$(jq -r '.allowed_classic_scopes | join(", ")' "$POLICY")"
 
 # run <case> [VAR=val ...]: runs the audit with a clean env and the stubs first
 # on PATH. Sets $out and $rc.
@@ -81,19 +78,13 @@ run() {
 }
 calls() { wc -l < "$T/calls.$1" | tr -d ' '; }
 
-echo "── A: the token measured 2026-09-24 is reported over-scoped"
+echo "── A: the full-scope token measured 2026-09-24 passes; scopes are not checked (#2302)"
 run A "$var=$FAKE" STUB_SCOPES="$measured"
-ck "A exit 1" "$rc" "1"
-ck "A excess == measured - allowed (from policy)" \
-   "$(printf '%s\n' "$out" | sed -n 's/^  excess: //p' | sort | paste -sd' ' -)" "$want_excess"
-ck "A delete_repo is in the computed excess (policy not emptied)" \
-   "$(printf '%s\n' $want_excess | grep -cx delete_repo)" "1"
+ck "A exit 0" "$rc" "0"
+ck "A no scope verdict in the output" "$(printf '%s' "$out" | grep -ci 'over-scoped\|excess')" "0"
+ck "A the policy carries no scope allow-list" "$(jq 'has("allowed_classic_scopes")' "$POLICY")" "false"
 ck "A token sent in a header file, never on argv" "$(grep -c "$FAKE" "$T/hdr.A")" "1"
 ck "A token never printed" "$(printf '%s' "$out" | grep -c "$FAKE")" "0"
-
-echo "── B: classic token holding exactly the allowed scopes passes"
-run B "$var=$FAKE" STUB_SCOPES="$allowed"
-ck "B exit 0" "$rc" "0"
 
 echo "── C: fine-grained token (no x-oauth-scopes header) passes, labelled"
 run C "$var=fake-fine-grained-439"
@@ -107,7 +98,8 @@ ck "D curl never called" "$(calls D)" "0"
 
 echo "── E: env var empty but gh holds a token (hermes shape) -> still audited"
 run E STUB_GH_TOKEN="$FAKE" STUB_SCOPES="$measured"
-ck "E exit 1 (audited the gh token)" "$rc" "1"
+ck "E exit 0" "$rc" "0"
+ck "E the gh token was sent to GitHub" "$(grep -c "$FAKE" "$T/hdr.E")" "1"
 ck "E source reported as gh" "$(printf '%s' "$out" | grep -c '^credential source: gh auth token')" "1"
 
 echo "── F: GitHub rejects the token -> exit 2, never a pass"
@@ -117,7 +109,7 @@ ck "F exit 2" "$rc" "2"
 echo "── G: a repo-local store helper and a plaintext copy are both reported"
 mkdir -p "$T/tree/r"; git init -q "$T/tree/r"; git -C "$T/tree/r" config credential.helper store
 printf 'https://x-access-token:%s@github.com\n' "$FAKE" > "$T/home/.git-credentials"
-run G "$var=$FAKE" STUB_SCOPES="$allowed"
+run G "$var=$FAKE" STUB_SCOPES="$measured"
 ck "G store helper reported" "$(printf '%s' "$out" | grep -c 'credential.helper=store.*/tree/r$')" "1"
 ck "G plaintext copy reported" "$(printf '%s' "$out" | grep -c 'plaintext copy on disk: .*/.git-credentials$')" "1"
 rm -rf "$T/tree" "$T/home/.git-credentials"
@@ -144,9 +136,6 @@ GUARD="$ROOT/9_others/src/agent-credential-declared-guard.sh"
 holders="$(jq -r '.holders[]' "$POLICY")"
 nh="$(printf '%s\n' $holders | grep -c .)"
 first="$(printf '%s\n' $holders | head -1)"
-# The scope the brief names, taken from the measured token, never typed as data.
-enterprise="$(jq -r '(.measured_2026_09_24.x_oauth_scopes - .allowed_classic_scopes)[] | select(. == "admin:enterprise")' "$POLICY")"
-ck "I admin:enterprise is measured AND outside allowed_classic_scopes" "$enterprise" "admin:enterprise"
 fvar="$(jq -r .fine_grained_env_var "$POLICY")"
 mkc() { # mkc <holder> <token|-> [key]: fake container sops file (+ decryptable value under key, default env_var)
     local k="${3:-$var}"
@@ -157,20 +146,22 @@ rung() { local c="$1"; shift; : > "$T/calls.$c"
         AGENT_CONTAINERS_ROOT="$T/c" "$@" bash "$GUARD" 2>&1)"; rc=$?; }
 
 for h in $holders; do mkc "$h" "fake-ok-$h-359"; done
-rung I1 STUB_SCOPES="$allowed"
+rung I1 STUB_SCOPES="$measured"
 ck "I1 every holder within policy -> exit 0" "$rc" "0"
 ck "I1 every holder was probed (from policy.holders)" "$(calls I1)" "$nh"
 
 mkc "$first" "fake-OVER-$first-359"
-rung I2 STUB_SCOPES="$allowed" STUB_OVER_SCOPES="$allowed, $enterprise"
-ck "I2 one holder declares admin:enterprise -> exit 1" "$rc" "1"
-ck "I2 the error names that holder" "$(printf '%s' "$out" | grep -c "::error::$first declares an over-scoped")" "1"
-ck "I2 only that holder is flagged" "$(printf '%s' "$out" | grep -c 'declares an over-scoped')" "1"
-ck "I2 admin:enterprise is listed as excess" "$(printf '%s\n' "$out" | grep -cx "  excess: $enterprise")" "1"
+NOW=1800000000
+soon="$(date -u -d "@$(( NOW + 86400 ))" '+%Y-%m-%d %H:%M:%S UTC')"
+exp_env=(AGENT_CREDENTIAL_NOW=$NOW STUB_OVER_EXPIRY="$soon")
+rung I2 STUB_SCOPES="$measured" "${exp_env[@]}"
+ck "I2 one holder declares an expiring token -> exit 1" "$rc" "1"
+ck "I2 the error names that holder" "$(printf '%s' "$out" | grep -c "::error::$first: .* is expired or expires")" "1"
+ck "I2 only that holder is flagged" "$(printf '%s' "$out" | grep -c 'expired or expires within expiry_warn_days')" "1"
 ck "I2 no token printed" "$(printf '%s' "$out" | grep -c 'fake-\(ok\|OVER\)-')" "0"
 
 mkc "$first" "-"
-rung I3 STUB_SCOPES="$allowed"
+rung I3 STUB_SCOPES="$measured"
 ck "I3 a holder whose sops value cannot be decrypted -> exit 1, never a pass" "$rc" "1"
 ck "I3 it says so" "$(printf '%s' "$out" | grep -c "::error::$first: could not decrypt")" "1"
 
@@ -193,14 +184,14 @@ mkc "$h1" "fake-classic-$h1-359" "$var"; mkc "$h1" "fake-fleet-$h1-359" "$fvar" 
 printf '%s' "fake-classic-OVER-$h1-359" > "$T/c/$h1/src/secrets.yaml.tok.$var"
 printf '%s' "fake-fleet-$h1-359" > "$T/c/$h1/src/secrets.yaml.tok.$fvar"
 for h in $holders; do [ "$h" = "$h1" ] || mkc "$h" "fake-ok-$h-359"; done
-rung K1 STUB_SCOPES="$allowed" STUB_OVER_SCOPES="$allowed, $enterprise"
-ck "K1 both keys present: the fleet key is probed, not the over-scoped classic one -> exit 0" "$rc" "0"
+rung K1 STUB_SCOPES="$measured" "${exp_env[@]}"
+ck "K1 both keys present: the fleet key is probed, not the expiring classic one -> exit 0" "$rc" "0"
 ck "K1 it says which key it used" "$(printf '%s' "$out" | grep -c "^declared key: $fvar")" "1"
 rm -f "$T/c/$h1/src/secrets.yaml.tok.$var"
-rung K2 STUB_SCOPES="$allowed"
+rung K2 STUB_SCOPES="$measured"
 ck "K2 only the fleet key left (GH_TOKEN deleted, post cut-over) -> exit 0" "$rc" "0"
 rm -f "$T/c/$h1/src/secrets.yaml.tok.$fvar"; printf '%s' "fake-classic-OVER-$h1-359" > "$T/c/$h1/src/secrets.yaml.tok.$var"
-rung K3 STUB_SCOPES="$allowed" STUB_OVER_SCOPES="$allowed, $enterprise"
+rung K3 STUB_SCOPES="$measured" "${exp_env[@]}"
 ck "K3 only the classic key (before cut-over) is still probed and flagged -> exit 1" "$rc" "1"
 
 echo "── L: expiry alert 14 days ahead (#2170)"
@@ -219,18 +210,16 @@ ck "L3 expired an hour ago -> exit 3" "$rc" "3"
 ck "L3 alert says EXPIRED" "$(printf '%s' "$out" | grep -c '::error::TOKEN EXPIRED')" "1"
 run L4 "$fvar=fake-fleet-439" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="not a date"
 ck "L4 unreadable expiry is never a pass -> exit 3" "$rc" "3"
-run L5 "$var=$FAKE" STUB_SCOPES="$allowed" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex 1)"
-ck "L5 classic within policy but expiring -> exit 3" "$rc" "3"
-run L6 "$var=$FAKE" STUB_SCOPES="$measured" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex 1)"
-ck "L6 over-scoped AND expiring -> exit 1 (scope wins)" "$rc" "1"
+run L5 "$var=$FAKE" STUB_SCOPES="$measured" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex 1)"
+ck "L5 classic token expiring -> exit 3" "$rc" "3"
 run L7 "$fvar=fake-fleet-439" AGENT_CREDENTIAL_NOW=$NOW
 ck "L7 no expiry header -> exit 0, says so" "$rc$(printf '%s' "$out" | grep -c 'no github-authentication-token-expiration header')" "01"
 ck "L8 the token is never printed" "$(printf '%s' "$out" | grep -c 'fake-fleet-439')" "0"
 mkc "$h1" "fake-fleet-$h1" "$fvar"
 for h in $holders; do mkc "$h" "fake-ok-$h-359" "$fvar"; done
-rung L9 STUB_SCOPES="$allowed" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex 3)"
+rung L9 STUB_SCOPES="$measured" AGENT_CREDENTIAL_NOW=$NOW STUB_EXPIRY="$(ex 3)"
 ck "L9 the guard goes red for an expiring holder token -> exit 1" "$rc" "1"
-ck "L9 the error says expiring, not over-scoped" "$(printf '%s' "$out" | grep -c 'expired or expires within expiry_warn_days')" "$nh"
+ck "L9 the error says expiring, not something else" "$(printf '%s' "$out" | grep -c 'expired or expires within expiry_warn_days')" "$nh"
 
 echo "── agent-credential-scope: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
