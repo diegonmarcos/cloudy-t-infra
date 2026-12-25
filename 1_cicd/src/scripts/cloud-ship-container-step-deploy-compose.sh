@@ -361,6 +361,11 @@ echo "[ghcr] $_me: had no working ghcr.io credential — mirrored root'"'"'s (VM
     # restarted in place instead); the engine then restores whatever was parked (fail closed).
     SHIP_PARK_GATE="$(ship_park_gate)"
 
+    # #2365: wait for the runs in flight before `down`, re-run the idempotent ones after `up`.
+    RUN_HOLD_PRE=""; RUN_HOLD_POST=""
+    if command -v run_hold_lines >/dev/null 2>&1; then run_hold_lines || return 1
+    elif [ -n "$(get_config deploy.run_hold.container)" ]; then log_error "deploy.run_hold declared but its step file is not sourced"; return 1; fi
+
     if [ "$COMPOSE_CUSTOM" = "true" ]; then
         # ── Custom compose script: self-contained, used by both ship + container-init ──
         # Generated in a tmpdir (ship transient — never pollutes dist/ or git working tree).
@@ -423,6 +428,7 @@ PULL_GATE
             [ -n "$FOREIGN_GATE" ] && printf '%s\n' "$FOREIGN_GATE"
             # Before `down`: record which addresses our own containers listen on.
             [ -n "$EVICT_SOCKET_PRE" ] && printf '%s\n' "$EVICT_SOCKET_PRE"
+            [ -n "$RUN_HOLD_PRE" ] && printf '%s\n' "$RUN_HOLD_PRE"
             echo 'docker compose $COMPOSE_FILE_FLAG $ENV_FILE_FLAG down --remove-orphans 2>/dev/null || true'
             [ -n "$EVICT_NAMED" ] && echo "$EVICT_NAMED"
             [ -n "$EVICT_PORTS" ] && echo "$EVICT_PORTS"
@@ -433,6 +439,7 @@ PULL_GATE
             _CUSTOM_UP_FLAGS="$COMPOSE_UP_FLAGS"
             [ "$COMPOSE_PULL_FIRST" = "true" ] && _CUSTOM_UP_FLAGS="${COMPOSE_UP_FLAGS/--pull always/--pull missing}"
             echo "docker compose \$COMPOSE_FILE_FLAG \$ENV_FILE_FLAG up -d $_CUSTOM_UP_FLAGS"
+            [ -n "$RUN_HOLD_POST" ] && printf '%s\n' "$RUN_HOLD_POST"
         } > "$TMP_SCRIPT"
         chmod +x "$TMP_SCRIPT"
 
@@ -490,10 +497,12 @@ PULL_GATE
             _STD_UP_FLAGS="${COMPOSE_UP_FLAGS/--pull always/--pull missing}"
             PULL_GATE="docker compose $CF \$ENV_FILE_FLAG pull || { for _img in \$(docker compose $CF \$ENV_FILE_FLAG config --images 2>/dev/null); do docker image inspect \"\$_img\" >/dev/null 2>&1 || { echo \"ERROR: \$_img neither pullable nor cached — refusing teardown\" >&2; exit 1; }; done; }"
             PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
-$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $_STD_UP_FLAGS"
+$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }${RUN_HOLD_PRE:+$RUN_HOLD_PRE
+}docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $_STD_UP_FLAGS${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
         else
             PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
-$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $COMPOSE_UP_FLAGS"
+$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }${RUN_HOLD_PRE:+$RUN_HOLD_PRE
+}docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $COMPOSE_UP_FLAGS${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
         fi
         # Detached + poll, NOT one long-held ssh: the pull/extract can run for
         # minutes with an almost-idle ssh channel, which is exactly when the

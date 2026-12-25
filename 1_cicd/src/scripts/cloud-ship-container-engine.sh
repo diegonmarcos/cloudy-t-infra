@@ -645,6 +645,7 @@ for _step in \
     cloud-ship-container-step-deploy-rsync.sh \
     cloud-ship-container-step-deploy-compose.sh \
     cloud-ship-container-step-deploy-drain.sh \
+    cloud-ship-container-step-deploy-run-hold.sh \
     cloud-ship-container-step-deploy-health.sh \
     cloud-ship-container-step-deploy-cutover.sh \
     cloud-ship-container-step-ship-window.sh \
