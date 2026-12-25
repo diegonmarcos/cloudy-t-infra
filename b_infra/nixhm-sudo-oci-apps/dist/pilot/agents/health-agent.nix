@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-apps/src/pilot/agents/health-agent.nix
+# ║   Source : b_infra/nixhm-sudo-oci-apps/src/pilot/agents/health-agent.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -57,15 +57,18 @@ in
       T0=$(now_ms); T_LAST=$T0; PHASES=""
       # phase <name>: the milliseconds since the previous mark
       phase() { local now; now=$(now_ms); PHASES="$PHASES''${PHASES:+,}\"$1\":$((now - T_LAST))"; T_LAST=$now; }
-      # report_budget <total ms>: warn ONCE when a run exceeds the soft budget; a run within it re-arms
+      # report_budget <total ms>: note ONCE when a run exceeds the soft budget; a run within it re-arms. #2348 a slow run is a warning,
+      # not an error: the local journal and info_digest, never an alert topic. A hang is the error (TimeoutStartSec fails the unit).
       report_budget() {
         if [ "$1" -le $((BUDGET_SECS * 1000)) ]; then rm -f "$SLOW_STAMP"; return 0; fi
         [ -f "$SLOW_STAMP" ] && return 0
-        for _ntfy in $NTFY_URLS; do
+        _slow="source=health-agent severity=warn host=$VM service=health-agent | run took $(($1 / 1000))s, over the ''${BUDGET_SECS}s budget. Phases (ms): {$PHASES}"
+        echo "health-agent slow: $_slow" >&2
+        for _ntfy in $NTFY_INFO_URLS; do
           curl -sf --max-time 5 -X POST "$_ntfy" \
-            -H "Title: [$VM] health-agent slow" -H "Priority: 3" \
-            -H "Tags: warning,$VM,health-agent" \
-            -d "source=health-agent severity=warn host=$VM service=health-agent | run took $(($1 / 1000))s, over the ''${BUDGET_SECS}s budget. Phases (ms): {$PHASES}" \
+            -H "Title: [$VM] health-agent slow" -H "Priority: 2" \
+            -H "Tags: $VM,health-agent,from-health_resources" \
+            -d "$_slow" \
             >/dev/null 2>&1 && { : > "$SLOW_STAMP"; break; } || true
         done
       }
@@ -77,6 +80,8 @@ in
       NTFY_TOPIC="${ntfyTopic}"
       # WG-direct ntfy (oci-apps :8090) first, then public edge — same pattern as the other agents.
       NTFY_URLS="http://10.0.0.6:8090/$NTFY_TOPIC ${ntfyBase}/$NTFY_TOPIC"
+      # #2348 reports (notify-policy alert_layout.report_routing.info_topic)
+      NTFY_INFO_URLS="http://10.0.0.6:8090/info_digest ${ntfyBase}/info_digest"
 
       # Collect data
       MEM=$(free -m 2>/dev/null | awk '/Mem/{printf "{\"used\":%d,\"total\":%d,\"pct\":%d}", $3, $2, ($2>0 ? $3*100/$2 : 0)}' || echo '{"used":0,"total":0,"pct":0}')
