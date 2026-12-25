@@ -109,12 +109,25 @@ const (
 	LowPrio  = 2
 )
 
+// sshdClientNoise: errors sshd logs about one client's own pre-auth connection (scanner or
+// peer noise). The same list as the shell's policy().
+var sshdClientNoise = []string{
+	"kex_exchange_identification: ",
+	"kex_protocol_error: ",
+	"maximum authentication attempts exceeded ",
+}
+
 // Policy mirrors policy() in journal-ntfy.sh. line is the rendered short-precise line.
 func Policy(prio int, topic, line string) (int, string) {
 	if inOrder(line, "Configuration file ", " is marked ") ||
 		inOrder(line, "Unknown key ", " in section ") ||
 		inOrder(line, "Unknown key name ", " in section ") {
 		return LowPrio, LowTopic
+	}
+	for _, m := range sshdClientNoise {
+		if inOrder(line, " sshd", "]: error: "+m) {
+			return LowPrio, LowTopic
+		}
 	}
 	if topic == "health_resources" && prio < 4 {
 		return LowPrio, LowTopic

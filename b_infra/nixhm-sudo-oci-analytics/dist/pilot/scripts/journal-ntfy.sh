@@ -27,6 +27,11 @@
 #      "Unknown key ... in section") and every sub-threshold health_resources
 #      event (priority < 4) go to the low-priority logs topic $LOW_TOPIC at
 #      priority 2. Nothing is dropped; health_resources keeps threshold events.
+#      The same for the errors sshd logs about one client's own pre-auth
+#      connection (scanner or peer noise, nothing on this host to fix):
+#      kex_exchange_identification, kex_protocol_error and "maximum
+#      authentication attempts exceeded". MaxStartups throttling, config,
+#      start-up and auth-subsystem errors stay alerts.
 #   3. Fingerprint de-duplication: the same unit+topic+normalised message
 #      (timestamps, PIDs and numbers masked) posts once per DEDUP_SECONDS (6 h);
 #      the next post after the window carries the repeat count.
@@ -99,6 +104,8 @@ policy() {
   _pp="$1"; _pt="$2"; _pl="$3"
   case "$_pl" in
     *"Configuration file "*" is marked "*|*"Unknown key "*" in section "*|*"Unknown key name "*" in section "*)
+      echo "$LOW_PRIO $LOW_TOPIC"; return ;;
+    *" sshd"*"]: error: kex_exchange_identification: "*|*" sshd"*"]: error: kex_protocol_error: "*|*" sshd"*"]: error: maximum authentication attempts exceeded "*)
       echo "$LOW_PRIO $LOW_TOPIC"; return ;;
   esac
   if [ "$_pt" = "health_resources" ] && [ "$_pp" -lt 4 ]; then
