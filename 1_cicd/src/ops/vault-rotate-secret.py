@@ -96,7 +96,8 @@ def sops_set(path, index, value):
 def rotate(vault, groups_json):
     """groups_json: [{"targets": ["file#KEY", ...], "scope": "regex", "format": "password"}], one NEW value per group.
     Another sops leaf follows its group when it held a target's previous value AND "file#key" matches the group's scope
-    (no scope = every such leaf), so accounts that shared a value come out with different ones."""
+    (no scope = every such leaf), so accounts that shared a value come out with different ones. With "hash_scope", every
+    argon2 hash of an old value whose "file#key" matches gets the argon2id hash of the new one."""
     store = vault_secrets(vault)
     changed, olds, done = [], set(), {}
     for group in json.loads(groups_json):
@@ -117,11 +118,17 @@ def rotate(vault, groups_json):
         print('::add-mask::%s' % new)
         for rel, items in store.items():
             for index, value in items:
-                if (rel, index) in wanted or (value in old and len(value) >= MIN_PROPAGATE
-                                              and scope.search('%s#%s' % (rel, name(index)))):
+                label = '%s#%s' % (rel, name(index))
+                hashed = None
+                if (group.get('hash_scope') and value.startswith('$argon2') and re.search(group['hash_scope'], label)
+                        and any(hash_matches(o, value) for o in old)):
+                    from argon2 import PasswordHasher
+                    hashed = PasswordHasher().hash(new)
+                if hashed or (rel, index) in wanted or (value in old and len(value) >= MIN_PROPAGATE
+                                                        and scope.search(label)):
                     if (rel, index) in done:
                         sys.exit('::error::two groups claim %s#%s' % (rel, name(index)))
-                    done[(rel, index)] = new
+                    done[(rel, index)] = hashed or new
                     changed.append((rel, index))
                     print('rotated %s#%s -> %s' % (rel, name(index), fingerprint(new)))
         olds |= old
