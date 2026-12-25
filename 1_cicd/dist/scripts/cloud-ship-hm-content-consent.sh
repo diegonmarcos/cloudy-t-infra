@@ -26,7 +26,8 @@
 # ║     first parent) that touches a b_infra path <vm>'s build reads   ║
 # ║     must carry B_INFRA_DEPLOY_MARKER. exit 0 = consented, exit 1 = ║
 # ║     refused (each unconsented commit named), exit 3 = base is not  ║
-# ║     an ancestor of HEAD.                                           ║
+# ║     an ancestor of HEAD, exit 4 = HEAD is an ancestor of base (a   ║
+# ║     newer revision is already live; gate holds with exit 10).      ║
 # ║   cloud-ship-hm-content-consent.sh gate  <vm> <run_id>             ║
 # ║     base + check. Unconsented commits = exit 10 (delivery held,    ║
 # ║     not a failure). FAIL CLOSED: no deployed revision found, or a  ║
@@ -120,7 +121,12 @@ check_range() {  # $1 = base
     if ! git merge-base --is-ancestor "$base" HEAD 2>/dev/null; then
       git fetch -q --no-tags --unshallow origin 2>/dev/null || true
       git merge-base --is-ancestor "$base" HEAD 2>/dev/null \
-        || { echo "::error::content-consent: deployed revision $base is not an ancestor of HEAD" >&2; return 3; }
+        || {
+          if git merge-base --is-ancestor HEAD "$base" 2>/dev/null; then
+            echo "::warning::content-consent: HEAD $(git rev-parse HEAD) is older than the deployed revision $base — superseded, deploying it would downgrade $VM" >&2
+            return 4
+          fi
+          echo "::error::content-consent: deployed revision $base is not an ancestor of HEAD" >&2; return 3; }
     fi
   fi
   # Every commit in the range, side branches of merges included. A merge's own
@@ -160,6 +166,7 @@ case "$MODE" in
     case "$rc" in
       0) ;;
       1) exit 10 ;;  # unconsented commits: the delivery is held
+      4) exit 10 ;;  # a newer revision is already live: held, never downgraded
       *) exit 1 ;;
     esac
     ;;

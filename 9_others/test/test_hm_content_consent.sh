@@ -88,6 +88,14 @@ suite() {  # $1 = script under test
   echo r > README; git add -A; git commit -qm "docs only"
   bash "$S" check oci-apps "$C0" >/dev/null 2>&1; ck "nothing in b_infra since the deployed revision -> ships" "$?" "0"
   bash "$S" check oci-apps "$(git rev-parse incident)" >/dev/null 2>&1; ck "base not an ancestor of HEAD -> exit 3" "$?" "3"
+  # a late run of an older head, the newer one already deployed (run 51745506152): held, not a failure
+  git checkout -q "$C0"
+  bash "$S" check oci-apps "$(git rev-parse clean)" >/dev/null 2>&1; ck "HEAD older than the deployed revision -> exit 4" "$?" "4"
+  L="$TMP/l-$RANDOM$RANDOM"; mkdir -p "$L"
+  fx "$L" "$RUNS_PATH" <<<"{\"workflow_runs\":[{\"id\":60,\"event\":\"push\",\"status\":\"completed\",\"conclusion\":\"success\",\"head_sha\":\"$(git rev-parse clean)\"}]}"
+  fx "$L" "actions/runs/60/jobs?per_page=100" <<<'{"jobs":[{"id":600,"name":"oci-apps","steps":[{"name":"Ship","conclusion":"success"}]}]}'
+  HM_CONSENT_FIXTURES=$L bash "$S" gate oci-apps 99 >/dev/null 2>&1; ck "gate: superseded run is HELD (exit 10), never deployed" "$?" "10"
+  git checkout -q clean
 
   # ── 1. base selection ──
   F="$TMP/fx-$RANDOM$RANDOM"; mkdir -p "$F"
@@ -171,7 +179,8 @@ M3="$TMP/m3.sh"; sed 's/\*) continue ;;  # workflow_run/*) sha="$head" ;;  # wor
 M4="$TMP/m4.sh"; sed '/cannot be determined/{n;s/exit 1/exit 0/}' "$SRC" > "$M4"                 # no base = open
 M5="$TMP/m5.sh"; sed 's/diff-tree --cc/diff-tree --first-parent/' "$SRC" > "$M5"                 # merge by first parent
 M6="$TMP/m6.sh"; sed 's/\.conclusion == "success"))\]/.conclusion != null))]/' "$SRC" > "$M6"   # failed Ship counts
-for m in "$M1" "$M2" "$M3" "$M4" "$M5" "$M6"; do
+M7="$TMP/m7.sh"; sed 's/4) exit 10 ;;/4) ;;/' "$SRC" > "$M7"                                      # superseded run deploys
+for m in "$M1" "$M2" "$M3" "$M4" "$M5" "$M6" "$M7"; do
   if cmp -s "$m" "$SRC"; then FAIL=$((FAIL+1)); echo "  FAIL mutant $(basename "$m") did not apply"; continue; fi
   f0=$FAIL; p0=$PASS; suite "$m" >/dev/null 2>&1; f1=$FAIL; FAIL=$f0; PASS=$p0
   if [ "$f1" -gt "$f0" ]; then PASS=$((PASS+1)); echo "  ok   mutant $(basename "$m") killed"

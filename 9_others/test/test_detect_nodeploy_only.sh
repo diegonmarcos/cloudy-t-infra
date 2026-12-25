@@ -10,6 +10,9 @@ P=0; F=0
 t() { local want="$1" name="$2"; shift 2; if printf '%s\n' "$@" | (cd "$ROOT" && bash "$S"); then got=0; else got=1; fi
       [ "$got" = "$want" ] && { P=$((P+1)); echo "  ok   $name"; } || { F=$((F+1)); echo "  FAIL $name (exit $got, want $want)"; }; }
 t 0 "_dispatch only"                      _dispatch/prep.sh
+t 0 "archived files only (run 51756070065)" z_archive/bc-obs_lgtm/src/templates/datasources.yml.tpl z_archive/z_backup_all/x.md
+t 1 "archive plus a service path is NOT"   z_archive/x.md infra-obs_dagu/src/dags/x.yaml
+t 1 "a _z_archive-like sibling is NOT"     z_archive-new/src/a
 t 0 "fleet plumbing only (#760 push)"     .githooks/history-gate .github/workflows/leak-scan.yml .gitleaks.toml _dispatch/prep.sh
 t 1 "a service path is NOT a no-op"       .githooks/pre-push infra-obs_dagu/src/dags/x.yaml
 t 1 "an undeclared root file is NOT"      .gitleaks.toml config.json
