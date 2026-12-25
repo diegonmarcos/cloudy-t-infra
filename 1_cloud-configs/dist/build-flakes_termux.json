@@ -1015,7 +1015,12 @@
               "daily_usd": 0,
               "monthly_usd": 0
             },
-            "services": {},
+            "services": {
+              "jev-sidecar": {
+                "daily_usd": 0,
+                "monthly_usd": 0
+              }
+            },
             "models": {},
             "_doc": "A service without its own entry has caps of 0 (fail closed). A model cap applies only where one is declared."
           },
@@ -1117,7 +1122,15 @@
             "jev-sidecar": {
               "label": "jev-sidecar host Jev gate, upstream in G5",
               "pii": "mask",
-              "media": "block"
+              "media": "block",
+              "free_models": true,
+              "free_only": true,
+              "decisions_model": "recursive/flint-v1.1:free",
+              "refused_purposes": [
+                "jev-gate:claude_permission",
+                "jev-gate:goose_pretool"
+              ],
+              "_doc": "#2390 free tier only: free_only refuses every paid model for this service whatever the caps say. Jev's paid Decisions model (jev-gate.json) is answered by decisions_model over chat (no free Decisions model exists). refused_purposes are the two uses that approve a tool call on their own: they stay without an opinion until the free model is validated for them."
             },
             "si-engine": {
               "label": "Cloud SuperIntel engine and image flow (IAiEngine provider c3ml)",
@@ -1177,6 +1190,15 @@
           }
         }
       },
+      "secrets_from": [
+        {
+          "service": "user-ai_cloudy-ai-agents-api",
+          "keys": {
+            "OPENROUTER_API_KEY": "C3ML_OPENROUTER_API_KEY"
+          },
+          "_doc": "#2390 the fleet's OpenRouter key as the gateway's bootstrap key (one vault copy, per-key import by the Ship step). A key entered in the app still wins. Caps stay 0 USD."
+        }
+      ],
       "_doc_volumes": "Declared in src/compose.nix: c3-ml-models:/models (model files, budgeted by runtime.gateway.models, filled from slice G4) and c3-ml-data:/data (ledger, sealed keys, switch and budget overrides, trained classifiers).",
       "_doc_secrets": "Private vault cloud-me-pvt-vault Linux-Containers/infra-ai_c3-ml-routing-api/src/secrets.yaml (sops, fleet age recipient). C3ML_KEK: 32 random bytes, base64, the key that seals what the owner enters at runtime. C3ML_OPENROUTER_API_KEY: optional bootstrap until the first app entry (an app-entered key wins). Keys the binary reads: C3ML_KEK (required for key entry), C3ML_OPENROUTER_API_KEY (optional).",
       "api": {
@@ -8035,7 +8057,7 @@
       "tests": {
         "deploy-hold": {
           "cmd": "python3 src/dags/test_deploy-hold.py",
-          "_doc": "#2365 lib/deploy-hold.sh against the pinned Dagu server: a redeploy waits for runs in flight, past the bound records them interrupted by deploy with no ci_dagu post, re-runs an idempotent one once, a real failure still posts; mutants red."
+          "_doc": "#2365 lib/deploy-hold.sh against the pinned Dagu server: a redeploy waits for runs in flight, past the bound records them interrupted by deploy with no ci_dagu post, re-runs an idempotent one once, a real failure still posts; #2381 runs killed with an earlier container are recorded interrupted at start; mutants red."
         },
         "dagu-engine": {
           "cmd": "python3 src/dags/test_dagu-engine.py",
@@ -8161,6 +8183,10 @@
         "ssh-mux-and-df-bounds": {
           "cmd": "python3 src/dags/test_ssh-mux-and-df-bounds.py",
           "_doc": "DAG ssh shares one connection per user@host (sshd MaxStartups), and every `docker system df` a DAG or the health report runs is time-bounded (unbounded copies starved the nightly prune on oci-analytics); each rule proven red by a mutant."
+        },
+        "gha-zero-steps": {
+          "cmd": "python3 src/dags/test_gha_zero_steps.py",
+          "_doc": "#2384 dev_gha-zero-steps posts one alert per GitHub reason for runs refused before any step (billing, quota), resolves it on a later success; stub API with the recorded refusal; mutants red."
         },
         "gha-status-feed": {
           "cmd": "python3 src/dags/test_gha_status_feed.py",
@@ -14279,6 +14305,13 @@
           "_doc": "#2201 a tier1 event (title 'Tier-1 <word>: <service> / <service>') for a service that is not a container declared on its host (deploy.host in the container's build.json, GET declared_containers_url; host aliases web-server = oci-mail through hosts.aliases) becomes ONE config warning in that host's channel and never pages; a declared container still pages. Unreadable declarations: fail open (page as before).",
           "title": "(?i)tier-?1\\s+(?!config)[a-z ]+:\\s*(.+)$"
         },
+        "ntfy_fanout": {
+          "_doc": "#2398 ntfy-bridge.py copies every message of a legacy topic to the ntfy topic named like its c3 channel (the topic Cloud C3 > Obsv > Alerts reads): errors only, never a success, recovery or digest. feeds are not error channels: every message is copied (the commits feed, the deploy results).",
+          "feeds": [
+            "dev_commits",
+            "deploy_ship"
+          ]
+        },
         "page_channel": "c3-obsv-alerts-critical",
         "page_title": [
           "CIRCUIT OPEN"
@@ -15037,6 +15070,10 @@
         },
         "alert-routing": {
           "cmd": "python3 -I test-alert-routing.py",
+          "cwd": "src/code"
+        },
+        "ntfy-fanout": {
+          "cmd": "python3 -I test-ntfy-fanout.py",
           "cwd": "src/code"
         },
         "provision": {
@@ -15972,9 +16009,15 @@
       },
       "oci_relay": {
         "host": "smtp.email.eu-marseille-1.oci.oraclecloud.com",
-        "port": "587"
+        "port": "587",
+        "list_unsubscribe_url": "https://diegonmarcos.com/?fleet-mail=stays-subscribed",
+        "_doc_list_unsubscribe_url": "#2379 added by maddy (src/mail-list-unsubscribe.sh) to mail that carries no List-Unsubscribe of its own; accepts no unsubscribe."
       },
       "tests": {
+        "relay-headers": {
+          "cmd": "python3 src/test-relay-headers.py",
+          "_doc": "#2379 a real maddy relays to a fake relay: our List-Unsubscribe is added once (a sender's own is kept) and maddy adds no DKIM signature (the relay signs). Mutants red."
+        },
         "submission-587": {
           "cmd": "python3 src/test-submission-587.py",
           "_doc": "The mesh-only :587 listener: a real maddy of the image's version serves the rendered template; STARTTLS is offered, AUTH is absent and refused before TLS, the declared bind is 10.0.0.3 only. A mutant with insecure_auth must go red."
@@ -16448,6 +16491,10 @@
         },
         "mailbox-tree": {
           "cmd": "python3 test-apply-mailbox-tree.py",
+          "cwd": "src"
+        },
+        "tls-cert-reload": {
+          "cmd": "python3 test-apply-tls-cert.py",
           "cwd": "src"
         }
       },
