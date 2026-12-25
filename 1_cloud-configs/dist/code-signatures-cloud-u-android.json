@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26797,
+    "files": 26799,
     "by_lang": {
       "js": 605,
       "sh": 1071,
       "py": 395,
-      "kotlin": 15403,
+      "kotlin": 15404,
       "ts": 8448,
-      "java": 665,
+      "java": 666,
       "nix": 36,
       "rust": 174
     },
@@ -24,8 +24,8 @@
       "script": 478,
       "python": 151,
       "module": 6523,
-      "java": 664,
-      "kotlin": 15400,
+      "java": 665,
+      "kotlin": 15401,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -53037,6 +53037,7 @@
         "org.json.JSONObject"
       ],
       "symbols": [
+        "phone(device: String, aliases: Map<String, String>)",
         "import(delivery: JSONObject?, held: (String)",
         "land(ctx: Context, bundle: JSONObject)",
         "class DeliveryImport",
@@ -470561,6 +470562,7 @@
         "delivery(vararg kv: Pair<String, Any>)",
         "file(i: String, v: String)",
         "run(d: JSONObject?, f: Fake)",
+        "go(d: JSONObject, phone: String)",
         "setUp()",
         "tearDown()",
         "sealed(v: String, pass: String)",
@@ -478459,6 +478461,7 @@
       "symbols": [
         "onCreate(savedInstanceState: Bundle?)",
         "Page(currentBackend: String)",
+        "engine(work: (Context)",
         "toggleWakeLock(wakeWanted: Boolean)",
         "copySshKey()",
         "startUpdateCheck()",
@@ -478584,6 +478587,65 @@
         "giteaBase()",
         "sftpCount()",
         "class Endpoints"
+      ]
+    },
+    {
+      "path": "ac_cloud-myterminal/hub/src/main/java/com/diegonmarcos/ide/EngineDelivery.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "EngineDelivery"
+      ],
+      "imports": [
+        "android.content.Context",
+        "com.diegonmarcos.superapp.fleetendpoints.android.AccountClient"
+      ],
+      "symbols": [
+        "token(ctx: Context)",
+        "deliver(ctx: Context)",
+        "update(ctx: Context)",
+        "check(ctx: Context)",
+        "run(ctx: Context, script: String, timeoutMs: Int)",
+        "class EngineDelivery"
+      ]
+    },
+    {
+      "path": "ac_cloud-myterminal/hub/src/main/java/com/diegonmarcos/ide/EngineToken.java",
+      "lang": "java",
+      "role": "java",
+      "exports": [
+        "EngineToken",
+        "Gate",
+        "valid",
+        "fingerprint",
+        "writeScript",
+        "probe",
+        "verdict"
+      ],
+      "imports": [
+        "java.io.BufferedInputStream",
+        "java.io.ByteArrayOutputStream",
+        "java.io.DataInputStream",
+        "java.io.IOException",
+        "java.io.InputStream",
+        "java.io.OutputStream",
+        "java.net.InetSocketAddress",
+        "java.net.Socket",
+        "java.nio.charset.StandardCharsets",
+        "java.security.MessageDigest"
+      ],
+      "symbols": [
+        "EngineToken()",
+        "valid(String token)",
+        "fingerprint(String token)",
+        "writeScript(String token)",
+        "probe(String host, int port, String token, int timeoutMs)",
+        "header(InputStream in)",
+        "send(OutputStream out, String payload)",
+        "text(DataInputStream in)",
+        "verdict(Gate without, Gate with)",
+        "class EngineToken",
+        "class Gate"
       ]
     },
     {
@@ -478753,6 +478815,7 @@
         "writeFile(target: TerminalTargets.Target, path: String, content: String)",
         "execReadAll(target: TerminalTargets.Target, cmd: String)",
         "execWithInput(target: TerminalTargets.Target, cmd: String, input: String)",
+        "runScript(target: TerminalTargets.Target, script: String)",
         "testConnection(target: TerminalTargets.Target)",
         "disconnectAll()",
         "class SshBackend",
@@ -478767,6 +478830,7 @@
         "TerminalBridge"
       ],
       "imports": [
+        "androidx.webkit.WebViewFeature",
         "android.app.Activity",
         "android.webkit.JavascriptInterface",
         "android.webkit.WebView",
@@ -478781,6 +478845,7 @@
         "terminals()",
         "selectTerminal(key: String)",
         "probeTerminal()",
+        "engineToken()",
         "ptyStart(id: String, cols: Int, rows: Int, cwd: String)",
         "ptyWrite(id: String, data: String)",
         "ptyResize(id: String, cols: Int, rows: Int)",
@@ -478872,7 +478937,7 @@
         "write(id: String, data: String)",
         "resize(id: String, cols: Int, rows: Int)",
         "kill(ctx: Context, id: String)",
-        "exec(ctx: Context, t: TerminalTargets.Target, script: String)",
+        "exec(ctx: Context, t: TerminalTargets.Target, script: String, timeoutMs: Int = EXEC_TIMEOUT_MS)",
         "native(ctx: Context, t: TerminalTargets.Target)",
         "disconnectAll(ctx: Context)",
         "class TerminalSessions",
