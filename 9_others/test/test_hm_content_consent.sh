@@ -122,7 +122,7 @@ EOF
   G="$TMP/g-$RANDOM$RANDOM"; mkdir -p "$G"
   fx "$G" "$RUNS_PATH" <<<"{\"workflow_runs\":[{\"id\":60,\"event\":\"workflow_dispatch\",\"status\":\"completed\",\"conclusion\":\"success\",\"head_sha\":\"$C0\"}]}"
   fx "$G" "actions/runs/60/jobs?per_page=100" <<<'{"jobs":[{"id":600,"name":"oci-apps","steps":[{"name":"Ship","conclusion":"success"}]}]}'
-  HM_CONSENT_FIXTURES=$G bash "$S" gate oci-apps 99 >/dev/null 2>&1; ck "gate: 2026-12-01 shape REFUSED" "$?" "1"
+  HM_CONSENT_FIXTURES=$G bash "$S" gate oci-apps 99 >/dev/null 2>&1; ck "gate: 2026-12-01 shape REFUSED (held, exit 10)" "$?" "10"
   git checkout -q marked~1
   HM_CONSENT_FIXTURES=$G bash "$S" gate oci-apps 99 >/dev/null 2>&1; ck "gate: marked shape ships" "$?" "0"
   E="$TMP/e-$RANDOM$RANDOM"; mkdir -p "$E"; fx "$E" "$RUNS_PATH" <<<'{"workflow_runs":[]}'
@@ -150,7 +150,7 @@ fi
 # ── 5. wiring ──
 for wf in "$WF_SRC" "$WF_GEN"; do
   n=$(basename "$(dirname "$wf")")/$(basename "$wf")
-  ck "$n: gate calls content-consent for push|workflow_run" "$(grep -c 'bash "$CONSENT" gate "$VM" "${{ github.run_id }}"' "$wf")" "1"
+  ck "$n: gate calls content-consent for push|workflow_run" "$(grep -c 'consent bash "$CONSENT" gate "$VM" "${{ github.run_id }}"' "$wf")" "1"
   ck "$n: content-consent sits in the push|workflow_run branch" "$(grep -B12 'bash "$CONSENT" gate' "$wf" | grep -c 'push|workflow_run)')" "1"
   ck "$n: Ship step has id ship" "$(grep -A1 -- '- name: Ship$' "$wf" | grep -c 'id: ship')" "1"
   ck "$n: deployed revision recorded after a successful Ship" "$(grep -c "steps.ship.outcome == 'success'" "$wf")" "1"

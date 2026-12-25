@@ -28,8 +28,9 @@
 # ║     refused (each unconsented commit named), exit 3 = base is not  ║
 # ║     an ancestor of HEAD.                                           ║
 # ║   cloud-ship-hm-content-consent.sh gate  <vm> <run_id>             ║
-# ║     base + check; FAIL CLOSED: no deployed revision found, or a    ║
-# ║     range that cannot be computed, refuses too (exit 1).           ║
+# ║     base + check. Unconsented commits = exit 10 (delivery held,    ║
+# ║     not a failure). FAIL CLOSED: no deployed revision found, or a  ║
+# ║     range that cannot be computed, refuses as a failure (exit 1).  ║
 # ║                                                                    ║
 # ║ Why (#2025): the gate decided consent from HEAD^..HEAD of the      ║
 # ║ upstream head only. A gen-configs refresh commit changes only the  ║
@@ -136,11 +137,11 @@ check_range() {  # $1 = base
     n=$((n + 1))
     if ! git log -1 --format=%B "$c" | grep -qF -- "$marker"; then
       bad=$((bad + 1))
-      echo "::error::content-consent: $c touches $(printf '%s\n' "$paths" | head -1) without '$marker' — not consented for $VM" >&2
+      echo "::warning::content-consent: $c touches $(printf '%s\n' "$paths" | head -1) without '$marker' — not consented for $VM" >&2
     fi
   done < <(git rev-list "$base..HEAD")
   if [ "$bad" -gt 0 ]; then
-    echo "::error::home-manager deploy of $VM REFUSED (#2025): $bad unconsented b_infra commit(s) since the deployed revision $base. Ship it with workflow_dispatch vm=$VM confirm_fleet_deploy=true once the change is wanted." >&2
+    echo "::warning::home-manager deploy of $VM REFUSED (#2025): $bad unconsented b_infra commit(s) since the deployed revision $base. Ship it with workflow_dispatch vm=$VM confirm_fleet_deploy=true once the change is wanted." >&2
     return 1
   fi
   echo "consented $n b_infra commit(s) since $base"
@@ -156,7 +157,11 @@ case "$MODE" in
       exit 1
     fi
     rc=0; check_range "$base" || rc=$?
-    [ "$rc" -eq 0 ] || exit 1
+    case "$rc" in
+      0) ;;
+      1) exit 10 ;;  # unconsented commits: the delivery is held
+      *) exit 1 ;;
+    esac
     ;;
   *) echo "::error::content-consent: unknown mode '$MODE'" >&2; exit 2 ;;
 esac

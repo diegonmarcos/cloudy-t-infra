@@ -6,8 +6,9 @@
 # ║ Usage:                                                             ║
 # ║   cloud-ship-hm-supersede-range.sh base  <run_id>  < runs.json     ║
 # ║     prints the head_sha of the newest OLDER run that covers its    ║
-# ║     commit (in flight, or completed success, never a dispatch);    ║
-# ║     prints nothing when there is none.                             ║
+# ║     commit (in flight, or completed success, never a dispatch, and ║
+# ║     never a success whose jobs HELD a delivery for lack of         ║
+# ║     consent); prints nothing when there is none.                   ║
 # ║   cloud-ship-hm-supersede-range.sh paths <run_id>                  ║
 # ║     prints every path changed between that base and HEAD that the  ║
 # ║     gate may act on: every non-b_infra path, plus b_infra paths    ║
@@ -35,28 +36,58 @@ RUN_ID="${2:?run id required as argument 2}"
 # run may start: one group, one run at a time) or that completed success.
 # Cancelled/failed/skipped runs did not cover their commit, so their changes
 # stay inside the range. workflow_dispatch runs never advance the base: a
-# single-VM dispatch succeeds while shipping one VM only.
-BASE_FILTER='[.workflow_runs[]
+# single-VM dispatch succeeds while shipping one VM only. A successful run
+# with a "Delivery held (consent gate)" step did not cover its commit either.
+CANDIDATES='[.workflow_runs[]
   | select(.id < $me)
   | select(.event != "workflow_dispatch")
   | select(.status != "completed" or .conclusion == "success")]
-  | max_by(.id) | .head_sha // empty'
+  | sort_by(-.id) | .[] | "\(.id) \(.status) \(.head_sha)"'
+HELD_STEP="Delivery held (consent gate)"
+
+api() {  # $1 = path under the repository API
+  : "${GH_TOKEN:?GH_TOKEN required to list runs}" "${GITHUB_REPOSITORY:?}"
+  curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$GITHUB_REPOSITORY/$1"
+}
+
+jobs_of() {  # $1 = run id; fixtures: HM_RANGE_JOBS_DIR/<id>.json
+  if [ -n "${HM_RANGE_JOBS_DIR:-}" ]; then
+    [ -f "$HM_RANGE_JOBS_DIR/$1.json" ] && cat "$HM_RANGE_JOBS_DIR/$1.json" || echo '{"jobs":[]}'
+  else
+    api "actions/runs/$1/jobs?per_page=100"
+  fi
+}
+
+covering_sha() {  # stdin: runs listing; exit 3 when a run's jobs cannot be read
+  local rows id status sha jobs held
+  rows=$(jq -r --argjson me "$RUN_ID" "$CANDIDATES") || return 3
+  while read -r id status sha; do
+    [ -n "$id" ] || continue
+    if [ "$status" = completed ]; then
+      jobs=$(jobs_of "$id") || { echo "::warning::supersede-range: cannot list jobs of run $id" >&2; return 3; }
+      held=$(printf '%s' "$jobs" | jq -r --arg s "$HELD_STEP" \
+        'any((.jobs // [])[] | (.steps // [])[]; .name == $s and .conclusion == "success")') || return 3
+      [ "$held" != true ] || continue
+    fi
+    printf '%s\n' "$sha"; return 0
+  done <<< "$rows"
+  return 0
+}
 
 case "$MODE" in
   base)
-    jq -r --argjson me "$RUN_ID" "$BASE_FILTER"
+    covering_sha
     ;;
   paths)
     MARKER="${B_INFRA_DEPLOY_MARKER:?B_INFRA_DEPLOY_MARKER must be set}"
     if [ -n "${HM_RANGE_RUNS_JSON:-}" ]; then
       runs=$(cat "$HM_RANGE_RUNS_JSON") || exit 3
     else
-      : "${GH_TOKEN:?GH_TOKEN required to list runs}" "${GITHUB_REPOSITORY:?}"
-      runs=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-        "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/${HM_WORKFLOW_FILE:-ship-home-manager.yml}/runs?branch=main&per_page=100") \
+      runs=$(api "actions/workflows/${HM_WORKFLOW_FILE:-ship-home-manager.yml}/runs?branch=main&per_page=100") \
         || { echo "::warning::supersede-range: cannot list runs" >&2; exit 3; }
     fi
-    base=$(printf '%s' "$runs" | jq -r --argjson me "$RUN_ID" "$BASE_FILTER") || exit 3
+    base=$(printf '%s' "$runs" | covering_sha) || exit 3
     [ -n "$base" ] || { echo "::warning::supersede-range: no covering older run in the listing" >&2; exit 3; }
     head=$(git rev-parse HEAD)
     [ "$base" = "$head" ] && exit 0
