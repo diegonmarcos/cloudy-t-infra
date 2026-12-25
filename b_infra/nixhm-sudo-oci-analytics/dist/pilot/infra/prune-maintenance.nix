@@ -79,13 +79,19 @@ in
       AVAIL_BEFORE_KB=$(df -P / | awk 'NR==2 { print $4 }')
       echo "$LOG_PREFIX Disk before: ''${USAGE_BEFORE}% used, $((AVAIL_BEFORE_KB/1024))MB free"
 
+      # `docker system df` only feeds the two log lines below and has no timeout of its
+      # own. On the 1 GB oci-analytics it took 9 and 18 minutes (2026-12-24), then did
+      # not finish: the unit hit TimeoutStartSec=30min and was reported failed.
+      docker_df() {
+        timeout ''${DF_TIMEOUT:-60} docker system df --format '{{.Type}} {{.Reclaimable}}' 2>/dev/null | tr '\n' '|'
+      }
+
       # ── Docker pruning (skip cleanly if daemon down) ─────────────────
       if command -v docker >/dev/null 2>&1 && \
          docker version --format '{{.Server.Version}}' >/dev/null 2>&1; then
 
-        DOCKER_BEFORE=$(docker system df --format '{{.Type}} {{.Reclaimable}}' 2>/dev/null \
-          | awk '{print $0}' | tr '\n' '|' || echo "?")
-        echo "$LOG_PREFIX Docker before: $DOCKER_BEFORE"
+        DOCKER_BEFORE=$(docker_df)
+        echo "$LOG_PREFIX Docker before: ''${DOCKER_BEFORE:-unmeasured (docker system df over its time bound)}"
 
         # label!=com.docker.compose.project — NEVER prune a declared service.
         # An unfiltered `container prune` deletes every stopped container, and
@@ -108,9 +114,8 @@ in
         # and its first rename --max-storage is rejected as an unknown flag.
         docker builder prune -f --max-used-space=1G 2>&1 | sed "s/^/$LOG_PREFIX docker-builder: /"
 
-        DOCKER_AFTER=$(docker system df --format '{{.Type}} {{.Reclaimable}}' 2>/dev/null \
-          | awk '{print $0}' | tr '\n' '|' || echo "?")
-        echo "$LOG_PREFIX Docker after : $DOCKER_AFTER"
+        DOCKER_AFTER=$(docker_df)
+        echo "$LOG_PREFIX Docker after : ''${DOCKER_AFTER:-unmeasured (docker system df over its time bound)}"
       else
         echo "$LOG_PREFIX Docker: not running, skipping"
       fi

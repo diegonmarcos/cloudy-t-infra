@@ -298,12 +298,16 @@ for vm in $VMS; do
       continue
     fi
     _names=""; _jqerr=""
-    # One row per container: <name>\t<one_shot>. one_shot is how an exited
-    # init job is told apart from a dead long-runner (#560).
+    # One row per container: <name>\t<one_shot>\t<on_demand>. one_shot is how an exited
+    # init job is told apart from a dead long-runner (#560). on_demand (#2342) says the
+    # container is not expected to run: `started` = a resident sibling of the same service
+    # starts it, so it must exist and may be stopped; `elsewhere` = nothing of this service
+    # is resident on the VM (it runs as a scheduled job), so it may be absent too.
     if _names="$(jq -r '(.containers // [])
-                        | map(select(type == "object"))
-                        | .[] | select(.container_name)
-                        | "\(.container_name)\t\(.one_shot == true)"' "$bj" 2>/tmp/reconcile-jq-err)"; then
+                        | map(select(type == "object" and .container_name)) as $c
+                        | (if ($c | map(select(.on_demand != true)) | length) > 0 then "started" else "elsewhere" end) as $od
+                        | $c[]
+                        | "\(.container_name)\t\(.one_shot == true)\t\(if .on_demand == true then $od else "" end)"' "$bj" 2>/tmp/reconcile-jq-err)"; then
       :
     else
       _jqerr="$(cat /tmp/reconcile-jq-err 2>/dev/null || true)"
@@ -311,8 +315,8 @@ for vm in $VMS; do
       continue
     fi
     [ -n "$_names" ] || { note "  $dir: no containers[].container_name — nothing running to compare"; continue; }
-    printf '%s\n' "$_names" | while IFS="$(printf '\t')" read -r cn os; do
-      [ -n "$cn" ] && printf '%s\t%s\t%s\n' "$cn" "$dir" "$os" >> "$MAP"
+    printf '%s\n' "$_names" | while IFS="$(printf '\t')" read -r cn os od; do
+      [ -n "$cn" ] && printf '%s\t%s\t%s\t%s\n' "$cn" "$dir" "$os" "$od" >> "$MAP"
     done
   done < <(jq -r --arg vm "$vm" '.services | to_entries[]
                                  | select(.value.vm == $vm)
@@ -357,6 +361,14 @@ for vm in $VMS; do
     dir="$(awk -F'\t' -v c="$cname" '$1==c {print $2; exit}' "$MAP")"
     oneshot="$(awk -F'\t' -v c="$cname" '$1==c {print $3; exit}' "$MAP")"
     [ -n "$dir" ] || continue
+    ondemand="$(awk -F'\t' -v c="$cname" '$1==c {print $4; exit}' "$MAP")"
+
+    # #2342 an on-demand container that is stopped is in its declared state, not a finding.
+    if [ -n "$ondemand" ]; then
+      case "$state" in
+        exited|created) note "  $dir/$cname: stopped, on demand by declaration — expected"; continue ;;
+      esac
+    fi
 
     # Liveness BEFORE the digest, and before the upstream skip: a created
     # postgres is as dead as a created app, and its digest proves nothing (#560).
@@ -444,9 +456,14 @@ for vm in $VMS; do
   done <<< "$OBSERVED"
 
   # Declared containers the probe never mentioned are not running at all.
-  while IFS="$(printf '\t')" read -r cname dir _os; do
+  while IFS= read -r row; do
+    cname="$(printf '%s' "$row" | cut -f1)"; dir="$(printf '%s' "$row" | cut -f2)"
     [ -n "$cname" ] || continue
     printf '%s' "$OBSERVED" | cut -f1 | grep -qxF "$cname" && continue
+    if [ "$(printf '%s' "$row" | cut -f4)" = elsewhere ]; then
+      note "  $dir/$cname: not on this VM, on demand by declaration — expected"
+      continue
+    fi
     note "  $dir/$cname: ABSENT — declared but not running (reported, not re-shipped)"
     printf '%s\t%s\t%s\t%s\n' "$vm" "$dir" "absent" "$cname"
   done < "$MAP"

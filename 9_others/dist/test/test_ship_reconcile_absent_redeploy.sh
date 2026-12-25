@@ -160,6 +160,14 @@ echo "wireguard-mesh " > "$WORK/vm/infra-obs_matomo/holders"
 run --apply "$WORK/f3"; ck "a stopped service behind a port clash is not started" "$OUT" "none"
 ck "and nothing is touched" "$(ups)" ""
 
+echo "== #2342 the mesh v6 shim's relay is not a port clash, the holder beside it is =="
+reset_vm
+echo "mesh-v6-shim matomo-hybrid " > "$WORK/vm/infra-obs_matomo/holders"
+run --apply "$WORK/f3"; ck "relay beside our own listener: no clash" "$OUT" "redeployed infra-obs_matomo"
+reset_vm
+echo "mesh-v6-shim wireguard-mesh " > "$WORK/vm/infra-obs_matomo/holders"
+run --apply "$WORK/f3"; ck "relay beside a foreign holder: still a clash" "$OUT" "none"
+
 echo "== safety skips =="
 reset_vm
 echo "wireguard-mesh " > "$WORK/vm/infra-obs_matomo/holders"

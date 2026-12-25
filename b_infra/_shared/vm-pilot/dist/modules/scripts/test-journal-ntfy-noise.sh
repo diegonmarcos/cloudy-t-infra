@@ -4,7 +4,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : src/modules/scripts/test-journal-ntfy-noise.sh
+# ║   Source : b_infra/_shared/vm-pilot/src/modules/scripts/test-journal-ntfy-noise.sh
 # ║   Engine : b_infra/_shared/vm-pilot/build.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -25,6 +25,8 @@
 #   N7  mutation: with the fingerprint dedup removed, the storm posts more than once
 #   N8  a warning is not posted; a unit failure systemd logs at warning level is posted
 #       as an error; mutants (warnings posted, failure dropped) must turn red
+#   N9  sshd pre-auth client noise (kex_*, max auth attempts) goes to logs_journal; MaxStartups,
+#       auth-subsystem, bind and start errors stay alerts; mutants must turn red
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 SCRIPT="$HERE/journal-ntfy.sh"
@@ -163,4 +165,29 @@ done
 
 
 rm -f "$fix" "$fix.mut"
+# N9 sshd client noise leaves the alert channel (logs topic); real sshd errors stay alerts
+nfix=$(mktemp)
+{
+  echo "E $T sshd[11]: error: kex_exchange_identification: read: Connection reset by peer"
+  echo "E $T sshd-session[12]: error: kex_protocol_error: type 20 seq 2 [preauth]"
+  echo "E $T sshd[13]: error: maximum authentication attempts exceeded for root from 203.0.113.7 port 1 ssh2 [preauth]"
+  echo "E $T sshd[14]: error: beginning MaxStartups throttling"
+  echo "E $T sshd[15]: error: AuthorizedKeysCommand /usr/bin/x failed, status 1"
+  echo "E $T sshd[16]: error: Bind to port 22 on 0.0.0.0 failed: Address already in use."
+  echo "E $T systemd[1]: Failed to start ssh.service - OpenBSD Secure Shell server."
+} > "$nfix"
+sshd_noise() {  # sshd_noise <script>: 3 noise lines to logs, 4 real errors stay alerts
+  run "$1" "$nfix" RATE_SECONDS=0; out=$(posts)
+  [ "$(printf '%s\n' "$out" | grep -c '^logs_journal|2|')" = 3 ] \
+    && [ "$(printf '%s\n' "$out" | grep -cE '^health_(resources|mesh)\|4\|')" = 4 ] \
+    && [ "$(printf '%s\n' "$out" | grep -c .)" = 7 ]
+}
+sshd_noise "$SCRIPT" && ok "N9 sshd client noise -> logs_journal; throttling, auth, bind and start errors stay alerts" || bad "N9 sshd noise: $out"
+# mutant 1: the kex_exchange rule never matches; mutant 2: every sshd error counts as noise
+for m in 's/]: error: kex_exchange_identification: /]: never: /' 's/]: error: kex_protocol_error: /]: error: /'; do
+  sed "$m" "$SCRIPT" > "$nfix.mut"
+  cmp -s "$SCRIPT" "$nfix.mut" && bad "N9 mutation did not apply: $m"
+  sshd_noise "$nfix.mut" && bad "N9 mutant survived: $m" || ok "N9 mutant caught: $m"
+done
+
 [ "$fails" = 0 ] && echo "PASS test-journal-ntfy-noise" || { echo "FAILED $fails"; exit 1; }
