@@ -70,7 +70,7 @@ run 1000 self-hosted "$SRC"; t "import records do not count towards the 10 jobs"
 hosted() { # $1 = ship.yml -> label map after the fallback
   line="$(grep -F 'reduce $h[] as $v' "$1" | head -1 | sed "s/.*--argjson h \"\$HOSTED\" '//; s/' <<<.*//")"
   jq -c --argjson h "$(jq -c '.native.ship_hosted_fallback.vms // []' "$ROOT/config.json")" "$line" <<< '{"oci-apps":"L","oci-analytics":"L","oci-mail":"L"}'; }
-t "oci-analytics is hosted, oci-apps and oci-mail keep their label" "$(hosted "$ROOT/1_cicd/src/cicd/ship.yml")" '{"oci-apps":"L","oci-analytics":"","oci-mail":"L"}'
+t "oci-analytics and oci-mail are hosted, oci-apps keeps its label" "$(hosted "$ROOT/1_cicd/src/cicd/ship.yml")" '{"oci-apps":"L","oci-analytics":"","oci-mail":""}'
 t "oci-apps is never in the hosted fallback" "$(jq -r '.native.ship_hosted_fallback.vms // [] | index("oci-apps") // "no"' "$ROOT/config.json")" no
 t "an import VM in the fallback is not split" "$(jq -r '.native.ship_hosted_fallback.vms // [] | .[]' "$ROOT/config.json" | while read -r v; do grep -E "^  HM_SPLIT_VMS:.*\b$v\b" "$ROOT/1_cicd/src/cicd/ship-home-manager.yml"; done | wc -l | tr -d ' ')" 0
 

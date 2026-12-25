@@ -32,8 +32,8 @@ ck "only hosted=true (a manual dispatch input) empties every label" \
 ck "the hosted input comes from the dispatch and defaults to false" \
    "$(grep -cF 'SHIP_INPUT_HOSTED: ${{ github.event.inputs.hosted }}' "$SHIP_YML")/$(grep -A4 '^      hosted:' "$SHIP_YML" | grep -c 'default: false')" "1/1"
 ck "nothing else assigns the label map" "$(grep -c 'RUNNER_LABEL_MAP=' "$SHIP_YML")" "3"
-ck "the declared fallback entry is exactly oci-analytics" \
-   "$(jq -c '.native.ship_hosted_fallback.vms // []' "$(dirname "$0")/../../config.json")" '["oci-analytics"]'
+ck "the declared fallback entries are exactly oci-analytics and oci-mail" \
+   "$(jq -c '.native.ship_hosted_fallback.vms // []' "$(dirname "$0")/../../config.json")" '["oci-analytics","oci-mail"]'
 ck "matrix entries carry runner_label (default empty string)" \
    "$(grep -c 'else (\$runner_label_map\[.vm\] // "") end) as \$rl | {.*runner_label: \$rl,' "$SHIP_YML")" "1"  # #2166: the label is dropped for a leg that deploys the runner itself (test_ship_runner_not_self.sh); the deploy lanes (#2178) bind it once as $rl and reuse it for deploy_group, so the empty default and the map lookup are asserted on that form
 
