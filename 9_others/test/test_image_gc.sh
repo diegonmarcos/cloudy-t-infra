@@ -68,7 +68,7 @@ stoppedsvc|exited|sha256:hhh
 api.ship-parked|exited|sha256:bbb
 F
  : > "$S/log"; }
-run() { env FAKE_STATE="$W/s" PATH="$W/bin:$PATH" DOCKER=docker MANIFEST="${MAN:-$W/manifest.json}" STATE_DIR="$W/state" PSCMD="${PSCMD_OVERRIDE:-$W/ps.sh}" ROOTFS=/ ${EXTRA:-} sh "${GCSCRIPT:-$GC}" 2>&1; }
+run() { env FAKE_STATE="$W/s" PATH="$W/bin:$PATH" DOCKER=docker MANIFEST="${MAN:-$W/manifest.json}" STATE_DIR="$W/state" COMPOSE_ROOT="${COMPOSE_ROOT_OVERRIDE:-$W/no-compose}" PSCMD="${PSCMD_OVERRIDE:-$W/ps.sh}" ROOTFS=/ ${EXTRA:-} sh "${GCSCRIPT:-$GC}" 2>&1; }
 has() { awk -F'|' -v i="$1" '$1==i{f=1} END{print f?"yes":"no"}' "$W/s/images"; }
 
 seed; o=$(run)
@@ -117,13 +117,26 @@ ck "running containers are never removed" "$(has_c api)$(has_c web)" yesyes
 ck "volumes untouched, no docker rm -v" "$(ls "$W/s/forbidden" 2>/dev/null | wc -l | tr -d ' ')$(grep -c 'rm -v\|rm .*--volumes' "$W/s/log")" 00
 seed2; EXTRA="DRY_RUN=1" run >/dev/null; ck "dry run keeps the one-shot" "$(has_c init1)" yes
 
+# an image a deployed compose file names is kept even with no container yet (a parallel deploy just pulled its pinned digest)
+seed_compose() { seed; rm -rf "$W/co"; mkdir -p "$W/co/el/compose" "$W/co/old/compose"
+ echo 'sha256:ppp|ghcr.io/x/element-binaries@sha256:c47' >> "$S/images"
+ printf 'services:\n  el:\n    image: ghcr.io/x/element-binaries@sha256:c47\n  t:\n    image: "ghcr.io/x/stale"\n' > "$W/co/el/compose/docker-compose.yml"
+ echo 'sha256:qqq|ghcr.io/x/stale:latest' >> "$S/images"
+ printf '    image: ghcr.io/x/old-job:3\n' > "$W/co/old/compose/docker-compose.yml"; : > "$W/co/old/.retired"; }
+seed_compose; COMPOSE_ROOT_OVERRIDE="$W/co" run >/dev/null
+ck "a pinned digest a deployed compose names is kept before its container exists" "$(has sha256:ppp)" yes
+ck "an untagged compose reference means :latest and is kept" "$(has sha256:qqq)" yes
+ck "a retired service's compose protects nothing" "$(has sha256:ggg)" no
+sed 's/ || declared_by_compose "\$id"//' "$GC" > "$W/mut.sh"; seed_compose; COMPOSE_ROOT_OVERRIDE="$W/co" GCSCRIPT="$W/mut.sh" run >/dev/null
+ck "mutation: ignoring the deployed compose files deletes the just-pulled image" "$(has sha256:ppp)" no
+
 # mutations
 mut() { # <name> <sed expr> <check: key to expect> 
   local n="$1" e="$2" want="$3"; sed "$e" "$GC" > "$W/mut.sh"; seed; GCSCRIPT="$W/mut.sh" run >/dev/null; eval "$want"; }
-mut "removes a running container's image" 's|if grep -qx "\$id" "\$TMP/keep"; then|if false; then|' 'ck "mutation: ignoring the keep set is caught (docker is asked to remove a running container image)" "$(grep -c "^rmi sha256:aaa" "$W/s/log")" 1'
+mut "removes a running container's image" 's/^  if grep -qx "\$id" "\$TMP\/keep" .*; then KEPT=.*$/  if false; then continue; fi/' 'ck "mutation: ignoring the keep set is caught (docker is asked to remove a running container image)" "$(grep -c "^rmi sha256:aaa" "$W/s/log")" 1'
 mut "declared on-demand image dropped from the keep set" 's|select(.on_demand == true)|select(.on_demand == false)|' 'ck "mutation: on-demand image no longer kept is caught" "$(has sha256:ddd)" no'
 mut "job images ignored" 's|, ((.image_gc // {}).job_images // \[\])\[\]||' 'ck "mutation: job image no longer kept is caught" "$(has sha256:eee)" no'
-mut "old generations kept" 's|^  if grep -qx "\$id" "\$TMP/keep"; then KEPT=\$((KEPT+1)); continue; fi|  KEPT=$((KEPT+1)); continue|' 'ck "mutation: nothing removed is caught (old generation stays)" "$(has sha256:bbb)" yes'
+mut "old generations kept" 's/^  if grep -qx "\$id" "\$TMP\/keep" .*; then KEPT=.*$/  KEPT=$((KEPT+1)); continue/' 'ck "mutation: nothing removed is caught (old generation stays)" "$(has sha256:bbb)" yes'
 mut "volumes pruned" 's|^AFTER=|"$DOCKER" volume prune -f >/dev/null 2>\&1\nAFTER=|' 'ck "mutation: a volume prune is caught" "$(ls "$W/s/forbidden" 2>/dev/null | wc -l | tr -d " ")" 1'
 mut "force removal" 's|"\$DOCKER" rmi "\$id"|"$DOCKER" rmi -f "$id"|' 'ck "mutation: rmi -f is caught" "$([ "$(grep -c "rmi -f" "$W/s/log")" -gt 0 ] && echo caught)" caught'
 mut2() { local e="$1" want="$2"; sed "$e" "$GC" > "$W/mut.sh"; seed2; GCSCRIPT="$W/mut.sh" run >/dev/null; eval "$want"; }
