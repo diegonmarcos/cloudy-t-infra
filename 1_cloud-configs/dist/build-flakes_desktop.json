@@ -8063,7 +8063,7 @@
       "tests": {
         "deploy-hold": {
           "cmd": "python3 src/dags/test_deploy-hold.py",
-          "_doc": "#2365 lib/deploy-hold.sh against the pinned Dagu server: a redeploy waits for runs in flight, past the bound records them interrupted by deploy with no ci_dagu post, re-runs an idempotent one once, a real failure still posts; mutants red."
+          "_doc": "#2365 lib/deploy-hold.sh against the pinned Dagu server: a redeploy waits for runs in flight, past the bound records them interrupted by deploy with no ci_dagu post, re-runs an idempotent one once, a real failure still posts; #2381 runs killed with an earlier container are recorded interrupted at start; mutants red."
         },
         "dagu-engine": {
           "cmd": "python3 src/dags/test_dagu-engine.py",
@@ -8189,6 +8189,10 @@
         "ssh-mux-and-df-bounds": {
           "cmd": "python3 src/dags/test_ssh-mux-and-df-bounds.py",
           "_doc": "DAG ssh shares one connection per user@host (sshd MaxStartups), and every `docker system df` a DAG or the health report runs is time-bounded (unbounded copies starved the nightly prune on oci-analytics); each rule proven red by a mutant."
+        },
+        "gha-zero-steps": {
+          "cmd": "python3 src/dags/test_gha_zero_steps.py",
+          "_doc": "#2384 dev_gha-zero-steps posts one alert per GitHub reason for runs refused before any step (billing, quota), resolves it on a later success; stub API with the recorded refusal; mutants red."
         },
         "gha-status-feed": {
           "cmd": "python3 src/dags/test_gha_status_feed.py",
