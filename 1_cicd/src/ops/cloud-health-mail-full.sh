@@ -393,7 +393,7 @@ if [ ${#FAIL_REASONS[@]} -eq 0 ]; then
   PRIORITY=2; TAGS=white_check_mark,email; BODY="Liveness OK; $RECON_STATUS; round-trip delivered to both stores"
   if [ "$FAILED" -gt 0 ]; then
     PRIORITY=3; TAGS=warning,email
-    BODY="No critical finding, mail delivered; $RECON_STATUS. Failed checks: $(printf '%s' "$FAILED_LIST" | sed 's/ — .*//' | tr '\n' ';')"
+    BODY="No critical finding, mail delivered; $RECON_STATUS. Failed checks (name — cause): $(printf '%s' "$FAILED_LIST" | tr '\n' ';')"
   fi
   # errors only: a run with no failed check goes to the info topic (tagged from-<topic>); a DEGRADED one stays.
   TOPIC="$NTFY_TOPIC"

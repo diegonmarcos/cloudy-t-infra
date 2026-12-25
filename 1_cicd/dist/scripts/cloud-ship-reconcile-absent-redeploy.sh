@@ -284,6 +284,9 @@ while IFS=$'\t' read -r VM DIR KIND; do
   fi
   CLASH=""
   for h in $(kv "$PF" PORT_HOLDERS); do
+    # #2342 mesh-v6-shim holds [mesh v6]:port only as a relay of a listener on the VM's mesh IPv4 and
+    # closes it with that listener; the real holder is listed beside it and is what counts.
+    case "$h" in mesh-v6-shim*) continue ;; esac
     case " $CNAMES " in *" $h "*) ;; *) CLASH="$CLASH $h" ;; esac
   done
   if [ -n "$CLASH" ]; then

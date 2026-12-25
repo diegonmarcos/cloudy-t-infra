@@ -341,5 +341,31 @@ oci-apps${T}infra-obs_dagu${T}stopped${T}dagu state=exited" \
 ck "#560: shipped config re-ships a created container" "$out" "user-ai_my-ai_claude-api"
 ck "#560: shipped config holds a stopped one"          "$(grep -c 'stopped: 1 finding' "$WORK/rerr")" "1"
 
+# ── #2342 on-demand containers: stopped or elsewhere is their declared state ──
+mkdir -p "$WORK/od/infra-ai_embed" "$WORK/od/infra-obs_sync"
+cat > "$WORK/od-gha.json" <<'JSON'
+{ "vms": { "testvm": {} }, "services": {
+  "embed": { "dir": "infra-ai_embed", "vm": "testvm" }, "sync": { "dir": "infra-obs_sync", "vm": "testvm" } } }
+JSON
+cat > "$WORK/od/infra-ai_embed/build.json" <<'JSON'
+{ "containers": { "front": { "container_name": "embed-front" }, "app": { "container_name": "embed-api", "on_demand": true } } }
+JSON
+cat > "$WORK/od/infra-obs_sync/build.json" <<'JSON'
+{ "containers": { "app": { "container_name": "sync-job", "on_demand": true } } }
+JSON
+od_run() {
+  PROBE_OUTPUT="$1" GHA_CONFIG="$WORK/od-gha.json" SOLUTIONS_DIR="$WORK/od" DOCKER_REGISTRY="ghcr.io/diegonmarcos" \
+  RECONCILE_PROBE_CMD="$WORK/probe" RECONCILE_REGISTRY_CMD="$WORK/registry" bash "$RECONCILE" testvm >"$WORK/out" 2>"$WORK/err"
+}
+FRONT="embed-front${T}docker.io/x:1${T}sha256:aa${T}running"
+od_run "$FRONT
+embed-api${T}docker.io/x:1${T}sha256:aa${T}exited"
+ck "#2342 on-demand: stopped model and a job that runs elsewhere are no finding" "$(cat "$WORK/out")" ""
+od_run "$FRONT"
+ck "#2342 on-demand: a model its front cannot start (no container) is absent" "$(cut -f3,4 "$WORK/out")" "absent${T}embed-api"
+od_run "embed-front${T}docker.io/x:1${T}sha256:aa${T}exited
+embed-api${T}docker.io/x:1${T}sha256:aa${T}exited"
+ck "#2342 on-demand: the resident front stopped is still a finding" "$(cut -f4 "$WORK/out")" "embed-front state=exited"
+
 echo "--- $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
