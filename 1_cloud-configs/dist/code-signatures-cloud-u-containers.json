@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3307,
+    "files": 3309,
     "by_lang": {
       "sh": 293,
       "js": 181,
       "nix": 248,
-      "py": 598,
+      "py": 600,
       "ts": 1544,
       "rust": 443
     },
@@ -28,7 +28,7 @@
       "rust-module": 439,
       "entrypoint": 73,
       "mcp-tool": 195,
-      "workflow-dag": 47
+      "workflow-dag": 49
     }
   },
   "files": [
@@ -27926,6 +27926,7 @@
         "dagu",
         "container_name",
         "network_mode",
+        "init",
         "entrypoint",
         "env_file",
         "environment",
@@ -28275,7 +28276,7 @@
         "check(ok, what)",
         "fetch(version, into)",
         "env_for(t, base_text, extra=None)",
-        "run_fixture(dagu, restore_error_mail=False)",
+        "run_fixture(dagu, restore_error_mail=False, fixture=FIXTURE, drop_chain=False)",
         "compose_env(port, t)",
         "serve(dagu, drop_allowed=False)",
         "class Smtp"
@@ -28288,7 +28289,7 @@
         "check(ok, what)",
         "fetch(version, into)",
         "env_for(t, base_text, extra=None)",
-        "run_fixture(dagu, restore_error_mail=False)",
+        "run_fixture(dagu, restore_error_mail=False, fixture=FIXTURE, drop_chain=False)",
         "compose_env(port, t)",
         "serve(dagu, drop_allowed=False)",
         "class Smtp"
@@ -28866,6 +28867,23 @@
       ]
     },
     {
+      "path": "infra-obs_dagu/src/dags/test_security_tls-expiry.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "check(name, cond)",
+        "run(command=cmd, checkend=0, dig=\"10.0.0.6\")"
+      ],
+      "imports": [
+        "json",
+        "yaml"
+      ],
+      "symbols": [
+        "check(name, cond)",
+        "run(command=cmd, checkend=0, dig=\"10.0.0.6\")"
+      ]
+    },
+    {
       "path": "infra-obs_dagu/src/dags/test_smtp-submission.py",
       "lang": "py",
       "role": "workflow-dag",
@@ -28883,6 +28901,31 @@
         "passed_through(nix, name)",
         "env_secret(text, name)",
         "check(text, build, nix=compose)"
+      ]
+    },
+    {
+      "path": "infra-obs_dagu/src/dags/test_ssh-mux-and-df-bounds.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "check(name, cond)",
+        "mux_config(dockerfile)",
+        "muxed(dockerfile, compose)",
+        "overrides(text)",
+        "unbounded_df(text)",
+        "measure_with(code)"
+      ],
+      "imports": [
+        "glob",
+        "disk_budget"
+      ],
+      "symbols": [
+        "check(name, cond)",
+        "mux_config(dockerfile)",
+        "muxed(dockerfile, compose)",
+        "overrides(text)",
+        "unbounded_df(text)",
+        "measure_with(code)"
       ]
     },
     {
@@ -62090,6 +62133,8 @@
         "route_parity(old_r, new_r)",
         "declared_since_freeze(r)",
         "mut(f)",
+        "gha_bad(cfg)",
+        "mutated(f)",
         "class API",
         "class FP",
         "class _R",
@@ -62113,6 +62158,8 @@
         "route_parity(old_r, new_r)",
         "declared_since_freeze(r)",
         "mut(f)",
+        "gha_bad(cfg)",
+        "mutated(f)",
         "class API",
         "class FP",
         "class _R",

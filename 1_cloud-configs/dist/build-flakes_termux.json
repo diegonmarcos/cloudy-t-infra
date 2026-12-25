@@ -8063,6 +8063,9 @@
         "dag-secret-text": {
           "cmd": "python3 src/dags/test_dag-secret-text.py"
         },
+        "security_tls-expiry": {
+          "cmd": "python3 src/dags/test_security_tls-expiry.py"
+        },
         "dag-keys": {
           "cmd": "python3 src/dags/test_dag-keys.py"
         },
@@ -8121,6 +8124,10 @@
         "gha-status-repos": {
           "cmd": "python3 src/dags/test_gha_status_repos.py",
           "_doc": "#2199 dev_gha-status polls current repo names only and fails loudly on a repo that returns no run."
+        },
+        "ssh-mux-and-df-bounds": {
+          "cmd": "python3 src/dags/test_ssh-mux-and-df-bounds.py",
+          "_doc": "DAG ssh shares one connection per user@host (sshd MaxStartups), and every `docker system df` a DAG or the health report runs is time-bounded (unbounded copies starved the nightly prune on oci-analytics); each rule proven red by a mutant."
         },
         "gha-status-feed": {
           "cmd": "python3 src/dags/test_gha_status_feed.py",
@@ -14209,6 +14216,10 @@
           "exempt_topics": [
             "dev_commits"
           ],
+          "_doc_dedup_exempt": "#2323 one ci_gha message is one failed run (the dev_gha-status DAG posts each run once), and runs of one workflow share a title: every one posts to c3-stores-2-build-gha, never de-duplicated by title, and a later success resolves all of them.",
+          "dedup_exempt_topics": [
+            "ci_gha"
+          ],
           "info_topics": [
             "ci_repos-commits",
             "dev_pull-requests",
@@ -14776,7 +14787,8 @@
       "declared_containers_url": "http://c3-infra-api.mesh.diegonmarcos.com:8081/alerts/declared-containers",
       "_hidden_channels_doc": "#2163 the General group (Town Square, Off-Topic) is gone from Cloud Chat: it left chat_groups. Mattermost cannot archive town-square, so how=hide writes the purpose marker cloud-chat-hidden:1 that the Cloud Chat app drops from the sidebar (the channel, its members and history stay); how=archive archives the channel (history kept, restorable). mm-provision.py applies this and strips the stale catch-all General marker.",
       "channel_sources": {
-        "c3-stores-1-src-commits": "https://github.com/diegonmarcos.atom"
+        "c3-stores-1-src-commits": "https://github.com/diegonmarcos.atom",
+        "c3-stores-2-build-gha": "https://rss.diegonmarcos.com/feed/c/ci_gha.atom"
       },
       "hidden_channels": [
         {
