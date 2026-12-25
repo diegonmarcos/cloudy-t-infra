@@ -5,19 +5,12 @@ on:
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
-# Deliberately NOT the shared `ship-wg-runner` group, even though this job now
-# uses the same gha-runner WireGuard identity (10.0.0.200) that group exists to
-# serialise. cgc-db.yml parks long-lived *pending* runs in ship-wg-runner, and a
-# newer entrant cancels the queued one — joining it got this workflow cancelled
-# before it started a single job. A rare hub-eviction flake beats never running.
-# 2026-09-06: back in the fleet-wide WG group by the owner's decision — every
-# WG-holding job serialises through ship-wg-runner now (see ship.yml
-# deploy.concurrency). The pending-cancel cost described above is accepted.
+# #2446: this job holds NO CI WireGuard identity (#2166: it runs on an oci-apps-ship runner, a mesh member that uses the
+# host's wg0), so it shares nothing that ship-wg-runner serialises and owns its group. Its probes retry on their own
+# (cloudy-u-containers cloud-mail-health-full/src/probe.rs): three tries before a port is reported down.
 concurrency:
-  group: ship-wg-runner
+  group: health-mail-full
   cancel-in-progress: false
-  # #844: FIFO queue instead of GitHub's one-pending-slot eviction (rationale: ship.yml deploy.concurrency).
-  queue: max
 
 permissions:
   contents: read
@@ -26,10 +19,10 @@ jobs:
   mail-health:
     name: Mail health (liveness + cross-store reconciliation)
     runs-on: oci-apps-ship  # #2166: ephemeral self-hosted runner on a mesh member (host network), no CI WireGuard identity
-    # Bounded because this job holds ship-wg-runner — see the same reasoning in
+    # Bounded — see the same reasoning in
     # cloud-health-reports.yml. Undeclared meant GitHub's 360-minute default:
     # the last 15 job runs have a 2.0min median and never exceed 32min when
-    # healthy, yet one hung run occupied 127 minutes holding the deploy lock.
+    # healthy, yet one hung run occupied 127 minutes.
     # 60 is ~2x the healthy worst case.
     timeout-minutes: 60
     steps:
