@@ -29,7 +29,7 @@
 ### Step 1: Access New NPM
 1. Open browser: http://34.55.55.234:81
 2. Login with: admin@example.com / changeme
-3. **CHANGE PASSWORD IMMEDIATELY** to: Cu$sB^mFIAIIMhNBOGE%z6xH
+3. **CHANGE PASSWORD IMMEDIATELY** to: ${NPM_ADMIN_PASSWORD}
 
 ### Step 2: Create Proxy Host
 

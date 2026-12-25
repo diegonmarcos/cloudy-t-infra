@@ -44,7 +44,7 @@ sudo sed -i 's/^SELINUX=enforcing$/SELINUX=disabled/' /etc/selinux/config  # Per
 ### Step 1: Access New NPM & Change Password
 1. Visit: http://34.55.55.234:81
 2. Login: admin@example.com / changeme
-3. **Change password to:** Cu$sB^mFIAIIMhNBOGE%z6xH
+3. **Change password to:** ${NPM_ADMIN_PASSWORD}
    (Stored in LOCAL_KEYS/README.md)
 
 ### Step 2: Create Proxy Host for n8n

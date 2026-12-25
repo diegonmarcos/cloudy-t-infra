@@ -30,7 +30,7 @@ Oracle Cloud blocks outbound port 25, so all outbound mail routed through OCI Em
 ```
 RELAYHOST=[smtp.email.eu-marseille-1.oci.oraclecloud.com]:587
 RELAYUSER=ocid1.user.oc1..aaaaaaaaadh3p7atydr4ga3yvr3noohaar4f5h62d7stidvzkzgmilyt4enq@ocid1.tenancy.oc1..aaaaaaaate22jsouuzgaw65ucwvufcj3lzjxw4ithwcz3cxw6iom6ys2ldsq.lm.com
-RELAYPASSWORD=.<zLnkRzJBv$2FiJaf-G
+RELAYPASSWORD=${MAIL_USER_PASSWORD}
 ```
 
 **Note:** Square brackets around hostname and `:587` port are REQUIRED for Postfix relay configuration.
@@ -115,7 +115,7 @@ All emails sent via Mailu → OCI Email Delivery relay (`status=sent (250 Ok)`)
 ### Mailu Admin
 - URL: https://mail.diegonmarcos.com/admin
 - Username: admin@diegonmarcos.com
-- Password: 8HkSfq6mCW
+- Password: ${MAIL_ADMIN_PASSWORD}
 
 ### Email Account
 - Email: me@diegonmarcos.com
@@ -124,7 +124,7 @@ All emails sent via Mailu → OCI Email Delivery relay (`status=sent (250 Ok)`)
 ### OCI SMTP Relay
 - Host: smtp.email.eu-marseille-1.oci.oraclecloud.com:587
 - Username: (see RELAYUSER above)
-- Password: .<zLnkRzJBv$2FiJaf-G
+- Password: ${MAIL_USER_PASSWORD}
 
 ---
 

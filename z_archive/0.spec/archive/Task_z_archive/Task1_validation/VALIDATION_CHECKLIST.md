@@ -91,7 +91,7 @@
 - [ ] **NPM Password Changed**
   - URL: http://34.55.55.234:81
   - Old: admin@example.com / changeme (INSECURE)
-  - New: admin@example.com / Cu$sB^mFIAIIMhNBOGE%z6xH
+  - New: admin@example.com / ${NPM_ADMIN_PASSWORD}
   - Status: ⏳ NOT CHANGED YET
 
 **Verification:**
@@ -201,13 +201,13 @@
 - [ ] **Gitea Admin Password**
   - URL: https://git.diegonmarcos.com
   - Setup during first-time wizard
-  - Password: ^dyUYfiRY5S*eVFJPcrVBxaj
+  - Password: ${NPM_ADMIN_PASSWORD}
   - Status: ⏳ NOT SET YET
 
 - [ ] **Syncthing GUI Password**
   - URL: https://sync.diegonmarcos.com
   - Configure in Settings → GUI → GUI Authentication
-  - Password: SfEgHHcWI58b8j&hlV^QoQBT
+  - Password: ${NPM_ADMIN_PASSWORD_PREVIOUS}
   - Status: ⏳ NOT CONFIGURED YET
 
 - [ ] **Redis Authentication**

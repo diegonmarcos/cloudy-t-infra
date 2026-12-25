@@ -46,10 +46,10 @@ User continued from previous session where Architecture v2 deployment was comple
 Generated 6 cryptographically secure passwords using Python's `secrets` module with 25-character length, including uppercase, lowercase, digits, and special characters.
 
 **Passwords Generated & Stored:**
-1. NPM Admin: `Cu$sB^mFIAIIMhNBOGE%z6xH`
+1. NPM Admin: `${NPM_ADMIN_PASSWORD}`
 2. n8n Automation: `iFkaN5bMT8J$oqIGU98THhw@`
-3. Gitea Git Server: `^dyUYfiRY5S*eVFJPcrVBxaj`
-4. Syncthing File Sync: `SfEgHHcWI58b8j&hlV^QoQBT`
+3. Gitea Git Server: `${NPM_ADMIN_PASSWORD}`
+4. Syncthing File Sync: `${NPM_ADMIN_PASSWORD_PREVIOUS}`
 5. Redis Cache: `JiiF3GYBy4$lLaz5%q&@!HzX`
 6. OpenVPN CA: `&0^9AbtThMIP#4RkE5Ln!*7e`
 
@@ -665,7 +665,7 @@ dig analytics.diegonmarcos.com +short  # Should return: 34.55.55.234
 **Action:**
 1. Login to NPM admin panel
 2. Navigate to Users → Edit admin
-3. Change password to: `Cu$sB^mFIAIIMhNBOGE%z6xH` (pre-generated)
+3. Change password to: `${NPM_ADMIN_PASSWORD}` (pre-generated)
 4. Verify new password stored in password manager
 
 ---
@@ -723,8 +723,8 @@ All services currently use default password: "changeme"
 
 Services to update:
 - n8n: Change to `iFkaN5bMT8J$oqIGU98THhw@` via web UI
-- Gitea: Set admin password to `^dyUYfiRY5S*eVFJPcrVBxaj` during first-time setup
-- Syncthing: Configure GUI password `SfEgHHcWI58b8j&hlV^QoQBT` in Settings
+- Gitea: Set admin password to `${NPM_ADMIN_PASSWORD}` during first-time setup
+- Syncthing: Configure GUI password `${NPM_ADMIN_PASSWORD_PREVIOUS}` in Settings
 - Redis: Add auth to docker-compose.yml:
   ```yaml
   command: redis-server --requirepass JiiF3GYBy4$lLaz5%q&@!HzX
