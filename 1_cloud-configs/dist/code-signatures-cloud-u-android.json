@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26801,
+    "files": 26809,
     "by_lang": {
       "js": 605,
       "sh": 1071,
       "py": 395,
-      "kotlin": 15406,
+      "kotlin": 15414,
       "ts": 8448,
       "java": 666,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 151,
       "module": 6523,
       "java": 665,
-      "kotlin": 15403,
+      "kotlin": 15411,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -60418,7 +60418,6 @@
       "symbols": [
         "count(status: String)",
         "pending(s: State)",
-        "onChain()",
         "queueEntries(ctx: Context)",
         "waiting(ctx: Context, s: State?, c: StoreQueue.Control)",
         "restart(ctx: Context, id: String)",
@@ -60455,7 +60454,8 @@
         "label()",
         "activityQueue(ctx: Context, clock: (Long)",
         "json(ctx: Context)",
-        "roomJson(ctx: Context)"
+        "roomJson(ctx: Context)",
+        "load(ctx: Context)"
       ]
     },
     {
@@ -60901,7 +60901,7 @@
         "peek(id: String)",
         "mirrors(app: Context, job: DlJob)",
         "pruneAsync(app: Context)",
-        "fetch(ctx: Context, app: Fleet.App, userStarted: Boolean = !StoreAuto.onChain()",
+        "fetch(ctx: Context, app: Fleet.App, userStarted: Boolean = true)",
         "join(ctx: Context, app: Fleet.App)",
         "waitFor(ctx: Context, app: Fleet.App, e: DownloadEngine)",
         "landedBytes(j: DlJob)",
@@ -128186,6 +128186,63 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/platform/src/commonMain/kotlin/com/diegonmarcos/fleet/platform/FleetBig.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetBig"
+      ],
+      "imports": [
+        "com.ionspin.kotlin.bignum.integer.BigInteger"
+      ],
+      "symbols": [
+        "plus(o: FleetBig)",
+        "minus(o: FleetBig)",
+        "times(o: FleetBig)",
+        "unaryMinus()",
+        "div(o: FleetBig, resultScale: Int)",
+        "setScale(n: Int)",
+        "at(s: Int)",
+        "compareTo(other: FleetBig)",
+        "equals(other: Any?)",
+        "hashCode()",
+        "toString()",
+        "toDouble()",
+        "pow10(n: Int)",
+        "halfUp(n: BigInteger, d: BigInteger)",
+        "of(text: String)",
+        "of(v: Long)",
+        "class FleetBig"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/platform/src/commonMain/kotlin/com/diegonmarcos/fleet/platform/FleetCalendar.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetCalendar"
+      ],
+      "imports": [
+        "kotlin.time.Instant",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.offsetAt",
+        "kotlinx.datetime.toInstant"
+      ],
+      "symbols": [
+        "zone(id: String)",
+        "systemZone()",
+        "offsetMs(zoneId: String, atMs: Long)",
+        "dateAt(atMs: Long, zoneId: String)",
+        "secondOfDay(atMs: Long, zoneId: String)",
+        "millisOf(date: FleetDate, hour: Int, minute: Int, second: Int, zoneId: String)",
+        "parseInstant(text: String)",
+        "parseLocal(text: String, zoneId: String)",
+        "two(n: Int)",
+        "class FleetCalendar"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/platform/src/commonMain/kotlin/com/diegonmarcos/fleet/platform/FleetClock.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -128321,6 +128378,7 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
+        "FleetLocale",
         "FleetFmt",
         "fleetFormat"
       ],
@@ -128332,12 +128390,16 @@
       "symbols": [
         "fixed(v: Double, n: Int)",
         "grouped(v: Long)",
+        "number(v: Double, decimals: Int, locale: FleetLocale = FleetLocale.US)",
+        "currency(v: Double, symbol: String, decimals: Int = 2, locale: FleetLocale = FleetLocale.US)",
+        "percent(fraction: Double, decimals: Int = 0, locale: FleetLocale = FleetLocale.US)",
         "format(pattern: String, vararg args: Any?)",
         "integral(a: Any?, c: String)",
         "hex(a: Any?, c: String)",
         "number(a: Any?, c: String)",
         "groupFixed(t: String)",
         "fleetFormat(vararg args: Any?)",
+        "class FleetLocale",
         "class FleetFmt"
       ]
     },
@@ -128354,6 +128416,7 @@
       ],
       "imports": [],
       "symbols": [
+        "toString()",
         "send(request: FleetRequest)",
         "get(url: String, bearer: String? = null, accept: String? = null)",
         "legs()",
@@ -128365,6 +128428,33 @@
         "class Result",
         "class Body",
         "class Failed"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/platform/src/commonMain/kotlin/com/diegonmarcos/fleet/platform/FleetRes.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetResources",
+        "fleetResources",
+        "fleetString",
+        "fleetColor",
+        "FleetTheme"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.Color",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette"
+      ],
+      "symbols": [
+        "string(name: String)",
+        "color(name: String)",
+        "fleetResources()",
+        "fleetString(name: String)",
+        "fleetColor(name: String)",
+        "FleetTheme(content: @Composable ()",
+        "class FleetResources"
       ]
     },
     {
@@ -128542,6 +128632,57 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/platform/src/commonTest/kotlin/com/diegonmarcos/fleet/platform/PlatformGroundworkTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PlatformGroundworkTest"
+      ],
+      "imports": [
+        "kotlinx.coroutines.test.runTest",
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFailsWith",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue"
+      ],
+      "symbols": [
+        "calendarZonesAndInstants()",
+        "bigDecimalsAreExact()",
+        "amountsAndPercentages()",
+        "theBearerGoesToThePublicLegOnlyAndIsNeverPrinted()",
+        "filesStoresAndActions()",
+        "class PlatformGroundworkTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/platform/src/commonTest/kotlin/com/diegonmarcos/fleet/platform/PlatformPureTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PlatformPureTest"
+      ],
+      "imports": [
+        "kotlinx.coroutines.test.runTest",
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFailsWith",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue"
+      ],
+      "symbols": [
+        "formatMatchesJava()",
+        "fixedAndGrouped()",
+        "datesMatchLocalDate()",
+        "codecMatchesUrlEncoder()",
+        "pathsCannotLeaveTheRoot()",
+        "fixturePlatformAnswersOnlyItsReplies()",
+        "routeFallsBackAndNamesEveryLeg()",
+        "class PlatformPureTest"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/platform/src/main/kotlin/com/diegonmarcos/fleet/platform/AndroidAppPlatform.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -128673,6 +128814,28 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/platform/src/main/kotlin/com/diegonmarcos/fleet/platform/FleetResAndroid.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.annotation.SuppressLint",
+        "android.content.Context",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.LocalContext"
+      ],
+      "symbols": [
+        "platformFleetResources()",
+        "id(name: String, type: String)",
+        "string(name: String)",
+        "color(name: String)",
+        "platformZoneData()",
+        "class AndroidFleetResources"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/platform/src/test/java/com/diegonmarcos/fleet/platform/AndroidFleetDbTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -128717,6 +128880,26 @@
         "platformIoDispatcher()",
         "platformWebPane(url: String, modifier: Modifier)",
         "platformHostedWeb(host: WebHost, modifier: Modifier)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/platform/src/wasmJsMain/kotlin/com/diegonmarcos/fleet/platform/FleetResWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WasmFleetResources"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.Color"
+      ],
+      "symbols": [
+        "string(name: String)",
+        "color(name: String)",
+        "platformFleetResources()",
+        "platformZoneData()",
+        "class WasmFleetResources",
+        "class JsJodaTimeZones"
       ]
     },
     {
@@ -128811,6 +128994,39 @@
         "delete(table: String, key: String)",
         "clear(table: String)",
         "class WasmFleetDb"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/platform/src/wasmJsMain/kotlin/com/diegonmarcos/fleet/platform/WebSecrets.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebSecrets"
+      ],
+      "imports": [
+        "kotlin.js.JsString",
+        "kotlin.js.Promise",
+        "kotlinx.coroutines.await",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive"
+      ],
+      "symbols": [
+        "jsSecretsLoad(scope: String)",
+        "jsSecretsPut(name: String, value: String?)",
+        "jsSecretsFlush()",
+        "jsSessionGet(k: String)",
+        "jsSessionPut(k: String, v: String?)",
+        "load()",
+        "flush()",
+        "scope()",
+        "store(name: String)",
+        "full(key: String)",
+        "getString(key: String)",
+        "putString(key: String, value: String)",
+        "remove(key: String)",
+        "keys()",
+        "class WebSecrets"
       ]
     },
     {
@@ -148291,29 +148507,24 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/web/platform/src/wasmJsTest/kotlin/com/diegonmarcos/fleet/platform/PlatformPureTest.kt",
+      "path": "ab_cloud-libs-shared/web/platform/src/wasmJsTest/kotlin/com/diegonmarcos/fleet/platform/WebStoresTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "PlatformPureTest"
+        "WebStoresTest"
       ],
       "imports": [
         "kotlinx.coroutines.test.runTest",
         "kotlin.test.Test",
         "kotlin.test.assertEquals",
-        "kotlin.test.assertFailsWith",
         "kotlin.test.assertNull",
         "kotlin.test.assertTrue"
       ],
       "symbols": [
-        "formatMatchesJava()",
-        "fixedAndGrouped()",
-        "datesMatchLocalDate()",
-        "codecMatchesUrlEncoder()",
-        "pathsCannotLeaveTheRoot()",
-        "fixturePlatformAnswersOnlyItsReplies()",
-        "routeFallsBackAndNamesEveryLeg()",
-        "class PlatformPureTest"
+        "secretsSurviveAReload()",
+        "filesAndKeyValuesArePersisted()",
+        "resourcesByName()",
+        "class WebStoresTest"
       ]
     },
     {
@@ -478716,6 +478927,7 @@
         "fingerprint(String token)",
         "writeScript(String token)",
         "probe(String host, int port, String token, int timeoutMs)",
+        "nonce()",
         "header(InputStream in)",
         "send(OutputStream out, String payload)",
         "text(DataInputStream in)",
