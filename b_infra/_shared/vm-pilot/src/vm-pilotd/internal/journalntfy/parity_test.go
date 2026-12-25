@@ -360,6 +360,11 @@ func TestPolicyAndNormaliseParity(t *testing.T) {
 		"Dec 14 04:00:00.000000 systemd[1]: /etc/systemd/system/kernel.slice:2: Unknown key 'Description' in section [Slice], ignoring.",
 		"Dec 14 04:00:00.000000 systemd[1]: disk-watchdog.service: Failed with result 'timeout'.",
 		"Dec  4 14:05:09.123456 sshd[812]: error: send_error: write: Broken pipe",
+		"Dec 25 05:00:07.767855 sshd[193776]: error: kex_exchange_identification: read: Connection reset by peer",
+		"Dec 25 05:00:07.767855 sshd-session[19]: error: kex_protocol_error: type 20 seq 2 [preauth]",
+		"Dec 25 05:00:07.767855 sshd[19]: error: maximum authentication attempts exceeded for root from 203.0.113.7 port 1 ssh2 [preauth]",
+		"Dec 25 03:47:04.946337 sshd[198627]: error: beginning MaxStartups throttling",
+		"Dec 25 03:47:04.946337 sshd[198627]: error: AuthorizedKeysCommand /usr/bin/x failed, status 1",
 	}
 	cases := []struct {
 		prio  int
