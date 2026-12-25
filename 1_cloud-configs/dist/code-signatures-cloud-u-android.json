@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26874,
+    "files": 26879,
     "by_lang": {
       "js": 605,
-      "sh": 1073,
-      "py": 400,
-      "kotlin": 15472,
+      "sh": 1074,
+      "py": 401,
+      "kotlin": 15475,
       "ts": 8448,
       "java": 666,
       "nix": 36,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2297,
-      "shell": 823,
+      "shell": 824,
       "hook": 196,
       "script": 484,
-      "python": 152,
+      "python": 153,
       "module": 6523,
       "java": 665,
-      "kotlin": 15468,
+      "kotlin": 15471,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -59357,6 +59357,8 @@
         "install(ctx: Context, t: Target, apk: VerifiedApk)",
         "engine(cfg: SourceResolver.Config)",
         "run( ctx: Context, targets: List<Target>, engine: Engine, onPhase: (Phase, Target, Int, Int)",
+        "note(t: Target, downloaded: Boolean, installed: Boolean, message: String?)",
+        "install(t: Target, apk: VerifiedApk)",
         "class BatchInstall",
         "class Target",
         "class Outcome",
@@ -60903,8 +60905,9 @@
       ],
       "symbols": [
         "StoreActivityPanel(updates: Int, onUpdateAll: ()",
-        "Section(title: String, items: List<StoreActivity.Item>, g: StoreActivity.Group, e: DownloadEngine?)",
-        "Item(i: StoreActivity.Item, e: DownloadEngine?)",
+        "Section(title: String, items: List<StoreActivity.Item>, g: StoreActivity.Group, entries: Map<String, StoreQueue.Entry>, control: StoreQueue.Control, short: Int, more: ()",
+        "Item(i: StoreActivity.Item, q: StoreQueue.Entry?, control: StoreQueue.Control)",
+        "off(f: ()",
         "Verb(glyph: String, fill: Color, tag: String, onClick: ()",
         "pause(e: StoreQueue.Entry)",
         "resume(e: StoreQueue.Entry)",
@@ -60921,7 +60924,7 @@
         "clearHistory()",
         "storeQueueCardTap(ctx: Context, id: String)",
         "StoreQueuePage(onDetails: (String)",
-        "off(f: ()",
+        "queueOffer(pkg: String)",
         "StoreQueueContent( overall: StoreActivity.Overall, model: StoreQueue.Model, control: StoreQueue.Control, actions: StoreQueueActions, modifier: Modifier = Modifier, openFailed: Boolean = false, installFields: (String)",
         "QueueButton(label: String, enabled: Boolean, fill: Color, modifier: Modifier, ink: Color = Color.White, onClick: ()",
         "HistoryRow(r: StoreHistory.Record, open: Boolean, actions: StoreQueueActions, onToggle: ()",
@@ -61009,7 +61012,6 @@
         "count(status: String)",
         "pending(s: State)",
         "queueEntries(ctx: Context)",
-        "waiting(ctx: Context, s: State?, c: StoreQueue.Control)",
         "restart(ctx: Context, id: String)",
         "landedByQueue(ctx: Context, id: String)",
         "edit(ctx: Context, id: String, f: (Item)",
@@ -61019,6 +61021,8 @@
         "pass(ctx: Context, apps: List<Fleet.App>, owner: String)",
         "refresh(ctx: Context, s: State, apps: List<Fleet.App>)",
         "download(ctx: Context, s: State, byId: Map<String, Fleet.App>)",
+        "one(n: Int)",
+        "fetchOne(ctx: Context, s: State, byId: Map<String, Fleet.App>, go: List<Item>, n: Int)",
         "install(ctx: Context, s: State, byId: Map<String, Fleet.App>, only: Item? = null)",
         "overlapTick(ctx: Context, s: State, byId: Map<String, Fleet.App>)",
         "overlapJoin()",
@@ -61044,8 +61048,7 @@
         "label()",
         "activityQueue(ctx: Context, clock: (Long)",
         "json(ctx: Context)",
-        "roomJson(ctx: Context)",
-        "load(ctx: Context)"
+        "roomJson(ctx: Context)"
       ]
     },
     {
@@ -61304,6 +61307,7 @@
         "rowUi(ctx: Context, app: Fleet.App, s: Fleet.State?, stg: StoreStages.Stage?, isChecking: Boolean, build: StoreRowLine.Build? = null)",
         "identity(fields: Set<FleetIdentity.Field>)",
         "FleetRow(ctx: Context, app: Fleet.App)",
+        "queued(ui: RowUi, offer: StoreQueue.Offer, stg: StoreStages.Stage?)",
         "buildOf(ctx: Context, app: Fleet.App, s: Fleet.State?)",
         "nextUpdateLine(ctx: Context, app: Fleet.App)",
         "MigrationArea(ctx: Context, app: Fleet.App, stg: StoreStages.Stage?)",
@@ -61319,8 +61323,7 @@
         "isCollapsed(key: String)",
         "setCollapsed(key: String, v: Boolean)",
         "GroupHeader(key: String, title: String, count: Int, content: @Composable ()",
-        "current()",
-        "adoptAll(ctx: Context)"
+        "current()"
       ]
     },
     {
@@ -62460,10 +62463,10 @@
         "fromJson(o: JSONObject?)",
         "chipText()",
         "of(q: Q)",
-        "downloadSide(j: DlJob?, r: JobBoard.Row?, a: Auto?, c: Control, key: String)",
-        "installSide(j: DlJob?, r: JobBoard.Row?, a: Auto?, c: Control, key: String, dl: Pair<Group, String>?)",
+        "downloadSide(j: DlJob?, r: JobBoard.Row?, a: Auto?, c: Control, key: String, staged: Boolean)",
+        "installSide(j: DlJob?, r: JobBoard.Row?, a: Auto?, c: Control, key: String, dl: Pair<Group, String>?, st: Staged?)",
         "phaseOf(g: Group, chip: String)",
-        "build(jobs: List<DlJob>, rows: List<JobBoard.Row>, auto: List<Auto>, c: Control)",
+        "build(jobs: List<DlJob>, rows: List<JobBoard.Row>, auto: List<Auto>, c: Control, staged: List<Staged> = emptyList()",
         "entry(q: Q, s: Pair<Group, String>)",
         "number(list: List<Entry>)",
         "sourceOf(j: DlJob?, a: Auto?)",
@@ -62477,9 +62480,9 @@
         "bar(q: Q, list: List<Entry>, c: Control)",
         "active(list: List<Entry>)",
         "count(list: List<Entry>)",
+        "offer(m: Model, key: String)",
         "canPause(e: Entry)",
-        "canResume(e: Entry, c: Control)",
-        "canStop(e: Entry)"
+        "canResume(e: Entry, c: Control)"
       ]
     },
     {
@@ -62514,6 +62517,10 @@
         "noteInstall(ctx: Context, pkg: String)",
         "landed(ctx: Context, pkg: String)",
         "appOf(e: StoreQueue.Entry)",
+        "stagedNow(ctx: Context)",
+        "add(pkg: String, label: String, appId: String, source: String, e: ApkCache.Entry)",
+        "get(ctx: Context, app: Fleet.App)",
+        "get(ctx: Context, t: BatchInstall.Target, cfg: SourceResolver.Config)",
         "model(ctx: Context, control: StoreQueue.Control = load(ctx)",
         "buildOf(ctx: Context, pkg: String)",
         "watch(ctx: Context)",
@@ -62695,15 +62702,15 @@
         "start(ctx: Context, intent: Intent?, what: String)",
         "ladderOf(ctx: Context, c: SourceResolver.Config, r: StoreSuggest.Result)",
         "kindsOf(ext: SourceResolver.External)",
+        "installLabel(ctx: Context, offer: StoreQueue.Offer)",
+        "queueExternal(ctx: Context, c: SourceResolver.Config, pkg: String, label: String, ext: SourceResolver.External)",
         "install(ctx: Context, lines: MutableMap<String, String>, pkg: String, work: ()",
         "ResultRow( ctx: Context, cfg: ()",
         "button(label: String, onClick: (()",
         "ResultGrid( ctx: Context, cfg: ()",
         "runsOnPage(source: String, page: String, phoneSub: String)",
         "readCatalogue(ctx: Context)",
-        "runsOnPage(source: String, page: String, sources: Set<String>)",
-        "CatalogueView( ctx: Context, cfg: ()",
-        "LandingView( ctx: Context, cfg: ()"
+        "runsOnPage(source: String, page: String, sources: Set<String>)"
       ]
     },
     {
@@ -62879,12 +62886,12 @@
         "actionableFor(ctx: Context, app: Fleet.App, remote: Fleet.State? = null)",
         "download(ctx: Context, app: Fleet.App)",
         "fetch(ctx: Context, app: Fleet.App)",
-        "install(ctx: Context, app: Fleet.App, remote: Fleet.State? = null)",
+        "install(ctx: Context, app: Fleet.App, remote: Fleet.State? = null, proceed: ()",
         "versionOf(remote: Fleet.State?, cached: ApkCache.Entry?)",
         "named(ctx: Context, app: Fleet.App, stage: String, version: String, verb: ()",
         "stageOf(verb: String)",
         "auto(ctx: Context, app: Fleet.App, remote: Fleet.State? = null)",
-        "installCached(ctx: Context, app: Fleet.App, e: ApkCache.Entry)",
+        "installCached(ctx: Context, app: Fleet.App, e: ApkCache.Entry, proceed: ()",
         "installCachedGated(ctx: Context, app: Fleet.App, e: ApkCache.Entry)",
         "clear(ctx: Context, app: Fleet.App)",
         "count(result: String)",
@@ -64892,6 +64899,10 @@
         "seen(now: Long = 1000, book: StoreHistory.Book = StoreHistory.Book()",
         "m(j: List<DlJob>)",
         "step(b: StoreHistory.Book, j: List<DlJob>, now: Long)",
+        "staged(k: String, error: String = \"\", waiting: Boolean = false)",
+        "one(state: DlState?, st: List<StoreQueue.Staged> = emptyList()",
+        "act(st: StoreQueue.Staged, c: StoreQueue.Control = StoreQueue.Control()",
+        "src(f: String)",
         "class StoreQueueTest"
       ]
     },
@@ -182869,8 +182880,6 @@
         "android.content.res.Configuration",
         "android.graphics.Bitmap",
         "android.graphics.ImageDecoder",
-        "android.graphics.Point",
-        "android.graphics.Rect",
         "android.net.Uri",
         "android.os.Build",
         "android.os.Bundle",
@@ -182896,9 +182905,12 @@
         "android.view.animation.Animation",
         "android.view.animation.LinearInterpolator",
         "android.view.animation.RotateAnimation",
-        "android.widget.FrameLayout"
+        "android.widget.FrameLayout",
+        "android.widget.ImageButton",
+        "android.widget.ImageView"
       ],
       "symbols": [
+        "openTool(id: String)",
         "scheduleNoBarcodeHint()",
         "clearNoBarcodeHint()",
         "startFocusTimer()",
@@ -182925,7 +182937,6 @@
         "onResume()",
         "onPause()",
         "onCreate(savedInstanceState: Bundle?)",
-        "onGlobalLayout()",
         "onPreDraw()",
         "repositionTabLayout()",
         "finalizeMode(picked: CameraMode? = null)",
@@ -183156,13 +183167,16 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "CameraOptions"
+        "CameraOptions",
+        "modePicker"
       ],
       "imports": [
+        "android.content.Context",
         "android.view.View",
         "android.view.ViewGroup",
         "android.widget.ArrayAdapter",
         "android.widget.TextView",
+        "androidx.appcompat.app.AlertDialog",
         "androidx.camera.core.AspectRatio",
         "androidx.camera.core.CameraSelector",
         "androidx.camera.core.ImageCapture",
@@ -183172,6 +183186,14 @@
         "cld.camera.ui.activities.CaptureActivity",
         "cld.camera.ui.activities.MainActivity",
         "cld.camera.ui.activities.SecureActivity",
+        "cld.camera.util.storageLocationToUiString",
+        "com.diegonmarcos.superapp.bottomnav.PageTabsView",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsEntries",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsPage",
+        "com.diegonmarcos.superapp.image.mlkit.RecognitionConfig",
+        "com.diegonmarcos.superapp.image.mlkit.RecognitionPrefs",
+        "com.diegonmarcos.superapp.sound.SoundConfig",
+        "com.diegonmarcos.superapp.sound.SoundPrefs",
         "com.google.android.material.dialog.MaterialAlertDialogBuilder",
         "java.util.Locale"
       ],
@@ -183185,12 +183207,16 @@
         "getView(position: Int, convertView: View?, parent: ViewGroup)",
         "status(option: CameraOption)",
         "pick(title: String, items: List<String>, checked: Int, onPick: (Int)",
+        "tap(id: Int)",
+        "idleControl(text: ()",
+        "idleControl(text: String, run: ()",
         "modeControl(mode: CameraMode)",
         "sceneModes()",
         "flashControl(mode: Int)",
         "ev(index: Int)",
         "pickExposure()",
         "gridName(grid: CamConfig.GridType)",
+        "modePicker(context: Context, strip: PageTabsView, close: ()",
         "class CameraOptions",
         "class Status",
         "class Control"
@@ -183587,6 +183613,7 @@
         "updateGridToggleUI()",
         "updateFlashMode()",
         "updateAspectRatioToggle(is16by9: Boolean)",
+        "sync()",
         "show()",
         "dismiss()",
         "reloadQualities()",
@@ -184126,6 +184153,7 @@
       "symbols": [
         "everyReferenceCategoryAndOptionIsDeclared()",
         "everyOptionHasExactlyOneOfControlBuiltinOrReason()",
+        "theStripHoldsEveryModeAndFormerPanelOption()",
         "rowIsGeneratedFromTheDeclaredCategories()",
         "zoomPresetsMapAndClamp()",
         "zoomRowDisablesUnsupportedAndHighlightsTheActivePreset()",
@@ -184252,6 +184280,7 @@
         "androidx.compose.ui.test.onNodeWithTag",
         "androidx.compose.ui.test.performClick",
         "cld.camera.ui.ModeNav",
+        "cld.camera.ui.modePicker",
         "com.diegonmarcos.superapp.bottomnav.BottomNavIslandView",
         "com.diegonmarcos.superapp.bottomnav.BottomNavTags",
         "com.diegonmarcos.superapp.bottomnav.ChromeScrollPolicy",
@@ -184303,6 +184332,7 @@
         "navIsAtTheVeryBottom()",
         "previewEndsAtNavTopWhenTheFrameIsTheLimit()",
         "intersectsIsFalseForTouchingEdges()",
+        "nothingButTheIslandSitsUnderThePreviewAndNoChevronAboveIt()",
         "cameraModesAreDeclaredInNavOrder()",
         "declaredNavOrderIsQrObjectsCameraVideoScanner()",
         "class NavLayoutTest"
@@ -470424,6 +470454,7 @@
         "dir(ctx: Context)",
         "statementFile(ctx: Context)",
         "positionsFile(ctx: Context)",
+        "sample(ctx: Context)",
         "decl(ctx: Context)",
         "payments(ctx: Context)",
         "importStatement(ctx: Context, text: String)",
@@ -470439,6 +470470,7 @@
         "history(ctx: Context, decl: MoneyDecl, symbol: String)",
         "rates(ctx: Context, decl: MoneyDecl)",
         "seriesOf(list: List<Held>)",
+        "sample(s: Sample, decl: MoneyDecl)",
         "load(ctx: Context, decl: MoneyDecl, positions: List<Position>)",
         "class MarketSource",
         "class Period",
@@ -470645,6 +470677,31 @@
       ]
     },
     {
+      "path": "ac_cloud-me/app/src/main/java/com/diegonmarcos/cloudme/money/MoneySample.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Sample"
+      ],
+      "imports": [
+        "org.json.JSONObject",
+        "java.time.DayOfWeek",
+        "java.time.LocalDate"
+      ],
+      "symbols": [
+        "held(base: String)",
+        "method(tx: Tx)",
+        "shown(imported: Boolean, asked: Boolean)",
+        "rules(declared: SpendRules, sample: Boolean, incomePerMonth: Double)",
+        "weekdays(end: LocalDate, n: Int)",
+        "parse(json: String)",
+        "closes(map: JSONObject)",
+        "num(k: String)",
+        "day(k: String)",
+        "class Sample"
+      ]
+    },
+    {
       "path": "ac_cloud-me/app/src/main/java/com/diegonmarcos/cloudme/money/MoneyUi.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -470692,6 +470749,7 @@
         "signed(v: Double, decimals: Int = 1)",
         "money(currency: String, v: Double, decimals: Int = 0)",
         "symbol(currency: String)",
+        "SampleBadge(text: String = \"SAMPLE\")",
         "Section(title: String, note: String = \"\")",
         "Panel(modifier: Modifier = Modifier, title: String = \"\", content: @Composable ColumnScope.()",
         "kpi(key: String, label: String, f: Fig, format: (Double)",
@@ -476056,7 +476114,57 @@
         "inside(tag: String, text: String)",
         "old(id: String)",
         "cells(table: org.json.JSONObject)",
+        "count(tag: String)",
+        "awaitTag(tag: String)",
         "class MoneyPage2409Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/MoneySample2434Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MoneySample2434Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "class MoneySample2434Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/MoneySampleChecks.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MoneySampleChecks"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudme.money.Fig",
+        "com.diegonmarcos.cloudme.money.Folio",
+        "com.diegonmarcos.cloudme.money.Held",
+        "com.diegonmarcos.cloudme.money.Point",
+        "com.diegonmarcos.cloudme.money.Sample",
+        "com.diegonmarcos.cloudme.money.Scenario",
+        "com.diegonmarcos.cloudme.money.Sleeve",
+        "com.diegonmarcos.cloudme.money.SpendRules",
+        "com.diegonmarcos.cloudme.money.Tx",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File",
+        "java.time.DayOfWeek",
+        "java.time.LocalDate"
+      ],
+      "symbols": [
+        "eq(want: Double, got: Fig, tolerance: Double = 0.02)",
+        "class MoneySampleChecks"
       ]
     },
     {
@@ -477983,6 +478091,29 @@
       ]
     },
     {
+      "path": "ac_cloud-me/data/regen-money-sample-2434.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "pos(ticker, sleeve, value, pnl, year, beta, bbeta, own, price, **fields)",
+        "weekdays()",
+        "build()",
+        "dump(o)",
+        "main(argv)"
+      ],
+      "imports": [
+        "datetime",
+        "json"
+      ],
+      "symbols": [
+        "pos(ticker, sleeve, value, pnl, year, beta, bbeta, own, price, **fields)",
+        "weekdays()",
+        "build()",
+        "dump(o)",
+        "main(argv)"
+      ]
+    },
+    {
       "path": "ac_cloud-me/data/regen-mytrips-collections-1981.py",
       "lang": "py",
       "role": "python",
@@ -479414,6 +479545,28 @@
       "imports": [],
       "symbols": [
         "run()",
+        "mutant()"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/test/test-money-2434.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "pass()",
+        "fail()",
+        "wiring_mutant()",
+        "run()",
+        "prepare()",
+        "mutant()"
+      ],
+      "imports": [],
+      "symbols": [
+        "pass()",
+        "fail()",
+        "wiring_mutant()",
+        "run()",
+        "prepare()",
         "mutant()"
       ]
     },
@@ -614970,6 +615123,7 @@
         "com.diegonmarcos.superapp.appstore.StoreActivity",
         "com.diegonmarcos.superapp.appstore.StoreActivityPanel",
         "com.diegonmarcos.superapp.appstore.StoreAuto",
+        "com.diegonmarcos.superapp.appstore.BatchInstall",
         "com.diegonmarcos.superapp.appstore.StoreHistory",
         "com.diegonmarcos.superapp.updater.cache.ApkCache",
         "com.diegonmarcos.superapp.appstore.StoreStages",
@@ -614992,8 +615146,7 @@
         "org.junit.rules.TestRule",
         "org.junit.runners.model.Statement",
         "org.junit.runner.RunWith",
-        "org.robolectric.RobolectricTestRunner",
-        "org.robolectric.RuntimeEnvironment"
+        "org.robolectric.RobolectricTestRunner"
       ],
       "symbols": [
         "evaluate()",
@@ -615013,6 +615166,9 @@
         "job(id: String, state: DlState)",
         "show(jobs: List<DlJob>, control: StoreQueue.Control = StoreQueue.Control(intents = setOf(\"a\")",
         "tag(t: String)",
+        "await(l: java.util.concurrent.CountDownLatch)",
+        "stage(ctx: android.content.Context, t: BatchInstall.Target)",
+        "install(ctx: android.content.Context, t: BatchInstall.Target, apk: com.diegonmarcos.superapp.updater.apk.VerifiedApk)",
         "class StoreQueuePageTest"
       ]
     },
