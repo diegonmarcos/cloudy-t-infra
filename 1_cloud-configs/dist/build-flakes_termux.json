@@ -1015,7 +1015,12 @@
               "daily_usd": 0,
               "monthly_usd": 0
             },
-            "services": {},
+            "services": {
+              "jev-sidecar": {
+                "daily_usd": 0,
+                "monthly_usd": 0
+              }
+            },
             "models": {},
             "_doc": "A service without its own entry has caps of 0 (fail closed). A model cap applies only where one is declared."
           },
@@ -1117,7 +1122,15 @@
             "jev-sidecar": {
               "label": "jev-sidecar host Jev gate, upstream in G5",
               "pii": "mask",
-              "media": "block"
+              "media": "block",
+              "free_models": true,
+              "free_only": true,
+              "decisions_model": "recursive/flint-v1.1:free",
+              "refused_purposes": [
+                "jev-gate:claude_permission",
+                "jev-gate:goose_pretool"
+              ],
+              "_doc": "#2390 free tier only: free_only refuses every paid model for this service whatever the caps say. Jev's paid Decisions model (jev-gate.json) is answered by decisions_model over chat (no free Decisions model exists). refused_purposes are the two uses that approve a tool call on their own: they stay without an opinion until the free model is validated for them."
             },
             "si-engine": {
               "label": "Cloud SuperIntel engine and image flow (IAiEngine provider c3ml)",
@@ -1177,6 +1190,15 @@
           }
         }
       },
+      "secrets_from": [
+        {
+          "service": "user-ai_cloudy-ai-agents-api",
+          "keys": {
+            "OPENROUTER_API_KEY": "C3ML_OPENROUTER_API_KEY"
+          },
+          "_doc": "#2390 the fleet's OpenRouter key as the gateway's bootstrap key (one vault copy, per-key import by the Ship step). A key entered in the app still wins. Caps stay 0 USD."
+        }
+      ],
       "_doc_volumes": "Declared in src/compose.nix: c3-ml-models:/models (model files, budgeted by runtime.gateway.models, filled from slice G4) and c3-ml-data:/data (ledger, sealed keys, switch and budget overrides, trained classifiers).",
       "_doc_secrets": "Private vault cloud-me-pvt-vault Linux-Containers/infra-ai_c3-ml-routing-api/src/secrets.yaml (sops, fleet age recipient). C3ML_KEK: 32 random bytes, base64, the key that seals what the owner enters at runtime. C3ML_OPENROUTER_API_KEY: optional bootstrap until the first app entry (an app-entered key wins). Keys the binary reads: C3ML_KEK (required for key entry), C3ML_OPENROUTER_API_KEY (optional).",
       "api": {
@@ -15972,9 +15994,15 @@
       },
       "oci_relay": {
         "host": "smtp.email.eu-marseille-1.oci.oraclecloud.com",
-        "port": "587"
+        "port": "587",
+        "list_unsubscribe_url": "https://diegonmarcos.com/?fleet-mail=stays-subscribed",
+        "_doc_list_unsubscribe_url": "#2379 added by maddy (src/mail-list-unsubscribe.sh) to mail that carries no List-Unsubscribe of its own; accepts no unsubscribe."
       },
       "tests": {
+        "relay-headers": {
+          "cmd": "python3 src/test-relay-headers.py",
+          "_doc": "#2379 a real maddy relays to a fake relay: our List-Unsubscribe is added once (a sender's own is kept) and maddy adds no DKIM signature (the relay signs). Mutants red."
+        },
         "submission-587": {
           "cmd": "python3 src/test-submission-587.py",
           "_doc": "The mesh-only :587 listener: a real maddy of the image's version serves the rendered template; STARTTLS is offered, AUTH is absent and refused before TLS, the declared bind is 10.0.0.3 only. A mutant with insecure_auth must go red."
@@ -16448,6 +16476,10 @@
         },
         "mailbox-tree": {
           "cmd": "python3 test-apply-mailbox-tree.py",
+          "cwd": "src"
+        },
+        "tls-cert-reload": {
+          "cmd": "python3 test-apply-tls-cert.py",
           "cwd": "src"
         }
       },

@@ -1732,6 +1732,7 @@
       "exports": [
         "triggers(d)",
         "is_ship(fname, d)",
+        "takes_patch(d)",
         "cancels_on_push(cip)",
         "main(argv)"
       ],
@@ -1742,6 +1743,7 @@
       "symbols": [
         "triggers(d)",
         "is_ship(fname, d)",
+        "takes_patch(d)",
         "cancels_on_push(cip)",
         "main(argv)"
       ]
@@ -6369,6 +6371,7 @@
       "exports": [
         "triggers(d)",
         "is_ship(fname, d)",
+        "takes_patch(d)",
         "cancels_on_push(cip)",
         "main(argv)"
       ],
@@ -6379,6 +6382,7 @@
       "symbols": [
         "triggers(d)",
         "is_ship(fname, d)",
+        "takes_patch(d)",
         "cancels_on_push(cip)",
         "main(argv)"
       ]
@@ -129007,6 +129011,7 @@
       "exports": [
         "KvStore",
         "SecureStore",
+        "SecretOrigins",
         "MemoryKvStore"
       ],
       "imports": [],
@@ -129021,8 +129026,10 @@
         "putLong(key: String, value: Long)",
         "getInt(key: String, default: Int)",
         "putInt(key: String, value: Int)",
+        "mayPersist(origin: String)",
         "class KvStore",
         "class SecureStore",
+        "class SecretOrigins",
         "class MemoryKvStore"
       ]
     },
@@ -129183,6 +129190,7 @@
         "pathsCannotLeaveTheRoot()",
         "fixturePlatformAnswersOnlyItsReplies()",
         "routeFallsBackAndNamesEveryLeg()",
+        "onlyDeclaredOriginsPersistSecrets()",
         "class PlatformPureTest"
       ]
     },
@@ -129517,11 +129525,13 @@
       ],
       "symbols": [
         "jsSecretsLoad(scope: String)",
+        "jsSecretsWipe()",
+        "jsOrigin()",
         "jsSecretsPut(name: String, value: String?)",
         "jsSecretsFlush()",
         "jsSessionGet(k: String)",
         "jsSessionPut(k: String, v: String?)",
-        "load()",
+        "load(origin: String = jsOrigin()",
         "flush()",
         "scope()",
         "store(name: String)",
@@ -149056,14 +149066,21 @@
         "WebStoresTest"
       ],
       "imports": [
+        "kotlin.js.JsString",
+        "kotlin.js.Promise",
+        "kotlinx.coroutines.await",
         "kotlinx.coroutines.test.runTest",
         "kotlin.test.Test",
         "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
         "kotlin.test.assertNull",
         "kotlin.test.assertTrue"
       ],
       "symbols": [
+        "jsSecretsDbs()",
         "secretsSurviveAReload()",
+        "theSharedOriginNeverWritesTheDatabaseAndWipesIt()",
+        "hasSecretsDb()",
         "filesAndKeyValuesArePersisted()",
         "resourcesByName()",
         "class WebStoresTest"
