@@ -12,7 +12,7 @@
 # ║                                                                  ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
-# health-agent: the soft run budget warns once per slow episode to the alert topic (a real slowness signal), the unit's
+# health-agent: the soft run budget is noted once per slow episode in the journal and info_digest, never an alert topic (#2348); the unit's
 # TimeoutStartSec is only the hang guard (90 s, one fleet value), and each run records its duration per phase.
 # The real report_budget and phase functions are cut from the module and run with a stand-in curl; mutants turn it red.
 set -u
@@ -35,7 +35,7 @@ def run(src):
     with tempfile.TemporaryDirectory() as d:
         open(f"{d}/curl", "w").write(f'#!/bin/sh\necho "$*" >> {d}/posts\n')
         os.chmod(f"{d}/curl", 0o755)
-        script = (f'VM=vm; BUDGET_SECS=30; SLOW_STAMP={d}/slow; NTFY_URLS="http://n/health_resources"; PHASES=\'"docker":1\'\n'
+        script = (f'VM=vm; BUDGET_SECS=30; SLOW_STAMP={d}/slow; NTFY_URLS="http://n/health_resources"; NTFY_INFO_URLS="http://n/info_digest"; PHASES=\'"docker":1\'\n'
                   + func(src, "report_budget")
                   + 'n() { grep -c . ' + d + '/posts 2>/dev/null || echo 0; }\n'
                   + 'for ms in 30000 31000 45000 2000 31000; do report_budget $ms; echo "$ms $(n)"; done\n')
@@ -44,8 +44,10 @@ def run(src):
         if got != ["0", "1", "1", "1", "2"]:
             bad.append(f"posts after runs of 30, 31, 45, 2, 31 s: {got} {r.stderr}")
         posts = open(f"{d}/posts").read() if os.path.exists(f"{d}/posts") else ""
-        if "health_resources" not in posts or "Priority: 3" not in posts or "over the 30s budget" not in posts:
-            bad.append("the warning is not the declared one: " + posts[:200])
+        if "http://n/info_digest" not in posts or "http://n/health_resources" in posts or "Priority: 2" not in posts or "over the 30s budget" not in posts:
+            bad.append("the slow-run note is not the declared report: " + posts[:200])
+        if "health-agent slow:" not in r.stderr:
+            bad.append("the slow run is not written to the journal")
     # the phase marks are JSON with the host's real date AND with a date that has no %N (busybox-style: it prints
     # the format letters literally, as oci-apps did on 2026-12-25)
     with tempfile.TemporaryDirectory() as d:
@@ -74,6 +76,7 @@ for field in ('"duration_ms": $DURATION_MS', '"phases_ms": {$PHASES}', 'report_b
 if "%3N" in SRC:
     fails.append("date +%s%3N is not portable (oci-apps has no %N); use now_ms")
 for name, old, new in (("now_ms trusts a non-numeric %N", '""|*[!0-9]*)', 'NEVERMATCH)'),
+                       ("back to the alert topic", "for _ntfy in $NTFY_INFO_URLS; do", "for _ntfy in $NTFY_URLS; do"),
                        ("never warns", "[ \"$1\" -le $((BUDGET_SECS * 1000)) ]", "true"), ("warns every run", '[ -f "$SLOW_STAMP" ] && return 0', ":")):
     mutant = SRC.replace(old, new)
     assert mutant != SRC, name
