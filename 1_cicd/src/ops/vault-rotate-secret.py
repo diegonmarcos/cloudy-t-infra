@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """#2370 rotate vault secrets, or sweep the vault for leaked values. Runs in CI only (workflow vault-rotate-secret).
 
-rotate: one NEW value, generated here, goes to every target `file#key`, and to every other sops leaf that held one of
-the targets' old values (copies and consumers). Prints names and the NEW value's fingerprint, never a value.
+rotate: one NEW value per group, generated here, goes to the group's `file#key` targets and to every other sops leaf
+within the group's scope that held one of their old values (copies and consumers). Names and fingerprints only.
 sweep: compares the values removed from public history (vault-leaked-values.py) with every vault file. The list of
 matching names is written only age-encrypted to the caller's recipient, because the log of this repository is public
 and a live match names a credential that is still exposed. The log carries counts only.
@@ -13,6 +13,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import secrets
 import string
 import subprocess
@@ -92,49 +93,75 @@ def sops_set(path, index, value):
                    check=True, capture_output=True)
 
 
-def rotate(vault, targets, fmt):
-    wanted = []
-    for t in targets.split(','):
-        rel, _, key = t.strip().partition('#')
-        if not rel.startswith('Linux-Containers/') or '..' in rel or not key:
-            sys.exit('::error::a target is Linux-Containers/<service>/src/<file>#KEY')
-        wanted.append((rel, (key,)))
+def rotate(vault, groups_json):
+    """groups_json: [{"targets": ["file#KEY", ...], "scope": "regex", "format": "password"}], one NEW value per group.
+    Another sops leaf follows its group when it held a target's previous value AND "file#key" matches the group's scope
+    (no scope = every such leaf), so accounts that shared a value come out with different ones."""
     store = vault_secrets(vault)
-    old = set()
-    for rel, index in wanted:
-        current = dict(store.get(rel, [])).get(index)
-        if current is None:
-            sys.exit('::error::no such secret: %s#%s' % (rel, name(index)))
-        old.add(current)
-    new = generate(fmt)
-    print('::add-mask::%s' % new)
-    changed = []
-    for rel, items in store.items():
-        for index, value in items:
-            if (rel, index) in wanted or (value in old and len(value) >= MIN_PROPAGATE):
-                sops_set(os.path.join(vault, rel), index, new)
-                changed.append((rel, index))
+    changed, olds, done = [], set(), {}
+    for group in json.loads(groups_json):
+        wanted = []
+        for t in group['targets']:
+            rel, _, key = t.partition('#')
+            if not rel.startswith('Linux-Containers/') or '..' in rel or not key:
+                sys.exit('::error::a target is Linux-Containers/<service>/src/<file>#KEY')
+            wanted.append((rel, tuple(key.split('.'))))
+        old = set()
+        for rel, index in wanted:
+            current = dict(store.get(rel, [])).get(index)
+            if current is None:
+                sys.exit('::error::no such secret: %s#%s' % (rel, name(index)))
+            old.add(current)
+        scope = re.compile(group.get('scope') or '')
+        new = generate(group.get('format', 'password'))
+        print('::add-mask::%s' % new)
+        for rel, items in store.items():
+            for index, value in items:
+                if (rel, index) in wanted or (value in old and len(value) >= MIN_PROPAGATE
+                                              and scope.search('%s#%s' % (rel, name(index)))):
+                    if (rel, index) in done:
+                        sys.exit('::error::two groups claim %s#%s' % (rel, name(index)))
+                    done[(rel, index)] = new
+                    changed.append((rel, index))
+                    print('rotated %s#%s -> %s' % (rel, name(index), fingerprint(new)))
+        olds |= old
+    for (rel, index), new in done.items():
+        sops_set(os.path.join(vault, rel), index, new)
     for rel in sorted({r for r, _ in changed}):
         after = dict(leaves(decrypt(os.path.join(vault, rel))))
-        for r, index in changed:
-            if r == rel and after.get(index) != new:
-                sys.exit('::error::round trip failed: %s#%s' % (rel, name(index)))
         with open(os.path.join(vault, rel), 'rb') as f:
-            if new.encode() in f.read():
+            data = f.read()
+        for (r, index), new in done.items():
+            if r != rel:
+                continue
+            if after.get(index) != new:
+                sys.exit('::error::round trip failed: %s#%s' % (rel, name(index)))
+            if new.encode() in data:
                 sys.exit('::error::plaintext in %s' % rel)
-    for rel, index in changed:
-        print('rotated %s#%s' % (rel, name(index)))
-    print('new fingerprint: %s' % fingerprint(new))
     # Copies outside sops are reported, never rewritten: that would commit the new value in plaintext.
     for rel in tracked(vault):
         path = os.path.join(vault, rel)
         if rel not in store and os.path.isfile(path) and not os.path.islink(path):
             with open(path, 'rb') as f:
                 data = f.read()
-            if any(len(v) >= MIN_PROPAGATE and v.encode() in data for v in old):
+            if any(len(v) >= MIN_PROPAGATE and v.encode() in data for v in olds):
                 print('::warning::stale plaintext copy of a previous value (not rewritten): %s' % rel)
     with open(os.environ['CHANGED_FILE'], 'w') as f:
         f.write(''.join(r + '\n' for r in sorted({r for r, _ in changed})))
+
+
+def hash_matches(value, stored):
+    """True when `stored` is an argon2 or bcrypt hash of `value` (a password that survives only as its hash)."""
+    try:
+        if stored.startswith('$argon2'):
+            from argon2 import PasswordHasher
+            return PasswordHasher().verify(stored, value)
+        if stored.startswith(('$2a$', '$2b$', '$2y$')):
+            import bcrypt
+            return bcrypt.checkpw(value.encode()[:72], stored.encode())
+    except Exception:
+        return False
+    return False
 
 
 def load_extractor():
@@ -152,7 +179,7 @@ def find(values, vault):
     for label, value in values.items():
         for rel, items in store.items():
             for index, current in items:
-                if value == current or (len(value) >= MIN_PROPAGATE and value in current):
+                if value == current or (len(value) >= MIN_PROPAGATE and value in current) or hash_matches(value, current):
                     hits.add((label, rel, name(index)))
         for rel in tracked(vault):
             path = os.path.join(vault, rel)
@@ -185,11 +212,11 @@ def sweep(vault, sources, recipient, out):
 def main():
     vault = os.environ['VAULT_DIR']
     if sys.argv[1] == 'rotate':
-        rotate(vault, sys.argv[2], sys.argv[3])
+        rotate(vault, sys.argv[2])
     elif sys.argv[1] == 'sweep':
         sweep(vault, sys.argv[4:], sys.argv[2], sys.argv[3])
     else:
-        sys.exit('usage: rotate TARGETS FORMAT | sweep RECIPIENT OUT REPO@COMMIT...')
+        sys.exit('usage: rotate GROUPS_JSON | sweep RECIPIENT OUT REPO@COMMIT...')
 
 
 if __name__ == '__main__':
