@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26695,
+    "files": 26702,
     "by_lang": {
       "js": 605,
-      "sh": 1057,
+      "sh": 1058,
       "py": 393,
-      "kotlin": 15320,
+      "kotlin": 15326,
       "ts": 8445,
       "java": 665,
       "nix": 36,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2296,
-      "shell": 820,
+      "shell": 821,
       "hook": 184,
       "script": 476,
       "python": 151,
       "module": 6521,
       "java": 664,
-      "kotlin": 15317,
+      "kotlin": 15323,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -2660,6 +2660,7 @@
       "lang": "py",
       "role": "script",
       "exports": [
+        "queueable(root)",
         "strip(lines)",
         "need_list(v)",
         "build_jobs(cfg, text)",
@@ -2671,6 +2672,7 @@
         "glob"
       ],
       "symbols": [
+        "queueable(root)",
         "strip(lines)",
         "need_list(v)",
         "build_jobs(cfg, text)",
@@ -3707,7 +3709,13 @@
         "api(*args)",
         "runs_of(repo, wf)",
         "report(rows)",
-        "reconcile_apps(root, repo, cap, dry)",
+        "survey(root, repo)",
+        "drive(look, ship, size, pause)",
+        "budget(root)",
+        "hold(root, files)",
+        "ship_wave(repo, wave, limit=5400, step=60)",
+        "raise_once(repo, failed, rows)",
+        "reconcile_apps(root, repo, size, dry)",
         "reconcile_verify(root, repo, dry)",
         "main(argv)"
       ],
@@ -3727,7 +3735,13 @@
         "api(*args)",
         "runs_of(repo, wf)",
         "report(rows)",
-        "reconcile_apps(root, repo, cap, dry)",
+        "survey(root, repo)",
+        "drive(look, ship, size, pause)",
+        "budget(root)",
+        "hold(root, files)",
+        "ship_wave(repo, wave, limit=5400, step=60)",
+        "raise_once(repo, failed, rows)",
+        "reconcile_apps(root, repo, size, dry)",
         "reconcile_verify(root, repo, dry)",
         "main(argv)"
       ]
@@ -7224,6 +7238,7 @@
       "lang": "py",
       "role": "script",
       "exports": [
+        "queueable(root)",
         "strip(lines)",
         "need_list(v)",
         "build_jobs(cfg, text)",
@@ -7235,6 +7250,7 @@
         "glob"
       ],
       "symbols": [
+        "queueable(root)",
         "strip(lines)",
         "need_list(v)",
         "build_jobs(cfg, text)",
@@ -8271,7 +8287,13 @@
         "api(*args)",
         "runs_of(repo, wf)",
         "report(rows)",
-        "reconcile_apps(root, repo, cap, dry)",
+        "survey(root, repo)",
+        "drive(look, ship, size, pause)",
+        "budget(root)",
+        "hold(root, files)",
+        "ship_wave(repo, wave, limit=5400, step=60)",
+        "raise_once(repo, failed, rows)",
+        "reconcile_apps(root, repo, size, dry)",
         "reconcile_verify(root, repo, dry)",
         "main(argv)"
       ],
@@ -8291,7 +8313,13 @@
         "api(*args)",
         "runs_of(repo, wf)",
         "report(rows)",
-        "reconcile_apps(root, repo, cap, dry)",
+        "survey(root, repo)",
+        "drive(look, ship, size, pause)",
+        "budget(root)",
+        "hold(root, files)",
+        "ship_wave(repo, wave, limit=5400, step=60)",
+        "raise_once(repo, failed, rows)",
+        "reconcile_apps(root, repo, size, dry)",
         "reconcile_verify(root, repo, dry)",
         "main(argv)"
       ]
@@ -177331,15 +177359,11 @@
       ],
       "imports": [
         "android.Manifest",
-        "android.widget.EditText",
         "androidx.test.core.app.ActivityScenario",
         "androidx.test.ext.junit.runners.AndroidJUnit4",
-        "androidx.test.platform.app.InstrumentationRegistry",
         "androidx.test.rule.GrantPermissionRule",
         "cld.camera.ui.activities.MainActivity",
-        "cld.camera.ui.activities.MoreSettings",
         "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertNotNull",
         "org.junit.Rule",
         "org.junit.Test",
         "org.junit.runner.RunWith"
@@ -177348,7 +177372,6 @@
         "photoQualityOutOfRange_isNotCommitted()",
         "photoQualityInRange_isCommitted()",
         "camConfigOf(scenario: ActivityScenario<MainActivity>)",
-        "openMoreSettings(scenario: ActivityScenario<MainActivity>)",
         "class PhotoQualityRegressionTest"
       ]
     },
@@ -178862,9 +178885,9 @@
         "NumInputFilter"
       ],
       "imports": [
+        "android.content.Context",
         "android.text.InputFilter",
-        "android.text.Spanned",
-        "cld.camera.ui.activities.MoreSettings"
+        "android.text.Spanned"
       ],
       "symbols": [
         "filter( source: CharSequence, start: Int, end: Int, dest: Spanned, dstart: Int, dend: Int )",
@@ -179363,76 +179386,39 @@
         "MoreSettings"
       ],
       "imports": [
-        "android.content.Context",
         "android.content.Intent",
-        "android.graphics.Color",
-        "android.graphics.Rect",
-        "android.os.Bundle",
-        "android.view.KeyEvent",
-        "android.view.MotionEvent",
+        "android.text.InputType",
         "android.view.View",
-        "android.view.inputmethod.EditorInfo",
-        "android.view.inputmethod.InputMethodManager",
-        "android.widget.Button",
         "android.widget.EditText",
-        "android.widget.TextView",
-        "androidx.activity.enableEdgeToEdge",
-        "androidx.activity.result.contract.ActivityResultContracts",
-        "androidx.appcompat.app.AppCompatActivity",
-        "androidx.core.view.OnApplyWindowInsetsListener",
-        "androidx.core.view.ViewCompat",
-        "androidx.core.view.WindowInsetsCompat",
+        "androidx.activity.result.ActivityResult",
         "cld.camera.CamConfig",
         "cld.camera.CapturedItems",
         "cld.camera.NumInputFilter",
         "cld.camera.R",
         "cld.camera.analyzer.ImageContentScanner",
         "cld.camera.databinding.MoreSettingsBinding",
+        "cld.camera.ui.showIgnoringShortEdgeMode",
         "cld.camera.util.storageLocationToUiString",
         "com.diegonmarcos.superapp.image.mlkit.RecognitionConfig",
         "com.diegonmarcos.superapp.image.mlkit.RecognitionPrefs",
         "com.diegonmarcos.superapp.sound.SoundConfig",
         "com.diegonmarcos.superapp.sound.SoundPrefs",
-        "com.google.android.material.dialog.MaterialAlertDialogBuilder",
-        "com.google.android.material.snackbar.Snackbar"
+        "com.google.android.material.dialog.MaterialAlertDialogBuilder"
       ],
       "symbols": [
-        "onCreate(savedInstanceState: Bundle?)",
+        "refresh()",
+        "setGyroscopeSuggestions(on: Boolean)",
+        "rebind()",
+        "showStorageLocation()",
+        "onTreePicked(result: ActivityResult)",
+        "editPhotoQuality()",
+        "commitPhotoQuality(text: String)",
         "showImageRoute()",
         "showSoundRoute()",
         "pickSoundRoute()",
         "pickImageRoute()",
         "pickImageModel()",
-        "dispatchTouchEvent(event: MotionEvent)",
-        "clearFocus()",
-        "onPause()",
-        "dumpData(notifyOnInvalidValue: Boolean = true)",
-        "onEditorAction(p0: TextView?, id: Int, p2: KeyEvent?)",
-        "showMessage(msg: String)",
-        "onSupportNavigateUp()",
-        "start(caller: MainActivity)",
-        "obtainCamConfig(intent: Intent)",
-        "onDestroy()",
-        "class MoreSettings",
-        "class else",
-        "class Intent"
-      ]
-    },
-    {
-      "path": "ac_cloud-camera/app/src/main/java/cld/camera/ui/activities/MoreSettingsSecure.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "MoreSettingsSecure"
-      ],
-      "imports": [
-        "android.os.Bundle",
-        "cld.camera.AutoFinishOnSleep"
-      ],
-      "symbols": [
-        "onCreate(savedInstanceState: Bundle?)",
-        "onDestroy()",
-        "class MoreSettingsSecure"
+        "class MoreSettings"
       ]
     },
     {
@@ -179600,6 +179586,80 @@
         "animateShadeToOriginal()",
         "onDestroy()",
         "class VideoPlayer"
+      ]
+    },
+    {
+      "path": "ac_cloud-camera/app/src/main/java/cld/camera/ui/CameraOptions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CameraOptions"
+      ],
+      "imports": [
+        "android.view.View",
+        "android.view.ViewGroup",
+        "android.widget.ArrayAdapter",
+        "android.widget.TextView",
+        "androidx.camera.core.AspectRatio",
+        "androidx.camera.core.CameraSelector",
+        "androidx.camera.core.ImageCapture",
+        "cld.camera.CamConfig",
+        "cld.camera.CameraMode",
+        "cld.camera.R",
+        "cld.camera.ui.activities.CaptureActivity",
+        "cld.camera.ui.activities.MainActivity",
+        "cld.camera.ui.activities.SecureActivity",
+        "com.google.android.material.dialog.MaterialAlertDialogBuilder",
+        "java.util.Locale"
+      ],
+      "symbols": [
+        "on(text: String)",
+        "off(why: String)",
+        "onOff(value: Boolean)",
+        "open(category: CameraOptionCategory)",
+        "areAllItemsEnabled()",
+        "isEnabled(position: Int)",
+        "getView(position: Int, convertView: View?, parent: ViewGroup)",
+        "status(option: CameraOption)",
+        "pick(title: String, items: List<String>, checked: Int, onPick: (Int)",
+        "modeControl(mode: CameraMode)",
+        "sceneModes()",
+        "flashControl(mode: Int)",
+        "ev(index: Int)",
+        "pickExposure()",
+        "gridName(grid: CamConfig.GridType)",
+        "class CameraOptions",
+        "class Status",
+        "class Control"
+      ]
+    },
+    {
+      "path": "ac_cloud-camera/app/src/main/java/cld/camera/ui/CameraOptionsCatalog.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CameraOption",
+        "CameraOptionCategory",
+        "CameraOptionsCatalog",
+        "buildCameraOptionsRow"
+      ],
+      "imports": [
+        "android.content.res.Resources",
+        "android.graphics.Color",
+        "android.view.Gravity",
+        "android.widget.ImageView",
+        "android.widget.LinearLayout",
+        "android.widget.TextView",
+        "cld.camera.R",
+        "org.xmlpull.v1.XmlPullParser"
+      ],
+      "symbols": [
+        "load(resources: Resources)",
+        "attr(name: String)",
+        "buildCameraOptionsRow(row: LinearLayout, catalog: CameraOptionsCatalog, onPick: (CameraOptionCategory)",
+        "class CameraOption",
+        "class CameraOptionCategory",
+        "class CameraOptionsCatalog"
       ]
     },
     {
@@ -179937,12 +179997,16 @@
         "onTouchEvent( view: SettingsFrameLayout?, event: MotionEvent? )",
         "onItemSelected( p0: AdapterView<*>?, p1: View?, position: Int, p3: Long )",
         "onNothingSelected(p0: AdapterView<*>?)",
+        "isOnScrollableList(ev: MotionEvent)",
         "previewRegion()",
         "updatePanelRegion()",
         "resize()",
         "onGlobalLayout()",
         "showOnlyRelevantSettings()",
         "updateFocusTimeout(selectedOption: String)",
+        "setTimer(option: String)",
+        "videoQualityTitles()",
+        "pickVideoQuality(title: String)",
         "updateTimerDuration(duration: Int)",
         "restoreTimerDuration()",
         "updateVideoQuality(choice: String, resCam: Boolean = true)",
@@ -180043,6 +180107,33 @@
         "onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int)",
         "class ZoomableImageView",
         "class ScaleListener"
+      ]
+    },
+    {
+      "path": "ac_cloud-camera/app/src/main/java/cld/camera/ui/ZoomPresets.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ZoomPresets",
+        "ZoomPresetRow"
+      ],
+      "imports": [
+        "android.graphics.Color",
+        "android.graphics.Typeface",
+        "android.graphics.drawable.GradientDrawable",
+        "android.view.Gravity",
+        "android.widget.LinearLayout",
+        "android.widget.TextView",
+        "kotlin.math.abs"
+      ],
+      "symbols": [
+        "label(preset: Float)",
+        "supported(preset: Float, min: Float, max: Float)",
+        "clamp(preset: Float, min: Float, max: Float)",
+        "active(ratio: Float, presets: List<Float>)",
+        "update(ratio: Float, minRatio: Float, maxRatio: Float)",
+        "class ZoomPresets",
+        "class ZoomPresetRow"
       ]
     },
     {
@@ -180438,6 +180529,45 @@
         "framesAreSpacedByTheInterval()",
         "class AnalyzerLifecycleTest",
         "class FakeHost"
+      ]
+    },
+    {
+      "path": "ac_cloud-camera/app/src/test/java/cld/camera/CameraOptionsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CameraOptionsTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.view.ContextThemeWrapper",
+        "android.view.LayoutInflater",
+        "android.view.View",
+        "android.widget.LinearLayout",
+        "cld.camera.ui.CameraOptions",
+        "cld.camera.ui.CameraOptionsCatalog",
+        "cld.camera.ui.ZoomPresetRow",
+        "cld.camera.ui.ZoomPresets",
+        "cld.camera.ui.buildCameraOptionsRow",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.annotation.Config",
+        "java.io.File"
+      ],
+      "symbols": [
+        "everyReferenceCategoryAndOptionIsDeclared()",
+        "everyOptionHasExactlyOneOfControlBuiltinOrReason()",
+        "rowIsGeneratedFromTheDeclaredCategories()",
+        "zoomPresetsMapAndClamp()",
+        "zoomRowDisablesUnsupportedAndHighlightsTheActivePreset()",
+        "oneMenuHoldsEveryControlOfBothFormerMenus()",
+        "class CameraOptionsTest"
       ]
     },
     {
@@ -608422,7 +608552,7 @@
         "body(page: String)",
         "notifySwitch(kind: StoreNotifyPrefs.Kind, channel: StoreNotifyPrefs.Channel)",
         "registerStoreNotifications()",
-        "ConfigsPage(page: String)",
+        "ConfigsPage(page: String, onAppConfigs: ()",
         "Head(text: String)",
         "Note(text: String)",
         "Body(text: String)",
@@ -608495,6 +608625,55 @@
         "DeviceApisPage(model: DeviceAccess.Doc? = null, expandAll: Boolean = false)",
         "DeviceIpcPage(model: DeviceAccess.Doc? = null, expandAll: Boolean = false)",
         "class DeviceAccessTags"
+      ]
+    },
+    {
+      "path": "ac_cloud-store/app/src/main/java/com/diegonmarcos/cloudstore/FleetRows.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetRows",
+        "GhTokenRepo",
+        "FleetAccessRow",
+        "ShellBrokerRow"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.material3.OutlinedTextField",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.TextStyle",
+        "androidx.compose.ui.text.input.PasswordVisualTransformation",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.appstore.FleetBearer",
+        "com.diegonmarcos.superapp.appstore.StoreDensity",
+        "com.diegonmarcos.superapp.crash.SafeEncryptedPrefs",
+        "com.diegonmarcos.superapp.shellclient.ShellClient",
+        "com.diegonmarcos.superapp.shellclient.ShellStatus",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
+      ],
+      "symbols": [
+        "TokenField(label: String, value: String, tag: String, modifier: Modifier, onChange: (String)",
+        "FleetAccessRow()",
+        "ShellBrokerRow()",
+        "class FleetRows",
+        "class GhTokenRepo"
       ]
     },
     {
@@ -608599,6 +608778,21 @@
         "choose(section: String, requested: String)",
         "tabFrom(i: Intent?)",
         "class MainActivity"
+      ]
+    },
+    {
+      "path": "ac_cloud-store/app/src/main/java/com/diegonmarcos/cloudstore/ShellBrokerPage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ShellBrokerPage"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.shellclient.ShellStatus"
+      ],
+      "symbols": [
+        "lines(s: ShellStatus?)",
+        "class ShellBrokerPage"
       ]
     },
     {
@@ -609289,6 +609483,26 @@
         "hiding()",
         "show(c: BottomNavCollapse)",
         "class GamesScrollHide2045Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-store/app/src/test/java/com/diegonmarcos/cloudstore/ShellBrokerPageTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ShellBrokerPageTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.shellclient.ShellStatus",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "anArmedBrokerSaysInstallsNeedNoTap()",
+        "anUnarmedBrokerSaysWhy()",
+        "aMissingSuperAppSaysToInstallIt()",
+        "beforeTheFirstAnswerItSaysChecking()",
+        "class ShellBrokerPageTest"
       ]
     },
     {
@@ -610436,6 +610650,20 @@
       "symbols": [
         "check()",
         "mutate()"
+      ]
+    },
+    {
+      "path": "ac_cloud-store/test/test-store-fleet-rows.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "mutant()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "mutant()"
       ]
     },
     {

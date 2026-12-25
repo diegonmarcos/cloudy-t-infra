@@ -105,19 +105,19 @@ EOF
 echo "Gate script verdicts (marker: $MARKER)"
 export GATE MARKER TMP B_INFRA_DEPLOY_MARKER="$MARKER"
 
-check "push, b_infra, no marker → REFUSE(1)" 1 \
+check "push, b_infra, no marker → HELD(10)" 10 \
     bash "$GATE" push "$TMP/push-no-marker.json"
 check "push, b_infra, marker → allow(0)" 0 \
     bash "$GATE" push "$TMP/push-marker.json"
-check "push, marker on unrelated commit → REFUSE(1)" 1 \
+check "push, marker on unrelated commit → HELD(10)" 10 \
     bash "$GATE" push "$TMP/push-marker-second-commit.json"
 check "push, no b_infra change → allow(0)" 0 \
     bash "$GATE" push "$TMP/push-no-binfra.json"
-check "push, modify-only commit (null arrays), no marker → REFUSE(1)" 1 \
+check "push, modify-only commit (null arrays), no marker → HELD(10)" 10 \
     bash "$GATE" push "$TMP/push-null-arrays-no-marker.json"
 check "push, modify-only commit (null arrays), marker → allow(0)" 0 \
     bash "$GATE" push "$TMP/push-null-arrays-marker.json"
-check "push, commit with unlisted files, no marker → REFUSE(1)" 1 \
+check "push, commit with unlisted files, no marker → HELD(10)" 10 \
     bash "$GATE" push "$TMP/push-unlisted-no-marker.json"
 check "push, commit with unlisted files, marker → allow(0)" 0 \
     bash "$GATE" push "$TMP/push-unlisted-marker.json"
@@ -127,7 +127,7 @@ check "dispatch, no confirm → REFUSE(1)" 1 \
     bash "$GATE" workflow_dispatch "$TMP/dispatch.json" "false"
 check "dispatch, confirm=true → allow(0)" 0 \
     bash "$GATE" workflow_dispatch "$TMP/dispatch.json" "true"
-check "workflow_run, no marker → REFUSE(1)" 1 \
+check "workflow_run, no marker → HELD(10)" 10 \
     bash "$GATE" workflow_run "$TMP/workflow_run-no-marker.json"
 check "workflow_run, marker → allow(0)" 0 \
     bash "$GATE" workflow_run "$TMP/workflow_run-marker.json"
@@ -135,6 +135,8 @@ check "unknown event → REFUSE(1)" 1 \
     bash "$GATE" pull_request "$TMP/dispatch.json"
 
 echo "Workflow wiring (fail-closed gate present in source)"
+check "a held refusal is wired through consent()" 0 bash -c \
+    "[ \$(grep -cE '^ *consent bash \"\\\$(AUTH|CONSENT)\"' '$WORKFLOW') -eq 3 ]"
 check "workflow names the Gate step" 0 bash -c \
     "grep -qF 'name: Gate (deploy-authorization + manual VM filter + path-relevance)' '$WORKFLOW'"
 check "workflow references the gate script" 0 bash -c \

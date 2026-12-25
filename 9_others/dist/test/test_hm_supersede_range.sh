@@ -49,6 +49,7 @@ echo "── home-manager supersede range ──"
 
 suite() {  # $1 = script under test; prints nothing, sets counters via ck
   S="$1"
+  export HM_RANGE_JOBS_DIR="$TMP/jobs"; mkdir -p "$HM_RANGE_JOBS_DIR"
   # ── 1. base selection ──
   RUNS='{"workflow_runs":[
     {"id":50,"event":"workflow_run","status":"completed","conclusion":"success","head_sha":"s50"},
@@ -63,6 +64,11 @@ suite() {  # $1 = script under test; prints nothing, sets counters via ck
   ck "an older run still in flight covers its commit" "$(printf '%s' "$RUNS" | bash "$S" base 105)" "s100"
   ck "newer runs never count" "$(printf '%s' "$RUNS" | bash "$S" base 55)" "s50"
   ck "no covering run -> empty" "$(printf '%s' "$RUNS" | bash "$S" base 50)" ""
+  echo '{"jobs":[{"name":"oci-apps","steps":[{"name":"Delivery held (consent gate)","conclusion":"success"}]}]}' > "$HM_RANGE_JOBS_DIR/110.json"
+  echo '{"jobs":[{"name":"oci-apps","steps":[{"name":"Delivery held (consent gate)","conclusion":"skipped"}]}]}' > "$HM_RANGE_JOBS_DIR/50.json"
+  ck "a success that HELD a delivery covers nothing" "$(printf '%s' "$RUNS" | bash "$S" base 115)" "s100"
+  ck "a skipped held step is an ordinary covering success" "$(printf '%s' "$RUNS" | bash "$S" base 95)" "s50"
+  rm -f "$HM_RANGE_JOBS_DIR"/*.json
 
   # ── 2/3. fixture repo ──
   R="$TMP/repo-$RANDOM"; mkdir -p "$R" && cd "$R" || return
@@ -108,7 +114,9 @@ ck "dist script == banner + source" "$(tail -n +15 "$DIST" | cmp -s - <(tail -n 
 # ── 5. mutation ──
 M1="$TMP/m1.sh"; sed 's/select(.status != "completed" or .conclusion == "success")/select(true)/' "$SRC" > "$M1"
 M2="$TMP/m2.sh"; sed 's/grep -qF -- "\$MARKER"/true/' "$SRC" > "$M2"
-for m in "$M1" "$M2"; do
+M3="$TMP/m3.sh"; sed 's/\[ "\$held" != true \] || continue/true/' "$SRC" > "$M3"   # a held run counts as covering
+for m in "$M1" "$M2" "$M3"; do
+  if cmp -s "$m" "$SRC"; then FAIL=$((FAIL+1)); echo "  FAIL mutant $(basename "$m") did not apply"; continue; fi
   f0=$FAIL; p0=$PASS; suite "$m" >/dev/null; f1=$FAIL; FAIL=$f0; PASS=$p0
   if [ "$f1" -gt "$f0" ]; then PASS=$((PASS+1)); echo "  ok   mutant $(basename "$m") killed"
   else FAIL=$((FAIL+1)); echo "  FAIL mutant $(basename "$m") SURVIVED"; fi

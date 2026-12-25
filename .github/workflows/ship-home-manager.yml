@@ -286,6 +286,25 @@ jobs:
         run: |
           TARGET="${{ inputs.vm }}"
           VM="${{ matrix.vm }}"
+          # A consent check that REFUSES (exit 10) is the gate working, not a
+          # CI fault: nothing deploys (skip=true, every later step is gated on
+          # it), the job ends without failing, and held=true makes the run say
+          # so ("Delivery held" step; the supersede range does not count this
+          # run as covering). Every other non-zero exit fails the job as before.
+          consent() {
+            local rc=0
+            "$@" || rc=$?
+            [ "$rc" -ne 0 ] || return 0
+            [ "$rc" -eq 10 ] || exit "$rc"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "held=true" >> "$GITHUB_OUTPUT"
+            echo "::warning title=home-manager delivery held::${VM}: NOT deployed, the change carries no deploy consent (${B_INFRA_DEPLOY_MARKER})"
+            echo "### ⏸️ ${VM}: DELIVERY HELD, NOTHING DEPLOYED" >> "$GITHUB_STEP_SUMMARY"
+            echo "An automatic delivery carries a b_infra change without \`${B_INFRA_DEPLOY_MARKER}\`; the commit(s) are named in this job's warnings." >> "$GITHUB_STEP_SUMMARY"
+            echo "To ship it once wanted: workflow_dispatch vm=${VM} confirm_fleet_deploy=true." >> "$GITHUB_STEP_SUMMARY"
+            echo "This run being green does **not** mean the VM was updated." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
           # 1. Manual workflow_dispatch with single-VM target
           if [ -n "$TARGET" ] && [ "$TARGET" != "$VM" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -345,8 +364,10 @@ jobs:
           #    agent containers on oci-apps and killing every running headless
           #    agent mid-task. Every trigger that can deploy must now prove
           #    consent FIRST. The check lives in one testable engine script
-          #    (cloud-ship-b-infra-deploy-authorization.sh); a refusal below
-          #    exits non-zero, so the job goes RED and no Ship step runs.
+          #    (cloud-ship-b-infra-deploy-authorization.sh); no Ship step runs
+          #    after a refusal. An automatic delivery refused for lack of the
+          #    marker is HELD (consent() above); a dispatch without the
+          #    confirm input, or a gate fault, goes RED.
           #    delivery: push requires the marker in every b_infra-touching
           #    commit message; workflow_dispatch requires the
           #    confirm_fleet_deploy input = true; workflow_run requires the
@@ -359,7 +380,7 @@ jobs:
           fi
           case "${{ github.event_name }}" in
             push)
-              bash "$AUTH" push "$GITHUB_EVENT_PATH"
+              consent bash "$AUTH" push "$GITHUB_EVENT_PATH"
               ;;
             workflow_dispatch)
               bash "$AUTH" workflow_dispatch "$GITHUB_EVENT_PATH" "${{ inputs.confirm_fleet_deploy }}"
@@ -384,8 +405,8 @@ jobs:
             # separately and, if the diff cannot be computed, DEPLOY rather
             # than assume there was nothing to do. That same worst-case
             # direction is why the DEPLOY-AUTHORIZATION gate runs BEFORE the
-            # diff is even attempted: a refusal is loud and red, never a green
-            # skip.
+            # diff is even attempted: a refusal is loud (HELD summary and
+            # warning) and is never mistaken for "nothing to do".
             DIFF_OUT=$(git diff --name-only HEAD^ HEAD 2>&1); DIFF_RC=$?
             if [ "$DIFF_RC" -ne 0 ]; then
               echo "::warning::path-relevance diff failed (exit $DIFF_RC) — deploying rather than skipping. git said: ${DIFF_OUT}"
@@ -433,7 +454,7 @@ jobs:
             # auto-commit never carries the marker, so demanding it there
             # would turn every data delivery red instead of shipping it.
             if [ "${KIND:-}" != "input" ] && [ "${KIND:-}" != "range" ]; then
-              bash "$AUTH" workflow_run "$GITHUB_EVENT_PATH"
+              consent bash "$AUTH" workflow_run "$GITHUB_EVENT_PATH"
             fi
           fi
           # 4. CONTENT consent (#2025), FAIL CLOSED. Blocks 2-3 judge the
@@ -443,7 +464,7 @@ jobs:
           #    earlier unmarked b_infra commit 3eea40f to oci-apps. Every
           #    commit since the revision live on THIS VM (merges by full
           #    range) that touches a b_infra path its build reads must carry
-          #    the marker, or the job goes red before anything ships. A
+          #    the marker, or the delivery is held before anything ships. A
           #    dispatch with confirm_fleet_deploy=true consents to the whole
           #    content (block 2) and is how an operator clears a refusal.
           case "${{ github.event_name }}" in
@@ -453,10 +474,16 @@ jobs:
                 echo "::error::content-consent gate is missing ($CONSENT). Refusing to deploy ${VM} without it."
                 exit 1
               fi
-              bash "$CONSENT" gate "$VM" "${{ github.run_id }}"
+              consent bash "$CONSENT" gate "$VM" "${{ github.run_id }}"
               ;;
           esac
           echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      # The gate refused this VM's automatic delivery. The step's name is read by
+      # cloud-ship-hm-supersede-range.sh: a held run covered nothing.
+      - name: Delivery held (consent gate)
+        if: steps.gate.outputs.held == 'true'
+        run: echo "${{ matrix.vm }} was not deployed; see the gate step's warnings and the run summary."
 
       # #2166 A2: split delivery decision (cloud-ship-hm-split.sh). on = this hosted leg only builds and exports.
       - name: Split delivery decision

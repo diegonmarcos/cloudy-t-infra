@@ -26,6 +26,9 @@
 # ║ deliberate: the triggering change must carry a required marker,    ║
 # ║ or the run is refused BEFORE anything deploys.                     ║
 # ║                                                                    ║
+# ║ Exit: 0 authorised; 10 an automatic delivery refused for lack of   ║
+# ║ the marker (held, not a failure); anything else is a failure.      ║
+# ║                                                                    ║
 # ║ Required marker: every commit in the push that touches b_infra/**  ║
 # ║ must include the marker string in its message; a manual            ║
 # ║ workflow_dispatch must set the confirm_fleet_deploy input to true; ║
@@ -49,6 +52,15 @@ fail_closed() {
     # can never be mistaken for a successful deploy.
     printf '::error::b_infra deploy REFUSED (fail-closed) — %s\n' "$*" >&2
     exit 1
+}
+
+# A consent refusal is the gate working, not a fault: the change simply carries
+# no marker. It exits 10, so the Gate step can end the run as a HELD delivery
+# (nothing deploys, the run is not reported as failed). Every other non-zero
+# exit stays a failure.
+refuse() {
+    printf '::warning::b_infra deploy REFUSED (no consent) — %s\n' "$*" >&2
+    exit 10
 }
 
 [ -f "$PAYLOAD_PATH" ] || fail_closed "event payload $PAYLOAD_PATH is missing"
@@ -100,7 +112,7 @@ case "$EVENT_NAME" in
                 msg=$(jq -r --argjson i "$i" '.commits[$i].message' "$PAYLOAD_PATH")
                 if ! printf '%s' "$msg" | grep -qF -- "$REQUIRED_MARKER"; then
                     sha=$(jq -r --argjson i "$i" '.commits[$i].id' "$PAYLOAD_PATH")
-                    fail_closed "commit $sha touches $touched but its message lacks the marker '$REQUIRED_MARKER'. Add the marker to authorise the fleet deploy."
+                    refuse "commit $sha touches $touched but its message lacks the marker '$REQUIRED_MARKER'. Add the marker to authorise the fleet deploy."
                 fi
             fi
             i=$((i + 1))
@@ -128,7 +140,7 @@ case "$EVENT_NAME" in
             fail_closed "workflow_run payload carries no upstream head commit message to authorise."
         fi
         if ! printf '%s' "$upstream_msg" | grep -qF -- "$REQUIRED_MARKER"; then
-            fail_closed "workflow_run imports a b_infra change whose upstream commit lacks the marker '$REQUIRED_MARKER'. Add the marker to authorise the fleet deploy."
+            refuse "workflow_run imports a b_infra change whose upstream commit lacks the marker '$REQUIRED_MARKER'. Add the marker to authorise the fleet deploy."
         fi
         ;;
 
