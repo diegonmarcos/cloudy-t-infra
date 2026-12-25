@@ -622,6 +622,8 @@ _engine_on_exit() {
         CUTOVER_ARMED=""
         cutover_restore || log_error "cutover: RESTORE FAILED: check the parked containers on $DEPLOY_HOST by hand"
     fi
+    # #2343 a ship that ends without closing its window failed: close it, so the outage alerts at once
+    if command -v ship_window_close >/dev/null 2>&1; then ship_window_close "$([ "$_exit_status" -eq 0 ] && echo true || echo false)"; fi
     [ -z "${_ENGINE_TMP_FILES:-}" ] || rm -f $_ENGINE_TMP_FILES
     return "$_exit_status"
 }
@@ -658,6 +660,7 @@ for _step in \
     cloud-ship-container-step-deploy-drain.sh \
     cloud-ship-container-step-deploy-health.sh \
     cloud-ship-container-step-deploy-cutover.sh \
+    cloud-ship-container-step-ship-window.sh \
     cloud-ship-container-step-image-gc.sh \
     cloud-ship-container-step-status.sh \
     cloud-ship-container-step-logs.sh \
@@ -904,8 +907,8 @@ case "${1:-all}" in
     secrets)  step_secrets ;;
     verify)   step_verify_secrets ;;
     deploy)   step_deploy ;;
-    compose)  CUTOVER_ARMED=1; step_compose; step_cutover_gate; CUTOVER_ARMED="" ;;
-    up)       CUTOVER_ARMED=1; step_compose; step_cutover_gate; CUTOVER_ARMED="" ;;   # alias: pull + up -d --no-build on VM
+    compose)  ship_window_open; CUTOVER_ARMED=1; step_compose; step_cutover_gate; CUTOVER_ARMED=""; ship_window_close true ;;
+    up)       ship_window_open; CUTOVER_ARMED=1; step_compose; step_cutover_gate; CUTOVER_ARMED=""; ship_window_close true ;;   # alias: pull + up -d --no-build on VM
     pull)     step_pull ;;
     down)     step_down ;;
     restart)  step_restart ;;
@@ -1015,6 +1018,7 @@ case "${1:-all}" in
         # recreate/pull policy from $DOCKER_IMAGE_CHANGED + $CONFIG_CHANGED, so on
         # an unchanged stack this is a near-no-op that still heals a shed stack.
         # #1873: armed from here; a failure up to step_cutover_gate restores parked containers.
+        ship_window_open
         CUTOVER_ARMED=1
         step_compose
 
@@ -1044,6 +1048,7 @@ case "${1:-all}" in
         # real bound port and passes the declared probe; otherwise the EXIT handler restores it.
         step_cutover_gate
         CUTOVER_ARMED=""
+        ship_window_close true
         step_retire_moved_hosts
         step_image_gc
         ;;
@@ -1089,11 +1094,11 @@ case "${1:-all}" in
         # split deploy actually deploy what build just built.
         DOCKER_IMAGE_CHANGED=1; export DOCKER_IMAGE_CHANGED
         step_build; step_secrets; rewrite_compose_image_refs; pin_source_image || exit 1
-        CUTOVER_ARMED=1; step_deploy; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""
+        ship_window_open; CUTOVER_ARMED=1; step_deploy; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""; ship_window_close true
         step_retire_moved_hosts
         step_image_gc
         ;;
-    rollout)  step_pull; rewrite_compose_image_refs; CUTOVER_ARMED=1; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""; step_retire_moved_hosts; step_image_gc ;;   # image-only reconcile, no rebuild
+    rollout)  step_pull; rewrite_compose_image_refs; ship_window_open; CUTOVER_ARMED=1; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""; ship_window_close true; step_retire_moved_hosts; step_image_gc ;;   # image-only reconcile, no rebuild
     clean)    rm -rf "$DIST_DIR" "$SERVICE_DIR/.result" "$SERVICE_DIR/.result-docs" "$SERVICE_DIR/.dist-hash"; log "Cleaned" ;;
     clean-remote) step_clean_remote "${2:-}" ;;
     *)
