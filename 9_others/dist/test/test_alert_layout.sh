@@ -71,7 +71,7 @@ else:
     print("  skip a_solutions not checked out: Cloud Chat routing parity not checked")
 # #2348 the report rules: one declaration, and every consumer in cloudy-u-containers agrees with it
 RR = L["report_routing"]
-check("report_routing: the report channel is where the layout files the info topic", RR["report_channel"] in CH and RR["info_topic"] in CH[RR["report_channel"]]["legacy_topics"])
+check("report_routing: the control topic is listed by no channel (a report is never a post)", not [n for n, c in CH.items() if RR["info_topic"] == n or RR["info_topic"] in c.get("legacy_topics", [])])
 dags = os.path.join(os.path.dirname(sys.argv[1]), "../../../a_solutions/infra-obs_dagu/src/dags")
 if os.path.isdir(dags):
     src = lambda n: open(os.path.join(dags, n)).read()
