@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           node containers/infra-obs_configs-sync/src/code/containers-declared.mjs containers out.json
-          curl -fsS -m 60 https://raw.githubusercontent.com/diegonmarcos/cloudy_db_infra-ops-obsv_configs-sync/main/containers-declared.json -o published.json
+          python3 1_cicd/src/scripts/lint/cloud_ci_fetch.py https://raw.githubusercontent.com/diegonmarcos/cloudy_db_infra-ops-obsv_configs-sync/main/containers-declared.json -o published.json
           if cmp -s out.json published.json; then echo "containers-declared.json is current ($(jq '.containers|length? // length' out.json 2>/dev/null || echo ?) entries)"; exit 0; fi
           age_min=$(( ( $(date -u +%s) - $(git -C containers log -1 --format=%ct) ) / 60 ))
           if [ "$age_min" -lt 60 ]; then echo "::notice::published containers-declared.json differs, but cloudy-u-containers head is only ${age_min} min old: not stale yet"; exit 0; fi

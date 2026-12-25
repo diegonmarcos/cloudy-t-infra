@@ -95,7 +95,7 @@ runs:
           url="https://raw.githubusercontent.com/${SOURCE_REPO}/${SOURCE_REF}/${SOURCE_PATH}"
           master="$RUNNER_TEMP/cloud-builder-build.json"
           echo "No local checkout of the unix master; fetching $url"
-          if ! curl -fsSL --retry 3 --retry-delay 2 --max-time 30 -o "$master" "$url"; then
+          if ! python3 "$GITHUB_ACTION_PATH/../../../1_cicd/src/scripts/lint/cloud_ci_fetch.py" "$url" -o "$master"; then
             echo "::error::Could not fetch the builder master from $url"
             echo "::error::Is ${SOURCE_REPO} still public and does ${SOURCE_PATH} still exist on ${SOURCE_REF}?"
             exit 1

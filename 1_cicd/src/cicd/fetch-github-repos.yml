@@ -94,7 +94,7 @@ jobs:
           # (repos.sot.json, a byte copy of cloud/repos.json) lists, its unregistered_ok, and any cloud* name.
           # Plus the octocode external_registry (index repos of other hubs, public build.json
           # in cloud-u-containers): they are indexed, so they must exist in the inventory.
-          curl -fsSL https://raw.githubusercontent.com/diegonmarcos/cloudy-u-containers/main/user-ai_cloud-cgc-pub-mcp/build.json \
+          python3 1_cicd/src/scripts/lint/cloud_ci_fetch.py https://raw.githubusercontent.com/diegonmarcos/cloudy-u-containers/main/user-ai_cloud-cgc-pub-mcp/build.json \
             | jq '[.runtime.octocode.external_registry // [] | .[]]' > /tmp/ext.json
           jq --slurpfile r 1_cloud-configs/src/inputs/repos.sot.json --slurpfile x /tmp/ext.json '
             ([$r[0].repos[] | .url | sub("^.*[/:]"; "") | sub("\\.git$"; "")] + [$r[0].unregistered_ok[].name] + $x[0]) as $keep

@@ -87,6 +87,9 @@ jobs:
       surfaces: ${{ steps.c.outputs.surfaces }}
       cgc_ref: ${{ steps.c.outputs.cgc_ref }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: 1_cicd/src/scripts/lint
       - name: Dispatch passthrough, or pvt pull check
         id: c
         env:
@@ -127,7 +130,7 @@ jobs:
           # Their versions are read with this repo's CGC_GHCR_PAT (classic, read:packages —
           # the credential the box already pulls them with); the job token cannot see them.
           [ -n "${CGC_GHCR_PAT:-}" ] || { echo "::error::CGC_GHCR_PAT is empty — cannot read the private packages' versions"; exit 1; }
-          BJ=$(curl -sSfL https://raw.githubusercontent.com/diegonmarcos/cloudy-u-containers/main/user-ai_cloud-cgc-pub-mcp/build.json)
+          BJ=$(python3 1_cicd/src/scripts/lint/cloud_ci_fetch.py https://raw.githubusercontent.com/diegonmarcos/cloudy-u-containers/main/user-ai_cloud-cgc-pub-mcp/build.json)
           PREFIX=$(printf '%s' "$BJ" | jq -r '.per_repo_publish.image_prefix')
           NEWER=""
           for r in $(printf '%s' "$BJ" | jq -r '.runtime.octocode.private_repos // [] | .[]'); do
@@ -206,7 +209,7 @@ jobs:
             identical|ahead) echo "[cgc-db] cgc_ref $REF is on cloud-u-containers_cgc main ($ST)" ;;
             *) echo "::error::cgc_ref $REF is not an ancestor of cloud-u-containers_cgc main (compare: $ST) — refusing to run its restore script"; exit 1 ;;
           esac
-          curl -sSfL -o "$RUNNER_TEMP/cgc-restore-all.sh" \
+          python3 1_cicd/src/scripts/lint/cloud_ci_fetch.py -o "$RUNNER_TEMP/cgc-restore-all.sh" \
             "https://raw.githubusercontent.com/diegonmarcos/cloudy-u-containers_cgc/$REF/1_cicd/src/ops/cloud-cgc-db-restore-all.sh"
           sh -n "$RUNNER_TEMP/cgc-restore-all.sh"
           echo "[cgc-db] restore-all script: cloud-u-containers_cgc@$REF ($(wc -l < "$RUNNER_TEMP/cgc-restore-all.sh") lines)"

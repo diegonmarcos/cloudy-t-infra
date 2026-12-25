@@ -43,9 +43,8 @@ async function octocodeAcceptedExtensions(version: string): Promise<{ extensions
   if (process.env.OCTOCODE_FILE_UTILS_RS) rs = readFileSync(process.env.OCTOCODE_FILE_UTILS_RS, "utf-8");
   else {
     const url = `https://raw.githubusercontent.com/Muvon/octocode/${version}/src/indexer/file_utils.rs`;
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-    rs = await response.text();
+    const helper = join(import.meta.dirname!, "..", "..", "..", "1_cicd", "src", "scripts", "lint", "cloud_ci_fetch.py");
+    rs = execFileSync("python3", [helper, url], { encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
   }
   const detect = rs.match(/pub fn detect_language[\s\S]*?match path\.extension\(\)[\s\S]*?\{([\s\S]*?)_ => None/);
   const text = rs.match(/ALLOWED_TEXT_EXTENSIONS: &\[&str\] = &\[([\s\S]*?)\];/);
