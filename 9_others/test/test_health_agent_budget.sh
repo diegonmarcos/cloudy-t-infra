@@ -33,12 +33,20 @@ def run(src):
         posts = open(f"{d}/posts").read() if os.path.exists(f"{d}/posts") else ""
         if "health_resources" not in posts or "Priority: 3" not in posts or "over the 30s budget" not in posts:
             bad.append("the warning is not the declared one: " + posts[:200])
-    out = subprocess.run(["bash", "-euc", 'T_LAST=$(date +%s%3N); PHASES=""\n' + func(src, "phase") + 'phase a; phase b; echo "{$PHASES}"'],
-                         capture_output=True, text=True).stdout
-    try:
-        assert list(json.loads(out)) == ["a", "b"]
-    except Exception:
-        bad.append("phase marks are not JSON: " + out)
+    # the phase marks are JSON with the host's real date AND with a date that has no %N (busybox-style: it prints
+    # the format letters literally, as oci-apps did on 2026-12-25)
+    with tempfile.TemporaryDirectory() as d:
+        open(f"{d}/date", "w").write('#!/bin/sh\ncase "$1" in +%s) echo 1798174628 ;; *) echo "1798174628${1#+%s}" ;; esac\n')
+        os.chmod(f"{d}/date", 0o755)
+        for label, path in (("real date", os.environ["PATH"]), ("date without %N", f"{d}:{os.environ['PATH']}")):
+            r = subprocess.run(["bash", "-euc", func(src, "now_ms") + 'T0=$(now_ms); T_LAST=$T0; PHASES=""\n' + func(src, "phase")
+                                + 'phase a; phase b; D=$(($(now_ms) - T0)); echo "{$PHASES} $D"'],
+                               env=dict(os.environ, PATH=path), capture_output=True, text=True)
+            try:
+                js, dur = r.stdout.rsplit(" ", 1)
+                assert list(json.loads(js)) == ["a", "b"] and int(dur) >= 0 and not r.stderr
+            except Exception:
+                bad.append(f"phase marks / duration broken with {label}: {r.stdout!r} {r.stderr[:200]!r}")
     return bad
 
 
@@ -50,7 +58,10 @@ if "healthBudgetSecs = protDefaults.health_agent_budget_secs or 30;" not in SRC:
 for field in ('"duration_ms": $DURATION_MS', '"phases_ms": {$PHASES}', 'report_budget "$DURATION_MS"'):
     if field not in SRC:
         fails.append("missing " + field)
-for name, old, new in (("never warns", "[ \"$1\" -le $((BUDGET_SECS * 1000)) ]", "true"), ("warns every run", '[ -f "$SLOW_STAMP" ] && return 0', ":")):
+if "%3N" in SRC:
+    fails.append("date +%s%3N is not portable (oci-apps has no %N); use now_ms")
+for name, old, new in (("now_ms trusts a non-numeric %N", '""|*[!0-9]*)', 'NEVERMATCH)'),
+                       ("never warns", "[ \"$1\" -le $((BUDGET_SECS * 1000)) ]", "true"), ("warns every run", '[ -f "$SLOW_STAMP" ] && return 0', ":")):
     mutant = SRC.replace(old, new)
     assert mutant != SRC, name
     if not run(mutant):
