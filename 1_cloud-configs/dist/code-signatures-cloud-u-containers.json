@@ -25958,16 +25958,17 @@
         "retryLeg",
         "notifyLegLost",
         "_retry",
+        "RETRY",
         "MAIL_TARGETS",
         "default"
       ],
       "imports": [],
       "symbols": [
-        "retryLeg(name, attemptFn, attempts, backoffsMs, firstStatus)",
+        "retryLeg(name, attemptFn, { scheduleMs, jitter, deadline }, firstStatus)",
         "notifyLegLost(marker, target, { messageId, from, to, status })",
-        "deliverToMaddy(rawEmail, to, env)",
-        "deliverToStalwart(rawEmail, to, env)",
-        "deliverViaBridge(rawEmail, to, env, target, label)",
+        "deliverToMaddy(rawEmail, to, env, timeoutMs)",
+        "deliverToStalwart(rawEmail, to, env, timeoutMs)",
+        "deliverViaBridge(rawEmail, to, env, target, label, timeoutMs = RETRY.attemptTimeoutMs)",
         "deliverToGoogle(rawEmail, env)",
         "getGoogleAccessToken(env)",
         "importPrivateKey(pem)",
@@ -25983,10 +25984,14 @@
       "exports": [],
       "imports": [
         "node:assert/strict",
-        "node:crypto",
-        "./email-forwarder.js"
+        "node:fs",
+        "node:os",
+        "node:path",
+        "node:url",
+        "node:crypto"
       ],
       "symbols": [
+        "wake()",
         "setup({ google = 0, maddy = 0, stalwart = 0, healthy = true, googleThrows = false } = {})",
         "run(opts)"
       ]
