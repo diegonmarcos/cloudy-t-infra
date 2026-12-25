@@ -32,6 +32,10 @@ let
   wgStaleSec = prot "wg_stale_secs" 180;
   # P6: logind session-leak self-heal threshold (dead sessions, see script).
   logindLeakRestart = prot "logind_leak_restart" 200;
+  # Soft run budget, ONE fleet value (no per-host override): a slower run is reported once per episode. The unit's
+  # TimeoutStartSec=90 is only the hang guard: the script's own alert paths can take 2 curls x 5 s plus a 20 s
+  # logind restart, and 30 s killed a healthy run on a loaded 1 OCPU box.
+  healthBudgetSecs = protDefaults.health_agent_budget_secs or 30;
   ntfyBase   = consolidated.native.monitoring.ntfy_base or "https://rss.diegonmarcos.com";
   ntfyTopic  = prot "ntfy_topic"    "health_resources";
 in
@@ -45,6 +49,23 @@ in
       VM="${vmName}"
       OUT="/opt/health/latest.json"
       mkdir -p /opt/health
+      BUDGET_SECS=${toString healthBudgetSecs}
+      SLOW_STAMP=/run/health-agent.slow
+      T0=$(date +%s%3N); T_LAST=$T0; PHASES=""
+      # phase <name>: the milliseconds since the previous mark
+      phase() { local now; now=$(date +%s%3N); PHASES="$PHASES''${PHASES:+,}\"$1\":$((now - T_LAST))"; T_LAST=$now; }
+      # report_budget <total ms>: warn ONCE when a run exceeds the soft budget; a run within it re-arms
+      report_budget() {
+        if [ "$1" -le $((BUDGET_SECS * 1000)) ]; then rm -f "$SLOW_STAMP"; return 0; fi
+        [ -f "$SLOW_STAMP" ] && return 0
+        for _ntfy in $NTFY_URLS; do
+          curl -sf --max-time 5 -X POST "$_ntfy" \
+            -H "Title: [$VM] health-agent slow" -H "Priority: 3" \
+            -H "Tags: warning,$VM,health-agent" \
+            -d "source=health-agent severity=warn host=$VM service=health-agent | run took $(($1 / 1000))s, over the ''${BUDGET_SECS}s budget. Phases (ms): {$PHASES}" \
+            >/dev/null 2>&1 && { : > "$SLOW_STAMP"; break; } || true
+        done
+      }
 
       # P4: data-driven thresholds + ntfy routing (baked from consolidated protection block).
       FD_WARN_PCT=${toString fdWarnPct}
@@ -60,6 +81,7 @@ in
       DISK=$(df -h / 2>/dev/null | awk 'NR==2{printf "{\"used\":\"%s\",\"total\":\"%s\",\"pct\":\"%s\"}", $3, $2, $5}' || echo '{"used":"?","total":"?","pct":"?"}')
       LOAD=$(cut -d' ' -f1-3 /proc/loadavg 2>/dev/null || echo "0 0 0")
       UPTIME=$(awk '{printf "%dd %dh", $1/86400, ($1%86400)/3600}' /proc/uptime 2>/dev/null || echo "?")
+      phase host
       # P3: WG binary up/down + peer handshake staleness (detects silent tunnel death)
       WG_UP=$(ip link show wg0 >/dev/null 2>&1 && echo "true" || echo "false")
       WG_PEERS_JSON="[]"
@@ -79,6 +101,7 @@ in
         ' || echo "[]")
       fi
 
+      phase wireguard
       # Memory PSI (some avg10, int) — the load-shedder's trigger; surfaces
       # thrash BEFORE OOM. And whether protection is actually ARMED: oci-mail
       # ran with load-shedder inactive while thrashing to 85% memPSI (2026-07-03),
@@ -168,6 +191,7 @@ in
         fi
       fi
 
+      phase checks
       # Docker containers via awk (POSIX, no subshell issues)
       TMPF=$(mktemp)
       docker ps -a --format '{{.Names}}|{{.Status}}' > "$TMPF" 2>/dev/null || true
@@ -189,6 +213,8 @@ in
         END { printf "]" }
       ' "$TMPF" 2>/dev/null || echo "[]")
       rm -f "$TMPF"
+      phase docker
+      DURATION_MS=$(($(date +%s%3N) - T0))
 
       # Write JSON (extended with P2 fd + P3 WG peers)
       cat > "$OUT" <<EOF
@@ -208,10 +234,13 @@ in
         "protection": {"load_shedder": "$SHED", "deploy_failed": $SHED_FAILED},
         "containers_running": $CTR_RUNNING,
         "containers_total": $CTR_TOTAL,
+        "duration_ms": $DURATION_MS,
+        "phases_ms": {$PHASES},
         "containers": $CONTAINERS
       }
       EOF
-      echo "[health-agent] Updated $OUT"
+      echo "[health-agent] Updated $OUT in ''${DURATION_MS} ms (phases ms: {$PHASES})"
+      report_budget "$DURATION_MS"
     '';
   };
 
@@ -223,7 +252,7 @@ in
     Type=oneshot
     ExecStart=/opt/scripts/health-agent.sh
     User=root
-    TimeoutStartSec=30
+    TimeoutStartSec=90
     [Install]
     WantedBy=multi-user.target
   '';

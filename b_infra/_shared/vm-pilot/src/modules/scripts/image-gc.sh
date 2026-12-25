@@ -3,6 +3,8 @@
 # version, not a kept image. Removes every image that no RUNNING container uses, except:
 #   - declared on-demand services' images   (build-vm.json services[].on_demand == true -> services[].images)
 #   - declared job images                   (build-vm.json image_gc.job_images: images a scheduled job pulls by tag)
+#   - images a deployed compose file names  (COMPOSE_ROOT/<service>/compose|.yml, not .retired): a parallel deploy pulls its
+#     pinned digest BEFORE its container runs, and this gc deleted that image under it (matrix-element, 2026-12-23)
 # Never touches volumes, networks or the build cache (its own cap, resource guard). Removes *.ship-parked containers that are no longer
 # running once their replacement runs (the cutover gate normally does this already). Skips while a deploy is pulling or composing.
 # Usage: image-gc.sh            (DRY_RUN=1 prints the plan only)
@@ -19,6 +21,23 @@ free_kb() { df -Pk "$ROOTFS" 2>/dev/null | awk 'NR==2{print $4}'; }
 BEFORE=$(free_kb)
 TMP=$(mktemp -d) || exit 1; trap 'rm -rf "$TMP"' EXIT
 id_of() { "$DOCKER" image inspect -f '{{.Id}}' "$1" 2>/dev/null; }
+COMPOSE_ROOT="${COMPOSE_ROOT:-/opt/containers}"
+# every image a deployed (not retired) compose file names; a reference with no tag or digest means :latest
+compose_refs() {
+  for d in "$COMPOSE_ROOT"/*/; do
+    [ -e "$d.retired" ] && continue
+    cat "$d"compose/*.yml "$d"*.yml 2>/dev/null
+  done | sed -n "s/^[[:space:]]*image:[[:space:]]*[\"']\{0,1\}\([^\"'[:space:]#]*\).*/\1/p" \
+    | awk '/@/ {print; next} { n = split($0, p, "/"); print (p[n] ~ /:/) ? $0 : $0 ":latest" }'
+}
+# read at removal time, not once: the deploy writes its compose file before it pulls
+declared_by_compose() {
+  refs=$("$DOCKER" image inspect -f '{{range .RepoTags}}{{.}} {{end}}{{range .RepoDigests}}{{.}} {{end}}' "$1" 2>/dev/null)
+  [ -n "$refs" ] || return 1
+  compose_refs > "$TMP/compose"
+  for r in $refs; do grep -qxF "$r" "$TMP/compose" && return 0; done
+  return 1
+}
 
 # 1. images of running (or restarting / paused) containers
 : > "$TMP/keep"
@@ -76,7 +95,7 @@ done
 # 4. every other image: untag, then remove by id (no -f: an image a stopped container still uses is refused by docker and stays)
 REMOVED=0; KEPT=0
 for id in $("$DOCKER" images -aq --no-trunc 2>/dev/null | sort -u); do
-  if grep -qx "$id" "$TMP/keep"; then KEPT=$((KEPT+1)); continue; fi
+  if grep -qx "$id" "$TMP/keep" || declared_by_compose "$id"; then KEPT=$((KEPT+1)); continue; fi
   tags=$("$DOCKER" image inspect -f '{{range .RepoTags}}{{.}} {{end}}' "$id" 2>/dev/null)
   log "remove ${id#sha256:} ${tags:-<none>}"
   if [ "$DRY_RUN" != 1 ]; then
