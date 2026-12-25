@@ -426,9 +426,10 @@ PULL_GATE
             ship_park_lib
             # #1886: a declared container this compose does not create must be live before `down`.
             [ -n "$FOREIGN_GATE" ] && printf '%s\n' "$FOREIGN_GATE"
+            # #2365: wait for the runs in flight first; what follows stays right before `down`.
+            [ -n "$RUN_HOLD_PRE" ] && printf '%s\n' "$RUN_HOLD_PRE"
             # Before `down`: record which addresses our own containers listen on.
             [ -n "$EVICT_SOCKET_PRE" ] && printf '%s\n' "$EVICT_SOCKET_PRE"
-            [ -n "$RUN_HOLD_PRE" ] && printf '%s\n' "$RUN_HOLD_PRE"
             echo 'docker compose $COMPOSE_FILE_FLAG $ENV_FILE_FLAG down --remove-orphans 2>/dev/null || true'
             [ -n "$EVICT_NAMED" ] && echo "$EVICT_NAMED"
             [ -n "$EVICT_PORTS" ] && echo "$EVICT_PORTS"
@@ -497,12 +498,10 @@ PULL_GATE
             _STD_UP_FLAGS="${COMPOSE_UP_FLAGS/--pull always/--pull missing}"
             PULL_GATE="docker compose $CF \$ENV_FILE_FLAG pull || { for _img in \$(docker compose $CF \$ENV_FILE_FLAG config --images 2>/dev/null); do docker image inspect \"\$_img\" >/dev/null 2>&1 || { echo \"ERROR: \$_img neither pullable nor cached — refusing teardown\" >&2; exit 1; }; done; }"
             PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
-$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }${RUN_HOLD_PRE:+$RUN_HOLD_PRE
-}docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $_STD_UP_FLAGS${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
+$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${RUN_HOLD_PRE:+$RUN_HOLD_PRE; $TIER1_HOLD_TOUCH; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $_STD_UP_FLAGS${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
         else
             PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
-$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }${RUN_HOLD_PRE:+$RUN_HOLD_PRE
-}docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $COMPOSE_UP_FLAGS${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
+$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${RUN_HOLD_PRE:+$RUN_HOLD_PRE; $TIER1_HOLD_TOUCH; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $COMPOSE_UP_FLAGS${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
         fi
         # Detached + poll, NOT one long-held ssh: the pull/extract can run for
         # minutes with an almost-idle ssh channel, which is exactly when the

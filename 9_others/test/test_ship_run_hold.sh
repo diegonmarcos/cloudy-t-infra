@@ -106,7 +106,7 @@ mutant "no interrupt" $R 's/ interrupt ||/ true ||/'
 mutant "no re-run" $R 's/ rerun ||/ true ||/'
 mutant "a failed hold blocks the deploy" $R 's/|| echo \\"\[run-hold\] WARNING: could not wait[^"]*\\"//'
 mutant "custom path without the hold" $C '/printf .*"\$RUN_HOLD_PRE"/d'
-mutant "standard path without the hold" $C 's/\${RUN_HOLD_PRE:+\$RUN_HOLD_PRE$/${NOPE:+x/'
+mutant "standard path without the hold" $C 's/\${RUN_HOLD_PRE:+\$RUN_HOLD_PRE; \$TIER1_HOLD_TOUCH; }//g'
 ck "the engine sources the run-hold step" "$(grep -c 'cloud-ship-container-step-deploy-run-hold.sh' "$SCRIPTS/cloud-ship-container-engine.sh")" "1"
 
 [ "$fail" = 0 ] || { echo "RED: $fail"; exit 1; }

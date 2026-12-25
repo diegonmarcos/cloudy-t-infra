@@ -22,8 +22,7 @@ run_hold_lines() {
     for _rh_n in "$_rh_max" "$_rh_poll"; do
         case "$_rh_n" in ''|*[!0-9]*) log_error "deploy.run_hold: max_wait_seconds and poll_seconds must be integers (got '$_rh_max' '$_rh_poll')"; return 1 ;; esac
     done
-    RUN_HOLD_PRE="docker exec $_rh_c sh $_rh_s wait $_rh_max $_rh_poll || echo \"[run-hold] WARNING: could not wait for runs in $_rh_c, deploying anyway\"
-docker exec $_rh_c sh $_rh_s interrupt || echo \"[run-hold] WARNING: could not record interrupted runs in $_rh_c\""
+    RUN_HOLD_PRE="docker exec $_rh_c sh $_rh_s wait $_rh_max $_rh_poll || echo \"[run-hold] WARNING: could not wait for runs in $_rh_c, deploying anyway\"; docker exec $_rh_c sh $_rh_s interrupt || echo \"[run-hold] WARNING: could not record interrupted runs in $_rh_c\""
     RUN_HOLD_POST="docker exec $_rh_c sh $_rh_s rerun || echo \"[run-hold] WARNING: re-run of interrupted runs failed in $_rh_c\""
     log "run-hold: a recreate of $_rh_c waits up to ${_rh_max}s for its runs in flight"
 }
