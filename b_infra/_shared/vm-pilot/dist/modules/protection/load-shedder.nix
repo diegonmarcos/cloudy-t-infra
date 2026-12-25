@@ -120,7 +120,7 @@ let
   ntfyBase  = consolidated.native.monitoring.ntfy_base or "https://rss.diegonmarcos.com";
   ntfyTopic = cfg "ntfy_topic" "health_resources";
   # errors only: a recovery is published here (tagged from-<ntfyTopic>), never to the alert topic.
-  ntfyInfoTopic = cfg "ntfy_info_topic" "info_digest";
+  ntfyInfoTopic = cfg "ntfy_info_topic" "alert_resolve";
 
   # MEMORY PSI IS THE ONLY SHED TRIGGER.
   # INCIDENT 2026-07-02, THREE false sheds proved cpu/io gates unusable on

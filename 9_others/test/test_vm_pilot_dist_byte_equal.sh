@@ -18,6 +18,14 @@
 set -u
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
 [ -e "$ROOT/.git" ] || ROOT="$(cd "$ROOT/.." && pwd)"
+# --rev <commit>: judge that commit's tree instead of the working tree (the pre-push guard, #2419).
+if [ "${1:-}" = "--rev" ]; then
+  T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+  paths=""; for p in b_infra 1_cloud-configs/dist 1_cloud-configs/src/inputs 9_others/test/test_vm_pilot_dist_byte_equal.sh; do
+    git -C "$ROOT" cat-file -e "$2:$p" 2>/dev/null && paths="$paths $p"; done
+  git -C "$ROOT" archive "$2" -- $paths | tar -x -C "$T" && mkdir "$T/.git" || exit 1
+  bash "$T/9_others/test/test_vm_pilot_dist_byte_equal.sh"; exit
+fi
 SRC="$ROOT/b_infra/_shared/vm-pilot/src/modules"
 fail=0; ok(){ echo "  ok   $1"; }; bad(){ echo "  FAIL $1"; fail=1; }
 

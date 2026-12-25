@@ -53,6 +53,24 @@ if [ -n "$_blocked" ]; then
   exit 1
 fi
 
+# ── vm-pilot: source cannot land without its dist (#2419) ──────────
+# The byte-equal tester on the PUSHED commit (not the working tree: a rendered but uncommitted dist must not pass). Not
+# affected by SKIP_CONFIGS_REGEN. lint-pipeline alone only reports the drift after it is already on main.
+_vp="$(git rev-parse --show-toplevel)/9_others/test/test_vm_pilot_dist_byte_equal.sh"
+if [ -f "$_vp" ]; then
+  while read -r _lref _loid _rref _roid; do
+    case "$_rref" in refs/heads/*) : ;; *) continue ;; esac
+    case "$_loid" in *[!0]*) : ;; *) continue ;; esac
+    # unknown remote tip (new ref, not fetched): check
+    _paths=$(git diff --name-only "$_roid" "$_loid" 2>/dev/null) || _paths=b_infra/_shared/vm-pilot/dist/
+    printf '%s\n' "$_paths" | grep -E '^b_infra/(_shared/vm-pilot/(src/modules|dist)|nixhm-sudo-[^/]+/(src/pilot|dist/pilot))(/|$)' >/dev/null || continue
+    bash "$_vp" --rev "$_loid" >&2 || {
+      printf '\nBLOCKED: vm-pilot dist does not equal its source in %s.\n  Render (b_infra/_shared/vm-pilot/build.sh build, b_infra/nixhm-sudo-<vm>/build.sh build), commit the dist with the source, push again.\n' "$_loid" >&2
+      exit 1
+    }
+  done <<< "$_PUSH_REFS"
+fi
+
 # ── Safer-alternative reminder ──────────────────────────────────────
 if [ -t 2 ]; then
   printf '\033[33m\n┌─ git push ─ tip ──────────────────────────────────────────────┐\n' >&2
