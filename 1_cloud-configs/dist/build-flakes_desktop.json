@@ -780,6 +780,11 @@
       "health": {
         "path": "/api/health"
       },
+      "resources": {
+        "_doc_budget": "#2340 oci-analytics memory budget (_shared/memory-budget.json): sized over the measured anonymous+swap working set of 2026-12-25.",
+        "mem_limit": "80M",
+        "mem_reservation": "48M"
+      },
       "taxonomy": {
         "group": "Infra Apps",
         "category": "Ops-Observability"
@@ -3034,8 +3039,8 @@
         "category": "Me"
       },
       "resources": {
-        "_doc": "Clones live on a size-capped tmpfs (compose.nix), never on the VM disk: oci disks have sat at 87-97%. mem_limit covers node plus that tmpfs.",
-        "mem_limit": "192M",
+        "_doc": "Clones live on a size-capped tmpfs (compose.nix), never on the VM disk: oci disks have sat at 87-97%. mem_limit (#2340 budget, _shared/memory-budget.json) covers node; a filled tmpfs spills to swap (memory+swap = twice the limit).",
+        "mem_limit": "96M",
         "mem_reservation": "48M"
       },
       "runtime": {
@@ -3245,7 +3250,7 @@
       },
       "bind_host": "10.0.0.4",
       "resources": {
-        "mem_limit": "192M",
+        "mem_limit": "24M",
         "mem_reservation": "16M"
       },
       "runtime": {
@@ -5259,7 +5264,7 @@
       },
       "resources": {
         "_doc": "A tarball is streamed, never buffered, so memory does not scale with repository size. 128M is headroom for node's baseline plus the JWKS cache.",
-        "mem_limit": "128M",
+        "mem_limit": "80M",
         "mem_reservation": "32M"
       },
       "runtime": {
@@ -5522,7 +5527,7 @@
       },
       "bind_host": "10.0.0.4",
       "resources": {
-        "mem_limit": "64M",
+        "mem_limit": "16M",
         "mem_reservation": "8M"
       },
       "runtime": {
@@ -7273,6 +7278,11 @@
       "declared_ports": {
         "dns": 53
       },
+      "resources": {
+        "_doc_budget": "#2340 oci-analytics memory budget (_shared/memory-budget.json): sized over the measured anonymous+swap working set of 2026-12-25.",
+        "mem_limit": "24M",
+        "mem_reservation": "16M"
+      },
       "taxonomy": {
         "group": "Infra Apps",
         "category": "Net-Mesh"
@@ -7368,7 +7378,8 @@
       },
       "timezone": "Europe/Berlin",
       "resources": {
-        "mem_reservation": "32m"
+        "mem_limit": "24M",
+        "mem_reservation": "8M"
       },
       "runtime": {
         "mesh_v4": "10.0.0.4",
@@ -7476,6 +7487,11 @@
       },
       "declared_ports": {
         "dns": 53
+      },
+      "resources": {
+        "_doc_budget": "#2340 oci-analytics memory budget (_shared/memory-budget.json): sized over the measured anonymous+swap working set of 2026-12-25.",
+        "mem_limit": "24M",
+        "mem_reservation": "16M"
       },
       "taxonomy": {
         "group": "Infra Apps",
@@ -7641,7 +7657,8 @@
           "env_file": true,
           "depends_on": [],
           "resources": {
-            "mem_limit": "64M"
+            "mem_limit": "24M",
+            "mem_reservation": "8M"
           },
           "healthcheck": null,
           "monitoring": {
@@ -11313,6 +11330,11 @@
           "type": "special",
           "comment": "Caddy-public IS the public-edge reverse proxy — allowlist + forward-to-gcp-proxy"
         }
+      },
+      "resources": {
+        "_doc_budget": "#2340 oci-analytics memory budget (_shared/memory-budget.json): sized over the measured anonymous+swap working set of 2026-12-25.",
+        "mem_limit": "128M",
+        "mem_reservation": "48M"
       },
       "taxonomy": {
         "group": "Infra Apps",
