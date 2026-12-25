@@ -1,5 +1,5 @@
-// Package journalntfy is the Go port of scripts/journal-ntfy.sh: journal warnings and
-// errors routed to ntfy topics by unit pattern and severity, rate limited per (unit, topic).
+// Package journalntfy is the Go port of scripts/journal-ntfy.sh: journal errors (and the
+// unit failures systemd logs as warnings) routed to ntfy topics by unit pattern and severity, rate limited per (unit, topic).
 package journalntfy
 
 import (

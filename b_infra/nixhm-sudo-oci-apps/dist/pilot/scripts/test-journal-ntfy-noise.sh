@@ -16,13 +16,15 @@
 # Runs the REAL scripts/journal-ntfy.sh with a fake journalctl (honours -p: err stream vs
 # warning stream), a fake curl (records topic|priority|title) and a fake systemctl.
 #   N1  1000 identical error lines from one unit           -> exactly 1 post
-#   N2  systemd unit-file lint warnings ("is marked ...", "Unknown key ... in section")
-#       -> logs_journal at priority 2, never health_resources
+#   N2  systemd unit-file lint ("is marked ...", "Unknown key ... in section") at error
+#       level -> logs_journal at priority 2, never health_resources
 #   N3  a real unit failure still posts to its routed topic at priority >= 4
 #   N4  the same failure after the dedup window posts again with its repeat count
 #   N5  the hourly cap holds posts beyond CAP_PER_HOUR, priority 5 is never held
 #   N6  resolve: a failed unit that is healthy again gets one "<unit> resolved" post
 #   N7  mutation: with the fingerprint dedup removed, the storm posts more than once
+#   N8  a warning is not posted; a unit failure systemd logs at warning level is posted
+#       as an error; mutants (warnings posted, failure dropped) must turn red
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 SCRIPT="$HERE/journal-ntfy.sh"
@@ -87,9 +89,9 @@ run "$fix.mut" "$fix" RATE_SECONDS=0; n=$(posts | grep -c . || true)
 
 # N2 + N3
 cat > "$fix" <<EOF
-W $T systemd[1]: Configuration file /etc/systemd/system/idle-shutdown.service is marked world-inaccessible. This has no effect as configuration data is accessible via APIs without restrictions. Proceeding anyway.
-W $T systemd[1]: Configuration file /usr/lib/systemd/system/unified-monitoring-agent_restarter.service is marked executable. Please remove executable permission bits. Proceeding anyway.
-W $T systemd[1]: /etc/systemd/system/workload.slice:2: Unknown key name 'Description' in section 'Slice', ignoring.
+E $T systemd[1]: Configuration file /etc/systemd/system/idle-shutdown.service is marked world-inaccessible. This has no effect as configuration data is accessible via APIs without restrictions. Proceeding anyway.
+E $T systemd[1]: Configuration file /usr/lib/systemd/system/unified-monitoring-agent_restarter.service is marked executable. Please remove executable permission bits. Proceeding anyway.
+E $T systemd[1]: /etc/systemd/system/workload.slice:2: Unknown key name 'Description' in section 'Slice', ignoring.
 E $T systemd[1]: disk-watchdog.service: Main process exited, code=killed, status=15/TERM
 E $T systemd[1]: Failed to start disk-watchdog.service - Disk usage watchdog.
 EOF
@@ -137,6 +139,28 @@ env PATH="$LAST_D/bin:$PATH" NTFY_WG_BASE=http://wg.test NTFY_BASE=http://pub.te
 out=$(posts)
 printf '%s\n' "$out" | grep -q '|2|\[.*\] baz resolved$' && [ ! -f "$LAST_D/rate/open/baz" ] \
   && ok "N6 failed unit healthy again -> one resolved post, condition closed" || bad "N6 resolve: $out"
+
+# N8 errors only
+cat > "$fix" <<EOF
+W $T dockerd[7]: docker.service warning: retrying a pull
+W $T systemd[1]: Configuration file /etc/systemd/system/x.service is marked executable. Please remove executable permission bits.
+W $T kernel: something merely odd
+W $T systemd[1]: lynis.service: Failed with result 'exit-code'.
+E $T sshd[8]: error: kex_exchange_identification
+EOF
+errors_only() {  # errors_only <script>: only the failed unit and the error are posted
+  run "$1" "$fix" RATE_SECONDS=0; out=$(posts)
+  [ "$(printf '%s\n' "$out" | grep -c .)" = 2 ] \
+    && printf '%s\n' "$out" | grep -q '^health_resources|4|\[.*\] lynis (err)$' \
+    && printf '%s\n' "$out" | grep -q '^health_resources|4|\[.*\] unknown (err)$'
+}
+errors_only "$SCRIPT" && ok "N8 warnings not posted; failed unit and error are" || bad "N8 errors only: $out"
+for m in 's/\*) continue ;;/*) : ;;/' 's/\*"Failed with result "\*|\*"start operation/*"start operation/'; do
+  sed "$m" "$SCRIPT" > "$fix.mut"
+  cmp -s "$SCRIPT" "$fix.mut" && bad "N8 mutation did not apply: $m"
+  errors_only "$fix.mut" && bad "N8 mutant survived: $m" || ok "N8 mutant caught: $m"
+done
+
 
 rm -f "$fix" "$fix.mut"
 [ "$fails" = 0 ] && echo "PASS test-journal-ntfy-noise" || { echo "FAILED $fails"; exit 1; }

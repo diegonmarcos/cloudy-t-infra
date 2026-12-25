@@ -17,9 +17,12 @@
 # Topics match infra-obs_ntfy/build.json taxonomy (data-driven SoT).
 #
 # Noise policy (#2111, mirrored by vm-pilotd internal/journalntfy, parity-tested):
-#   1. Real severity: two journal streams (err..emerg and warning only), so a
-#      warning is never posted as an error just because its text has no keyword
-#      (that was the 12k-post health_resources storm of 2026-12).
+#   1. Errors only: two journal streams (err..emerg and warning only). A warning
+#      is NOT posted, it stays in the local journal (journalctl -p warning). The
+#      exception is a unit that failed, which systemd logs at warning level only:
+#      "Failed with result", "start operation timed out", "Dependency failed for"
+#      and "Assertion failed for" are routed as errors. This supersedes the
+#      earlier #2111 priority-2 posting of warnings.
 #   2. policy(): systemd unit-file lint ("Configuration file ... is marked ...",
 #      "Unknown key ... in section") and every sub-threshold health_resources
 #      event (priority < 4) go to the low-priority logs topic $LOW_TOPIC at
@@ -134,8 +137,8 @@ resolver() {
 
 # Tail errors and warnings as two streams so the severity is the journal's own
 # PRIORITY (W = warning, E = err..emerg); -n 0 = only new entries, so a restart
-# never re-posts the last lines. Warnings stay in: they carry WG reconnect
-# attempts and disk pressure before they turn critical.
+# never re-posts the last lines. The warning stream is read only for the unit
+# failures systemd logs at that level (noise policy 1); every other warning is dropped.
 # tag <E|W>: prefix each line as it arrives. A shell read loop, not awk: mawk (the
 # Ubuntu awk) block-buffers a piped stdin, which held alerts until 4 KB had queued.
 tag() { while IFS= read -r _l; do printf '%s %s\n' "$1" "$_l"; done; }
@@ -149,12 +152,23 @@ RESOLVER_PID=$!
 } | \
 while IFS= read -r tagged; do
   jsev=${tagged%% *}; line=${tagged#* }
+  # Errors only: of the warnings, keep a failed unit (systemd has no higher level for it).
+  funit=""
+  if [ "$jsev" = "W" ]; then
+    case "$line" in
+      *"Failed with result "*|*"start operation timed out"*|*"Dependency failed for "*|*"Assertion failed for "*)
+        funit=$(printf '%s' "$line" | grep -oE '[A-Za-z0-9@._-]+[.]service' | head -1 || true) ;;
+      *) continue ;;
+    esac
+  fi
   # Extract unit name from journalctl short-precise format (field ending .service)
   unit=$(printf '%s' "$line" | \
     awk '{for(i=1;i<=NF;i++) if($i ~ /[a-z].*\.service$/) {
       gsub(/\.service$/,"",$i); print $i; exit
     }}')
 
+  # "x.service: Failed with result" has no bare .service field: name the failed unit.
+  [ -n "$funit" ] && unit=${funit%.service}
   [ -z "$unit" ] && unit="unknown"
 
   # Extract severity keyword from line prefix
@@ -166,8 +180,8 @@ while IFS= read -r tagged; do
     *" err"*|*"<3>"*) sev="err"  ;;
     *warning*|*"<4>"*) sev="warning" ;;
   esac
-  # The stream is authoritative for warning vs error; keywords only refine err+.
-  if [ "$jsev" = "W" ]; then sev="warning"; elif [ "$sev" = "warning" ]; then sev="err"; fi
+  # Everything here is an error; keywords only refine err+. A promoted warning is err.
+  if [ "$jsev" = "W" ] || [ "$sev" = "warning" ]; then sev="err"; fi
 
   routing=$(route "$unit" "$sev")
   routing=$(policy "${routing%% *}" "${routing#* }" "$line")

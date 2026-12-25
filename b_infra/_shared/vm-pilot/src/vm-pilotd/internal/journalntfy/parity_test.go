@@ -136,6 +136,7 @@ func TestUnitAndSeverityExtractionParity(t *testing.T) {
 type ev struct {
 	unit string
 	prio int
+	msg  string
 }
 
 func lineFor(e ev) string {
@@ -148,24 +149,42 @@ func lineFor(e ev) string {
 
 // End to end: the real script runs with a fake journalctl (cats a fixture) and a fake curl
 // (records the request); the Go pipeline gets the same events. Same messages, same order.
-func TestEndToEndAgainstShellScript(t *testing.T) {
-	events := []ev{
-		{"caddy", 3}, {"caddy", 3}, {"caddy", 4}, {"sshd", 2}, {"foo", 4}, {"foo", 3}, {"foo2", 3},
-		{"unknown", 4}, {"unknown", 3}, {"docker", 3}, {"load-shedder", 0}, {"wg-quick@wg0", 4},
-		{"crowdsec", 3}, {"dagu", 4}, {"health-agent", 3}, {"health-agent", 4}, {"mail-puller-x", 2}, {"x-y", 1},
+// Returns what the shell published and what Go would publish.
+func endToEnd(t *testing.T, scriptText string) (got, want []string, events []ev) {
+	events = []ev{
+		{"caddy", 3, ""}, {"caddy", 3, ""}, {"caddy", 4, ""}, {"sshd", 2, ""}, {"foo", 4, ""}, {"foo", 3, ""}, {"foo2", 3, ""},
+		{"unknown", 4, ""}, {"unknown", 3, ""}, {"docker", 3, ""}, {"load-shedder", 0, ""}, {"wg-quick@wg0", 4, ""},
+		{"crowdsec", 3, ""}, {"dagu", 4, ""}, {"health-agent", 3, ""}, {"health-agent", 4, ""}, {"mail-puller-x", 2, ""}, {"x-y", 1, ""},
+	}
+	for i := range events {
+		events[i].msg = strings.SplitN(lineFor(events[i]), "systemd[1]: ", 2)[1]
+	}
+	// Unit failures that systemd only logs as warnings: posted as errors, under the failed unit.
+	for _, m := range []string{
+		"lynis.service: Failed with result 'exit-code'.",
+		"slow.service: start operation timed out. Terminating.",
+		"Dependency failed for bar.service - Bar.",
+		"Assertion failed for baz.service - Baz.",
+	} {
+		events = append(events, ev{prio: 4, msg: m})
 	}
 	dir := t.TempDir()
-	fix := filepath.Join(dir, "fixture")
-	var sb strings.Builder
+	errFix, warnFix := filepath.Join(dir, "err"), filepath.Join(dir, "warn")
+	var errs, warns strings.Builder
 	for _, e := range events {
-		sb.WriteString(lineFor(e) + "\n")
+		sb := &errs
+		if e.prio == 4 {
+			sb = &warns
+		}
+		sb.WriteString("Nov 24 12:00:00.000000 systemd[1]: " + e.msg + "\n")
 	}
-	os.WriteFile(fix, []byte(sb.String()), 0o644)
+	os.WriteFile(errFix, []byte(errs.String()), 0o644)
+	os.WriteFile(warnFix, []byte(warns.String()), 0o644)
 	bin := filepath.Join(dir, "bin")
 	os.Mkdir(bin, 0o755)
 	// The shell follows two streams (#2111): -p 0..3 (errors) and -p 4..4 (warnings). The fake
 	// honours -p; the warning stream starts after the error stream, so the order is fixed.
-	os.WriteFile(filepath.Join(bin, "journalctl"), []byte("#!/bin/sh\ncase \"$*\" in *4..4*) sleep 1; grep ' warning ' \""+fix+"\" ;; *) grep -v ' warning ' \""+fix+"\" ;; esac\n"), 0o755)
+	os.WriteFile(filepath.Join(bin, "journalctl"), []byte("#!/bin/sh\ncase \"$*\" in *4..4*) sleep 1; cat \""+warnFix+"\" ;; *) cat \""+errFix+"\" ;; esac\n"), 0o755)
 	rec := filepath.Join(dir, "curl.log")
 	os.WriteFile(filepath.Join(bin, "curl"), []byte(`#!/bin/sh
 url=""; title=""; prio=""
@@ -178,7 +197,7 @@ while [ $# -gt 0 ]; do
 done
 printf '%s|%s|%s\n' "${url##*/}" "$prio" "$title" >> "`+rec+`"
 `), 0o755)
-	script := strings.Replace(script(t), `RATE_DIR="/tmp/journal-ntfy-rate"`, `RATE_DIR="`+filepath.Join(dir, "rate")+`"`, 1)
+	script := strings.Replace(scriptText, `RATE_DIR="/tmp/journal-ntfy-rate"`, `RATE_DIR="`+filepath.Join(dir, "rate")+`"`, 1)
 	if !strings.Contains(script, dir) {
 		t.Fatal("RATE_DIR override failed")
 	}
@@ -190,7 +209,6 @@ printf '%s|%s|%s\n' "${url##*/}" "$prio" "$title" >> "`+rec+`"
 		t.Fatalf("script: %v %s", err, out)
 	}
 	b, _ := os.ReadFile(rec)
-	var want []string
 	vm := strings.TrimSpace(sh(t, `hostname -s 2>/dev/null || echo unknown`))
 	p := &Pipeline{VM: vm, Limiter: NewLimiter(300 * time.Second)}
 	now := time.Unix(1_800_000_000, 0)
@@ -207,23 +225,52 @@ printf '%s|%s|%s\n' "${url##*/}" "$prio" "$title" >> "`+rec+`"
 		}
 	}
 	for _, e := range ordered {
-		unit := e.unit
 		// The message carries the same text the shell sees on its rendered line.
-		body := strings.SplitN(lineFor(e), "systemd[1]: ", 2)[1]
-		entry := Entry{Unit: unit + ".service", Ident: "systemd", Priority: e.prio, Message: body, PID: "1", TS: now}
-		if unit == "unknown" {
+		entry := Entry{Unit: e.unit + ".service", Ident: "systemd", Priority: e.prio, Message: e.msg, PID: "1", TS: now}
+		if e.unit == "unknown" || e.unit == "" {
 			entry.Unit = ""
 		}
 		if d, ok := p.Handle(entry); ok {
 			want = append(want, fmt.Sprintf("%s|%d|%s", d.Topic, d.Prio, d.Title))
 		}
 	}
-	got := strings.Split(strings.TrimSpace(string(b)), "\n")
+	got = strings.Split(strings.TrimSpace(string(b)), "\n")
+	return got, want, events
+}
+
+func TestEndToEndAgainstShellScript(t *testing.T) {
+	got, want, events := endToEnd(t, script(t))
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("shell published:\n%s\ngo would publish:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 	if len(want) < 8 || len(want) >= len(events) {
 		t.Fatalf("fixture must exercise both rate-limited and published events: %d of %d", len(want), len(events))
+	}
+	all := strings.Join(got, "\n")
+	for _, u := range []string{"lynis", "slow", "bar", "baz"} {
+		if !strings.Contains(all, " "+u+" (err)") {
+			t.Errorf("failed unit %s (warning level) was not posted as an error:\n%s", u, all)
+		}
+	}
+	if strings.Contains(all, "(warning)") {
+		t.Errorf("a warning was posted:\n%s", all)
+	}
+}
+
+// Errors only: a shell that posts plain warnings, or that loses a failure pattern, must differ.
+func TestWarningPolicyMutantCaught(t *testing.T) {
+	s := script(t)
+	for name, mut := range map[string]string{
+		"warnings-posted": strings.Replace(s, "*) continue ;;", "*) : ;;", 1),
+		"failed-result":   strings.Replace(s, `*"Failed with result "*|*"start operation`, `*"start operation`, 1),
+		"dependency":      strings.Replace(s, `|*"Dependency failed for "*`, "", 1),
+	} {
+		if mut == s {
+			t.Fatalf("mutation %s did not change the script", name)
+		}
+		if got, want, _ := endToEnd(t, mut); strings.Join(got, "\n") == strings.Join(want, "\n") {
+			t.Errorf("mutation %s survived", name)
+		}
 	}
 }
 
@@ -274,8 +321,8 @@ func TestSshAndInitScopeNoiseRoutesLikeShell(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
 	for name, raw := range map[string]string{
 		"ssh":        `{"_SYSTEMD_UNIT":"ssh.service","SYSLOG_IDENTIFIER":"sshd","PRIORITY":"3","MESSAGE":"error: send_error: write: Broken pipe","__REALTIME_TIMESTAMP":"1800000000000000","_PID":"812"}`,
-		"sshd-unit":  `{"_SYSTEMD_UNIT":"sshd.service","SYSLOG_IDENTIFIER":"sshd","PRIORITY":"4","MESSAGE":"Connection reset by peer","__REALTIME_TIMESTAMP":"1800000000000000","_PID":"813"}`,
-		"init.scope": `{"_SYSTEMD_UNIT":"init.scope","SYSLOG_IDENTIFIER":"systemd","PRIORITY":"4","MESSAGE":"Failed to open /run/user/0/systemd: No such file","__REALTIME_TIMESTAMP":"1800000000000000","_PID":"1"}`,
+		"sshd-unit":  `{"_SYSTEMD_UNIT":"sshd.service","SYSLOG_IDENTIFIER":"sshd","PRIORITY":"3","MESSAGE":"Connection reset by peer","__REALTIME_TIMESTAMP":"1800000000000000","_PID":"813"}`,
+		"init.scope": `{"_SYSTEMD_UNIT":"init.scope","SYSLOG_IDENTIFIER":"systemd","PRIORITY":"3","MESSAGE":"Failed to open /run/user/0/systemd: No such file","__REALTIME_TIMESTAMP":"1800000000000000","_PID":"1"}`,
 	} {
 		e, err := ParseEntry([]byte(raw))
 		if err != nil {
@@ -333,7 +380,7 @@ func TestPolicyAndNormaliseParity(t *testing.T) {
 }
 
 // A planted storm: 1000 identical lines give one decision; the next one after the window
-// carries the repeat count; lint goes to the logs topic; the hourly cap holds all but
+// carries the repeat count; lint is not posted as a warning and goes to the logs topic as an error; the hourly cap holds all but
 // priority 5 and reports the held count in the next hour.
 func TestStormDedupCapAndLowTopic(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
@@ -356,6 +403,10 @@ func TestStormDedupCapAndLowTopic(t *testing.T) {
 	}
 	lint := Entry{Ident: "systemd", PID: "1", Priority: 4, TS: now,
 		Message: "Configuration file /etc/systemd/system/x.service is marked executable. Please remove executable permission bits."}
+	if d, ok := p.Handle(lint); ok {
+		t.Fatalf("a warning must not be posted: %+v", d)
+	}
+	lint.Priority = 3
 	if d, ok := p.Handle(lint); !ok || d.Topic != LowTopic || d.Prio != LowPrio {
 		t.Fatalf("lint: %+v %v", d, ok)
 	}

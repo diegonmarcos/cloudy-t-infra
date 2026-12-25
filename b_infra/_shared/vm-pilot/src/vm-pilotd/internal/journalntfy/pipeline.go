@@ -174,12 +174,28 @@ func (p *Pipeline) capPerHour() int64 {
 	return 20
 }
 
-// Handle returns the decision for the entry, ok=false when de-duplicated, rate limited or capped.
+// Errors only: a warning is not posted, except a failed unit, which systemd logs at warning
+// level only; those are routed as errors. The shell's `case` on the warning stream.
+var (
+	failedWarning = regexp.MustCompile(`Failed with result |start operation timed out|Dependency failed for |Assertion failed for `)
+	failedUnit    = regexp.MustCompile(`[A-Za-z0-9@._-]+[.]service`)
+)
+
+// Handle returns the decision for the entry, ok=false when it is a plain warning, de-duplicated, rate limited or capped.
 // Order as the shell: fingerprint window, then the (unit, topic) limiter, then the hourly cap.
 func (p *Pipeline) Handle(e Entry) (Decision, bool) {
 	unit := e.UnitName()
 	sev := SevName(e.Priority)
 	line := e.Line()
+	if e.Priority > 3 {
+		if !failedWarning.MatchString(line) {
+			return Decision{}, false
+		}
+		sev = "err"
+		if u := failedUnit.FindString(line); u != "" {
+			unit = strings.TrimSuffix(u, ".service")
+		}
+	}
 	prio, topic := Route(unit, sev)
 	prio, topic = Policy(prio, topic, line)
 	now := p.Limiter.Now()
