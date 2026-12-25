@@ -27,6 +27,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | nexus.diegonmarcos.com | whole host | Owner ruling 2026-10-22 (#1104): GitHub Pages custom domain, explicit public HTML host without auth; the content is public on github.io anyway. |
 | suite.diegonmarcos.com | whole host | Owner ruling 2026-10-22 (#1104): GitHub Pages custom domain, explicit public HTML host without auth; the content is public on github.io anyway. |
 | maps.diegonmarcos.com | whole host | Owner ruling 2026-10-22 (#1104): GitHub Pages custom domain, explicit public HTML host without auth; the content is public on github.io anyway. |
+| search.diegonmarcos.com | whole host | Owner task 2026-12-25 (#2371): Cloud Search is a public site, a GitHub Pages static page without auth; the content is public on github.io anyway. |
 | *.diegonmarcos.com | whole host | Routing tier (#1104, owner ruling 2026-10-22): there is NO public wildcard route. This catch-all serves nothing: an undeclared subdomain is redirected to the apex and reaches no upstream. Guard: _shared/test-fleet-addressing.mjs. |
 | mta-sts.diegonmarcos.com | whole host | Owner decision 2026-10-29 (#1292): the whole MTA-STS host is public, home page included. The policy (RFC 8461) is fetched anonymously by sending MTAs and the host carries nothing else: /.well-known/mta-sts.txt serves the policy, / a one-line public notice, any other path 404. Previously only the policy path was exempt (scope paths) so / answered 302 to auth. |
 | vpn.diegonmarcos.com | WebSocket upgrade requests only (`Upgrade: websocket`) | Owner decision 2026-10-16: the wstunnel client opens a WebSocket upgrade to a secret path prefix and cannot do a cookie/bearer handshake. The exemption is `Upgrade: websocket` only; wstunnel itself rejects every upgrade whose path is not its secret --http-upgrade-path-prefix, and every non-upgrade request to vpn. is gated. |
@@ -47,6 +48,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | linktree.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | maps.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | nexus.diegonmarcos.com | c | none (anonymous) | `whole host` |
+| search.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | suite.diegonmarcos.com | c | none (anonymous) | `whole host` |
 
 ## Hub (caddy, gcp-proxy): sites
@@ -489,6 +491,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | maps.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | mta-sts.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | nexus.diegonmarcos.com | c | none (anonymous) | `whole host` |
+| search.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | suite.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | 11 x `*.db` names | a | mesh only (`@not_mesh` 403; edge L4 forwards the SNI but the hub refuses non-mesh sources) | - |
 

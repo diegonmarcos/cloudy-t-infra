@@ -13,6 +13,15 @@
 # Step: Build nix flake (or copy-only for non-nix services)
 # Sourced by cloud-ship-container-engine.sh — do not execute directly
 
+stamp_copied_sources() { # <src> <dist> <build.json>
+    [ "$(jq -r '.build.headers_enforced // false' "$3" 2>/dev/null)" = "true" ] || return 0
+    find -L "$1" -type f | while IFS= read -r _sc_src; do
+        _sc_dist="$2/${_sc_src#"$1"/}"
+        [ -f "$_sc_dist" ] || continue
+        "$INJECT_HEADER" stamp "$_sc_dist" "$_sc_src" || return 1
+    done
+}
+
 step_build() {
     CURRENT_STEP="build"
 
@@ -276,6 +285,11 @@ step_build() {
     fi
     chmod -R u+w "$DIST_DIR"
     rm -f "$SERVICE_DIR/.result"
+
+    # #2381 a flake copies a directory of src/ as it is (nativeBuild.extraFiles), so those files carry no banner.
+    # build.headers_enforced services: stamp what has a src/ file at the same path (a stamped file is left alone).
+    # Guard: 9_others/test/test_service_header_present.sh.
+    stamp_copied_sources "$SRC_DIR" "$DIST_DIR" "$SERVICE_DIR/build.json"
 
     # Post-build: restore cloud-data files in src/ to their committed state
     # In CI, cleanup is handled by cloud-builder-ship.sh after all parallel jobs finish
