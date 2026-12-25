@@ -6,17 +6,17 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3397,
+    "files": 3399,
     "by_lang": {
-      "sh": 309,
+      "sh": 310,
       "js": 191,
       "nix": 248,
       "py": 620,
       "ts": 1585,
-      "rust": 444
+      "rust": 445
     },
     "by_role": {
-      "shell": 239,
+      "shell": 240,
       "file": 425,
       "hook": 99,
       "nix-module": 20,
@@ -25,7 +25,7 @@
       "script": 14,
       "flake": 115,
       "compose": 113,
-      "rust-module": 440,
+      "rust-module": 441,
       "entrypoint": 73,
       "mcp-tool": 196,
       "workflow-dag": 59
@@ -32384,9 +32384,9 @@
       "lang": "rust",
       "role": "rust-module",
       "exports": [
-        "tcp",
         "throttle_wait",
         "send_unthrottled",
+        "get_retrying",
         "http_get",
         "hickory_resolver",
         "public_resolver",
@@ -32400,9 +32400,10 @@
         "curl_status"
       ],
       "imports": [
+        "crate::probe::",
         "reqwest::Client",
+        "std::sync::atomic::",
         "std::time::Duration",
-        "tokio::net::TcpStream",
         "tokio::time::timeout",
         "trust_dns_resolver::config::",
         "trust_dns_resolver::TokioAsyncResolver",
@@ -32410,9 +32411,9 @@
         "super::"
       ],
       "symbols": [
-        "tcp(ip: &str, port: u16)",
         "throttle_wait(status: u16, retry_after: Option<&str>)",
         "send_unthrottled(\n    req: reqwest::RequestBuilder,\n)",
+        "get_retrying(client: &Client, url: &str)",
         "http_get(client: &Client, url: &str)",
         "hickory_resolver()",
         "public_resolver()",
@@ -32424,6 +32425,7 @@
         "openssl_connect(host: &str, port: u16, starttls: Option<&str>)",
         "openssl_connect_wg(\n    addr: &str,\n    port: u16,\n    sni: &str,\n    starttls: Option<&str>,\n)",
         "openssl_connect_inner(\n    addr: &str,\n    port: u16,\n    sni: &str,\n    starttls: Option<&str>,\n)",
+        "openssl_once(\n    addr: &str,\n    port: u16,\n    sni: &str,\n    starttls: Option<&str>,\n)",
         "curl_status(url: &str, timeout_secs: u64)",
         "only_a_429_is_waited_out_and_never_longer_than_the_window()"
       ]
@@ -32531,6 +32533,7 @@
       "imports": [
         "crate::checks::",
         "crate::constants::",
+        "crate::probe::",
         "crate::ssh",
         "crate::types::",
         "reports_common::disk_reserve::DiskAlert",
@@ -32563,6 +32566,48 @@
       ]
     },
     {
+      "path": "infra-obs_reports/src/src/cloud-mail-health-full/src/probe.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "ok",
+        "log",
+        "retry",
+        "tcp_probe_with",
+        "tcp_probe",
+        "detail",
+        "port_check",
+        "answered",
+        "Probe"
+      ],
+      "imports": [
+        "crate::types::",
+        "std::future::Future",
+        "std::time::",
+        "tokio::net::TcpStream",
+        "tokio::time::",
+        "super::",
+        "std::sync::atomic::"
+      ],
+      "symbols": [
+        "ok(&self)",
+        "log(&self)",
+        "connect(address: &str)",
+        "tcp_probe_with(host: &str, port: u16, backoff: &[Duration])",
+        "tcp_probe(host: &str, port: u16)",
+        "detail(&self)",
+        "port_check(name: impl Into<String>, probe: &Probe<()",
+        "answered(section: &str, needle: &str)",
+        "second_try()",
+        "a_port_that_answers_on_the_second_try_passes()",
+        "a_port_down_on_every_try_stays_critical_and_names_address_and_tries()",
+        "a_listening_port_passes_with_the_plain_detail()",
+        "shell(answer_from: u32)",
+        "the_batch_probe_passes_an_answer_on_the_second_try()",
+        "the_batch_probe_down_on_every_try_is_not_an_answer_and_names_address_and_tries()"
+      ]
+    },
+    {
       "path": "infra-obs_reports/src/src/cloud-mail-health-full/src/ssh.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -32585,6 +32630,7 @@
         "the",
         "SPF",
         "it",
+        "all",
         "was"
       ],
       "symbols": [
@@ -32640,6 +32686,18 @@
       ],
       "symbols": [
         "fmt(&self, f: &mut std::fmt::Formatter<'_>)"
+      ]
+    },
+    {
+      "path": "infra-obs_reports/src/src/cloud-mail-health-full/test-probe-mutants.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "mutant()"
+      ],
+      "imports": [],
+      "symbols": [
+        "mutant()"
       ]
     },
     {
