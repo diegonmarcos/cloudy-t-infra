@@ -403,7 +403,9 @@ if [ -z "${SKIP_CONFIGS_REGEN:-}" ] \
   BUILD_SH="$REPO_ROOT/9_others/build.sh"
   if [ -x "$BUILD_SH" ]; then
     echo "[pre-commit] engine input staged — regenerating 1_cicd/dist/"
-    if ! SKIP_CONFIGS_REGEN=1 "$BUILD_SH" all >/tmp/configs-regen.log 2>&1; then
+    # build.sh runs its own git (dotfiles engine clone, submodule update). With this hook's GIT_INDEX_FILE / GIT_DIR
+    # inherited, those write into THIS commit's index (#2364, fatal in a linked worktree): run it from the root without them.
+    if ! (cd "$REPO_ROOT" && env -u GIT_INDEX_FILE -u GIT_DIR -u GIT_WORK_TREE SKIP_CONFIGS_REGEN=1 "$BUILD_SH" all) >/tmp/configs-regen.log 2>&1; then
       echo "[pre-commit] 9_others/build.sh failed — aborting commit. See /tmp/configs-regen.log" >&2
       tail -20 /tmp/configs-regen.log >&2
       exit 1
