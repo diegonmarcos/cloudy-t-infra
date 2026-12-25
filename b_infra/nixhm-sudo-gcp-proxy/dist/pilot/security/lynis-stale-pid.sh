@@ -1,4 +1,17 @@
 #!/bin/sh
+
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : b_infra/nixhm-sudo-gcp-proxy/src/pilot/security/lynis-stale-pid.sh
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
 # ExecStartPre of lynis.service (#2347). A run that was killed leaves
 # /run/lynis.pid behind, and `lynis --cronjob` then exits 1 on every later day
 # ("PID file exists"). The file is removed only when the process it names is not
