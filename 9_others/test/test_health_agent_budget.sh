@@ -1,5 +1,5 @@
 #!/bin/sh
-# health-agent: the soft run budget is noted once per slow episode in the journal and info_digest, never an alert topic (#2348); the unit's
+# health-agent: the soft run budget is noted once per slow episode in the journal and alert_resolve, never an alert topic (#2348); the unit's
 # TimeoutStartSec is only the hang guard (90 s, one fleet value), and each run records its duration per phase.
 # The real report_budget and phase functions are cut from the module and run with a stand-in curl; mutants turn it red.
 set -u
@@ -22,7 +22,7 @@ def run(src):
     with tempfile.TemporaryDirectory() as d:
         open(f"{d}/curl", "w").write(f'#!/bin/sh\necho "$*" >> {d}/posts\n')
         os.chmod(f"{d}/curl", 0o755)
-        script = (f'VM=vm; BUDGET_SECS=30; SLOW_STAMP={d}/slow; NTFY_URLS="http://n/health_resources"; NTFY_INFO_URLS="http://n/info_digest"; PHASES=\'"docker":1\'\n'
+        script = (f'VM=vm; BUDGET_SECS=30; SLOW_STAMP={d}/slow; NTFY_URLS="http://n/health_resources"; NTFY_INFO_URLS="http://n/alert_resolve"; PHASES=\'"docker":1\'\n'
                   + func(src, "report_budget")
                   + 'n() { grep -c . ' + d + '/posts 2>/dev/null || echo 0; }\n'
                   + 'for ms in 30000 31000 45000 2000 31000; do report_budget $ms; echo "$ms $(n)"; done\n')
@@ -31,7 +31,7 @@ def run(src):
         if got != ["0", "1", "1", "1", "2"]:
             bad.append(f"posts after runs of 30, 31, 45, 2, 31 s: {got} {r.stderr}")
         posts = open(f"{d}/posts").read() if os.path.exists(f"{d}/posts") else ""
-        if "http://n/info_digest" not in posts or "http://n/health_resources" in posts or "Priority: 2" not in posts or "over the 30s budget" not in posts:
+        if "http://n/alert_resolve" not in posts or "http://n/health_resources" in posts or "Priority: 2" not in posts or "over the 30s budget" not in posts:
             bad.append("the slow-run note is not the declared report: " + posts[:200])
         if "health-agent slow:" not in r.stderr:
             bad.append("the slow run is not written to the journal")

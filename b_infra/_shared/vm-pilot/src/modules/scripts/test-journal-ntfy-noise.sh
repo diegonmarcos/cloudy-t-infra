@@ -4,7 +4,7 @@
 # warning stream), a fake curl (records topic|priority|title) and a fake systemctl.
 #   N1  1000 identical error lines from one unit           -> exactly 1 post
 #   N2  systemd unit-file lint ("is marked ...", "Unknown key ... in section") at error
-#       level -> logs_journal at priority 2, never health_resources
+#       level -> alert_resolve at priority 2, never health_resources
 #   N3  a real unit failure still posts to its routed topic at priority >= 4
 #   N4  the same failure after the dedup window posts again with its repeat count
 #   N5  the hourly cap holds posts beyond CAP_PER_HOUR, priority 5 is never held
@@ -12,7 +12,7 @@
 #   N7  mutation: with the fingerprint dedup removed, the storm posts more than once
 #   N8  a warning is not posted; a unit failure systemd logs at warning level is posted
 #       as an error; mutants (warnings posted, failure dropped) must turn red
-#   N9  sshd pre-auth client noise (kex_*, max auth attempts) goes to logs_journal; MaxStartups,
+#   N9  sshd pre-auth client noise (kex_*, max auth attempts) goes to alert_resolve; MaxStartups,
 #       auth-subsystem, bind and start errors stay alerts; mutants must turn red
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -85,9 +85,9 @@ E $T systemd[1]: disk-watchdog.service: Main process exited, code=killed, status
 E $T systemd[1]: Failed to start disk-watchdog.service - Disk usage watchdog.
 EOF
 run "$SCRIPT" "$fix"; out=$(posts)
-lint=$(printf '%s\n' "$out" | grep -c '^logs_journal|2|' || true)
+lint=$(printf '%s\n' "$out" | grep -c '^alert_resolve|2|' || true)
 [ "$lint" -ge 2 ] && ! printf '%s\n' "$out" | grep -q 'health_resources|.*idle-shutdown' \
-  && ok "N2 unit-file lint -> logs_journal priority 2 ($lint posts), not health_resources" || bad "N2 lint routing: $out"
+  && ok "N2 unit-file lint -> alert_resolve priority 2 ($lint posts), not health_resources" || bad "N2 lint routing: $out"
 printf '%s\n' "$out" | grep -q '^health_resources|4|\[.*\] disk-watchdog (err)$' \
   && ok "N3 real unit failure still posts health_resources priority 4" || bad "N3 failure not posted: $out"
 
@@ -165,11 +165,11 @@ nfix=$(mktemp)
 } > "$nfix"
 sshd_noise() {  # sshd_noise <script>: 3 noise lines to logs, 4 real errors stay alerts
   run "$1" "$nfix" RATE_SECONDS=0; out=$(posts)
-  [ "$(printf '%s\n' "$out" | grep -c '^logs_journal|2|')" = 3 ] \
+  [ "$(printf '%s\n' "$out" | grep -c '^alert_resolve|2|')" = 3 ] \
     && [ "$(printf '%s\n' "$out" | grep -cE '^health_(resources|mesh)\|4\|')" = 4 ] \
     && [ "$(printf '%s\n' "$out" | grep -c .)" = 7 ]
 }
-sshd_noise "$SCRIPT" && ok "N9 sshd client noise -> logs_journal; throttling, auth, bind and start errors stay alerts" || bad "N9 sshd noise: $out"
+sshd_noise "$SCRIPT" && ok "N9 sshd client noise -> alert_resolve; throttling, auth, bind and start errors stay alerts" || bad "N9 sshd noise: $out"
 # mutant 1: the kex_exchange rule never matches; mutant 2: every sshd error counts as noise
 for m in 's/]: error: kex_exchange_identification: /]: never: /' 's/]: error: kex_protocol_error: /]: error: /'; do
   sed "$m" "$SCRIPT" > "$nfix.mut"

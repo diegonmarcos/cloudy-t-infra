@@ -372,7 +372,7 @@ func TestPolicyAndNormaliseParity(t *testing.T) {
 	}{{4, "health_resources"}, {3, "health_resources"}, {2, "health_resources"}, {5, "health_resources"}, {4, "health_mesh"}, {3, "deploy_ship"}}
 	for _, l := range lines {
 		for _, c := range cases {
-			got := sh(t, "LOW_PRIO=2; LOW_TOPIC=logs_journal; "+pol+`policy "$1" "$2" "$3"`, fmt.Sprint(c.prio), c.topic, l)
+			got := sh(t, "LOW_PRIO=2; LOW_TOPIC=alert_resolve; "+pol+`policy "$1" "$2" "$3"`, fmt.Sprint(c.prio), c.topic, l)
 			p, tp := Policy(c.prio, c.topic, l)
 			if want := fmt.Sprintf("%d %s", p, tp); got != want {
 				t.Errorf("policy(%d,%s,%q): shell %q go %q", c.prio, c.topic, l, got, want)

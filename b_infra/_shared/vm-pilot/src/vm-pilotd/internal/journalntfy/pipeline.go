@@ -105,7 +105,7 @@ type Decision struct {
 // Noise policy (#2111), the shell's policy(): systemd unit-file lint and every
 // sub-threshold health_resources event go to the low-priority logs topic.
 const (
-	LowTopic = "logs_journal"
+	LowTopic = "alert_resolve"
 	LowPrio  = 2
 )
 

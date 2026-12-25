@@ -39,7 +39,7 @@ RATE_DIR="/tmp/journal-ntfy-rate"
 RATE_SECONDS="${RATE_SECONDS:-300}"
 DEDUP_SECONDS="${DEDUP_SECONDS:-21600}"
 CAP_PER_HOUR="${CAP_PER_HOUR:-20}"
-LOW_TOPIC="${LOW_TOPIC:-logs_journal}"
+LOW_TOPIC="${LOW_TOPIC:-alert_resolve}"
 LOW_PRIO=2
 RESOLVE_INTERVAL="${RESOLVE_INTERVAL:-120}"
 
@@ -123,7 +123,7 @@ resolver() {
         [ "$_res" = "success" ] || continue
       fi
       # errors only: a resolve goes to the info topic, tagged so Cloud Chat still resolves the error post in $_t
-      ntfy_post 2 "${INFO_TOPIC:-info_digest}" "$_u resolved" "$_u.service is $_st (load $_load, result $_res); failure first seen $(date -u -d "@$_since" '+%Y-%m-%d %H:%M UTC' 2>/dev/null || echo "$_since")." "white_check_mark,from-$_t" || continue
+      ntfy_post 2 "${INFO_TOPIC:-alert_resolve}" "$_u resolved" "$_u.service is $_st (load $_load, result $_res); failure first seen $(date -u -d "@$_since" '+%Y-%m-%d %H:%M UTC' 2>/dev/null || echo "$_since")." "white_check_mark,from-$_t" || continue
       rm -f "$_f" "$RATE_DIR/fp/$(safe "$_u")__"*
     done
   done

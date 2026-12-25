@@ -114,7 +114,7 @@ lib.mkIf hasTier1 {
         _event="source=tier1-watchdog severity=$_sev host=$VM service=$_svc | $_body"
         # errors only: priority <= 2 (a resolve) goes to the info topic, tagged so Cloud Chat still resolves the error post
         _topic="$NTFY_TOPIC"; _tags="tier1,$VM,$_svc"
-        if [ "$_prio" -le 2 ]; then _topic=info_digest; _tags="white_check_mark,from-$NTFY_TOPIC,$_tags"; fi
+        if [ "$_prio" -le 2 ]; then _topic=alert_resolve; _tags="white_check_mark,from-$NTFY_TOPIC,$_tags"; fi
         for _url in "http://10.0.0.6:8090/$_topic" "${ntfyBase}/$_topic"; do
           curl -sf --max-time 5 -X POST "$_url" \
             -H "Title: [$VM] $_title" -H "Priority: $_prio" \

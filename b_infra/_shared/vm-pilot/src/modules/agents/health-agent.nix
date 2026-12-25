@@ -46,7 +46,7 @@ in
       # phase <name>: the milliseconds since the previous mark
       phase() { local now; now=$(now_ms); PHASES="$PHASES''${PHASES:+,}\"$1\":$((now - T_LAST))"; T_LAST=$now; }
       # report_budget <total ms>: note ONCE when a run exceeds the soft budget; a run within it re-arms. #2348 a slow run is a warning,
-      # not an error: the local journal and info_digest, never an alert topic. A hang is the error (TimeoutStartSec fails the unit).
+      # not an error: the local journal and the control topic alert_resolve, never an alert channel. A hang is the error (TimeoutStartSec fails the unit).
       report_budget() {
         if [ "$1" -le $((BUDGET_SECS * 1000)) ]; then rm -f "$SLOW_STAMP"; return 0; fi
         [ -f "$SLOW_STAMP" ] && return 0
@@ -69,7 +69,7 @@ in
       # WG-direct ntfy (oci-apps :8090) first, then public edge — same pattern as the other agents.
       NTFY_URLS="http://10.0.0.6:8090/$NTFY_TOPIC ${ntfyBase}/$NTFY_TOPIC"
       # #2348 reports (notify-policy alert_layout.report_routing.info_topic)
-      NTFY_INFO_URLS="http://10.0.0.6:8090/info_digest ${ntfyBase}/info_digest"
+      NTFY_INFO_URLS="http://10.0.0.6:8090/alert_resolve ${ntfyBase}/alert_resolve"
 
       # Collect data
       MEM=$(free -m 2>/dev/null | awk '/Mem/{printf "{\"used\":%d,\"total\":%d,\"pct\":%d}", $3, $2, ($2>0 ? $3*100/$2 : 0)}' || echo '{"used":0,"total":0,"pct":0}')
