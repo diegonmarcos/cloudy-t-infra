@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26780,
+    "files": 26795,
     "by_lang": {
       "js": 605,
       "sh": 1070,
       "py": 395,
-      "kotlin": 15387,
+      "kotlin": 15402,
       "ts": 8448,
       "java": 665,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 151,
       "module": 6523,
       "java": 664,
-      "kotlin": 15384,
+      "kotlin": 15399,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -128133,6 +128133,7 @@
       "symbols": [
         "kv(name: String)",
         "secure(name: String)",
+        "db(name: String)",
         "device(feature: DeviceFeature, engine: ()",
         "install(p: AppPlatform)",
         "send(request: FleetRequest)",
@@ -128244,6 +128245,28 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/platform/src/commonMain/kotlin/com/diegonmarcos/fleet/platform/FleetDb.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetDb",
+        "put",
+        "MemoryFleetDb"
+      ],
+      "imports": [],
+      "symbols": [
+        "get(table: String, key: String)",
+        "rows(table: String, prefix: String = \"\")",
+        "put(table: String, rows: Map<String, String>)",
+        "delete(table: String, key: String)",
+        "clear(table: String)",
+        "put(table: String, key: String, value: String)",
+        "rows(table: String, prefix: String)",
+        "class FleetDb",
+        "class MemoryFleetDb"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/platform/src/commonMain/kotlin/com/diegonmarcos/fleet/platform/FleetDispatchers.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -128338,6 +128361,26 @@
         "class Result",
         "class Body",
         "class Failed"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/platform/src/commonMain/kotlin/com/diegonmarcos/fleet/platform/HostedWebView.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebHost",
+        "HostedWebView"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier"
+      ],
+      "symbols": [
+        "create(context: Any)",
+        "update(view: Any)",
+        "HostedWebView(host: WebHost, modifier: Modifier = Modifier)",
+        "class WebHost"
       ]
     },
     {
@@ -128531,6 +128574,7 @@
         "send(request: FleetRequest)",
         "kv(name: String)",
         "secure(name: String)",
+        "db(name: String)",
         "f(path: String)",
         "read(path: String)",
         "write(path: String, bytes: ByteArray)",
@@ -128552,6 +128596,33 @@
         "show(id: Int, title: String, text: String)",
         "device(feature: DeviceFeature, engine: ()",
         "class AndroidAppPlatform"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/platform/src/main/kotlin/com/diegonmarcos/fleet/platform/AndroidFleetDb.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AndroidFleetDb"
+      ],
+      "imports": [
+        "android.content.ContentValues",
+        "android.content.Context",
+        "android.database.sqlite.SQLiteDatabase",
+        "android.database.sqlite.SQLiteOpenHelper",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
+      ],
+      "symbols": [
+        "onCreate(db: SQLiteDatabase)",
+        "onUpgrade(db: SQLiteDatabase, from: Int, to: Int)",
+        "io(block: (SQLiteDatabase)",
+        "get(table: String, key: String)",
+        "rows(table: String, prefix: String)",
+        "put(table: String, rows: Map<String, String>)",
+        "delete(table: String, key: String)",
+        "clear(table: String)",
+        "class AndroidFleetDb"
       ]
     },
     {
@@ -128582,6 +128653,7 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
+        "android.view.View",
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.viewinterop.AndroidView",
@@ -128592,7 +128664,34 @@
       ],
       "symbols": [
         "platformIoDispatcher()",
-        "platformWebPane(url: String, modifier: Modifier)"
+        "platformWebPane(url: String, modifier: Modifier)",
+        "platformHostedWeb(host: WebHost, modifier: Modifier)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/platform/src/test/java/com/diegonmarcos/fleet/platform/AndroidFleetDbTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AndroidFleetDbTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "kotlinx.coroutines.runBlocking",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "open(name: String)",
+        "contract()",
+        "keepsRowsAcrossOpens()",
+        "contract(db: FleetDb)",
+        "class AndroidFleetDbTest"
       ]
     },
     {
@@ -128612,7 +128711,8 @@
       ],
       "symbols": [
         "platformIoDispatcher()",
-        "platformWebPane(url: String, modifier: Modifier)"
+        "platformWebPane(url: String, modifier: Modifier)",
+        "platformHostedWeb(host: WebHost, modifier: Modifier)"
       ]
     },
     {
@@ -128667,6 +128767,7 @@
         "keys()",
         "kv(name: String)",
         "secure(name: String)",
+        "db(name: String)",
         "readAt(path: String)",
         "read(path: String)",
         "write(path: String, bytes: ByteArray)",
@@ -128678,8 +128779,34 @@
         "export(file: PickedFile)",
         "openUrl(url: String)",
         "share(text: String, title: String?)",
-        "copy(label: String, text: String)",
-        "openFleetApp(app: String, route: String?)"
+        "copy(label: String, text: String)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/platform/src/wasmJsMain/kotlin/com/diegonmarcos/fleet/platform/WasmFleetDb.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "kotlin.js.JsString",
+        "kotlin.js.Promise",
+        "kotlinx.coroutines.await",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonPrimitive"
+      ],
+      "symbols": [
+        "jsDb(name: String, op: String, table: String, arg: String)",
+        "call(op: String, table: String, arg: String = \"\")",
+        "get(table: String, key: String)",
+        "rows(table: String, prefix: String)",
+        "put(table: String, rows: Map<String, String>)",
+        "delete(table: String, key: String)",
+        "clear(table: String)",
+        "class WasmFleetDb"
       ]
     },
     {
@@ -138012,6 +138139,40 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsMenu.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetConfigsMenu"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.foundation.isSystemInDarkTheme",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.material3.DropdownMenu",
+        "androidx.compose.material3.DropdownMenuItem",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.IconButton",
+        "androidx.compose.material3.LocalContentColor",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "com.diegonmarcos.superapp.navbartop1.platformTestTagsAsResourceId",
+        "com.diegonmarcos.superapp.uiicons.UiIcons"
+      ],
+      "symbols": [
+        "FleetConfigsMenu(modifier: Modifier = Modifier, tint: Color = Color.Unspecified)",
+        "menuTag(tag: String)"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetConfigsPages.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -139062,7 +139223,6 @@
       "exports": [
         "FleetConfigsActivity",
         "FleetConfigsEntries",
-        "FleetConfigsMenu",
         "FleetConfigsButtons"
       ],
       "imports": [
@@ -139073,9 +139233,6 @@
         "androidx.activity.compose.setContent",
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.padding",
-        "androidx.compose.material.icons.filled.Settings",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.setValue",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.semantics.semantics",
         "androidx.compose.ui.semantics.testTagsAsResourceId"
@@ -139087,7 +139244,6 @@
         "handle(context: Context, item: android.view.MenuItem)",
         "addButtons(container: android.view.ViewGroup, index: Int = 0)",
         "open(context: Context, page: FleetConfigsPage)",
-        "FleetConfigsMenu( modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, tint: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified, )",
         "testTagAsId(tag: String)",
         "FleetConfigsButtons(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier)",
         "class FleetConfigsActivity",
@@ -139161,7 +139317,8 @@
         "platformCachePage(dark: Boolean)",
         "platformSupportedAbis()",
         "platformReleaseCommit(url: String)",
-        "platformHttpGet(url: String)"
+        "platformHttpGet(url: String)",
+        "platformOpenFleetConfigsPage(ctx: Context, page: FleetConfigsPage)"
       ]
     },
     {
@@ -140677,6 +140834,7 @@
         "platformSupportedAbis()",
         "platformReleaseCommit(url: String)",
         "platformHttpGet(url: String)",
+        "platformOpenFleetConfigsPage(ctx: Context, page: FleetConfigsPage)",
         "class FleetConfigsWebUnavailable"
       ]
     },
@@ -148109,6 +148267,27 @@
       "symbols": []
     },
     {
+      "path": "ab_cloud-libs-shared/web/platform/src/wasmJsTest/kotlin/com/diegonmarcos/fleet/platform/FleetDbTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetDbTest"
+      ],
+      "imports": [
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlinx.coroutines.test.runTest"
+      ],
+      "symbols": [
+        "memory()",
+        "indexedDb()",
+        "indexedDbKeepsRowsAcrossOpens()",
+        "contract(db: FleetDb)",
+        "class FleetDbTest"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/web/platform/src/wasmJsTest/kotlin/com/diegonmarcos/fleet/platform/PlatformPureTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -148457,6 +148636,86 @@
       ]
     },
     {
+      "path": "ac_c3-morpheus/app/src/commonMain/kotlin/com/diegonmarcos/morpheus/AppRoot.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AppRoot"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.ui.graphics.toArgb",
+        "androidx.compose.ui.res.colorResource",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette"
+      ],
+      "symbols": [
+        "AppRoot(platform: AppPlatform, start: String?)",
+        "c(id: Int)"
+      ]
+    },
+    {
+      "path": "ac_c3-morpheus/app/src/commonMain/kotlin/com/diegonmarcos/morpheus/MorpheusScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Button",
+        "androidx.compose.material3.ButtonDefaults",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.RectangleShape",
+        "androidx.compose.ui.graphics.toArgb",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.fleet.platform.HostedWebView",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.fleet.platform.PlatformTarget",
+        "com.diegonmarcos.fleet.platform.fleetPage",
+        "com.diegonmarcos.superapp.bottomnav.ChromeBarVisibility",
+        "com.diegonmarcos.superapp.bottomnav.NavChromeScroll",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsMenu",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "choose(t: Tab)",
+        "loadUrl(url: String)",
+        "showHtml(html: String)",
+        "showNotice(text: String)",
+        "showUnreachable(reason: String)",
+        "MorpheusScreen(start: String?)",
+        "select(t: Tab)",
+        "showHealthRegistry(state: MorpheusState, raw: String?, browser: Boolean)",
+        "showFleet(state: MorpheusState, browser: Boolean, open: ()",
+        "esc(s: String)",
+        "class Tab",
+        "class WebLoad",
+        "class MorpheusState"
+      ]
+    },
+    {
       "path": "ac_c3-morpheus/app/src/main/java/com/diegonmarcos/morpheus/MainActivity.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -148467,7 +148726,7 @@
         "com.diegonmarcos.cloudlib.web.CloudWeb",
         "com.diegonmarcos.cloudlib.web.CloudWebClient",
         "com.diegonmarcos.cloudlib.web.WebProfile",
-        "android.annotation.SuppressLint",
+        "android.content.Context",
         "android.content.Intent",
         "android.os.Bundle",
         "android.view.View",
@@ -148477,51 +148736,29 @@
         "android.webkit.WebViewClient",
         "androidx.activity.compose.setContent",
         "androidx.appcompat.app.AppCompatActivity",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.horizontalScroll",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.material3.Button",
-        "androidx.compose.material3.ButtonDefaults",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.RectangleShape",
-        "androidx.compose.ui.graphics.toArgb",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "androidx.compose.ui.viewinterop.AndroidView",
-        "androidx.core.content.ContextCompat",
-        "androidx.compose.ui.platform.testTag",
-        "com.diegonmarcos.superapp.bottomnav.ChromeBarVisibility",
+        "com.diegonmarcos.fleet.platform.AndroidAppPlatform",
+        "com.diegonmarcos.fleet.platform.AndroidStores",
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "com.diegonmarcos.fleet.platform.MapDocs",
+        "com.diegonmarcos.fleet.platform.MemoryKvStore",
+        "com.diegonmarcos.fleet.platform.WebHost",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse",
         "com.diegonmarcos.superapp.bottomnav.ChromeWebScroll"
       ],
       "symbols": [
         "onCreate(savedInstanceState: Bundle?)",
-        "c(id: Int)",
+        "probeRegistry()",
+        "fleetPanel()",
+        "onBackPressed()",
+        "platformProbeRegistry(ctx: Context)",
+        "platformOpenFleetPanel(ctx: Context)",
+        "platformMorpheusHost(ctx: Context, state: MorpheusState, collapse: BottomNavCollapse, surfaceArgb: Int)",
+        "create(context: Any)",
         "onPageFinished(view: WebView?, url: String?)",
         "onRecovered(dead: WebView, fresh: WebView?)",
         "onReceivedError( view: WebView?, req: WebResourceRequest?, err: WebResourceError? )",
-        "select(t: Tab)",
-        "loadUrl(url: String)",
-        "showHtml(html: String)",
-        "showNotice(text: String)",
-        "showUnreachable(reason: String)",
-        "showHealthRegistry()",
-        "showFleet()",
-        "esc(s: String)",
-        "onBackPressed()",
+        "update(view: Any)",
         "class MainActivity",
-        "class Tab",
         "class must"
       ]
     },
@@ -148566,6 +148803,23 @@
         "readUp(w: WebView)",
         "bars()",
         "class TabsScrollHide2045Test"
+      ]
+    },
+    {
+      "path": "ac_c3-morpheus/app/src/wasmJsMain/kotlin/com/diegonmarcos/morpheus/MorpheusPlatformWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "com.diegonmarcos.fleet.platform.WebHost",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse"
+      ],
+      "symbols": [
+        "platformProbeRegistry(ctx: Context)",
+        "platformOpenFleetPanel(ctx: Context)",
+        "platformMorpheusHost(ctx: Context, state: MorpheusState, collapse: BottomNavCollapse, surfaceArgb: Int)",
+        "create(context: Any)"
       ]
     },
     {
@@ -148696,6 +148950,55 @@
       ]
     },
     {
+      "path": "ac_c3-watchdog/app/src/commonMain/kotlin/com/diegonmarcos/watchdog/AppRoot.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AppRoot"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.ui.graphics.toArgb",
+        "androidx.compose.ui.res.colorResource",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette"
+      ],
+      "symbols": [
+        "AppRoot(platform: AppPlatform, start: String?)",
+        "c(id: Int)"
+      ]
+    },
+    {
+      "path": "ac_c3-watchdog/app/src/commonMain/kotlin/com/diegonmarcos/watchdog/DashboardScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.toArgb",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "com.diegonmarcos.fleet.platform.HostedWebView",
+        "com.diegonmarcos.fleet.platform.fleetPage",
+        "com.diegonmarcos.superapp.bottomnav.ChromeBarVisibility",
+        "com.diegonmarcos.superapp.bottomnav.NavChromeScroll",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsMenu",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "DashboardScreen()"
+      ]
+    },
+    {
       "path": "ac_c3-watchdog/app/src/main/java/com/diegonmarcos/watchdog/MainActivity.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -148707,31 +149010,29 @@
         "com.diegonmarcos.cloudlib.web.CloudWebClient",
         "com.diegonmarcos.cloudlib.web.WebProfile",
         "android.annotation.SuppressLint",
+        "android.content.Context",
         "android.os.Bundle",
         "android.webkit.WebView",
         "android.webkit.WebViewClient",
         "androidx.activity.compose.setContent",
         "androidx.appcompat.app.AppCompatActivity",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.viewinterop.AndroidView",
-        "androidx.core.content.ContextCompat",
-        "com.diegonmarcos.superapp.bottomnav.ChromeBarVisibility",
+        "com.diegonmarcos.fleet.platform.AndroidAppPlatform",
+        "com.diegonmarcos.fleet.platform.AndroidStores",
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "com.diegonmarcos.fleet.platform.MapDocs",
+        "com.diegonmarcos.fleet.platform.MemoryKvStore",
+        "com.diegonmarcos.fleet.platform.WebHost",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse",
         "com.diegonmarcos.superapp.bottomnav.ChromeWebScroll",
-        "com.diegonmarcos.superapp.bottomnav.NavChromeScroll",
-        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsMenu",
-        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
-        "com.diegonmarcos.superapp.uikit.KitPalette",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
         "com.diegonmarcos.superapp.watchdog.WatchdogBridge"
       ],
       "symbols": [
         "onCreate(savedInstanceState: Bundle?)",
-        "c(id: Int)",
-        "onPageFinished(v: WebView?, url: String?)",
         "onResume()",
+        "platformDashboardHost(ctx: Context, collapse: BottomNavCollapse, surfaceArgb: Int)",
+        "create(context: Any)",
+        "onPageFinished(v: WebView?, url: String?)",
+        "update(view: Any)",
         "class MainActivity",
         "class must"
       ]
@@ -148777,6 +149078,21 @@
         "readUp(w: WebView)",
         "bars()",
         "class DashboardScrollHide2045Test"
+      ]
+    },
+    {
+      "path": "ac_c3-watchdog/app/src/wasmJsMain/kotlin/com/diegonmarcos/watchdog/DashboardPlatformWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "com.diegonmarcos.fleet.platform.WebHost",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse"
+      ],
+      "symbols": [
+        "platformDashboardHost(ctx: Context, collapse: BottomNavCollapse, surfaceArgb: Int)",
+        "create(context: Any)"
       ]
     },
     {
@@ -148893,18 +149209,35 @@
       ]
     },
     {
-      "path": "ac_c3-watchtower/app/src/main/java/com/diegonmarcos/watchtower/MainActivity.kt",
+      "path": "ac_c3-watchtower/app/src/commonMain/kotlin/com/diegonmarcos/watchtower/AppRoot.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "MainActivity"
+        "AppRoot"
       ],
       "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.ui.graphics.toArgb",
+        "androidx.compose.ui.res.colorResource",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette"
+      ],
+      "symbols": [
+        "AppRoot(platform: AppPlatform, start: String?)",
+        "c(id: Int)"
+      ]
+    },
+    {
+      "path": "ac_c3-watchtower/app/src/commonMain/kotlin/com/diegonmarcos/watchtower/WatchtowerScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
         "android.content.Context",
-        "android.os.Bundle",
         "android.util.Base64",
-        "androidx.activity.compose.setContent",
-        "androidx.appcompat.app.AppCompatActivity",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.layout.Column",
@@ -148916,42 +149249,44 @@
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
         "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.res.stringResource",
         "androidx.compose.ui.unit.dp",
-        "androidx.core.content.ContextCompat",
-        "androidx.lifecycle.lifecycleScope",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.FleetClock",
+        "com.diegonmarcos.fleet.platform.FleetRequest",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.fleet.platform.fleetPage",
         "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsMenu",
-        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
-        "com.diegonmarcos.superapp.uikit.KitPalette",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette",
-        "kotlinx.coroutines.Dispatchers",
+        "kotlin.time.ExperimentalTime",
+        "kotlin.time.Instant",
         "kotlinx.coroutines.async",
         "kotlinx.coroutines.awaitAll",
+        "kotlinx.coroutines.coroutineScope",
         "kotlinx.coroutines.delay",
-        "kotlinx.coroutines.launch",
-        "kotlinx.coroutines.withContext",
         "org.json.JSONArray",
-        "org.json.JSONObject",
-        "java.net.HttpURLConnection",
-        "java.net.URL"
+        "org.json.JSONObject"
       ],
       "symbols": [
         "WtItemView(item: WtItem, onRefresh: ()",
-        "onCreate(savedInstanceState: Bundle?)",
-        "c(id: Int)",
+        "WatchtowerScreen()",
         "parseConfig()",
-        "load()",
-        "workflowItems(runs: List<Run>)",
+        "load(platform: AppPlatform, ctx: Context, cfg: Config)",
+        "workflowItems(ctx: Context, runs: List<Run>)",
         "stats(runs: List<Run>)",
-        "statRow(label: String?, s: Stats, now: Long)",
-        "errorText(s: Status)",
-        "fetchRuns(ref: RepoRef)",
+        "statRow(ctx: Context, label: String?, s: Stats, now: Long)",
+        "errorText(ctx: Context, s: Status)",
+        "fetchRuns(platform: AppPlatform, cfg: Config, ref: RepoRef)",
         "parseRuns(body: String)",
-        "get(url: String)",
+        "get(platform: AppPlatform, url: String)",
         "parseIso8601(s: String)",
         "ago(ms: Long)",
         "class WtItem",
@@ -148960,13 +149295,36 @@
         "class StatRow",
         "class StatLine",
         "class Refresh",
-        "class MainActivity",
         "class RepoRef",
         "class Config",
         "class Run",
         "class Status",
         "class Fetched",
         "class Stats"
+      ]
+    },
+    {
+      "path": "ac_c3-watchtower/app/src/main/java/com/diegonmarcos/watchtower/MainActivity.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MainActivity"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.os.Bundle",
+        "androidx.activity.compose.setContent",
+        "androidx.appcompat.app.AppCompatActivity",
+        "com.diegonmarcos.fleet.platform.AndroidAppPlatform",
+        "com.diegonmarcos.fleet.platform.AndroidStores",
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "com.diegonmarcos.fleet.platform.MapDocs",
+        "com.diegonmarcos.fleet.platform.MemoryKvStore",
+        "com.diegonmarcos.fleet.platform.SharedPreferencesStore"
+      ],
+      "symbols": [
+        "onCreate(savedInstanceState: Bundle?)",
+        "class MainActivity"
       ]
     },
     {
