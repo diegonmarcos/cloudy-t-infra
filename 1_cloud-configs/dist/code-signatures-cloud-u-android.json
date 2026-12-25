@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26707,
+    "files": 26715,
     "by_lang": {
       "js": 605,
       "sh": 1058,
       "py": 393,
-      "kotlin": 15328,
+      "kotlin": 15336,
       "ts": 8448,
       "java": 665,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 151,
       "module": 6523,
       "java": 664,
-      "kotlin": 15325,
+      "kotlin": 15333,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -13964,7 +13964,7 @@
         "FolderSheetFrame(label: String, onDismiss: ()",
         "FolderSheetCard(label: String, content: @Composable ()",
         "ExpandedAppTile( tag: String, label: String, icon: Drawable?, installed: Boolean, cols: Int, iconDp: Dp, desc: String?, modifier: Modifier = Modifier, starPkg: String? = null, dim: Boolean = false, onClick: ()",
-        "PhoneFolderSheet(open: OpenFolder, onDismiss: ()",
+        "PhoneFolderSheet(open: OpenFolder, /** #2329 Cloud ▸ Apps only: its tile_groups, so a removed app's tile carries the outline star. */ cloudStars: List<com.diegonmarcos.superapp.launcher.Sections.TileGroup> = emptyList()",
         "class OpenFolder",
         "class AllAppsSection",
         "class AllApps"
@@ -20895,6 +20895,57 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/launcher/CloudQuickmarks.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.offset",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.res.colorResource",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.R",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "java.io.File"
+      ],
+      "symbols": [
+        "key(tile: Sections.AggTile)",
+        "isApp(tile: Sections.AggTile)",
+        "isQuickmark(removed: Set<String>, key: String)",
+        "remove(removed: Set<String>, key: String)",
+        "restore(removed: Set<String>, keys: Collection<String>)",
+        "layout(groups: List<Sections.TileGroup>, removed: Set<String>)",
+        "removedTiles(groups: List<Sections.TileGroup>, removed: Set<String>)",
+        "packagesOf(target: String, app: (String)",
+        "serialize(removed: Set<String>)",
+        "parse(json: String?)",
+        "file(ctx: Context)",
+        "load(ctx: Context)",
+        "save(ctx: Context, removed: Set<String>)",
+        "removedKeysFor(pkg: String, groups: List<Sections.TileGroup>, removed: Set<String>)",
+        "starTag(tile: Sections.AggTile)",
+        "StarCell(tile: Sections.AggTile, filled: Boolean?, onStar: ()",
+        "Star(filled: Boolean, label: String, modifier: Modifier, onTap: ()",
+        "class CloudQuickmarks"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/main/java/com/diegonmarcos/superapp/launcher/CloudSearchHandoff.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -21360,11 +21411,11 @@
         "androidx.compose.foundation.lazy.items",
         "androidx.compose.material3.Icon",
         "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.produceState"
+        "androidx.compose.material3.SnackbarDuration",
+        "androidx.compose.material3.SnackbarHost",
+        "androidx.compose.material3.SnackbarHostState",
+        "androidx.compose.material3.SnackbarResult",
+        "androidx.compose.material3.Text"
       ],
       "symbols": [
         "palette()",
@@ -21377,6 +21428,8 @@
         "recentTiles(ctx: Context)",
         "newInstance(sectionId: String, search: Boolean = false)",
         "GroupedTilesPage(sectionId: String, click: (String)",
+        "restore(tile: Sections.AggTile)",
+        "remove(tile: Sections.AggTile)",
         "GroupTitle(text: String, glyph: String = \"\")",
         "TileStrip(tiles: List<Sections.AggTile>, click: (String)",
         "TileCell(tile: Sections.AggTile, click: (String)",
@@ -37807,6 +37860,51 @@
         "src(rel: String)",
         "TileStrip(tag: String, content: LazyListScope.()",
         "class CloudLastApps2173Test"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/launcher/CloudQuickmarks2329Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CloudQuickmarks2329Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.graphics.drawable.ColorDrawable",
+        "androidx.compose.ui.test.assertCountEquals",
+        "androidx.compose.ui.test.getUnclippedBoundsInRoot",
+        "androidx.compose.ui.test.hasTestTag",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onNodeWithText",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performScrollToNode",
+        "androidx.compose.ui.unit.dp",
+        "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.apps.OpenFolder",
+        "com.diegonmarcos.superapp.apps.PhoneApp",
+        "com.diegonmarcos.superapp.apps.PhoneFolderSheet",
+        "com.diegonmarcos.superapp.apps.Quickmarks",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "org.json.JSONObject",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "java.io.File"
+      ],
+      "symbols": [
+        "clean()",
+        "t(id: String, target: String = \"extapp:$id\", sep: Boolean = false, soon: Boolean = false)",
+        "fake()",
+        "ids(g: List<Sections.TileGroup>)",
+        "class CloudQuickmarks2329Test"
       ]
     },
     {
@@ -157758,8 +157856,8 @@
       ],
       "imports": [],
       "symbols": [
-        "get(url: String, bearer: String?, accept: String?)",
-        "get(url: String, bearer: String? = null, accept: String? = null)",
+        "get(url: String, bearer: String?, accept: String?, ifNoneMatch: String?)",
+        "get(url: String, bearer: String? = null, accept: String? = null, ifNoneMatch: String? = null)",
         "class as",
         "class C3Reply",
         "class C3HttpEngine",
@@ -160514,7 +160612,7 @@
         "flagCount(flag: String)",
         "count(state: String)",
         "chipCount(chip: String)",
-        "keep(prev: Read?, body: String?, error: String?, now: Long)",
+        "keep(prev: Read?, body: String?, error: String?, now: Long, source: String = \"\", etag: String = \"\", tried: List<String> = emptyList()",
         "stamp(labels: List<Pair<String, String>>, reads: Map<String, Read>)",
         "stampText(s: Stamp, now: Long)",
         "clock(ms: Long)",
@@ -160666,6 +160764,8 @@
         "fileKey(file: String)",
         "assetsKey(id: String)",
         "assetKey(path: String)",
+        "isTicketKey(key: String)",
+        "sourceLines(reads: List<Read>)",
         "s(k: String)",
         "n(k: String)",
         "b(k: String)",
@@ -160696,9 +160796,7 @@
         "word(v: JsonElement)",
         "link(id: String, byId: Map<String, Ticket>)",
         "detail(r: Row, t: Ticket, byId: Map<String, Ticket>, reads: Map<String, Read>)",
-        "board(page: String, reads: Map<String, Read>, now: Long)",
-        "l(k: String)",
-        "parse(body: String?)"
+        "board(page: String, reads: Map<String, Read>, now: Long)"
       ]
     },
     {
@@ -160881,6 +160979,34 @@
         "hostHealth(items: List<DriftItem>, read: Boolean)",
         "hosts(vms: List<Pair<String, String>>, devices: List<Triple<String, String, Boolean>>, reporting: Set<String>)",
         "class StoresPipeline"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/TicketSources.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TicketSources"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.cloud.C3Reply",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.put",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "publicBase(routes: List<RoutesTableModel.Row>)",
+        "githubUrl(path: String)",
+        "contentsAnswer(body: String)",
+        "why(source: String, r: C3Reply)",
+        "read(env: Env, path: String, keptBody: String?, keptSource: String, keptEtag: String)",
+        "ask(source: String, url: String, bearer: String?, accept: String)",
+        "class TicketSources",
+        "class Env",
+        "class Got"
       ]
     },
     {
@@ -161359,7 +161485,7 @@
       ],
       "symbols": [
         "platformHttp()",
-        "get(url: String, bearer: String?, accept: String?)"
+        "get(url: String, bearer: String?, accept: String?, ifNoneMatch: String?)"
       ]
     },
     {
@@ -164543,6 +164669,7 @@
       "imports": [
         "android.content.Context",
         "com.diegonmarcos.cloudc3.Declarations",
+        "com.diegonmarcos.cloudc3.cloud.C3Http",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.setValue",
@@ -164564,13 +164691,30 @@
       "symbols": [
         "prefs(ctx: Context)",
         "prime(ctx: Context, keys: List<String>)",
-        "put(ctx: Context, key: String, body: String?, error: String?)",
+        "put(ctx: Context, key: String, body: String?, error: String?, source: String = \"\", etag: String = \"\", tried: List<String> = emptyList()",
         "refresh(ctx: Context, keys: List<String>, force: Boolean)",
+        "ticketEnv(ctx: Context)",
         "fetch(ctx: Context, key: String, force: Boolean)",
         "fetchPhones(ctx: Context)",
         "daguLegs(upstream: String?, publicUrl: String, bearer: String)",
         "fetchDagu(ctx: Context)",
         "class StoresStore"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/StoreToken.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoreToken"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.net.Uri"
+      ],
+      "symbols": [
+        "read(ctx: Context)",
+        "class StoreToken"
       ]
     },
     {
@@ -165029,6 +165173,9 @@
         "evaluate()",
         "section(id: String)",
         "str(o: JsonObject, k: String)",
+        "agents(section: String)",
+        "shape(section: String)",
+        "board(src: String, page: String)",
         "names(k: String, field: String = \"name\")",
         "class AgiAndHealingTest"
       ]
@@ -168293,6 +168440,40 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/TicketSourcesTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TicketSourcesTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.cloud.C3Reply",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard",
+        "com.diegonmarcos.cloudc3.pages.StoresTickets",
+        "com.diegonmarcos.cloudc3.pages.StoreToken",
+        "com.diegonmarcos.cloudc3.pages.TicketSources",
+        "java.io.File",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "kotlinx.coroutines.runBlocking",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "env(bearer: String = \"BEARER-SECRET\", token: String = \"GH-SECRET\", reply: (String)",
+        "read(e: TicketSources.Env, body: String? = null, source: String = \"\", etag: String = \"\")",
+        "ok(etag: String = \"\")",
+        "contents(text: String)",
+        "reads()",
+        "class TicketSourcesTest"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/TopologyFixtures.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -170066,9 +170247,9 @@
         "kotlin.js.Promise"
       ],
       "symbols": [
-        "fetchReply(url: String, bearer: String, accept: String)",
+        "fetchReply(url: String, bearer: String, accept: String, etag: String)",
         "platformHttp()",
-        "get(url: String, bearer: String?, accept: String?)"
+        "get(url: String, bearer: String?, accept: String?, ifNoneMatch: String?)"
       ]
     },
     {
@@ -306387,6 +306568,38 @@
       ]
     },
     {
+      "path": "ac_cloud-gallery/app/src/main/kotlin/com/diegonmarcos/mediacenter/fleet/DataStoreSetupHandler.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DataStoreSetupHandler"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.datastore.core.DataStore",
+        "androidx.datastore.preferences.core.MutablePreferences",
+        "androidx.datastore.preferences.core.Preferences",
+        "androidx.datastore.preferences.core.booleanPreferencesKey",
+        "androidx.datastore.preferences.core.doublePreferencesKey",
+        "androidx.datastore.preferences.core.edit",
+        "androidx.datastore.preferences.core.floatPreferencesKey",
+        "androidx.datastore.preferences.core.intPreferencesKey",
+        "androidx.datastore.preferences.core.longPreferencesKey",
+        "androidx.datastore.preferences.core.stringPreferencesKey",
+        "androidx.datastore.preferences.core.stringSetPreferencesKey",
+        "com.diegonmarcos.superapp.fleetconfig.SetupStores",
+        "kotlinx.coroutines.flow.first",
+        "kotlinx.coroutines.runBlocking"
+      ],
+      "symbols": [
+        "read(ctx: Context, file: String)",
+        "write(ctx: Context, file: String, set: Map<String, Any?>, remove: Set<String>)",
+        "put(p: MutablePreferences, old: Any?, name: String, v: Any?)",
+        "n()",
+        "class DataStoreSetupHandler"
+      ]
+    },
+    {
       "path": "ac_cloud-gallery/app/src/main/kotlin/com/diegonmarcos/mediacenter/GalleryApp.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -306412,6 +306625,7 @@
         "com.diegonmarcos.mediacenter.cloud.offline.CloudMediaCache",
         "com.diegonmarcos.mediacenter.cloud.offline.OfflineModeManager",
         "com.diegonmarcos.mediacenter.core.MediaDistributor",
+        "com.diegonmarcos.mediacenter.core.dataStore",
         "com.diegonmarcos.mediacenter.core.ml.ModelManager",
         "com.diegonmarcos.mediacenter.core.metadata.MetadataSanitizer",
         "com.diegonmarcos.mediacenter.core.sandbox.IsolatedImageDecoder",
@@ -306432,8 +306646,7 @@
         "com.diegonmarcos.mediacenter.core.decoder.supportRawDecoder",
         "com.diegonmarcos.mediacenter.core.workers.MetadataCollectionWorker",
         "com.diegonmarcos.mediacenter.core.workers.TempVaultCleanupWorker",
-        "com.diegonmarcos.mediacenter.feature_node.domain.repository.MediaRepository",
-        "com.github.panpf.sketch.PlatformContext"
+        "com.diegonmarcos.mediacenter.feature_node.domain.repository.MediaRepository"
       ],
       "symbols": [
         "createSketch(context: PlatformContext)",
@@ -543274,8 +543487,11 @@
         "androidx.webkit.WebViewStartUpConfig",
         "androidx.webkit.WebViewStartUpResult",
         "androidx.webkit.WebViewStartupException",
+        "app.cloudnotes.pro.utils.DataStoreSetupHandler",
+        "app.cloudnotes.pro.utils.authDataStore",
         "app.cloudnotes.pro.utils.logger.CloudNotesDebugTree",
         "app.cloudnotes.pro.utils.logger.FileTree",
+        "com.diegonmarcos.superapp.fleetconfig.SetupStores",
         "dagger.hilt.android.HiltAndroidApp",
         "timber.log.Timber",
         "java.util.concurrent.Executors"
@@ -544263,6 +544479,38 @@
         "kotlinx.coroutines.flow.map"
       ],
       "symbols": []
+    },
+    {
+      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/main/java/app/cloudnotes/pro/utils/DataStoreSetupHandler.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DataStoreSetupHandler"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.datastore.core.DataStore",
+        "androidx.datastore.preferences.core.MutablePreferences",
+        "androidx.datastore.preferences.core.Preferences",
+        "androidx.datastore.preferences.core.booleanPreferencesKey",
+        "androidx.datastore.preferences.core.doublePreferencesKey",
+        "androidx.datastore.preferences.core.edit",
+        "androidx.datastore.preferences.core.floatPreferencesKey",
+        "androidx.datastore.preferences.core.intPreferencesKey",
+        "androidx.datastore.preferences.core.longPreferencesKey",
+        "androidx.datastore.preferences.core.stringPreferencesKey",
+        "androidx.datastore.preferences.core.stringSetPreferencesKey",
+        "com.diegonmarcos.superapp.fleetconfig.SetupStores",
+        "kotlinx.coroutines.flow.first",
+        "kotlinx.coroutines.runBlocking"
+      ],
+      "symbols": [
+        "read(ctx: Context, file: String)",
+        "write(ctx: Context, file: String, set: Map<String, Any?>, remove: Set<String>)",
+        "put(p: MutablePreferences, old: Any?, name: String, v: Any?)",
+        "n()",
+        "class DataStoreSetupHandler"
+      ]
     },
     {
       "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/main/java/app/cloudnotes/pro/utils/DensityUtil.kt",
@@ -608858,6 +609106,30 @@
         "ShellBrokerRow()",
         "class FleetRows",
         "class GhTokenRepo"
+      ]
+    },
+    {
+      "path": "ac_cloud-store/app/src/main/java/com/diegonmarcos/cloudstore/FleetTokenProvider.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetTokenProvider"
+      ],
+      "imports": [
+        "android.content.ContentProvider",
+        "android.content.ContentValues",
+        "android.net.Uri",
+        "android.os.Bundle"
+      ],
+      "symbols": [
+        "call(method: String, arg: String?, extras: Bundle?)",
+        "onCreate()",
+        "query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?)",
+        "getType(uri: Uri)",
+        "insert(uri: Uri, values: ContentValues?)",
+        "delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?)",
+        "update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?)",
+        "class FleetTokenProvider"
       ]
     },
     {
