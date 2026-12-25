@@ -15,6 +15,8 @@
 
 stamp_copied_sources() { # <src> <dist> <build.json>
     [ "$(jq -r '.build.headers_enforced // false' "$3" 2>/dev/null)" = "true" ] || return 0
+    # a sparse checkout without 9_others (render-dist) must not fail the build
+    [ -f "$INJECT_HEADER" ] || { log_warn "banner library not checked out ($INJECT_HEADER): copied sources not stamped"; return 0; }
     find -L "$1" -type f | while IFS= read -r _sc_src; do
         _sc_dist="$2/${_sc_src#"$1"/}"
         [ -f "$_sc_dist" ] || continue
