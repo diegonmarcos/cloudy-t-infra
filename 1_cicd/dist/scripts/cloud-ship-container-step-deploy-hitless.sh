@@ -68,6 +68,7 @@ hitless_payload() {
 
     printf 'cd "%s" || exit 1\n' "$DEPLOY_PATH"
     printf '_h_mp="%s"; _h_pw="%s"; _h_psi="${HITLESS_PSI_FILE:-/proc/pressure/memory}"\n' "${_hl_mp:-100}" "${_hl_pw:-600}"
+    printf '_h_compose="%s"\n' "$REMOTE_COMPOSE_REL"
     printf '_h_min="%s"; _h_meminfo="${HITLESS_MEMINFO_FILE:-/proc/meminfo}"\n' "${_hl_min:-2048}"
     printf '_h_rf="%s"; _h_rq="$(echo %s | base64 -d)"\n' "$_hl_rf" "$(printf '%s' "$_hl_rc" | base64 -w0)"
     printf '_h_c="%s"; _h_s="%s"; _h_rt="%s"; _h_ds="%s"; _h_secrets="%s"\n' "$_hl_c" "$_hl_s" "$_hl_rt" "$_hl_ds" "${1:-}"
@@ -139,9 +140,21 @@ _h_dc pull "$_h_s" || {
 }
 _h_img=$(_h_dc config --images "$_h_s" | head -1)
 _h_want_img=$(docker image inspect -f '{{.Id}}' "$_h_img")
+_h_have_img=$(docker inspect -f '{{.Image}}' "$_h_c")
+# A rebuild of the SAME source pushes a new digest (a Build job that cannot read the VM rebuilds): the running image
+# already carries that source, so keep its reference instead of recreating (#2420: a config redeploy must reload).
+_h_src() { docker image inspect -f '{{index .Config.Labels "io.cloud.src-hash"}}' "$1" 2>/dev/null || true; }
+if [ "$_h_want_img" != "$_h_have_img" ] && [ -f "$_h_compose" ]; then
+  _h_ws=$(_h_src "$_h_img"); _h_hs=$(_h_src "$_h_have_img")
+  if [ -n "$_h_ws" ] && [ "$_h_ws" != "<no value>" ] && [ "$_h_ws" = "$_h_hs" ]; then
+    _h_ref=$(docker inspect -f '{{.Config.Image}}' "$_h_c")
+    _h_say "new digest of the same source ($_h_ws): keeping the running image"
+    sed -i "s#$_h_img#$_h_ref#g" "$_h_compose"
+    _h_img=$_h_ref; _h_want_img=$_h_have_img
+  fi
+fi
 # compose's own verdict: `config --hash` differs from the container's label on compose 2.30 even when nothing changed
 _h_plan=$(_h_dc up -d --no-deps --no-build --pull never --dry-run "$_h_s" 2>&1) || _h_plan="Recreate (dry run failed)"
-_h_have_img=$(docker inspect -f '{{.Image}}' "$_h_c")
 
 _h_why=""
 [ "$_h_want_img" = "$_h_have_img" ] || _h_why="image changed"

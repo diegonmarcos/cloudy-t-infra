@@ -13,6 +13,7 @@ fail=0
 ck() { if [ "$2" = "$3" ]; then echo "  ok   $1"; else fail=$((fail+1)); echo "  FAIL $1 (want '$3', got '$2')"; fi; }
 
 mkdir -p "$T/bin" "$T/svc" "$T/vm/compose" "$T/vm/configs"
+: > "$T/vm/compose/docker-compose.yml"
 printf 'cfg\n' > "$T/vm/configs/Caddyfile"
 cat > "$T/svc/build.json" <<'JSON'
 {"deploy":{"hitless":{"container":"edge","service":"edge","reload":"do-reload","drain":"do-drain",
@@ -31,7 +32,9 @@ start() { echo "$NEW_IMG" > "$S/$1.img"; echo "$NEW_CFG" > "$S/$1.cfg"
 case "$*" in
   "inspect -f {{.State.Running}} "*) n=$4; [ -f "$S/$n.img" ] && { echo true; exit 0; }; exit 1 ;;
   "inspect -f {{.Image}} "*) cat "$S/$4.img" ;;
+  "image inspect -f {{index"*) for n; do :; done; case "$n" in img1) echo "${OLD_SRC:-src1}" ;; *) echo src2 ;; esac ;;
   "image inspect -f"*) echo "$NEW_IMG" ;;
+  "inspect -f {{.Config.Image}} "*) echo repo/edge@old ;;
   *" pull "*) note pull ;;
   *" config --images "*) echo repo/edge:latest ;;
   *" up -d "*" --dry-run "*) if [ "$(cat "$S/edge.cfg")" = "$NEW_CFG" ]; then echo " DRY-RUN MODE -  Container edge  Running"; else echo " DRY-RUN MODE -  Container edge  Recreate"; fi ;;
@@ -103,6 +106,7 @@ suite() {
     printf 'cfg\n' > "$T/vm/configs/Caddyfile"
     echo "$c memory-pressure $(PSI=60 run img1 cfg2)"
     echo "$c standby-shed $(SHED=1 run img1 cfg2)"
+    echo "$c same-source-new-digest $(OLD_SRC=src2 run img1 cfg2)"
     echo "$c drain-fails $(DRAIN_FAILS=1 run img1 cfg2)"
     echo "$c small-host-image $(MEMKB=977096 run img1 cfg2)"
     echo "$c small-host-config $(MEMKB=977096 run img2 cfg2)"
@@ -125,6 +129,7 @@ want() {
     echo "$c unrendered-config nonzero|"
     echo "$c memory-pressure nonzero|pull,"
     echo "$c standby-shed nonzero|pull,standby-start,shed-standby,GAP,reload edge,rm edge-standby,"
+    echo "$c same-source-new-digest 0|pull,reload edge,"
     echo "$c drain-fails nonzero|pull,standby-start,drain-failed edge,reload edge,rm edge-standby,"
     echo "$c small-host-image 0|pull,up-stop-old,GAP,up-start-new,"
     echo "$c small-host-config 0|pull,reload edge,"
@@ -163,6 +168,7 @@ mutant "swap despite memory pressure" $H 's/\[ "\${_h_p:-0}" -ge "\$_h_mp" \] ||
 mutant "old stopped although the standby is gone" $H 's/^if \[ "\$_h_drained" != 0 \] || ! _h_ready_now "\$_h_sb"; then/if false; then/'
 mutant "a standby on a host too small for two" $H 's/^if \[ "\${_h_mib:-0}" -lt "\$_h_min" \]; then/if false; then/'
 mutant "standby left running when the drain fails" $H 's/_h_drain_one "\$_h_c" "\$_h_sb" || _h_drained=1/_h_drain_one "$_h_c" "$_h_sb"/'
+mutant "a rebuild of the same source recreates the edge" $H 's/_h_img=\$_h_ref; _h_want_img=\$_h_have_img/:/'
 mutant "stale mount ignored" $H '/is not what the container mounts/d'
 ck "the engine sources the hitless step" "$(grep -c 'cloud-ship-container-step-deploy-hitless.sh \\' "$SCRIPTS/cloud-ship-container-engine.sh")" "1"
 
