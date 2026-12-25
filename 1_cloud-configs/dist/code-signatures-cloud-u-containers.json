@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3309,
+    "files": 3311,
     "by_lang": {
       "sh": 293,
       "js": 181,
       "nix": 248,
-      "py": 600,
+      "py": 602,
       "ts": 1544,
       "rust": 443
     },
@@ -20,7 +20,7 @@
       "file": 405,
       "hook": 87,
       "nix-module": 20,
-      "python": 548,
+      "python": 549,
       "module": 1013,
       "script": 14,
       "flake": 115,
@@ -28,7 +28,7 @@
       "rust-module": 439,
       "entrypoint": 73,
       "mcp-tool": 195,
-      "workflow-dag": 49
+      "workflow-dag": 50
     }
   },
   "files": [
@@ -28613,6 +28613,25 @@
       ]
     },
     {
+      "path": "infra-obs_dagu/src/dags/test_health_mail-suppression.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "rows(*addr)",
+        "run(cmd, d, oci, fail=False, ntfy_down=False)",
+        "verdict(cmd)"
+      ],
+      "imports": [
+        "json",
+        "yaml"
+      ],
+      "symbols": [
+        "rows(*addr)",
+        "run(cmd, d, oci, fail=False, ntfy_down=False)",
+        "verdict(cmd)"
+      ]
+    },
+    {
       "path": "infra-obs_dagu/src/dags/test_health_ntfy-mattermost-sync.py",
       "lang": "py",
       "role": "workflow-dag",
@@ -28899,7 +28918,7 @@
         "imported_as(build)",
         "passed_through(nix, name)",
         "env_secret(text, name)",
-        "check(text, build, nix=compose)"
+        "check(script, text=tpl, build=dagu, nix=compose)"
       ],
       "imports": [
         "json"
@@ -28908,7 +28927,7 @@
         "imported_as(build)",
         "passed_through(nix, name)",
         "env_secret(text, name)",
-        "check(text, build, nix=compose)"
+        "check(script, text=tpl, build=dagu, nix=compose)"
       ]
     },
     {
@@ -32030,6 +32049,7 @@
       "lang": "rust",
       "role": "rust-module",
       "exports": [
+        "resolved_nothing",
         "load_config",
         "run",
         "RepoScanConfig",
@@ -32047,10 +32067,14 @@
         "std::time::",
         "tokio::process::Command",
         "tokio::time::timeout",
+        "the",
         "tokio::io::",
         "super::"
       ],
       "symbols": [
+        "resolved_nothing(checks: &[Check])",
+        "redact(line: &str, patterns: &[(String, Severity, regex::Regex)",
+        "git_failed(what: &str)",
         "default_history_commits()",
         "default_history_budget()",
         "yes()",
@@ -32064,6 +32088,9 @@
         "scan_tree(\n    repo: &std::path::Path,\n    combined_content: &str,\n    content_compiled: &[(String, Severity, regex::Regex)",
         "scan_history(\n    repo: &std::path::Path,\n    content_compiled: &[(String, Severity, regex::Regex)",
         "repo_scan_git_calls_have_bounded_deadlines()",
+        "config(path: &str)",
+        "a_list_that_resolves_to_nothing_fails()",
+        "a_planted_secret_is_found_in_tree_and_history_without_being_printed()",
         "grep_respects_deadline_guard()"
       ]
     },
@@ -33416,6 +33443,20 @@
       "symbols": [
         "ok()",
         "nope()"
+      ]
+    },
+    {
+      "path": "infra-obs_reports/src/test-repo-scan-list.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "verdict(scan, sync=SYNC, dag=DAG, image=IMAGE)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "verdict(scan, sync=SYNC, dag=DAG, image=IMAGE)"
       ]
     },
     {
