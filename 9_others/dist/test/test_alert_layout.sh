@@ -69,6 +69,21 @@ if os.path.exists(chat_p):
     check("Cloud Chat alert_routing.topic_channels equals the alert_layout topic mapping (names and topics)", RT == want_t)
 else:
     print("  skip a_solutions not checked out: Cloud Chat routing parity not checked")
+# #2348 the report rules: one declaration, and every consumer in cloudy-u-containers agrees with it
+RR = L["report_routing"]
+check("report_routing: the report channel is where the layout files the info topic", RR["report_channel"] in CH and RR["info_topic"] in CH[RR["report_channel"]]["legacy_topics"])
+dags = os.path.join(os.path.dirname(sys.argv[1]), "../../../a_solutions/infra-obs_dagu/src/dags")
+if os.path.isdir(dags):
+    src = lambda n: open(os.path.join(dags, n)).read()
+    env = dict(re.findall(r'^  - (PROOF_[A-Z]+): "([^"]*)"', src("dev_gha-status.yaml"), re.M))
+    want = {"PROOF_DISPATCH": " ".join(RR["proof_workflows"]["dispatch_only"]), "PROOF_ALWAYS": " ".join(RR["proof_workflows"]["always"])}
+    check("dev_gha-status declares exactly the proof workflows of report_routing", env == want)
+    check("mutant caught: a proof list that drifted", env != dict(want, PROOF_ALWAYS=""))
+    check("no retired DAG has a definition", not [d for d in RR["retired_dags"] if os.path.exists(os.path.join(dags, d + ".yaml"))])
+    for f in ("ops_git-sync.yaml", "ops_docker-prune.yaml", "ops_deploy-digest.yaml"):
+        check(f + " publishes its report to " + RR["info_topic"], "$NTFY_URL/" + RR["info_topic"] in src(f))
+else:
+    print("  skip a_solutions not checked out: report routing parity not checked")
 check("every legacy channel keeps a destination: " + ",".join(t for t in LEGACY if t not in mapped), all(t in mapped for t in LEGACY))
 check("every event type names a declared channel", all(e["channel"] in CH or e["channel"] == "c3-svc-app-<name>" for e in ET.values()))
 check("every channel event is a declared event type", all(ev in ET for c in CH.values() for ev in c["events"]))

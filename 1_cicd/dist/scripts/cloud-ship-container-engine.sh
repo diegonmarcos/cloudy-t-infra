@@ -907,8 +907,8 @@ case "${1:-all}" in
     secrets)  step_secrets ;;
     verify)   step_verify_secrets ;;
     deploy)   step_deploy ;;
-    compose)  ship_window_open; CUTOVER_ARMED=1; step_compose; step_cutover_gate; CUTOVER_ARMED=""; ship_window_close true ;;
-    up)       ship_window_open; CUTOVER_ARMED=1; step_compose; step_cutover_gate; CUTOVER_ARMED=""; ship_window_close true ;;   # alias: pull + up -d --no-build on VM
+    compose)  ship_window_open; CUTOVER_ARMED=1; step_compose; step_cutover_gate; CUTOVER_ARMED="" ;;
+    up)       ship_window_open; CUTOVER_ARMED=1; step_compose; step_cutover_gate; CUTOVER_ARMED="" ;;   # alias: pull + up -d --no-build on VM
     pull)     step_pull ;;
     down)     step_down ;;
     restart)  step_restart ;;
@@ -1047,8 +1047,8 @@ case "${1:-all}" in
         # #1873: a container displaced by this deploy is deleted only once the new one owns the
         # real bound port and passes the declared probe; otherwise the EXIT handler restores it.
         step_cutover_gate
-        CUTOVER_ARMED=""
         ship_window_close true
+        CUTOVER_ARMED=""
         step_retire_moved_hosts
         step_image_gc
         ;;
@@ -1094,11 +1094,11 @@ case "${1:-all}" in
         # split deploy actually deploy what build just built.
         DOCKER_IMAGE_CHANGED=1; export DOCKER_IMAGE_CHANGED
         step_build; step_secrets; rewrite_compose_image_refs; pin_source_image || exit 1
-        ship_window_open; CUTOVER_ARMED=1; step_deploy; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""; ship_window_close true
+        ship_window_open; CUTOVER_ARMED=1; step_deploy; step_compose; step_health; ship_window_close true; step_cutover_gate; CUTOVER_ARMED=""
         step_retire_moved_hosts
         step_image_gc
         ;;
-    rollout)  step_pull; rewrite_compose_image_refs; ship_window_open; CUTOVER_ARMED=1; step_compose; step_health; step_cutover_gate; CUTOVER_ARMED=""; ship_window_close true; step_retire_moved_hosts; step_image_gc ;;   # image-only reconcile, no rebuild
+    rollout)  step_pull; rewrite_compose_image_refs; ship_window_open; CUTOVER_ARMED=1; step_compose; step_health; ship_window_close true; step_cutover_gate; CUTOVER_ARMED=""; step_retire_moved_hosts; step_image_gc ;;   # image-only reconcile, no rebuild
     clean)    rm -rf "$DIST_DIR" "$SERVICE_DIR/.result" "$SERVICE_DIR/.result-docs" "$SERVICE_DIR/.dist-hash"; log "Cleaned" ;;
     clean-remote) step_clean_remote "${2:-}" ;;
     *)

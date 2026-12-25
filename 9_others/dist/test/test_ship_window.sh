@@ -43,18 +43,19 @@ drive "$STEP" 'ship_window_open; ship_window_close false; ship_window_close true
 SSH_RC=255 drive "$STEP" 'set -e; ship_window_open; echo survived >> "$W/log"'
 grep -q survived "$W/log" && grep -q '^WARN ship window' "$W/log" && ok "an unwritable marker only warns" || bad "a lost marker broke the ship: $(cat "$W/log")"
 
-wired() {   # <engine file>: every armed cutover opens a window, every disarm closes it, the exit handler closes it
+wired() {   # <engine file>: every armed cutover opens a window; the ship, redeploy and rollout arms close it once up; the exit handler closes the rest
     awk '!/^[[:space:]]*#/' "$1" > "$W/e"
     armed="$(grep -o 'CUTOVER_ARMED=1' "$W/e" | wc -l)"; opened="$(grep -o 'ship_window_open' "$W/e" | wc -l)"
-    passed="$(grep -o 'CUTOVER_ARMED=""' "$W/e" | wc -l)"; closed="$(grep -o 'ship_window_close true' "$W/e" | wc -l)"
-    # two disarms are not a passed gate: the initial value and the exit handler's
-    [ "$armed" -ge 5 ] && [ "$opened" = "$armed" ] && [ "$closed" = "$((passed - 2))" ] \
+    [ "$armed" -ge 5 ] && [ "$opened" = "$armed" ] \
+        && [ "$(grep -c 'step_health; ship_window_close true; step_cutover_gate' "$W/e")" = 2 ] \
+        && awk '/^        step_cutover_gate$/{g=NR} g && NR==g+1 && /ship_window_close true/{f=1} END{exit !f}' "$W/e" \
         && sed -n '/^_engine_on_exit()/,/^}/p' "$1" | grep -q 'ship_window_close "\$(' \
         && grep -q '^    cloud-ship-container-step-ship-window.sh' "$1"
 }
-wired "$ENGINE" && ok "the engine opens a window at every replacement and closes it after the gate or on exit" || bad "engine wiring"
+wired "$ENGINE" && ok "the engine opens a window at every replacement and closes it once the service is up, or on exit" || bad "engine wiring"
 sed 's/ship_window_close "\$(/true "$(/' "$ENGINE" > "$W/m1"; wired "$W/m1" && bad "mutant: no close on failure not caught" || ok "mutant: a failed ship that leaves its window open is red"
-sed '0,/; ship_window_open;/s//;/' "$ENGINE" > "$W/m2"; wired "$W/m2" && bad "mutant: a replacement without a window not caught" || ok "mutant: a replacement without a window is red"
+sed '0,/ship_window_open; /s///' "$ENGINE" > "$W/m2"; wired "$W/m2" && bad "mutant: a replacement without a window not caught" || ok "mutant: a replacement without a window is red"
+sed 's/^        ship_window_close true$//' "$ENGINE" > "$W/m3"; wired "$W/m3" && bad "mutant: the ship arm never closing not caught" || ok "mutant: a ship arm that never closes its window is red"
 
 [ "$FAILS" -eq 0 ] && { echo "== test_ship_window: held =="; exit 0; }
 echo "== test_ship_window: $FAILS failed =="; exit 1
