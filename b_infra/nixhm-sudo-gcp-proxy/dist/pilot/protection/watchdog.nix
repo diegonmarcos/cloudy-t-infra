@@ -134,6 +134,18 @@ in {
         exit 0
       fi
 
+      # #2340: swapoff pushes every swapped page back into RAM and the rewrite is
+      # minutes of IO. On 2026-12-24 15:24 that took the 1 GB oci-analytics to
+      # memPSI 65 and shed every container. Skip below 2 GB of RAM, and whenever
+      # what is swapped out would not fit in half of the available memory.
+      RAM_KB=$(awk '/^MemTotal:/ {print $2}' "''${DSM_MEMINFO:-/proc/meminfo}")
+      AVAIL_KB=$(awk '/^MemAvailable:/ {print $2}' "''${DSM_MEMINFO:-/proc/meminfo}")
+      USED_KB=$(awk -v f="$SWAPFILE" '$1 == f {print $4}' "''${DSM_SWAPS:-/proc/swaps}")
+      if [ "$RAM_KB" -lt 2097152 ] || [ "''${USED_KB:-0}" -gt $((AVAIL_KB / 2)) ]; then
+        echo "[disk-swap-maint] skipped: RAM ''${RAM_KB}kB, swapped out ''${USED_KB:-0}kB, available ''${AVAIL_KB}kB"
+        exit 0
+      fi
+
       echo "[disk-swap-maint] Recreating ''${SWAP_MB}MB swapfile (defrag)..."
       swapoff "$SWAPFILE" 2>/dev/null || true
       rm -f "$SWAPFILE"

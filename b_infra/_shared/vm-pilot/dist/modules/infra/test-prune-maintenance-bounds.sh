@@ -4,7 +4,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : b_infra/_shared/vm-pilot/src/modules/infra/test-prune-maintenance-bounds.sh
+# ║   Source : src/modules/infra/test-prune-maintenance-bounds.sh
 # ║   Engine : b_infra/_shared/vm-pilot/build.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║

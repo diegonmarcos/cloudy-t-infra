@@ -83,6 +83,7 @@ in {
     ./security/authorized-keys.nix
     (import ./security/sshd-hardening.nix { inherit vmName; })
     ./security/serial-console.nix
+    ./security/lynis.nix           # #2347 stale PID file of an interrupted audit
 
     # ── Infra
     ./infra/shell-path.nix

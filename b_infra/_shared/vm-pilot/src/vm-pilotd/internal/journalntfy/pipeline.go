@@ -209,6 +209,10 @@ func (p *Pipeline) Handle(e Entry) (Decision, bool) {
 			unit = strings.TrimSuffix(u, ".service")
 		}
 	}
+	// #2340: a failed docker start is posted once, by the unit's OnFailure.
+	if strings.Contains(line, "docker.service: Failed with result") || strings.Contains(line, "Failed to start docker.service") {
+		return Decision{}, false
+	}
 	prio, topic := Route(unit, sev)
 	prio, topic = Policy(prio, topic, line)
 	now := p.Limiter.Now()

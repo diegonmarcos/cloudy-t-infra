@@ -4,7 +4,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : b_infra/_shared/vm-pilot/src/modules/scripts/test-journal-ntfy-noise.sh
+# ║   Source : src/modules/scripts/test-journal-ntfy-noise.sh
 # ║   Engine : b_infra/_shared/vm-pilot/build.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║

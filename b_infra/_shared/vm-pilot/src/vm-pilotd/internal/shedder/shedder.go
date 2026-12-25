@@ -14,14 +14,14 @@ type Config struct {
 	DockerGraceSecs  int // pressure inside this window after docker.service started is not counted
 }
 
-// Level is the shed level: 0 normal, 1 non-tier1 shed, 2 everything stopped.
+// Level is the shed level: 0 normal, 1 shed at crit, 2 shed at page. Docker is never stopped.
 type Level int
 
 // Input is one sample. MemRaw is the raw avg10 string (as the shell reads it).
 type Input struct {
 	MemRaw       string
 	DockerAge    int  // seconds since docker.service entered active (huge if never)
-	HasNonTier1  bool // would shed_non_tier1 find something to stop
+	HasNonTier1  bool // would shed_non_tier1 find a container to stop
 	DockerActive bool
 }
 
@@ -34,6 +34,7 @@ type State struct {
 	BreachesCrit, BreachesPage int
 	Shed                       Level
 	Warned                     bool
+	NothingAlerted             bool // the "nothing left to shed" alert of this episode
 	WarnSamples, CalmSamples   int
 }
 
@@ -78,25 +79,33 @@ func (s *State) Step(c Config, in Input) []Event {
 			// docker active and nothing recorded as shed: the shell only notifies
 			ev = append(ev, "NTFY info")
 			s.Shed = 0
+			s.NothingAlerted = false
 		}
 		s.BreachesCrit, s.BreachesPage = 0, 0
 	}
 
-	switch {
-	case s.BreachesPage >= c.Need && s.Shed < 2:
-		ev = append(ev, "SHED-PAGE", "NTFY page")
-		s.Shed = 2
-		s.BreachesPage = 0
-	case s.BreachesCrit >= c.Need && s.Shed < 1:
-		ev = append(ev, "SHED-CRIT")
-		if in.HasNonTier1 {
-			ev = append(ev, "NTFY crit")
-			s.Shed = 1
-		} else {
-			ev = append(ev, "SHED-PAGE", "NTFY page")
-			s.Shed = 2
+	if s.BreachesPage >= c.Need || s.BreachesCrit >= c.Need {
+		level, tag, sev := Level(1), Event("SHED-CRIT"), Event("NTFY crit")
+		if s.BreachesPage >= c.Need {
+			level, tag, sev = 2, "SHED-PAGE", "NTFY page"
 		}
-		s.BreachesCrit = 0
+		ev = append(ev, tag)
+		if in.HasNonTier1 {
+			ev = append(ev, sev)
+			s.NothingAlerted = false
+			if s.Shed < level {
+				s.Shed = level
+			}
+		} else {
+			if s.Shed == 0 {
+				s.Shed = 1
+			}
+			if !s.NothingAlerted {
+				s.NothingAlerted = true
+				ev = append(ev, "SHED-NONE", "NTFY page")
+			}
+		}
+		s.BreachesCrit, s.BreachesPage = 0, 0
 	}
 	return ev
 }

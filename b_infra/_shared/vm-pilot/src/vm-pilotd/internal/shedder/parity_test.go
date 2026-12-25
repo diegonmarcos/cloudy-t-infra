@@ -163,7 +163,7 @@ func TestScenariosCoverEveryBranch(t *testing.T) {
 			}
 		}
 	}
-	for _, k := range []string{"WARN", "GRACE", "CRIT", "PAGE", "RECOVERY", "SHED-CRIT", "SHED-PAGE", "NTFY", "warn", "crit", "page", "info"} {
+	for _, k := range []string{"WARN", "GRACE", "CRIT", "PAGE", "RECOVERY", "SHED-CRIT", "SHED-PAGE", "SHED-NONE", "NTFY", "warn", "crit", "page", "info"} {
 		if !seen[k] {
 			t.Errorf("event %q never produced by the scenarios", k)
 		}

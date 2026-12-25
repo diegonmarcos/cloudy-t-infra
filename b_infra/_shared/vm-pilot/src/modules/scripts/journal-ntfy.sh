@@ -155,6 +155,11 @@ while IFS= read -r tagged; do
       *) continue ;;
     esac
   fi
+  # #2340: a failed docker START is not posted per attempt; the unit's OnFailure
+  # posts one alert with the cause once systemd stops retrying.
+  case "$line" in
+    *"docker.service: Failed with result"*|*"Failed to start docker.service"*) continue ;;
+  esac
   # Extract unit name from journalctl short-precise format (field ending .service)
   unit=$(printf '%s' "$line" | \
     awk '{for(i=1;i<=NF;i++) if($i ~ /[a-z].*\.service$/) {

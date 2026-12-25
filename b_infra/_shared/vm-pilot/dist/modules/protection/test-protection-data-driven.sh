@@ -297,6 +297,8 @@ case " $* " in
     # uptime, and a GHA runner is often up <180s, so E's second episode sat in
     # GRACE, never shed, and failed CI (lint-pipeline 36704742910).
     case "$v" in U*) rm -f "$SCEN/docker-down" "$SCEN/enter"; v=${v#U} ;; esac
+    # "D": docker.service died on its own (the shedder itself never stops it).
+    case "$v" in D*) : > "$SCEN/docker-down"; v=${v#D} ;; esac
     if [ -z "$v" ]; then : > "$SCEN/psi-exhausted"; echo 0
     else echo $((n + 1)) > "$SCEN/psi-cursor"; echo "$v"; fi ;;
   *"/proc/pressure/"*) echo 0 ;;   # cpu/io are logged, never shed on
@@ -319,6 +321,7 @@ echo "$*" >> "$SCEN/docker-calls"
 cmd="$1"; shift
 case "$cmd" in
   ps)
+    [ -e "$SCEN/docker-down" ] && exit 1
     case "$*" in
       *"{{.ID}}"*) [ -f "$SCEN/idmap" ] && cat "$SCEN/idmap" ;;
       *) cat "$SCEN/running" ;;
@@ -446,6 +449,8 @@ log_lacks() { ! log_has "$@"; }
 log_count() { [ "$(grep -cF "$2" "$WORK/$1/log")" -eq "$3" ]; }
 ntfy_has() { grep -qF "$2" "$WORK/$1/ntfy"; }
 # Same multiset of names, order-independent.
+# The shed list as a set: the stub snapshots the whole list at every stop.
+list_is() { sort -u "$1" > "$1.u"; same_set "$1.u" "$2"; }
 same_set() { [ "$(sort "$1" | tr -d ' ')" = "$(printf '%s\n' $2 | sort | tr -d ' ')" ]; }
 count_lines() { [ "$(wc -l < "$1")" -eq "$2" ]; }
 count_calls() { [ "$(grep -c "^$3" "$WORK/$1/docker-calls")" -eq "$2" ]; }
@@ -464,14 +469,20 @@ before() { awk -v a="$2" -v b="$3" '$0 == a && !sa { sa = NR } $0 == b && !sb { 
 # stopped ntfy-exporter satisfy an assertion about tier-1 ntfy.
 never_touched() { ! tr ' ' '\n' < "$WORK/$1/docker-calls" | grep -qxF -e "$2"; }
 
+# A crit episode that empties the box: NEED (3) breaches, then one still-high
+# re-check after each stop. $1 = how many sheddable containers are running.
+crit_all() { _n=$((3 + $1)); _i=0; while [ "$_i" -lt "$_n" ]; do printf '55 '; _i=$((_i + 1)); done; }
+N_SHED=$(printf '%s\n' $SHEDDABLE | wc -l)
+ALL="$(crit_all "$N_SHED")"
+
 # ── A: pressure clears, every shed container comes back ───────────────────
 # Three crit ticks (>= crit, < page) reach NEED, then a clear tick fires the
 # recovery edge; a trailing tick exhausts the sequence and ends the run.
 echo "-- scenario A: crit shed -> pressure clears -> full un-shed"
-run_scenario A "55 55 55 0 0" ""
+run_scenario A "$ALL 0 0" ""
 
 assert "shed list persisted exactly the non-tier1 containers" \
-  same_set "$WORK/A/shed-list-snapshot" "$SHEDDABLE"
+  list_is "$WORK/A/shed-list-snapshot" "$SHEDDABLE"
 assert "every name in the shed list got a docker start" \
   same_set "$WORK/A/starts" "$SHEDDABLE"
 assert "no container was started twice" \
@@ -499,9 +510,9 @@ echo "   unshed pause between batches (secs): $(unshed_delay_used A | tr '\n' ' 
 # Each episode now gets one pass plus ONE retry of what failed — every shed name
 # started once per episode, the failing one twice, never a third time.
 echo "-- scenario B: a failed un-shed does not disarm the next episode"
-run_scenario B "55 55 55 0 55 55 55 0 0" "agent-runner-1"
+run_scenario B "$ALL 0 $ALL 0 0" "agent-runner-1"
 
-assert "the second crit cycle really did shed again" count_calls B 2 "stop "
+assert "the second crit cycle really did shed again" count_calls B $((N_SHED * 2 - 1)) "stop "
 assert "every shed name was started once in EACH episode, the failing one twice (one retry)" \
   same_set "$WORK/B/starts" "$SHEDDABLE agent-runner-1 $SHEDDABLE agent-runner-1"
 assert "the retry happened in both episodes" log_count B "retrying once after the waves: agent-runner-1" 2
@@ -517,16 +528,16 @@ assert "shed list kept for the human after a failed un-shed" $RUN_AS test -e "$S
 echo "-- scenario C: '--' rows from docker stats are not container names"
 STATS_ROWS="-- -- / --
 -- -- / --
--- -- / --" run_scenario C "55 55 55 0 0" ""
+-- -- / --" run_scenario C "$ALL 0 0" ""
 
 assert "shed list holds the real non-tier1 containers, no '--'" \
-  same_set "$WORK/C/shed-list-snapshot" "$SHEDDABLE"
+  list_is "$WORK/C/shed-list-snapshot" "$SHEDDABLE"
 assert "un-shed succeeded" log_has C "UNSHED: all shed containers restarted"
 
 # The same "--" already sitting in /run from the pre-fix shedder (oci-analytics
 # has 34 of them) must not fail every un-shed until the next reboot.
 echo "-- scenario C2: a stale '--' left in the shed-list by the old shedder"
-STALE_SHED_LIST="-- -- umami" run_scenario C2 "55 55 55 0 0" ""
+STALE_SHED_LIST="-- -- umami" run_scenario C2 "$ALL 0 0" ""
 assert "stale '--' did not fail the un-shed" log_has C2 "UNSHED: all shed containers restarted"
 assert "'--' was never passed to docker start" never_touched C2 "--"
 
@@ -536,26 +547,26 @@ assert "'--' was never passed to docker start" never_touched C2 "--"
 # once and latched RECOVERY FAILED — then dockerd's startup pushed memPSI to 89
 # and a second SHED-PAGE stopped the daemon for good.
 echo "-- scenario D: failed-then-restarted docker start, then startup pressure"
-START_FAILS=1 SYSTEMD_RESTARTS=1 run_scenario D "70 70 70 0 90 90 90 90 0 0" ""
+START_FAILS=1 SYSTEMD_RESTARTS=1 run_scenario D "D70 70 70 0 90 90 90 90 0 0" ""
 
 assert "recovery waited for systemd's retry instead of latching" \
   log_has D "RECOVERY: docker.service started"
 assert "no false RECOVERY FAILED" log_lacks D "RECOVERY FAILED"
 assert "startup pressure was held in grace" log_has D "GRACE:"
-assert "exactly one full shed — the recovery was not shed again" log_count D "SHED-PAGE:" 1
+assert "nothing was stopped, during the outage or the start grace" count_calls D 0 "stop "
 
 # ── E: a spent recovery latch re-arms once docker is seen up again ─────────
 # The first start fails for real (no systemd retry). Docker is then brought up
 # from outside; the next full-shed episode must get its own recovery attempt.
 echo "-- scenario E: recovery latch is per episode"
-START_FAILS=1 run_scenario E "70 70 70 0 U0 70 70 70 0 0" ""
+START_FAILS=1 run_scenario E "D70 70 70 0 U0 D70 70 70 0 0" ""
 
 assert "first episode's failed start was reported" log_has E "RECOVERY FAILED"
 assert "latch re-armed when docker came back" log_has E "RE-ARMED"
 # Without these the recovery assertion is only as good as the fixture: a second
 # episode that never shed has nothing to recover and fails for the wrong reason.
 assert "second episode's pressure was counted, not graced" log_lacks E "GRACE:"
-assert "second episode really did a full shed" log_count E "SHED-PAGE:" 2
+assert "second episode really was a second page episode" log_count E "SHED-PAGE:" 2
 assert "second episode's recovery restarted docker" log_count E "RECOVERY: docker.service started" 1
 assert "second episode was not refused" log_lacks E "restart already attempted and failed"
 
@@ -563,7 +574,7 @@ assert "second episode was not refused" log_lacks E "restart already attempted a
 # Started first is not enough: umami's DB check runs seconds after its start,
 # so umami-db has to be HEALTHY before umami is started, not merely started.
 echo "-- scenario F: dependent waits for its dependency's healthcheck"
-SLOW_HEALTH="umami-db" run_scenario F "55 55 55 0 0" ""
+SLOW_HEALTH="umami-db" run_scenario F "$ALL 0 0" ""
 
 assert "umami-db's healthcheck was polled until healthy" before F "health:umami-db:starting" "health:umami-db:healthy"
 assert "umami was started only after umami-db reported healthy" before F "health:umami-db:healthy" "start:umami"
@@ -573,7 +584,7 @@ assert "un-shed succeeded" log_has F "UNSHED: all shed containers restarted"
 # The verdict used to be "does docker ps list it right after its start" — a
 # container that starts and then fails its healthcheck read as restored.
 echo "-- scenario G: a container that comes up unhealthy is reported FAILED"
-UNHEALTHY="agent-runner-2" run_scenario G "55 55 55 0 0" ""
+UNHEALTHY="agent-runner-2" run_scenario G "$ALL 0 0" ""
 
 assert "unhealthy container reported as still down" log_has G "UNSHED FAILED: still down: agent-runner-2"
 assert "its healthy peers were still all started (the unhealthy one was retried once)" same_set "$WORK/G/starts" "$SHEDDABLE agent-runner-2"
@@ -583,7 +594,7 @@ assert "its healthy peers were still all started (the unhealthy one was retried 
 # needed a manual start. The waves cannot see a dependency compose does not
 # declare, so after the waves every failure is retried ONCE.
 echo "-- scenario H: a container that exited on its first start is retried once"
-FIRST_START_DIES="agent-runner-1" run_scenario H "55 55 55 0 0" ""
+FIRST_START_DIES="agent-runner-1" run_scenario H "$ALL 0 0" ""
 
 assert "the failed container was started a second time" \
   same_set "$WORK/H/starts" "$SHEDDABLE agent-runner-1"
@@ -598,7 +609,7 @@ assert "shed list cleared after the retry succeeded" test ! -e "$SHED_LIST"
 # started before every other container, in its own wave 0.
 CORE1="$(printf '%s\n' $TIER1 | head -1)"
 echo "-- scenario I: tier-0 core ($CORE1) is started before the dependency waves"
-STALE_SHED_LIST="$CORE1" run_scenario I "55 55 55 0 0" ""
+STALE_SHED_LIST="$CORE1" run_scenario I "$ALL 0 0" ""
 
 assert "wave 0 names the core" log_has I "UNSHED: wave 0 (tier-0 core first): $CORE1"
 assert "the core was the very first start" first_start_is I "$CORE1"
@@ -610,7 +621,7 @@ assert "the other containers still came back" log_has I "UNSHED: all shed contai
 CAP="$(sed -n 's/^UNSHED_PARALLEL=\([0-9]*\).*/\1/p' "$SHEDDER" | head -1)"
 BULK="bulk-01 bulk-02 bulk-03 bulk-04 bulk-05 bulk-06 bulk-07 bulk-08 bulk-09 bulk-10 bulk-11 bulk-12 bulk-13 bulk-14 bulk-15 bulk-16 bulk-17 bulk-18 bulk-19 bulk-20"
 echo "-- scenario J: twenty independent containers, at most $CAP started at once"
-EXTRA_RUNNING="$BULK" run_scenario J "55 55 55 0 0" ""
+EXTRA_RUNNING="$BULK" run_scenario J "$(crit_all $((N_SHED + 20))) 0 0" ""
 
 assert "every bulk container was started" \
   same_set "$WORK/J/starts" "$SHEDDABLE $BULK"
@@ -618,11 +629,11 @@ assert "batches are parallel" has_parallel_batch J
 assert "no batch exceeds the declared cap ($CAP)" batch_within_cap J "$CAP"
 assert "every batch is followed by a pause" batches_paced J
 
-# ── K: full shed, docker restarted, tier-0 core not running ─────────────────
+# ── K: docker down under pressure, restarted, tier-0 core not running ────────
 # Containers are restart=no: after a full docker stop the core stays down.
 # The recovery starts the missing tier-1 containers first.
 echo "-- scenario K: full shed -> docker restarted -> missing tier-1 core started first"
-TIER1_DOWN=1 run_scenario K "70 70 70 0 0" ""
+TIER1_DOWN=1 run_scenario K "D70 70 70 0 0" ""
 
 assert "docker was restarted" log_has K "RECOVERY: docker.service started"
 assert "the missing core was announced" log_has K "tier-0 core not running after docker restart, starting first:"
@@ -688,6 +699,56 @@ run_scenario L2 "55 0 0 0 0 0 0 55 0 0" ""
 
 assert "both breaches produced a snapshot once the interval had passed" [ "$(snap_count L2)" -eq 2 ]
 assert "snapshots are tagged with their trigger" snap_has L2 "SNAP[CRIT] == snapshot (CRIT)"
+
+# ── M..P: the shed order (#2340) ───────────────────────────────────────────
+# One container per stop, lowest tier first, stop as soon as pressure is below
+# crit, never docker, never tier-1. Each property has a mutant that must break it.
+RENDERED="$SHEDDER"
+sed 's/^TIER2_SERVICES="[^"]*"/TIER2_SERVICES="agent-runner-1 my-ai-api"/' "$RENDERED" > "$WORK/tiers.sh"
+stops() { grep '^stop ' "$WORK/$1/docker-calls" | sed 's/^stop //'; }
+one_per_stop()  { ! stops "$1" | grep -q ' '; }
+tier2_last()    { [ "$(stops "$1" | tail -n 2 | sort | tr '\n' ' ')" = "agent-runner-1 my-ai-api " ]; }
+docker_stopped() { grep -qE '^stop (docker|.* docker)' "$WORK/$1/systemctl-calls"; }
+ntfy_count()    { [ "$(grep -c -- "$2" "$WORK/$1/ntfy")" -eq "$3" ]; }
+
+shed_checks() { # $1 = shedder script, $2 = scenario prefix
+  SHEDDER="$1"
+  run_scenario "${2}M" "$ALL 0 0" ""
+  run_scenario "${2}N" "55 55 55 55 30 0 0" ""
+  run_scenario "${2}O" "$(for i in $(seq 1 $((3 + N_SHED))); do printf '70 '; done)0 0" ""
+  SHEDDABLE_SAVE="$SHEDDABLE"; SHEDDABLE=""
+  run_scenario "${2}P" "70 70 70 70 70 70 70 70 70 0 0" ""
+  SHEDDABLE="$SHEDDABLE_SAVE"
+  SHEDDER="$RENDERED"
+}
+shed_ok() { # prints nothing; 0 when every property holds
+  one_per_stop "${1}M" && tier2_last "${1}M" && [ "$(stops "${1}N" | wc -l)" -eq 2 ] \
+    && ! docker_stopped "${1}O" && ! docker_stopped "${1}P" \
+    && [ "$(stops "${1}O" | wc -l)" -eq "$N_SHED" ] && ntfy_count "${1}P" "nothing left to shed" 1
+}
+
+echo "-- scenarios M-P: shed order, one at a time, never docker"
+shed_checks "$WORK/tiers.sh" ""
+assert "the unmutated script holds every property the mutants are judged on" shed_ok ""
+assert "one container per docker stop" one_per_stop M
+assert "tier 2 goes only after every lower-tier container" tier2_last M
+assert "shedding stops as soon as pressure is below crit (2 of $N_SHED)" [ "$(stops N | wc -l)" -eq 2 ]
+assert "page level never stops docker.service" test -z "$(grep '^stop docker' "$WORK/O/systemctl-calls")"
+assert "page level stops every sheddable container, one by one" [ "$(stops O | wc -l)" -eq "$N_SHED" ]
+for t in $TIER1; do assert "page level never touched tier-1 $t" never_touched O "$t"; done
+assert "nothing left to shed: one alert for the whole episode" ntfy_count P "nothing left to shed" 1
+assert "nothing left to shed: docker is not stopped" test -z "$(grep '^stop docker' "$WORK/P/systemctl-calls")"
+
+mutant() { # $1 = name, $2 = sed expression
+  sed "$2" "$WORK/tiers.sh" > "$WORK/mut-$1.sh"
+  if cmp -s "$WORK/tiers.sh" "$WORK/mut-$1.sh"; then echo "  FAIL mutant $1 changed nothing"; FAILED=$((FAILED + 1)); return; fi
+  shed_checks "$WORK/mut-$1.sh" "mut-$1-"
+  if shed_ok "mut-$1-"; then echo "  FAIL mutant $1 survived"; FAILED=$((FAILED + 1)); else echo "  ok   mutant $1 is caught"; fi
+}
+mutant no-recheck   's/&& break$/\&\& :/'
+mutant tier-order   's/echo \$_low \$_mid/echo $_mid $_low/'
+mutant stops-docker 's/if shed_non_tier1; then/systemctl stop docker.service; if shed_non_tier1; then/'
+mutant alert-repeat 's/nothing_alerted=1/nothing_alerted=0/'
 
 $RUN_AS rm -f "$SHED_LIST" "$FIRED"
 
