@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : b_infra/_shared/vm-pilot/src/modules/infra/prune-maintenance.nix
+# ║   Source : src/modules/infra/prune-maintenance.nix
 # ║   Engine : b_infra/_shared/vm-pilot/build.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║

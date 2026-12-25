@@ -5,11 +5,17 @@
 # A long-running, OOM-immune daemon (in connectivity.slice with WG/SSH, so it
 # is itself never starved) watches kernel PSI (Pressure Stall Information).
 # When the box is about to thrash itself to death it SHEDS container load in
-# GRADUATED steps, protecting tier-1 apps (maddy/caddy etc.) until last resort:
+# GRADUATED steps. It NEVER stops docker itself and never stops a tier-1 app (#2340):
 #
 #   PSI ≥ warn:  notify health_resources (no action)
-#   PSI ≥ crit × N: stop NON-tier-1 containers + notify health_resources:crit
-#   PSI ≥ page × N: stop ALL (systemctl stop docker) + notify page-level
+#   PSI ≥ crit × N: stop sheddable containers ONE AT A TIME, lowest tier first
+#                (tier 3, then tier 2; biggest first inside a tier), re-reading
+#                memory PSI after each stop, until it is below crit
+#   PSI ≥ page × N: the same, announced at page level
+#   nothing left to shed: one error alert per episode, no action
+#
+# Tiers come from the consolidated protection block: tier1_services (never
+# stopped), tier2_services, and everything else (tier3_services or unlisted).
 #
 # It does NOT reboot (watchdog-petter's reboot-loop bug).
 #
@@ -93,6 +99,10 @@ let
   # Tier-1 services that survive graduated shed (stopped only on page-level).
   tier1Services = cfg "tier1_services" [];
   tier1List     = builtins.concatStringsSep " " tier1Services;
+  # Stopped only after every lower-tier container is gone.
+  tier2List     = builtins.concatStringsSep " " (cfg "tier2_services" []);
+  # Pause between one stop and the pressure re-check (PSI avg10 needs to move).
+  shedSettleSecs = cfg "shed_settle_secs" 20;
 
   # ntfy routing (data-driven): base URL + topic. §4A structured event body.
   ntfyBase  = consolidated.native.monitoring.ntfy_base or "https://rss.diegonmarcos.com";
@@ -111,8 +121,8 @@ in {
       # Load shedder — graduated memory-pressure protection.
       # MEMORY-PSI-ONLY trigger (cpu/io logged, never shed — three false sheds 2026-07-02).
       # P1: notifies ntfy on every action (shed/warn/recovery).
-      # Phase 2: graduated response — warn → shed non-tier1 → shed all.
-      # Tier-1 services (from consolidated protection block) survive until last resort.
+      # Phase 2: graduated response — warn → shed one container at a time (tier 3, then 2).
+      # Tier-1 services (from consolidated protection block) and docker are never stopped.
       MEM_PSI_WARN=${toString memPsiWarn}
       MEM_PSI_CRIT=${toString memPsiCrit}
       MEM_PSI_PAGE=${toString memPsiPage}
@@ -130,6 +140,8 @@ in {
       SNAP_PROC="''${LS_SNAP_PROC:-/proc}"
       SNAP_CGROOT="''${LS_SNAP_CGROOT:-/sys/fs/cgroup}"
       TIER1_SERVICES="${tier1List}"    # space-separated container names to protect
+      TIER2_SERVICES="${tier2List}"    # shed only after the lower tier
+      SHED_SETTLE=${toString shedSettleSecs}
       NTFY_TOPIC="${ntfyTopic}"        # data-driven topic (default health_resources)
       NTFY_BASE="${ntfyBase}"          # public-edge fallback base
       VM="${vmName}"  # #2198 declared peer id
@@ -345,17 +357,12 @@ in {
         "$_sent" || logger -p daemon.warn -t load-shedder "ntfy notify failed (non-fatal): [$_title] $_body"
       }
 
-      # Graduated shed step 1: stop non-tier1 containers only.
-      shed_non_tier1() {
-        if [ -z "$TIER1_SERVICES" ]; then
-          # No tier1 services configured — fall through to full shed
-          return 1
-        fi
-        # §3C: shed NON-tier1 biggest-memory-first. Ordering is best-effort via a
-        # timeout-guarded `docker stats` (heavy under thrash, so hard-capped at 5s);
-        # on any failure we fall back to plain `docker ps` order. Either way ALL
-        # non-tier1 are stopped in one `docker stop`, so ordering only affects which
-        # frees first if the stop itself is slow — never correctness.
+      # Sheddable running containers, in stop order: the lowest tier (tier 3 and
+      # anything unlisted) first, then tier 2; biggest memory first inside a tier.
+      # Tier-1 is never listed. Ordering by size is best-effort via a
+      # timeout-guarded `docker stats` (heavy under thrash); on failure the plain
+      # `docker ps` order is used.
+      shed_candidates() {
         _running=$(timeout 5 docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' 2>/dev/null \
                    | sort -k2 -h -r | awk '$1 != "--" {print $1}')
         # `docker stats` prints "--" as the NAME of any container whose stats
@@ -363,39 +370,48 @@ in {
         # 06:20 seven "--" rows were shed instead of real containers, landed in
         # the shed-list, and the UNSHED that followed reported "--" as still
         # down and spent its single shot on containers that never existed.
-        [ -z "$_running" ] && _running=$(docker ps --format '{{.Names}}' 2>/dev/null || echo "")
-        _to_stop=""
+        [ -z "$_running" ] && _running=$(timeout 30 docker ps --format '{{.Names}}' 2>/dev/null || echo "")
+        _low=""; _mid=""
         for _c in $_running; do
-          _is_t1=false
-          for _t in $TIER1_SERVICES; do
-            [ "$_c" = "$_t" ] && _is_t1=true && break
-          done
-          "$_is_t1" || _to_stop="$_to_stop $_c"
+          _tier=3
+          for _t in $TIER2_SERVICES; do [ "$_c" = "$_t" ] && _tier=2 && break; done
+          for _t in $TIER1_SERVICES; do [ "$_c" = "$_t" ] && _tier=1 && break; done
+          case "$_tier" in
+            3) _low="$_low $_c" ;;
+            2) _mid="$_mid $_c" ;;
+          esac
         done
-        if [ -n "$_to_stop" ]; then
-          logger -t load-shedder "SHED-CRIT: stopping non-tier1 (biggest-first):$_to_stop (keeping: $TIER1_SERVICES)"
-          # Persist WHAT was shed. Without this the list dies with the
-          # function and the crit-level shed has no inverse: on 2026-09-09
-          # about forty containers were stopped at 02:37 and the box then sat
-          # at load 0.04 with 16GB free until a human noticed, because the
-          # pressure-cleared branch could only ever restart docker itself.
-          # Appended, not overwritten — a second shed before recovery must
-          # not orphan the first one's containers.
-          # shellcheck disable=SC2086
-          printf '%s\n' $_to_stop >> /run/load-shedder.shed-list 2>/dev/null || true
-          # shellcheck disable=SC2086
-          docker stop $_to_stop 2>/dev/null || true
-          return 0
-        fi
-        # All running containers are tier-1 — escalate to full shed
-        return 1
+        echo $_low $_mid
+      }
+
+      # Stop sheddable containers one at a time, re-checking memory PSI after
+      # each, until it is below crit or nothing is left. 0 = stopped something
+      # (names in $SHED_STOPPED), 1 = nothing to stop.
+      shed_non_tier1() {
+        SHED_STOPPED=""
+        _cands=$(shed_candidates)
+        [ -n "$_cands" ] || return 1
+        for _c in $_cands; do
+          # Persist WHAT was shed, before the stop: without this the crit shed has
+          # no inverse (2026-09-09: forty containers stayed down on an idle box).
+          # Appended — a second shed before recovery must not orphan the first.
+          printf '%s\n' "$_c" >> /run/load-shedder.shed-list 2>/dev/null || true
+          logger -t load-shedder "SHED-STOP: $_c (tier-1 kept: $TIER1_SERVICES)"
+          docker stop "$_c" >/dev/null 2>&1 || true
+          SHED_STOPPED="$SHED_STOPPED $_c"
+          sleep "$SHED_SETTLE"
+          _m=$(psi_avg10 memory some); _m=''${_m%%.*}
+          [ "''${_m:-0}" -lt "$MEM_PSI_CRIT" ] && break
+        done
+        return 0
       }
 
       logger -t load-shedder "armed: warn>=${toString memPsiWarn}% crit>=${toString memPsiCrit}% page>=${toString memPsiPage}% tier1=[${tier1List}]"
 
       breaches_crit=0
       breaches_page=0
-      shed_level=0   # 0=normal 1=non-tier1-shed 2=full-shed
+      shed_level=0   # 0=normal 1=shed at crit 2=shed at page
+      nothing_alerted=0  # one "nothing left to shed" alert per episode
       warn_samples=0
       calm_samples=0
 
@@ -557,44 +573,43 @@ in {
               else
                 recovery_failed=1
                 logger -p daemon.err -t load-shedder "RECOVERY FAILED: docker.service did not start — NOT retrying; manual intervention required"
-                ntfy_send 5 "page" "RECOVERY FAILED — docker did NOT start" "memPSI cleared to ''${MEM}% but the single-shot start of docker.service FAILED. NOT retrying. VM IS DOWN — manual action required: systemctl status docker.service."
+                _cause=$(journalctl -u docker.service -n 60 -o cat --no-pager 2>/dev/null | grep -iE 'failed|level=(error|fatal)' | tail -n 2 | cut -c1-200 | tr '\n' ' ')
+                ntfy_send 5 "page" "RECOVERY FAILED — docker did NOT start" "memPSI cleared to ''${MEM}% but the single-shot start of docker.service FAILED. NOT retrying. Cause: ''${_cause:-unknown}. Manual action required: systemctl status docker.service."
               fi
             fi
             shed_level=0
+            nothing_alerted=0
           fi
           breaches_crit=0; breaches_page=0
         fi
 
-        # ── Page-level shed: stop everything ─────────────────────────────
-        if [ "$breaches_page" -ge "$NEED" ] && [ "$shed_level" -lt 2 ]; then
-          logger -t load-shedder "SHED-PAGE: memPSI=''${MEM} — stopping ALL docker (last resort)"
-          ntfy_send 5 "page" "LOAD SHED — ALL DOCKER STOPPED" "LAST RESORT: memPSI=''${MEM}% ≥ $MEM_PSI_PAGE% × $NEED checks. ALL containers stopped. docker auto-starts once pressure clears (single-shot); if that fails you get a PAGE."
-          : > /run/load-shedder.fired 2>/dev/null || true
-          systemctl stop docker.socket 2>/dev/null || true
-          systemctl stop docker.service 2>/dev/null || true
-          shed_level=2
-          breaches_page=0; sleep "$BACKOFF"
-
-        # ── Crit-level shed: stop non-tier1 only ─────────────────────────
-        elif [ "$breaches_crit" -ge "$NEED" ] && [ "$shed_level" -lt 1 ]; then
-          logger -t load-shedder "SHED-CRIT: memPSI=''${MEM} — shedding non-tier1 containers"
+        # ── Shed: one container at a time, never docker itself ────────────
+        # Re-entered on every further NEED breaches, so pressure that comes back
+        # takes the next container.
+        if [ "$breaches_page" -ge "$NEED" ] || [ "$breaches_crit" -ge "$NEED" ]; then
+          if [ "$breaches_page" -ge "$NEED" ]; then
+            _lvl=2; _tag=SHED-PAGE; _sev=page; _pr=5; _limit=$MEM_PSI_PAGE
+          else
+            _lvl=1; _tag=SHED-CRIT; _sev=crit; _pr=4; _limit=$MEM_PSI_CRIT
+          fi
+          logger -t load-shedder "$_tag: memPSI=''${MEM} — shedding one container at a time"
           # New episode, new single shot: a failed UNSHED from an earlier
           # episode must not leave this one's containers down for good.
-          unshed_failed=0
+          [ "$shed_level" -eq 0 ] && unshed_failed=0
           if shed_non_tier1; then
-            ntfy_send 4 "crit" "LOAD SHED — non-tier1 stopped" "memPSI=''${MEM}% ≥ $MEM_PSI_CRIT% × $NEED. Stopped non-tier1. Tier1 [${tier1List}] still running. Recover: build.sh ship."
+            ntfy_send "$_pr" "$_sev" "LOAD SHED — containers stopped" "memPSI=''${MEM}% ≥ $_limit% × $NEED. Stopped one at a time:$SHED_STOPPED. Docker and tier1 [${tier1List}] keep running; the stopped ones are restarted once pressure clears."
             : > /run/load-shedder.fired 2>/dev/null || true
-            shed_level=1
+            nothing_alerted=0
+            [ "$shed_level" -lt "$_lvl" ] && shed_level=$_lvl
           else
-            # No non-tier1 to stop — escalate immediately to full shed
-            logger -t load-shedder "SHED-PAGE (escalated): no non-tier1 containers to shed"
-            ntfy_send 5 "page" "LOAD SHED — ALL DOCKER (escalated)" "No sheddable containers (tier1 list is [${tier1List}]); stopping everything. memPSI=''${MEM}%. An EMPTY tier1 list here means this VM has no graduated shed — populate .protection.tier1_services in b_infra/nixhm-sudo-<alias>/build.json."
-            : > /run/load-shedder.fired 2>/dev/null || true
-            systemctl stop docker.socket 2>/dev/null || true
-            systemctl stop docker.service 2>/dev/null || true
-            shed_level=2
+            [ "$shed_level" -eq 0 ] && shed_level=1
+            if [ "$nothing_alerted" -eq 0 ]; then
+              nothing_alerted=1
+              logger -p daemon.err -t load-shedder "SHED-NONE: memPSI=''${MEM} and nothing left to shed"
+              ntfy_send 5 "page" "MEMORY PRESSURE — nothing left to shed" "memPSI=''${MEM}% ≥ $_limit%. No sheddable container is running (tier1 [${tier1List}] is never stopped, docker is not stopped)."
+            fi
           fi
-          breaches_crit=0; sleep "$BACKOFF"
+          breaches_crit=0; breaches_page=0; sleep "$BACKOFF"
         fi
 
         sleep "$INTERVAL"
@@ -609,7 +624,7 @@ in {
 
   home.file.".local/share/system-protection/load-shedder.service".text = ''
     [Unit]
-    Description=Load shedder — stop docker on memory pressure to keep WireGuard/SSH alive
+    Description=Load shedder — stop containers on memory pressure to keep WireGuard/SSH alive
     After=multi-user.target
     [Service]
     Type=simple
@@ -663,7 +678,7 @@ in {
     # report surfaces.
     $SUDO rm -f /run/load-shedder.deploy-failed 2>/dev/null || true
     if $SUDO sh "$SRC/load-shedder-arm-check.sh" ${toString armCheckAttempts} ${toString armCheckTimeoutSecs} ${toString armCheckPauseSecs}; then
-      echo "[load-shedder] ARMED ✓ (MEMORY-PSI-ONLY: mem>=${toString memPsiCrit}% sustained → stop docker)"
+      echo "[load-shedder] ARMED ✓ (MEMORY-PSI-ONLY: mem>=${toString memPsiCrit}% sustained → stop containers one at a time, never docker)"
     else
       echo "[load-shedder] ✗✗✗ FAILED TO ARM — VM UNPROTECTED against memory thrash ✗✗✗" >&2
       $SUDO sh -c 'echo "load-shedder inactive after HM activation $(date -u +%FT%TZ)" > /run/load-shedder.deploy-failed' 2>/dev/null || true

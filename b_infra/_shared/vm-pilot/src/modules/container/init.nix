@@ -139,6 +139,12 @@ in {
     [Unit]
     Description=Docker Application Container Engine (nix)
     After=network-online.target
+    # #2340: bounded retry, then ONE alert with the cause. On the 1 GB VMs one
+    # attempt can lose dockerd's fixed 15 s containerd start timeout when the
+    # CPU is starved (2026-12-24: three failed attempts, the fourth started).
+    StartLimitIntervalSec=1800
+    StartLimitBurst=8
+    OnFailure=docker-start-failed.service
 
     [Service]
     Type=notify
@@ -149,10 +155,11 @@ in {
     # "unsupported shim version (3): not implemented".
     Environment=PATH=${pkgs.docker}/libexec/docker:${pkgs.docker}/bin:${pkgs.containerd}/bin:${pkgs.runc}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     ExecStartPre=/bin/bash -c '[ -d /var/run/docker.sock ] && rm -rf /var/run/docker.sock || true'
+    ExecStartPre=-/opt/scripts/docker-stale-shims.sh
     ExecStart=${dockerdBin}
     ExecReload=/bin/kill -s HUP $MAINPID
     Restart=always
-    RestartSec=5
+    RestartSec=15
     # systemd's 45s default is TOO SHORT on the 944MB E2 Micros: containerd alone
     # needs ~16s there, and every timed-out attempt ORPHANS a containerd that
     # slows the next one — gcp-proxy hit an 11-restart loop on 2026-09-05 and was
@@ -171,6 +178,20 @@ in {
     CPUQuota=80%
     Delegate=yes
     KillMode=process
+  '';
+
+  # ── docker.service helpers (#2340) ──────────────────────────────────
+  home.file.".local/share/container-init/docker-stale-shims.sh".source = ./docker-stale-shims.sh;
+  home.file.".local/share/container-init/docker-start-failed.sh".source = ./docker-start-failed.sh;
+  home.file.".local/share/container-init/docker-start-failed.service".text = ''
+    [Unit]
+    Description=Alert: docker.service did not start
+
+    [Service]
+    Type=oneshot
+    Environment=VM=${vmName}
+    Environment=NTFY_BASE=${cloudData.monitoring.ntfy_base or "https://rss.diegonmarcos.com"}
+    ExecStart=/opt/scripts/docker-start-failed.sh
   '';
 
   # ── container-init.service — boot sequence, installed only on VMs with RAM ──
@@ -224,6 +245,12 @@ in {
     $SUDO chmod +x /opt/scripts/container-init.sh
 
     # daemon.json deploy moved to daemon.nix (installDaemonJson) — single writer.
+
+    # Helpers the unit refers to, before the unit itself
+    $SUDO cp -f "$SRC/docker-stale-shims.sh" /opt/scripts/docker-stale-shims.sh
+    $SUDO cp -f "$SRC/docker-start-failed.sh" /opt/scripts/docker-start-failed.sh
+    $SUDO chmod +x /opt/scripts/docker-stale-shims.sh /opt/scripts/docker-start-failed.sh
+    $SUDO cp -f "$SRC/docker-start-failed.service" /etc/systemd/system/docker-start-failed.service
 
     # Deploy docker.service (only if changed)
     DOCKER_UNIT="$SRC/docker.service"
