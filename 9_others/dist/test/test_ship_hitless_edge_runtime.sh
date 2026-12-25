@@ -50,7 +50,7 @@ YML
 base="caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile --address unix//run/caddy-admin.sock"
 drain="echo '{\"admin\":{\"listen\":\"unix//run/caddy-admin.sock\"}}' > /tmp/d.json && caddy reload --config /tmp/d.json --address unix//run/caddy-admin.sock"
 jq -n --arg c "$P-edge" --arg r "$base" --arg d "$drain" '{deploy:{hitless:{container:$c,service:"edge",reload:$r,drain:$d,
-  ready_log:"serving initial configuration",ready_timeout_seconds:60,drain_seconds:3,
+  ready_log:"serving initial configuration",ready_timeout_seconds:60,validate:"caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile",stop_timeout_seconds:1,drain_seconds:3,
   mounted:{"configs/Caddyfile":"/etc/caddy/Caddyfile"},require:{file:"configs/Caddyfile",contains:"admin unix//run/caddy-admin.sock"},
   sysctls:["net.ipv4.tcp_migrate_req=1"]}}}' > "$T/svc/build.json"
 
@@ -90,6 +90,24 @@ for gen in 2 3 4; do
   ck "swap $gen lost no request ($N sent)" "$F" 0
 done
 ck "no standby left" "$(docker ps -aq --filter "name=^$P-edge-standby$" | wc -l)" 0
+
+# #2420 small host (no standby): validate in the new definition before the old one is stopped
+export HITLESS_MEMINFO_FILE="$T/meminfo"; printf 'MemTotal: 977096 kB\n' > "$T/meminfo"
+old=$(docker inspect -f '{{.Id}}' "$P-edge")
+printf '{\n\tadmin unix//run/caddy-admin.sock\n}\n:%s {\n\tno_such_directive\n}\n' "$PORT" > "$D/configs/Caddyfile"; compose bad; payload > "$T/p.sh"
+probe_start; ( sh "$T/p.sh" ) > "$T/out" 2>&1; rc=$?; probe_stop
+cat "$T/out"; echo "probe invalid config: $N requests, $F failed"
+ck "invalid config is refused" "$([ "$rc" != 0 ] && echo yes || echo no)" yes
+ck "invalid config: the old container was not touched" "$(docker inspect -f '{{.Id}}' "$P-edge")" "$old"
+ck "invalid config lost no request ($N sent)" "$F" 0
+caddyfile small; compose small; payload > "$T/p.sh"
+probe_start; ( sh "$T/p.sh" ) > "$T/out" 2>&1; rc=$?; probe_stop
+cat "$T/out"; echo "probe small host recreate: $N requests, $F failed"
+ck "small host recreate succeeds" "$rc" 0
+ck "small host validated before it recreated" "$(grep -oE 'config are valid|and recreating it' "$T/out" | tr '\n' ' ')" "config are valid and recreating it "
+ck "small host serves the new config" "$(body)" small
+ck "no validate container left" "$(docker ps -aq --filter "name=^$P-edge-validate$" | wc -l)" 0
+unset HITLESS_MEMINFO_FILE
 
 # mutant: the old way. The same probe must see it, or the zeros above prove nothing.
 compose 5

@@ -17,7 +17,7 @@ mkdir -p "$T/bin" "$T/svc" "$T/vm/compose" "$T/vm/configs"
 printf 'cfg\n' > "$T/vm/configs/Caddyfile"
 cat > "$T/svc/build.json" <<'JSON'
 {"deploy":{"hitless":{"container":"edge","service":"edge","reload":"do-reload","drain":"do-drain",
-"ready_log":"serving initial configuration","ready_timeout_seconds":2,"drain_seconds":0,
+"ready_log":"serving initial configuration","ready_timeout_seconds":2,"validate":"do-validate","drain_seconds":0,
 "mounted":{"configs/Caddyfile":"/etc/caddy/Caddyfile"},
 "require":{"file":"configs/Caddyfile","contains":"cfg"},
 "max_memory_pressure":30,"pressure_wait_seconds":0}}}
@@ -34,10 +34,13 @@ case "$*" in
   "inspect -f {{.Image}} "*) cat "$S/$4.img" ;;
   "image inspect -f {{index"*) for n; do :; done; case "$n" in img1) echo "${OLD_SRC:-src1}" ;; *) echo src2 ;; esac ;;
   "image inspect -f"*) echo "$NEW_IMG" ;;
+  "image inspect "*) [ -z "${PULL_FAILS:-}" ] ;;
   "inspect -f {{.Config.Image}} "*) echo repo/edge@old ;;
-  *" pull "*) note pull ;;
+  *" pull "*) note pull; [ -z "${PULL_FAILS:-}" ] ;;
   *" config --images "*) echo repo/edge:latest ;;
   *" up -d "*" --dry-run "*) if [ "$(cat "$S/edge.cfg")" = "$NEW_CFG" ]; then echo " DRY-RUN MODE -  Container edge  Running"; else echo " DRY-RUN MODE -  Container edge  Recreate"; fi ;;
+  *" run --rm "*" do-validate") note validate; [ -z "${VALIDATE_FAILS:-}" ] ;;
+  "stop "*) rm -f "$S/edge.accept"; note stop ;;
   *" run -d "*) note standby-start; start edge-standby "${STANDBY:-ok}" ;;
   *" up -d "*) rm -f "$S/edge.img" "$S/edge.accept" "$S/edge.ready"; note up-stop-old; start edge "${NEWMAIN:-ok}"; note up-start-new ;;
   *" down "*) rm -f "$S"/edge.*; note down ;;
@@ -89,7 +92,7 @@ run() {
   local rc=$?
   echo "$([ $rc = 0 ] && echo 0 || echo nonzero)|$(tr '\n' ',' < "$T/calls")"
 }
-SWAP="pull,standby-start,drain edge,up-stop-old,up-start-new,drain edge-standby,rm edge-standby,"
+SWAP="pull,validate,standby-start,drain edge,up-stop-old,up-start-new,drain edge-standby,rm edge-standby,"
 suite() {
   local c
   for c in true false; do
@@ -104,6 +107,9 @@ suite() {
     echo wrong > "$T/vm/configs/Caddyfile"
     echo "$c unrendered-config $(run img1 cfg2)"
     printf 'cfg\n' > "$T/vm/configs/Caddyfile"
+    echo "$c validate-fails $(VALIDATE_FAILS=1 run img1 cfg2)"
+    echo "$c small-host-validate-fails $(MEMKB=977096 VALIDATE_FAILS=1 run img1 cfg2)"
+    echo "$c pull-fails $(PULL_FAILS=1 run img1 cfg2)"
     echo "$c memory-pressure $(PSI=60 run img1 cfg2)"
     echo "$c standby-shed $(SHED=1 run img1 cfg2)"
     echo "$c same-source-new-digest $(OLD_SRC=src2 run img1 cfg2)"
@@ -124,24 +130,28 @@ want() {
     echo "$c image 0|$SWAP"
     echo "$c compose 0|$SWAP"
     echo "$c reload-refused nonzero|pull,reload edge,"
-    echo "$c standby-fails nonzero|pull,standby-start,rm edge-standby,"
-    echo "$c new-fails nonzero|pull,standby-start,drain edge,up-stop-old,up-start-new,"
+    echo "$c standby-fails nonzero|pull,validate,standby-start,rm edge-standby,"
+    echo "$c new-fails nonzero|pull,validate,standby-start,drain edge,up-stop-old,up-start-new,"
     echo "$c unrendered-config nonzero|"
-    echo "$c memory-pressure nonzero|pull,"
-    echo "$c standby-shed nonzero|pull,standby-start,shed-standby,GAP,reload edge,rm edge-standby,"
+    echo "$c validate-fails nonzero|pull,validate,"
+    echo "$c small-host-validate-fails nonzero|pull,validate,"
+    echo "$c pull-fails nonzero|pull,"
+    echo "$c memory-pressure nonzero|pull,validate,"
+    echo "$c standby-shed nonzero|pull,validate,standby-start,shed-standby,GAP,reload edge,rm edge-standby,"
     echo "$c same-source-new-digest 0|pull,reload edge,"
-    echo "$c drain-fails nonzero|pull,standby-start,drain-failed edge,reload edge,rm edge-standby,"
-    echo "$c small-host-image 0|pull,up-stop-old,GAP,up-start-new,"
+    echo "$c drain-fails nonzero|pull,validate,standby-start,drain-failed edge,reload edge,rm edge-standby,"
+    echo "$c small-host-image 0|pull,validate,up-stop-old,GAP,up-start-new,"
     echo "$c small-host-config 0|pull,reload edge,"
     echo "$c secrets 0|$SWAP"
     echo "$c not-running-uses-compose yes"
   done
 }
 # `rm -f` of a leftover standby is a no-op call recorded before the work: not part of the order under test
-norm() { sed 's/|pull,rm edge-standby,/|pull,/'; }
+norm() { sed 's/rm edge-validate,//g; s/|pull,rm edge-standby,/|pull,/'; }
 got=$(suite "$SCRIPTS" | norm)
 while IFS= read -r line; do ck "$line" "$(printf '%s\n' "$got" | grep -cxF -- "$line")" "1"; done <<< "$(want)"
 [ "$got" = "$(want)" ] || printf '%s\n' "$got"
+ck "small host: stop only after pull and validate" "$(printf '%s\n' "$got" | grep -E ' small-host-image ' | grep -c '|pull,validate,up-stop-old,')" 2
 # small-host-image: declared trade-off, no room for two instances
 # standby-shed: the host stops the standby under the engine; the listeners come back with the next call (the reload)
 ck "no call left the socket without a listener" "$(printf '%s\n' "$got" | grep -vE ' (standby-shed|small-host-image) ' | grep -c GAP)" "0"
@@ -170,6 +180,10 @@ mutant "a standby on a host too small for two" $H 's/^if \[ "\${_h_mib:-0}" -lt 
 mutant "standby left running when the drain fails" $H 's/_h_drain_one "\$_h_c" "\$_h_sb" || _h_drained=1/_h_drain_one "$_h_c" "$_h_sb"/'
 mutant "a rebuild of the same source recreates the edge" $H 's/_h_img=\$_h_ref; _h_want_img=\$_h_have_img/:/'
 mutant "stale mount ignored" $H '/is not what the container mounts/d'
+mutant "old stopped before the pull" $H 's/^_h_dc pull "\$_h_s" || {$/docker stop "$_h_c"\n&/'
+mutant "old stopped before the validate" $H 's/^  _h_validate_new || exit 1$/  docker stop "$_h_c"\n&/'
+mutant "no validate before the recreate" $H 's/^  _h_validate_new || exit 1$/  :/'
+mutant "a failed validate is ignored" $H 's/_h_validate_new || exit 1$/_h_validate_new || :/'
 ck "the engine sources the hitless step" "$(grep -c 'cloud-ship-container-step-deploy-hitless.sh \\' "$SCRIPTS/cloud-ship-container-engine.sh")" "1"
 
 # The edge services declare it (checked where the containers repo is checked out: lint-pipeline and dev trees).
@@ -181,6 +195,7 @@ if [ -z "$CONTAINERS" ]; then ck "containers checkout found" no yes; else
   for s in infra-sec_caddy-public infra-sec_caddy; do
     b="$CONTAINERS/$s/build.json"
     ck "$s declares deploy.hitless" "$(jq -r '.deploy.hitless | has("container") and has("service") and has("reload") and has("drain") and has("ready_log")' "$b")" true
+    [ "$s" != infra-sec_caddy-public ] || ck "$s validates the new image before it stops the old" "$(jq -r '.deploy.hitless.validate // "" | startswith("caddy validate --config /etc/caddy/Caddyfile")' "$b")" true
     ck "$s hitless container is its declared container" "$(jq -r '.deploy.hitless.container == .containers.app.container_name' "$b")" true
     sock=$(jq -r '.caddy_config.global.admin_bind' "$b")
     ck "$s admin is a per-container socket (not a shared TCP port)" "${sock%%//*}" unix
