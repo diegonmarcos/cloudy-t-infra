@@ -56,7 +56,8 @@ case "$*" in
   "exec "*) n=$2; for c; do :; done
       case "$c" in
         do-reload) : > "$S/$n.accept"; note "reload $n"; [ -z "${RELOAD_FAILS:-}" ] ;;
-        do-drain) rm -f "$S/$n.accept"
+        do-drain) [ -n "${DRAIN_FAILS:-}" ] && { note "drain-failed $n"; exit 1; }
+            rm -f "$S/$n.accept"
             # the load shedder stops the standby while the old container drains
             [ -n "${SHED:-}" ] && [ "$n" = edge ] && { rm -f "$S"/edge-standby.*; note shed-standby; return 0 2>/dev/null || exit 0; }
             note "drain $n" ;;
@@ -93,7 +94,8 @@ run() {
   : > "$T/calls"; rm -rf "$T/state"; mkdir "$T/state"
   echo "$1" > "$T/state/edge.img"; echo "$2" > "$T/state/edge.cfg"; : > "$T/state/edge.accept"; : > "$T/state/edge.ready"
   printf 'some avg10=%s.00 avg60=0.00 avg300=0.00 total=0\n' "${PSI:-1}" > "$T/psi"
-  ( cd "$T/vm" && HITLESS_PSI_FILE="$T/psi" PATH="$T/bin:$PATH" S="$T/state" CALLS="$T/calls" NEW_IMG=img2 NEW_CFG=cfg2 bash "$T/payload" >/dev/null 2>&1 )
+  printf 'MemTotal: %s kB\n' "${MEMKB:-8000000}" > "$T/meminfo"
+  ( cd "$T/vm" && HITLESS_MEMINFO_FILE="$T/meminfo" HITLESS_PSI_FILE="$T/psi" PATH="$T/bin:$PATH" S="$T/state" CALLS="$T/calls" NEW_IMG=img2 NEW_CFG=cfg2 bash "$T/payload" >/dev/null 2>&1 )
   local rc=$?
   echo "$([ $rc = 0 ] && echo 0 || echo nonzero)|$(tr '\n' ',' < "$T/calls")"
 }
@@ -114,6 +116,9 @@ suite() {
     printf 'cfg\n' > "$T/vm/configs/Caddyfile"
     echo "$c memory-pressure $(PSI=60 run img1 cfg2)"
     echo "$c standby-shed $(SHED=1 run img1 cfg2)"
+    echo "$c drain-fails $(DRAIN_FAILS=1 run img1 cfg2)"
+    echo "$c small-host-image $(MEMKB=977096 run img1 cfg2)"
+    echo "$c small-host-config $(MEMKB=977096 run img2 cfg2)"
     build "$1" "$c" yes true
     echo "$c secrets $(run img2 cfg2)"
     build "$1" "$c" no
@@ -133,6 +138,9 @@ want() {
     echo "$c unrendered-config nonzero|"
     echo "$c memory-pressure nonzero|pull,"
     echo "$c standby-shed nonzero|pull,standby-start,shed-standby,GAP,reload edge,rm edge-standby,"
+    echo "$c drain-fails nonzero|pull,standby-start,drain-failed edge,reload edge,rm edge-standby,"
+    echo "$c small-host-image 0|pull,up-stop-old,GAP,up-start-new,"
+    echo "$c small-host-config 0|pull,reload edge,"
     echo "$c secrets 0|$SWAP"
     echo "$c not-running-uses-compose yes"
   done
@@ -142,8 +150,9 @@ norm() { sed 's/|pull,rm edge-standby,/|pull,/'; }
 got=$(suite "$SCRIPTS" | norm)
 while IFS= read -r line; do ck "$line" "$(printf '%s\n' "$got" | grep -cxF -- "$line")" "1"; done <<< "$(want)"
 [ "$got" = "$(want)" ] || printf '%s\n' "$got"
+# small-host-image: declared trade-off, no room for two instances
 # standby-shed: the host stops the standby under the engine; the listeners come back with the next call (the reload)
-ck "no call left the socket without a listener" "$(printf '%s\n' "$got" | grep -v ' standby-shed ' | grep -c GAP)" "0"
+ck "no call left the socket without a listener" "$(printf '%s\n' "$got" | grep -vE ' (standby-shed|small-host-image) ' | grep -c GAP)" "0"
 
 mutant() { # mutant <name> <file> <sed expression>
   local m="$T/mut"
@@ -164,7 +173,9 @@ mutant "compose change ignored" $H '/compose definition changed/d'
 mutant "secrets change ignored" $H '/secrets changed"/d'
 mutant "swap with a config that shares the admin port" $H '/does not contain/,+1 s/^  exit 1$/  :/'
 mutant "swap despite memory pressure" $H 's/\[ "\${_h_p:-0}" -ge "\$_h_mp" \] || break/break/'
-mutant "old stopped although the standby is gone" $H 's/^if ! _h_ready_now "\$_h_sb"; then/if false; then/'
+mutant "old stopped although the standby is gone" $H 's/^if \[ "\$_h_drained" != 0 \] || ! _h_ready_now "\$_h_sb"; then/if false; then/'
+mutant "a standby on a host too small for two" $H 's/^if \[ "\${_h_mib:-0}" -lt "\$_h_min" \]; then/if false; then/'
+mutant "standby left running when the drain fails" $H 's/_h_drain_one "\$_h_c" "\$_h_sb" || _h_drained=1/_h_drain_one "$_h_c" "$_h_sb"/'
 mutant "stale mount ignored" $H '/is not what the container mounts/d'
 ck "the engine sources the hitless step" "$(grep -c 'cloud-ship-container-step-deploy-hitless.sh \\' "$SCRIPTS/cloud-ship-container-engine.sh")" "1"
 
