@@ -39,9 +39,12 @@ in
       mkdir -p /opt/health
       BUDGET_SECS=${toString healthBudgetSecs}
       SLOW_STAMP=/run/health-agent.slow
-      T0=$(date +%s%3N); T_LAST=$T0; PHASES=""
+      # now_ms: epoch milliseconds. Not every host's date has %N (oci-apps printed the format letters literally and
+      # the arithmetic killed the run), so a non-numeric %N falls back to whole seconds x 1000.
+      now_ms() { local t; t=$(date +%s%N 2>/dev/null); case "$t" in ""|*[!0-9]*) echo $(( $(date +%s) * 1000 )) ;; *) echo $(( t / 1000000 )) ;; esac; }
+      T0=$(now_ms); T_LAST=$T0; PHASES=""
       # phase <name>: the milliseconds since the previous mark
-      phase() { local now; now=$(date +%s%3N); PHASES="$PHASES''${PHASES:+,}\"$1\":$((now - T_LAST))"; T_LAST=$now; }
+      phase() { local now; now=$(now_ms); PHASES="$PHASES''${PHASES:+,}\"$1\":$((now - T_LAST))"; T_LAST=$now; }
       # report_budget <total ms>: warn ONCE when a run exceeds the soft budget; a run within it re-arms
       report_budget() {
         if [ "$1" -le $((BUDGET_SECS * 1000)) ]; then rm -f "$SLOW_STAMP"; return 0; fi
@@ -202,7 +205,7 @@ in
       ' "$TMPF" 2>/dev/null || echo "[]")
       rm -f "$TMPF"
       phase docker
-      DURATION_MS=$(($(date +%s%3N) - T0))
+      DURATION_MS=$(($(now_ms) - T0))
 
       # Write JSON (extended with P2 fd + P3 WG peers)
       cat > "$OUT" <<EOF

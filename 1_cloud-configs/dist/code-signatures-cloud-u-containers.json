@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3306,
+    "files": 3311,
     "by_lang": {
       "sh": 293,
       "js": 181,
       "nix": 248,
-      "py": 597,
+      "py": 602,
       "ts": 1544,
       "rust": 443
     },
@@ -20,7 +20,7 @@
       "file": 405,
       "hook": 87,
       "nix-module": 20,
-      "python": 548,
+      "python": 549,
       "module": 1013,
       "script": 14,
       "flake": 115,
@@ -28,7 +28,7 @@
       "rust-module": 439,
       "entrypoint": 73,
       "mcp-tool": 195,
-      "workflow-dag": 46
+      "workflow-dag": 50
     }
   },
   "files": [
@@ -8387,10 +8387,12 @@
         "saveSessions",
         "ACTIVE_S",
         "ALIVE_S",
+        "RETENTION_S",
         "MAX_SESSIONS",
-        "AGENTS",
-        "Agent",
+        "MAX_SUBAGENTS",
         "SessionState",
+        "Kind",
+        "SubRec",
         "SessionRec",
         "SessionStore",
         "SessionSample"
@@ -8402,7 +8404,8 @@
       "symbols": [
         "emptySessions()",
         "applySession(store: SessionStore, s: SessionSample)",
-        "stateOf(r: SessionRec, now: number)",
+        "stateOf(r: { ended: boolean; last_activity: number }, now: number)",
+        "derived(r: Common, now: number)",
         "sessionsView(st: SessionStore, now: number, only?: string)",
         "loadSessions(dir: string)",
         "saveSessions(dir: string, st: SessionStore)"
@@ -18478,10 +18481,12 @@
         "saveSessions",
         "ACTIVE_S",
         "ALIVE_S",
+        "RETENTION_S",
         "MAX_SESSIONS",
-        "AGENTS",
-        "Agent",
+        "MAX_SUBAGENTS",
         "SessionState",
+        "Kind",
+        "SubRec",
         "SessionRec",
         "SessionStore",
         "SessionSample"
@@ -18493,7 +18498,8 @@
       "symbols": [
         "emptySessions()",
         "applySession(store: SessionStore, s: SessionSample)",
-        "stateOf(r: SessionRec, now: number)",
+        "stateOf(r: { ended: boolean; last_activity: number }, now: number)",
+        "derived(r: Common, now: number)",
         "sessionsView(st: SessionStore, now: number, only?: string)",
         "loadSessions(dir: string)",
         "saveSessions(dir: string, st: SessionStore)"
@@ -21036,7 +21042,9 @@
         "./code/shared/libs/ai-usage.ts",
         "./code/shared/libs/auth-decision.ts"
       ],
-      "symbols": []
+      "symbols": [
+        "nesting(m: Lib)"
+      ]
     },
     {
       "path": "infra-api_cloudy-c3-api/src/test-ai-tokens.ts",
@@ -27926,6 +27934,7 @@
         "dagu",
         "container_name",
         "network_mode",
+        "init",
         "entrypoint",
         "env_file",
         "environment",
@@ -27989,8 +27998,9 @@
       "exports": [
         "evaluate(decl, m, quiet=None)",
         "sh(*args)",
-        "du(path)",
+        "du(path, deadline)",
         "parse_size(text)",
+        "only_one(path=LOCK)",
         "measure()",
         "main()"
       ],
@@ -28000,8 +28010,9 @@
       "symbols": [
         "evaluate(decl, m, quiet=None)",
         "sh(*args)",
-        "du(path)",
+        "du(path, deadline)",
         "parse_size(text)",
+        "only_one(path=LOCK)",
         "measure()",
         "main()"
       ]
@@ -28268,6 +28279,33 @@
       ]
     },
     {
+      "path": "infra-obs_dagu/src/dags/test_dagu-engine.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "check(ok, what)",
+        "fetch(version, into)",
+        "env_for(t, base_text, extra=None)",
+        "run_fixture(dagu, restore_error_mail=False, fixture=FIXTURE, drop_chain=False)",
+        "compose_env(port, t)",
+        "serve(dagu, drop_allowed=False)",
+        "class Smtp"
+      ],
+      "imports": [
+        "io",
+        "urllib.error"
+      ],
+      "symbols": [
+        "check(ok, what)",
+        "fetch(version, into)",
+        "env_for(t, base_text, extra=None)",
+        "run_fixture(dagu, restore_error_mail=False, fixture=FIXTURE, drop_chain=False)",
+        "compose_env(port, t)",
+        "serve(dagu, drop_allowed=False)",
+        "class Smtp"
+      ]
+    },
+    {
       "path": "infra-obs_dagu/src/dags/test_errors_only_routing.py",
       "lang": "py",
       "role": "workflow-dag",
@@ -28470,7 +28508,9 @@
         "run(mod=db, decl=DECL, **kw)",
         "job(rw, mounts=()",
         "mutant(name, old, new, probe)",
-        "dag(out, command=cmd, state=None)"
+        "main_under_a_held_lock(take=db.only_one)",
+        "dag(out, command=cmd, state=None, drops=0)",
+        "class Fake"
       ],
       "imports": [
         "base64",
@@ -28484,7 +28524,9 @@
         "run(mod=db, decl=DECL, **kw)",
         "job(rw, mounts=()",
         "mutant(name, old, new, probe)",
-        "dag(out, command=cmd, state=None)"
+        "main_under_a_held_lock(take=db.only_one)",
+        "dag(out, command=cmd, state=None, drops=0)",
+        "class Fake"
       ]
     },
     {
@@ -28574,6 +28616,25 @@
         "_deploy_host(d)",
         "class FakeSMTP",
         "class FS"
+      ]
+    },
+    {
+      "path": "infra-obs_dagu/src/dags/test_health_mail-suppression.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "rows(*addr)",
+        "run(cmd, d, oci, fail=False, ntfy_down=False)",
+        "verdict(cmd)"
+      ],
+      "imports": [
+        "json",
+        "yaml"
+      ],
+      "symbols": [
+        "rows(*addr)",
+        "run(cmd, d, oci, fail=False, ntfy_down=False)",
+        "verdict(cmd)"
       ]
     },
     {
@@ -28839,6 +28900,23 @@
       ]
     },
     {
+      "path": "infra-obs_dagu/src/dags/test_security_tls-expiry.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "check(name, cond)",
+        "run(command=cmd, checkend=0, dig=\"10.0.0.6\")"
+      ],
+      "imports": [
+        "json",
+        "yaml"
+      ],
+      "symbols": [
+        "check(name, cond)",
+        "run(command=cmd, checkend=0, dig=\"10.0.0.6\")"
+      ]
+    },
+    {
       "path": "infra-obs_dagu/src/dags/test_smtp-submission.py",
       "lang": "py",
       "role": "workflow-dag",
@@ -28846,7 +28924,7 @@
         "imported_as(build)",
         "passed_through(nix, name)",
         "env_secret(text, name)",
-        "check(text, build, nix=compose)"
+        "check(script, text=tpl, build=dagu, nix=compose)"
       ],
       "imports": [
         "json"
@@ -28855,7 +28933,32 @@
         "imported_as(build)",
         "passed_through(nix, name)",
         "env_secret(text, name)",
-        "check(text, build, nix=compose)"
+        "check(script, text=tpl, build=dagu, nix=compose)"
+      ]
+    },
+    {
+      "path": "infra-obs_dagu/src/dags/test_ssh-mux-and-df-bounds.py",
+      "lang": "py",
+      "role": "workflow-dag",
+      "exports": [
+        "check(name, cond)",
+        "mux_config(dockerfile)",
+        "muxed(dockerfile, compose)",
+        "overrides(text)",
+        "unbounded_df(text)",
+        "measure_with(code)"
+      ],
+      "imports": [
+        "glob",
+        "disk_budget"
+      ],
+      "symbols": [
+        "check(name, cond)",
+        "mux_config(dockerfile)",
+        "muxed(dockerfile, compose)",
+        "overrides(text)",
+        "unbounded_df(text)",
+        "measure_with(code)"
       ]
     },
     {
@@ -31952,6 +32055,7 @@
       "lang": "rust",
       "role": "rust-module",
       "exports": [
+        "resolved_nothing",
         "load_config",
         "run",
         "RepoScanConfig",
@@ -31969,10 +32073,14 @@
         "std::time::",
         "tokio::process::Command",
         "tokio::time::timeout",
+        "the",
         "tokio::io::",
         "super::"
       ],
       "symbols": [
+        "resolved_nothing(checks: &[Check])",
+        "redact(line: &str, patterns: &[(String, Severity, regex::Regex)",
+        "git_failed(what: &str)",
         "default_history_commits()",
         "default_history_budget()",
         "yes()",
@@ -31986,6 +32094,9 @@
         "scan_tree(\n    repo: &std::path::Path,\n    combined_content: &str,\n    content_compiled: &[(String, Severity, regex::Regex)",
         "scan_history(\n    repo: &std::path::Path,\n    content_compiled: &[(String, Severity, regex::Regex)",
         "repo_scan_git_calls_have_bounded_deadlines()",
+        "config(path: &str)",
+        "a_list_that_resolves_to_nothing_fails()",
+        "a_planted_secret_is_found_in_tree_and_history_without_being_printed()",
         "grep_respects_deadline_guard()"
       ]
     },
@@ -33338,6 +33449,20 @@
       "symbols": [
         "ok()",
         "nope()"
+      ]
+    },
+    {
+      "path": "infra-obs_reports/src/test-repo-scan-list.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "verdict(scan, sync=SYNC, dag=DAG, image=IMAGE)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "verdict(scan, sync=SYNC, dag=DAG, image=IMAGE)"
       ]
     },
     {
@@ -38277,10 +38402,12 @@
         "saveSessions",
         "ACTIVE_S",
         "ALIVE_S",
+        "RETENTION_S",
         "MAX_SESSIONS",
-        "AGENTS",
-        "Agent",
+        "MAX_SUBAGENTS",
         "SessionState",
+        "Kind",
+        "SubRec",
         "SessionRec",
         "SessionStore",
         "SessionSample"
@@ -38292,7 +38419,8 @@
       "symbols": [
         "emptySessions()",
         "applySession(store: SessionStore, s: SessionSample)",
-        "stateOf(r: SessionRec, now: number)",
+        "stateOf(r: { ended: boolean; last_activity: number }, now: number)",
+        "derived(r: Common, now: number)",
         "sessionsView(st: SessionStore, now: number, only?: string)",
         "loadSessions(dir: string)",
         "saveSessions(dir: string, st: SessionStore)"
@@ -41001,10 +41129,12 @@
         "saveSessions",
         "ACTIVE_S",
         "ALIVE_S",
+        "RETENTION_S",
         "MAX_SESSIONS",
-        "AGENTS",
-        "Agent",
+        "MAX_SUBAGENTS",
         "SessionState",
+        "Kind",
+        "SubRec",
         "SessionRec",
         "SessionStore",
         "SessionSample"
@@ -41016,7 +41146,8 @@
       "symbols": [
         "emptySessions()",
         "applySession(store: SessionStore, s: SessionSample)",
-        "stateOf(r: SessionRec, now: number)",
+        "stateOf(r: { ended: boolean; last_activity: number }, now: number)",
+        "derived(r: Common, now: number)",
         "sessionsView(st: SessionStore, now: number, only?: string)",
         "loadSessions(dir: string)",
         "saveSessions(dir: string, st: SessionStore)"
@@ -62063,6 +62194,8 @@
         "route_parity(old_r, new_r)",
         "declared_since_freeze(r)",
         "mut(f)",
+        "gha_bad(cfg)",
+        "mutated(f)",
         "class API",
         "class FP",
         "class _R",
@@ -62086,6 +62219,8 @@
         "route_parity(old_r, new_r)",
         "declared_since_freeze(r)",
         "mut(f)",
+        "gha_bad(cfg)",
+        "mutated(f)",
         "class API",
         "class FP",
         "class _R",
