@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26872,
+    "files": 26874,
     "by_lang": {
       "js": 605,
       "sh": 1073,
       "py": 400,
-      "kotlin": 15470,
+      "kotlin": 15472,
       "ts": 8448,
       "java": 666,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 152,
       "module": 6523,
       "java": 665,
-      "kotlin": 15466,
+      "kotlin": 15468,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -14810,6 +14810,14 @@
         "androidx.compose.material3.Snackbar",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.heightIn",
+        "androidx.compose.foundation.layout.width",
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.offset",
         "androidx.compose.foundation.layout.size",
@@ -14833,13 +14841,18 @@
         "isQuickmark(st: State, pkg: String)",
         "remove(st: State, pkg: String)",
         "restore(st: State, pkg: String)",
-        "fill(groups: List<SuitePhoneAppsFragment.Group>, declared: List<SuitePhoneAppsFragment.Group>, st: State, installed: List<Installed>)",
-        "sorted(e: List<SuitePhoneAppsFragment.Entry>)",
+        "parseFiling(json: String)",
+        "map(key: String)",
+        "folderKey(group: String, folder: String)",
+        "targets(declared: List<SuitePhoneAppsFragment.Group>, filing: Filing)",
+        "folderFor(pkg: String, phoneFolder: String?, category: String?, moved: Map<String, String>, targets: Map<String, List<SuitePhoneAppsFragment.Folder>>, filing: Filing)",
+        "fill(groups: List<SuitePhoneAppsFragment.Group>, declared: List<SuitePhoneAppsFragment.Group>, st: State, installed: List<Installed>, filing: Filing = this.filing)",
+        "folders(title: String, g: SuitePhoneAppsFragment.Group?)",
         "label(isQuickmark: Boolean)",
         "toggle(curated: Set<String>, st: State, pkg: String, group: String, label: String)",
         "norm(s: String)",
         "groupFor(folderLabel: String?, groups: List<SuitePhoneAppsFragment.Group>)",
-        "installed(all: AllApps)",
+        "installed(all: AllApps, ctx: Context? = null)",
         "apply(groups: List<SuitePhoneAppsFragment.Group>, st: State)",
         "serialize(st: State)",
         "parse(json: String?)",
@@ -14850,6 +14863,8 @@
         "isFleet(ctx: Context, pkg: String)",
         "isQuickmark(ctx: Context, pkg: String)",
         "isRemoved(ctx: Context, pkg: String)",
+        "move(ctx: Context, pkg: String, key: String)",
+        "MovePicker(ctx: Context, pkg: String, close: ()",
         "setRemoved(ctx: Context, pkg: String, removed: Boolean)",
         "toggle(ctx: Context, pkg: String, label: String)",
         "folderLabelOf(ctx: Context, pkg: String)",
@@ -14860,12 +14875,7 @@
         "StarCell(pkg: String, label: String, filled: Boolean, modifier: Modifier = Modifier, onTap: ()",
         "OutlineStar(pkg: String, label: String)",
         "UndoBar(label: String, modifier: Modifier = Modifier, onUndo: ()",
-        "isPin(pkg: String)",
-        "class Quickmarks",
-        "class Add",
-        "class State",
-        "class Installed",
-        "class PinnedKey"
+        "isPin(pkg: String)"
       ]
     },
     {
@@ -14979,7 +14989,7 @@
         "resolve(pkg: String)",
         "webInfo(pkg: String, label: String)",
         "curated(entry: Entry)",
-        "openAllAppsFolder(id: String)",
+        "openAllAppsFolder(id: String, filed: List<Entry>)",
         "tile(a: AppInfo)",
         "usageSection(title: String, apps: List<SuitePhoneAppsFragment.AppInfo>, note: String? = null, key: String = \"u:$title\")",
         "removedSection(apps: List<SuitePhoneAppsFragment.AppInfo>, shown: Boolean, onToggle: ()",
@@ -15005,6 +15015,7 @@
       ],
       "imports": [
         "android.app.Activity",
+        "android.content.Context",
         "android.content.Intent",
         "android.os.Build",
         "android.util.Log",
@@ -15019,7 +15030,7 @@
       "symbols": [
         "onLaunch(activity: Activity)",
         "show(activity: Activity)",
-        "run(activity: Activity, onlyStale: Boolean)",
+        "run(activity: Activity, report: Boolean)",
         "openStore(activity: Activity)",
         "class VersionsDialog"
       ]
@@ -34238,8 +34249,42 @@
         "seedZeta()",
         "count(tag: String)",
         "seek()",
+        "open()",
         "frame()",
         "class Quickmarks2329Test"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/apps/Quickmarks2431Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Quickmarks2431Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performScrollTo",
+        "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.apps.Quickmarks.Installed",
+        "com.diegonmarcos.superapp.apps.SuitePhoneAppsFragment.Group",
+        "com.diegonmarcos.superapp.launcher.AppLongPressMenu",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "clean()",
+        "fill(st: Quickmarks.State, apps: List<Installed> = this.apps)",
+        "placed(g: List<Group>)",
+        "rows(pkg: String)",
+        "class Quickmarks2431Test"
       ]
     },
     {
@@ -34961,6 +35006,41 @@
         "verdicts()",
         "publishedComesFromTheLogWhenTheLatestRunCarriesNoVersion()",
         "class VersionPreflightTest"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/apps/VersionsDialog2430Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VersionsDialog2430Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.pm.ApplicationInfo",
+        "android.content.pm.PackageInfo",
+        "android.view.ViewGroup",
+        "androidx.compose.ui.test.onAllNodesWithText",
+        "androidx.compose.ui.test.onNodeWithText",
+        "androidx.compose.ui.test.performClick",
+        "androidx.test.core.app.ApplicationProvider",
+        "com.diegonmarcos.superapp.core.StoreNotifyGate",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "com.diegonmarcos.superapp.updater.VersionPreflight",
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Before",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "seams()",
+        "restore()",
+        "views()",
+        "class VersionsDialog2430Test"
       ]
     },
     {
