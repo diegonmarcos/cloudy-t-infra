@@ -29,7 +29,7 @@
 #     dual-write to Stalwart failing) goes undetected — this is exactly what
 #     caused the 2026-08-11..08-20 silent mail-loss incident. This layer takes
 #     every message Gmail (authoritative primary) received in the last 24h and
-#     fails if more than tolerance of them are ABSENT from maddy or from
+#     fails if any of them is ABSENT from maddy or from
 #     Stalwart, matched by Message-ID. Membership, not per-store counts: a
 #     store stamps re-injected mail with its own arrival time, so counting what
 #     each store "received in 24h" read the health_mail-reconcile DAG's
@@ -123,16 +123,10 @@ if [ -n "${AUTHELIA_TOKEN_URL:-}" ] && [ -n "${AUTHELIA_OIDC_CLIENT_ID:-}" ] && 
   [ -n "$FRESH_TOKEN" ] && BEARER="$FRESH_TOKEN"
 fi
 
-# Tolerance for cross-store reconciliation: a store may lack up to 2 of
-# Gmail's last-24h messages OR 5%, whichever is larger — generous enough to
-# absorb mail still in flight at the window edge (Gmail can hold a message a
-# moment before maddy does), tight enough to catch a stalled dual-write within
-# one run (checks run every 6h, well inside a day).
-missing_allowance() {
-  local reference="$1"
-  local percent_allowance=$(( (reference * 5 + 99) / 100 ))  # ceil(5% of reference)
-  echo $(( percent_allowance > 2 ? percent_allowance : 2 ))
-}
+# #2379 no tolerance: a Gmail message that a store does not hold is lost mail until health_mail-reconcile repairs it,
+# and a 5% allowance reported that state as OK. Mail still in flight at the window edge is told apart by looking
+# twice: when anything is missing, the reconciliation runs once more after RECHECK_SECONDS and that result decides.
+RECHECK_SECONDS="${RECHECK_SECONDS:-180}"
 
 # Two buckets, deliberately not one. A mail finding and a transport fault are
 # different outcomes with different owners, and folding them together is what
@@ -252,6 +246,7 @@ if [ -f "$GMAIL_SCRIPT" ] && [ -f "$MAIL_SCRIPT" ]; then
   # for `imapflow` resolve. The remote script prints GMAIL_UNAVAILABLE when
   # the Gmail read itself fails, so that stays distinguishable from a store or
   # transport failure below.
+  reconcile_once() {
   RECONCILE_OUTPUT=$(tar -cf - -C "$(dirname "$GMAIL_SCRIPT")" count_recent.ts -C "$(dirname "$MAIL_SCRIPT")" count-since.ts \
     | ssh $SSH_OPTS oci-apps "mkdir -p /tmp/mail-health-reconcile && tar -xf - -C /tmp/mail-health-reconcile" 2>&1 \
     && ssh $SSH_OPTS oci-apps bash -s -- "$SINCE" <<'EOF' 2>&1
@@ -272,6 +267,13 @@ EOF
   )
   RECONCILE_STATUS=$?
   RECONCILE_RESULT=$(printf '%s\n' "$RECONCILE_OUTPUT" | tail -1)
+  }
+  reconcile_once
+  if [ "$RECONCILE_STATUS" -eq 0 ] && echo "$RECONCILE_RESULT" | jq -e '(.maddy_missing // 0) > 0 or (.stalwart_missing // 0) > 0' >/dev/null 2>&1; then
+    echo "missing on the first look: $RECONCILE_RESULT; looking again in ${RECHECK_SECONDS}s"
+    sleep "$RECHECK_SECONDS"
+    reconcile_once
+  fi
   if [ "$RECONCILE_STATUS" -eq 0 ] && [ "$RECONCILE_RESULT" = "GMAIL_UNAVAILABLE" ]; then
     # Not a skip: without the reference nothing about cross-store consistency
     # was verified. Passing here let a Gmail key the reader could not open turn
@@ -305,26 +307,25 @@ else
 fi
 
 if [ "$GMAIL_COUNT" -ge 0 ]; then
-  ALLOWANCE=$(missing_allowance "$GMAIL_COUNT")
   # A missing count of -1 means that store could not be read, not that it is
   # empty. Reporting it as a divergence turns a transport blip into a phantom
   # "missing $GMAIL_COUNT messages" data-loss alarm.
   if [ "$MADDY_MISSING" -lt 0 ]; then
     echo "::error::maddy unreadable — cannot reconcile against Gmail"
     FAIL_REASONS+=("maddy unreadable (IMAP error) — reconciliation inconclusive")
-  elif [ "$MADDY_MISSING" -gt "$ALLOWANCE" ]; then
-    echo "::error::maddy is missing $MADDY_MISSING of Gmail's $GMAIL_COUNT messages (tolerance $ALLOWANCE)"
+  elif [ "$MADDY_MISSING" -gt 0 ]; then
+    echo "::error::maddy is missing $MADDY_MISSING of Gmail's $GMAIL_COUNT messages"
     FAIL_REASONS+=("maddy missing $MADDY_MISSING of Gmail's $GMAIL_COUNT messages from the last 24h")
   fi
   if [ "$STALWART_MISSING" -lt 0 ]; then
     echo "::error::stalwart unreadable — cannot reconcile against Gmail"
     FAIL_REASONS+=("stalwart unreadable (JMAP error) — reconciliation inconclusive")
-  elif [ "$STALWART_MISSING" -gt "$ALLOWANCE" ]; then
-    echo "::error::stalwart is missing $STALWART_MISSING of Gmail's $GMAIL_COUNT messages (tolerance $ALLOWANCE)"
+  elif [ "$STALWART_MISSING" -gt 0 ]; then
+    echo "::error::stalwart is missing $STALWART_MISSING of Gmail's $GMAIL_COUNT messages"
     FAIL_REASONS+=("stalwart missing $STALWART_MISSING of Gmail's $GMAIL_COUNT messages from the last 24h")
   fi
   if [ "$MADDY_MISSING" -ge 0 ] && [ "$STALWART_MISSING" -ge 0 ] && [ $(( ${#FAIL_REASONS[@]} + ${#TRANSPORT_FAILURES[@]} )) -eq 0 ]; then
-    echo "OK: both stores hold Gmail's messages within tolerance"
+    echo "OK: both stores hold every Gmail message of the window"
     RECON_STATUS="stores reconciled against Gmail (gmail=$GMAIL_COUNT missing: maddy=$MADDY_MISSING stalwart=$STALWART_MISSING)"
   fi
 else
