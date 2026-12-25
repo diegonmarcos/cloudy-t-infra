@@ -69,8 +69,8 @@ in {
         --fullchain-file "$TLS_DIR/fullchain.pem" \
         --key-file "$TLS_DIR/privkey.pem" || true
 
-      docker ps -q --filter 'name=stalwart' | xargs -r docker restart
-      docker ps -q --filter 'name=maddy'    | xargs -r docker restart
+      # #2379 nothing is restarted: maddy re-reads these files every minute, and stalwart (on oci-apps) is given the
+      # certificate by Dagu ops_maddy-tls-sync with a JMAP reload (#2331).
       echo "[tls-acme] Done"
     '';
   };
