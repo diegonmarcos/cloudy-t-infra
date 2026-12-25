@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26728,
+    "files": 26737,
     "by_lang": {
       "js": 605,
-      "sh": 1058,
+      "sh": 1063,
       "py": 395,
-      "kotlin": 15347,
+      "kotlin": 15351,
       "ts": 8448,
       "java": 665,
       "nix": 36,
@@ -20,12 +20,12 @@
     "by_role": {
       "file": 2297,
       "shell": 821,
-      "hook": 184,
+      "hook": 189,
       "script": 478,
       "python": 151,
       "module": 6523,
       "java": 664,
-      "kotlin": 15344,
+      "kotlin": 15348,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -213,6 +213,28 @@
       ]
     },
     {
+      "path": "_dotfiles/apps/src/claude/hooks/c3/agent-tracker.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "safe()",
+        "text()",
+        "read_hook()",
+        "field()",
+        "repo_of()",
+        "track()"
+      ],
+      "imports": [],
+      "symbols": [
+        "safe()",
+        "text()",
+        "read_hook()",
+        "field()",
+        "repo_of()",
+        "track()"
+      ]
+    },
+    {
       "path": "_dotfiles/apps/src/claude/hooks/c3/ai-usage-beacon.sh",
       "lang": "sh",
       "role": "hook",
@@ -363,6 +385,40 @@
       ]
     },
     {
+      "path": "_dotfiles/apps/src/claude/hooks/c3/tests/agent-tracker-coverage.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "wired()"
+      ],
+      "imports": [],
+      "symbols": [
+        "wired()"
+      ]
+    },
+    {
+      "path": "_dotfiles/apps/src/claude/hooks/c3/tests/agent-tracker.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "ok()",
+        "run()",
+        "body()",
+        "is()",
+        "clean()",
+        "run_post()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "run()",
+        "body()",
+        "is()",
+        "clean()",
+        "run_post()"
+      ]
+    },
+    {
       "path": "_dotfiles/apps/src/claude/hooks/c3/tests/beacon-ensure.sh",
       "lang": "sh",
       "role": "hook",
@@ -492,22 +548,6 @@
         "tk()",
         "w()",
         "mut()"
-      ]
-    },
-    {
-      "path": "_dotfiles/apps/src/claude/hooks/c3/tests/usage-heartbeat.sh",
-      "lang": "sh",
-      "role": "hook",
-      "exports": [
-        "ok()",
-        "run()",
-        "body()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "run()",
-        "body()"
       ]
     },
     {
@@ -736,6 +776,28 @@
       ]
     },
     {
+      "path": ".claude/hooks/c3/agent-tracker.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "safe()",
+        "text()",
+        "read_hook()",
+        "field()",
+        "repo_of()",
+        "track()"
+      ],
+      "imports": [],
+      "symbols": [
+        "safe()",
+        "text()",
+        "read_hook()",
+        "field()",
+        "repo_of()",
+        "track()"
+      ]
+    },
+    {
       "path": ".claude/hooks/c3/ai-usage-beacon.sh",
       "lang": "sh",
       "role": "hook",
@@ -883,6 +945,40 @@
         "out()",
         "wrq()",
         "doclaim()"
+      ]
+    },
+    {
+      "path": ".claude/hooks/c3/tests/agent-tracker-coverage.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "wired()"
+      ],
+      "imports": [],
+      "symbols": [
+        "wired()"
+      ]
+    },
+    {
+      "path": ".claude/hooks/c3/tests/agent-tracker.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "ok()",
+        "run()",
+        "body()",
+        "is()",
+        "clean()",
+        "run_post()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "run()",
+        "body()",
+        "is()",
+        "clean()",
+        "run_post()"
       ]
     },
     {
@@ -12045,6 +12141,7 @@
       ],
       "imports": [
         "com.diegonmarcos.superapp.appstore.DnsLadder",
+        "com.diegonmarcos.superapp.appstore.RegistryOutage",
         "com.sun.net.httpserver.HttpServer",
         "java.net.HttpURLConnection",
         "java.net.InetAddress",
@@ -12059,7 +12156,8 @@
         "dohServer(hits: AtomicInteger)",
         "download(host: String, port: Int)",
         "relayFor(host: String, rungs: ()",
-        "main()"
+        "main()",
+        "at(min: Long, ok: Boolean = false, online: Boolean = true)"
       ]
     },
     {
@@ -12068,12 +12166,14 @@
       "role": "script",
       "exports": [
         "build_and_run()",
-        "mutate()"
+        "mutate()",
+        "mutate_outage()"
       ],
       "imports": [],
       "symbols": [
         "build_and_run()",
-        "mutate()"
+        "mutate()",
+        "mutate_outage()"
       ]
     },
     {
@@ -58846,9 +58946,11 @@
         "java.util.concurrent.ConcurrentHashMap",
         "java.util.concurrent.Executors",
         "java.util.concurrent.TimeUnit",
-        "java.util.concurrent.TimeoutException"
+        "java.util.concurrent.TimeoutException",
+        "java.util.concurrent.atomic.AtomicLong"
       ],
       "symbols": [
+        "failed(rung: String)",
         "walk(host: String, rungs: List<Rung>, skip: Set<String> = emptySet()",
         "ladder( bridgeLabel: String, bridge: (String)",
         "doh(label: String, endpoint: String, timeoutMs: Int = 3_000)",
@@ -58870,6 +58972,7 @@
         "class Rung",
         "class Attempt",
         "class Result",
+        "class Failure",
         "class Wire",
         "class Via",
         "class Relay"
@@ -59687,6 +59790,50 @@
         "class PlayFile",
         "class Proto",
         "class Field"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/RegistryOutage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RegistryOutage"
+      ],
+      "imports": [],
+      "symbols": [
+        "observe(s: State, ok: Boolean, online: Boolean, now: Long)",
+        "class RegistryOutage",
+        "class State",
+        "class Act",
+        "class Step"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/appstore/src/main/java/com/diegonmarcos/superapp/appstore/RegistryWatch.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RegistryWatch"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.net.ConnectivityManager",
+        "androidx.work.CoroutineWorker",
+        "androidx.work.ExistingWorkPolicy",
+        "androidx.work.OneTimeWorkRequestBuilder",
+        "androidx.work.WorkManager",
+        "androidx.work.WorkerParameters",
+        "com.diegonmarcos.superapp.core.FleetAlerts",
+        "com.diegonmarcos.superapp.core.StoreNotifyGate",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext",
+        "java.util.concurrent.TimeUnit"
+      ],
+      "symbols": [
+        "observe(ctx: Context, host: String, ok: Boolean, trail: String)",
+        "doWork()",
+        "class RegistryWatch",
+        "class Check"
       ]
     },
     {
@@ -60608,6 +60755,7 @@
         "isStoreHost(host: String)",
         "rungs()",
         "start(ctx: Context)",
+        "probe(host: String)",
         "install(@Suppress(\"UNUSED_PARAMETER\")",
         "class StoreDns"
       ]
@@ -134952,6 +135100,7 @@
         "onAnswer(answer: ByteArray, rcode: Int)",
         "onError(error: DnsResolver.DnsException)",
         "forward(q: ByteArray, server: String, network: Network?)",
+        "askServers(host: String, servers: List<String>, perServerMs: Int)",
         "resolve(host: String)",
         "stateJson()",
         "isLiteral(host: String)",
@@ -162608,6 +162757,79 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/AgiContext.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AgiCatalog",
+        "AgiContextTags",
+        "AgiContextScreen"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.LazyListScope",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.text.BasicTextField",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.SolidColor",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.TextStyle",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.uikit.KitStoreRow",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull"
+      ],
+      "symbols": [
+        "s(k: String)",
+        "o(k: String)",
+        "w(k: String)",
+        "parse(text: String?)",
+        "items(catalog: JsonObject?, kind: String)",
+        "inProfile(profile: String, tab: String)",
+        "matches(row: JsonObject, query: String)",
+        "filter(rows: List<JsonObject>, tab: String, query: String)",
+        "counts(rows: List<JsonObject>, query: String)",
+        "hookGroups(catalog: JsonObject?, rows: List<JsonObject>)",
+        "syncLine(catalog: JsonObject?)",
+        "liveLine(sessions: List<StoresAgents.Session>?, key: String, nowS: Long)",
+        "tab(id: String)",
+        "row(id: String)",
+        "group(id: String)",
+        "Card(key: String, title: String, badge: String, lines: List<String>, mono: String = \"\", alarm: Boolean = false, onClick: (()",
+        "empty(what: String)",
+        "ItemCard(i: JsonObject, open: Set<String>, toggle: (String)",
+        "AgiContextScreen(id: String, page: JsonObject, catalog: JsonObject?, mcp: List<C3Mcp.Server>, sessions: List<StoresAgents.Session>?, nowS: Long, onOpen: (String)",
+        "toggle(key: String)",
+        "LinkRow(label: String, target: String, onOpen: (String)",
+        "class AgiCatalog",
+        "class AgiContextTags"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/AgiPages.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -162633,6 +162855,8 @@
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.collectAsState",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.produceState",
         "androidx.compose.runtime.remember",
@@ -162648,6 +162872,7 @@
         "com.diegonmarcos.superapp.uikit.KitPalette",
         "com.diegonmarcos.superapp.uikit.KitStoreRow",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.coroutines.flow.emptyFlow",
         "kotlinx.serialization.json.JsonArray",
         "kotlinx.serialization.json.JsonObject",
         "kotlinx.serialization.json.JsonPrimitive",
@@ -162655,8 +162880,7 @@
         "com.diegonmarcos.superapp.fleetdata.FleetData",
         "com.diegonmarcos.superapp.fleetdata.MlCatalog",
         "com.diegonmarcos.superapp.fleetdata.MlRow",
-        "kotlinx.coroutines.Dispatchers",
-        "kotlinx.coroutines.withContext"
+        "kotlinx.coroutines.Dispatchers"
       ],
       "symbols": [
         "page(id: String)",
@@ -165622,6 +165846,67 @@
         "board(src: String, page: String)",
         "names(k: String, field: String = \"name\")",
         "class AgiAndHealingTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/AgiContextTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AgiContextTest"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.test.assertTextContains",
+        "androidx.compose.ui.test.hasTestTag",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performScrollToNode",
+        "com.diegonmarcos.cloudc3.pages.AgiCatalog",
+        "com.diegonmarcos.cloudc3.pages.AgiContextTags",
+        "com.diegonmarcos.cloudc3.pages.AgiScreen",
+        "com.diegonmarcos.cloudc3.pages.AgiSources",
+        "com.diegonmarcos.cloudc3.pages.AgiTags",
+        "com.diegonmarcos.cloudc3.pages.C3Mcp",
+        "com.diegonmarcos.cloudc3.pages.ProjectsNav",
+        "com.diegonmarcos.cloudc3.pages.StoresAgents",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "java.io.File",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner"
+      ],
+      "symbols": [
+        "evaluate()",
+        "s(k: String)",
+        "o(k: String)",
+        "items(kind: String)",
+        "show(first: String, sessions: List<StoresAgents.Session>? = null)",
+        "seen(tag: String)",
+        "tap(tag: String)",
+        "kept(old: String, kind: String)",
+        "class AgiContextTest"
       ]
     },
     {
@@ -169360,7 +169645,6 @@
       "lang": "py",
       "role": "python",
       "exports": [
-        "front(path)",
         "build()",
         "main()"
       ],
@@ -169368,7 +169652,6 @@
         "json"
       ],
       "symbols": [
-        "front(path)",
         "build()",
         "main()"
       ]
@@ -613035,6 +613318,7 @@
         "embedder()",
         "dropEmbedder()",
         "rows()",
+        "prefs(ctx: Context)",
         "bearer(ctx: Context)",
         "gatewayDoors(ctx: Context)",
         "httpGet(url: String, headers: Map<String, String>)",

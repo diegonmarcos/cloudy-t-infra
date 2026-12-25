@@ -6,22 +6,22 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3311,
+    "files": 3348,
     "by_lang": {
-      "sh": 293,
-      "js": 181,
+      "sh": 298,
+      "js": 185,
       "nix": 248,
-      "py": 602,
-      "ts": 1544,
+      "py": 604,
+      "ts": 1570,
       "rust": 443
     },
     "by_role": {
       "shell": 238,
-      "file": 405,
-      "hook": 87,
+      "file": 415,
+      "hook": 92,
       "nix-module": 20,
-      "python": 549,
-      "module": 1013,
+      "python": 551,
+      "module": 1033,
       "script": 14,
       "flake": 115,
       "compose": 113,
@@ -313,6 +313,28 @@
       ]
     },
     {
+      "path": "_dotfiles/apps/src/claude/hooks/c3/agent-tracker.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "safe()",
+        "text()",
+        "read_hook()",
+        "field()",
+        "repo_of()",
+        "track()"
+      ],
+      "imports": [],
+      "symbols": [
+        "safe()",
+        "text()",
+        "read_hook()",
+        "field()",
+        "repo_of()",
+        "track()"
+      ]
+    },
+    {
       "path": "_dotfiles/apps/src/claude/hooks/c3/ai-usage-beacon.sh",
       "lang": "sh",
       "role": "hook",
@@ -463,6 +485,40 @@
       ]
     },
     {
+      "path": "_dotfiles/apps/src/claude/hooks/c3/tests/agent-tracker-coverage.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "wired()"
+      ],
+      "imports": [],
+      "symbols": [
+        "wired()"
+      ]
+    },
+    {
+      "path": "_dotfiles/apps/src/claude/hooks/c3/tests/agent-tracker.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "ok()",
+        "run()",
+        "body()",
+        "is()",
+        "clean()",
+        "run_post()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "run()",
+        "body()",
+        "is()",
+        "clean()",
+        "run_post()"
+      ]
+    },
+    {
       "path": "_dotfiles/apps/src/claude/hooks/c3/tests/beacon-ensure.sh",
       "lang": "sh",
       "role": "hook",
@@ -592,22 +648,6 @@
         "tk()",
         "w()",
         "mut()"
-      ]
-    },
-    {
-      "path": "_dotfiles/apps/src/claude/hooks/c3/tests/usage-heartbeat.sh",
-      "lang": "sh",
-      "role": "hook",
-      "exports": [
-        "ok()",
-        "run()",
-        "body()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "run()",
-        "body()"
       ]
     },
     {
@@ -2317,6 +2357,28 @@
       ]
     },
     {
+      "path": ".claude/hooks/c3/agent-tracker.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "safe()",
+        "text()",
+        "read_hook()",
+        "field()",
+        "repo_of()",
+        "track()"
+      ],
+      "imports": [],
+      "symbols": [
+        "safe()",
+        "text()",
+        "read_hook()",
+        "field()",
+        "repo_of()",
+        "track()"
+      ]
+    },
+    {
       "path": ".claude/hooks/c3/ai-usage-beacon.sh",
       "lang": "sh",
       "role": "hook",
@@ -2464,6 +2526,40 @@
         "out()",
         "wrq()",
         "doclaim()"
+      ]
+    },
+    {
+      "path": ".claude/hooks/c3/tests/agent-tracker-coverage.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "wired()"
+      ],
+      "imports": [],
+      "symbols": [
+        "wired()"
+      ]
+    },
+    {
+      "path": ".claude/hooks/c3/tests/agent-tracker.sh",
+      "lang": "sh",
+      "role": "hook",
+      "exports": [
+        "ok()",
+        "run()",
+        "body()",
+        "is()",
+        "clean()",
+        "run_post()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "run()",
+        "body()",
+        "is()",
+        "clean()",
+        "run_post()"
       ]
     },
     {
@@ -28847,14 +28943,16 @@
       "role": "workflow-dag",
       "exports": [
         "check(ok, msg)",
-        "run(unit_rc)"
+        "run(unit_rc)",
+        "export(clone_flags)"
       ],
       "imports": [
         "os"
       ],
       "symbols": [
         "check(ok, msg)",
-        "run(unit_rc)"
+        "run(unit_rc)",
+        "export(clone_flags)"
       ]
     },
     {
@@ -31633,6 +31731,8 @@
       "role": "rust-module",
       "exports": [
         "tcp",
+        "throttle_wait",
+        "send_unthrottled",
         "http_get",
         "hickory_resolver",
         "public_resolver",
@@ -31652,10 +31752,13 @@
         "tokio::time::timeout",
         "trust_dns_resolver::config::",
         "trust_dns_resolver::TokioAsyncResolver",
-        "tokio::io::AsyncWriteExt"
+        "tokio::io::AsyncWriteExt",
+        "super::"
       ],
       "symbols": [
         "tcp(ip: &str, port: u16)",
+        "throttle_wait(status: u16, retry_after: Option<&str>)",
+        "send_unthrottled(\n    req: reqwest::RequestBuilder,\n)",
         "http_get(client: &Client, url: &str)",
         "hickory_resolver()",
         "public_resolver()",
@@ -31667,7 +31770,8 @@
         "openssl_connect(host: &str, port: u16, starttls: Option<&str>)",
         "openssl_connect_wg(\n    addr: &str,\n    port: u16,\n    sni: &str,\n    starttls: Option<&str>,\n)",
         "openssl_connect_inner(\n    addr: &str,\n    port: u16,\n    sni: &str,\n    starttls: Option<&str>,\n)",
-        "curl_status(url: &str, timeout_secs: u64)"
+        "curl_status(url: &str, timeout_secs: u64)",
+        "only_a_429_is_waited_out_and_never_longer_than_the_window()"
       ]
     },
     {
@@ -31692,7 +31796,8 @@
         "state_command",
         "held",
         "held_vms",
-        "state_is_expected"
+        "vm_verdict",
+        "suspended"
       ],
       "imports": [
         "reports_common::context::find_cloud_data_file",
@@ -31709,10 +31814,11 @@
         "state_command(data: &Value, alias: &str)",
         "held(notify: &Value)",
         "held_vms()",
-        "state_is_expected(status: &str, is_held: bool)",
+        "vm_verdict(status: &str, is_held: bool)",
+        "suspended(aliases: &[&str], held: &[String])",
         "probes_follow_the_declaration()",
         "the_status_probe_quotes_its_anchor_for_fish()",
-        "a_held_vm_is_expected_stopped_and_only_a_held_one()"
+        "a_held_vm_is_never_counted_and_only_a_held_one()"
       ]
     },
     {
@@ -31778,7 +31884,6 @@
         "the",
         "no",
         "crate::checks::HTTP_TIMEOUT",
-        "tokio::time::timeout",
         "reports_common::fleet::VmState",
         "oci",
         "maddy",
@@ -33449,6 +33554,28 @@
       "symbols": [
         "ok()",
         "nope()"
+      ]
+    },
+    {
+      "path": "infra-obs_reports/src/test-mail-check-list.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "names(node)",
+        "declarations()",
+        "probes(constants, phases)",
+        "problems(constants, phases)",
+        "main()"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "names(node)",
+        "declarations()",
+        "probes(constants, phases)",
+        "problems(constants, phases)",
+        "main()"
       ]
     },
     {
@@ -61925,6 +62052,601 @@
         "host_is_standby()",
         "step_retire_moved_hosts()"
       ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/build.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "esbuild"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/jest.transform.cjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "esbuild"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/index.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "PLUGIN_ID"
+      ],
+      "imports": [
+        "./ui/api",
+        "./ui/common",
+        "./ui/details",
+        "./ui/menu",
+        "./ui/posts",
+        "./ui/sidebar",
+        "./ui/styles"
+      ],
+      "symbols": [
+        "class Plugin"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/checklist.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseC3CheckList",
+        "C3_CHECKLIST_VERSION",
+        "C3Task",
+        "C3CheckList",
+        "C3_CHECKLIST_MAX_TASKS",
+        "doneCount",
+        "canMark",
+        "canAdd"
+      ],
+      "imports": [],
+      "symbols": [
+        "parseC3CheckList(props: unknown)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/info.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "channelFeeds",
+        "channelGroup",
+        "channelDescription",
+        "PREF_FEEDS",
+        "channelUrl"
+      ],
+      "imports": [
+        "./tree"
+      ],
+      "symbols": [
+        "splitPreference(prefs: Array<{name: string; value: string}>, name: string)",
+        "channelFeeds(prefs: Array<{name: string; value: string}>, channelName: string)",
+        "channelGroup(tree: ChatTree, channelName: string)",
+        "channelDescription(purpose?: string)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/model.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "chatPrefs",
+        "crtEnabled",
+        "teammateId",
+        "displayName",
+        "unreadOf",
+        "categoriesOf",
+        "BUNDLED_TREE",
+        "prefValue",
+        "treeOf"
+      ],
+      "imports": [
+        "./rows",
+        "./chat_tree.json",
+        "./tree",
+        "./types"
+      ],
+      "symbols": [
+        "chatPrefs(state: any)",
+        "crtEnabled(state: any)",
+        "teammateId(channelName: string, me: string)",
+        "displayName(state: any, c: any)",
+        "unreadOf(state: any, id: string, crt: boolean)",
+        "categoriesOf(state: any)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/poll.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "hasC3Poll",
+        "parseC3Poll",
+        "pollActionIds",
+        "tally",
+        "totalVoters",
+        "percent",
+        "barFraction",
+        "myChoices",
+        "showResults",
+        "withMyVote",
+        "votePresses",
+        "C3_POLL_VERSION",
+        "C3Poll"
+      ],
+      "imports": [],
+      "symbols": [
+        "hasC3Poll(props: unknown)",
+        "parseC3Poll(props: unknown)",
+        "pollActionIds(props: unknown)",
+        "tally(poll: C3Poll)",
+        "totalVoters(poll: C3Poll)",
+        "percent(count: number, total: number)",
+        "barFraction(count: number, counts: number[])",
+        "myChoices(poll: C3Poll, username: string)",
+        "showResults(poll: C3Poll, username: string)",
+        "withMyVote(poll: C3Poll, username: string, choices: number[])",
+        "votePresses(poll: C3Poll, username: string, desired: number[])"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/rows.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "channelInfos",
+        "matches",
+        "totalsOf",
+        "withRowData",
+        "arrange",
+        "flatten",
+        "ChannelInfo",
+        "RowData",
+        "FolderData",
+        "PREF_SORT",
+        "PREF_ERRORS",
+        "shortName",
+        "HIDDEN_MARKER",
+        "isHiddenPurpose"
+      ],
+      "imports": [
+        "./info",
+        "./tree",
+        "./stats",
+        "./types"
+      ],
+      "symbols": [
+        "channelInfos(categories: CategoryData[])",
+        "matches(filter: Filter, c: ChannelInfo, known: Map<string, Known>, feeds: Array<{name: string; value: string}>)",
+        "totalsOf(infos: Map<string, ChannelInfo>, known: Map<string, Known>, feeds: Array<{name: string; value: string}>)",
+        "withRowData(items: FlattenedItem[], infos: Map<string, ChannelInfo>, known: Map<string, Known>, tree: ChatTree | null, now: number)",
+        "arrange(items: FlattenedItem[], byActivity: Set<string>, errorsOnly: Set<string>, infos: Map<string, ChannelInfo>)",
+        "flatten(categories: CategoryData[], unreadsOnTop: boolean, tree?: {index: number; items: FlattenedItem[]})"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/sidebar.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "applyTree"
+      ],
+      "imports": [
+        "./tree",
+        "./types"
+      ],
+      "symbols": [
+        "applyTree(categoriesData: CategoryData[], tree: ChatTree | null, collapsed: Set<string>, moves = new Map<string, string>()"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/stats.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "severityOf",
+        "channelStats",
+        "age",
+        "Severity",
+        "StatPost",
+        "ChannelStats",
+        "worst",
+        "previewLine"
+      ],
+      "imports": [],
+      "symbols": [
+        "severityOf(message: string)",
+        "channelStats(posts: StatPost[], now: number, pageSize: number)",
+        "age(at: number | undefined, now: number)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/tree.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "parseTree",
+        "treeFromPreferences",
+        "treePaths",
+        "placeSlug",
+        "placeDm",
+        "treeCategories",
+        "treeDisplay",
+        "buildTreeRows",
+        "movesFromPreferences",
+        "parseCollapsed",
+        "toggledCollapsed",
+        "PREF_CATEGORY",
+        "PREF_TREE",
+        "PREF_COLLAPSED",
+        "PREF_MOVE",
+        "UNFILED_NODE_ID",
+        "INDENT_BUDGET",
+        "TreeRule",
+        "TreeNode",
+        "ChatTree",
+        "Placement",
+        "TreeChannel",
+        "FolderRow",
+        "ChannelRow",
+        "TreeRow"
+      ],
+      "imports": [],
+      "symbols": [
+        "validNodes(nodes: unknown)",
+        "parseTree(text?: string | null)",
+        "treeFromPreferences(prefs: Array<{name: string; value: string}>)",
+        "treePaths(nodes: TreeNode[] | undefined, path: TreeNode[] = [])",
+        "placeSlug(slug: string, tree: ChatTree)",
+        "placeDm(username: string, tree: ChatTree)",
+        "treeCategories(tree: ChatTree)",
+        "capitalFirstWord(rest: string, upper: string[] = [])",
+        "treeDisplay(slug: string, tree: ChatTree, label?: string)",
+        "movesFromPreferences(prefs: Array<{name: string; value: string}>)",
+        "parseCollapsed(value?: string | null)",
+        "toggledCollapsed(current: Set<string>, nodeId: string)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/types.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "Ch",
+        "CategoryData",
+        "FlattenedItem",
+        "TreeInsert",
+        "Filter",
+        "Known",
+        "Totals"
+      ],
+      "imports": [],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/view.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "view"
+      ],
+      "imports": [
+        "./sidebar",
+        "./rows",
+        "./tree",
+        "./types"
+      ],
+      "symbols": [
+        "view(categories: CategoryData[], prefs: Array<{name: string; value: string}>, tree: ChatTree | null, filter: Filter, known: Map<string, Known>, unreadsOnTop: boolean, now: number)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/api.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "api",
+        "savePref",
+        "channelPath",
+        "openChannel",
+        "setMuted",
+        "isStarred",
+        "toggleStar",
+        "leaveChannel",
+        "copy",
+        "ensureStats",
+        "PAGE",
+        "base",
+        "history",
+        "markRead",
+        "figures",
+        "subscribe"
+      ],
+      "imports": [
+        "../lib/stats",
+        "../lib/tree",
+        "../lib/model",
+        "../lib/types"
+      ],
+      "symbols": [
+        "api(method: string, path: string, body?: unknown)",
+        "savePref(store: any, category: string, name: string, value: string)",
+        "channelPath(state: any, channel: any)",
+        "openChannel(store: any, id: string)",
+        "setMuted(store: any, ids: string[], muted: boolean)",
+        "isStarred(state: any, channelId: string)",
+        "toggleStar(store: any, channelId: string, tree: ChatTree | null)",
+        "leaveChannel(store: any, channelId: string)",
+        "copy(text: string)",
+        "fetchOne(id: string, at: number)",
+        "pump()",
+        "ensureStats(channels: Array<{id: string; lastPostAt: number}>)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/common.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "Columns",
+        "pressable",
+        "React",
+        "LONG_PRESS_MS"
+      ],
+      "imports": [],
+      "symbols": [
+        "Columns({row}: {row: any})",
+        "pressable(tap: ()"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/details.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "setDetailsChannel",
+        "Details"
+      ],
+      "imports": [
+        "../lib/info",
+        "../lib/rows",
+        "../lib/tree",
+        "../lib/model",
+        "./api",
+        "./menus",
+        "./common"
+      ],
+      "symbols": [
+        "setDetailsChannel(id: string | null)",
+        "Details()"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/menu.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "openSheet",
+        "closeSheet",
+        "MenuRoot",
+        "Item",
+        "Sheet"
+      ],
+      "imports": [
+        "./common"
+      ],
+      "symbols": [
+        "openSheet(next: Sheet)",
+        "closeSheet(fromBack = false)",
+        "MenuRoot()"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/menus.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "chatUrl",
+        "channelSheet",
+        "folderSheet",
+        "categorySheet",
+        "day"
+      ],
+      "imports": [
+        "../lib/info",
+        "../lib/rows",
+        "../lib/stats",
+        "../lib/tree",
+        "../lib/model",
+        "./api",
+        "./menu"
+      ],
+      "symbols": [
+        "chatUrl(state: any, channelName: string)",
+        "folderPicker(store: any, channelId: string, title: string, declared: string, current: string | undefined, starred: boolean, x: number, y: number)",
+        "channelSheet(store: any, id: string, x: number, y: number, details: (id: string)",
+        "folderSheet(store: any, folder: {nodeId: string; label: string; path: string; channelIds: string[]; row?: FolderData}, x: number, y: number)",
+        "categorySheet(store: any, title: string, channelIds: string[], x: number, y: number)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/posts.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "press",
+        "Poll",
+        "CheckList"
+      ],
+      "imports": [
+        "../lib/poll",
+        "../lib/checklist",
+        "./api",
+        "./common"
+      ],
+      "symbols": [
+        "press(store: any, postId: string, actionId: string)",
+        "Poll({post}: {post: any})",
+        "CheckList({post}: {post: any})"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/sidebar.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "makeSidebar"
+      ],
+      "imports": [
+        "../lib/model",
+        "../lib/rows",
+        "../lib/view",
+        "../lib/tree",
+        "./api",
+        "./menus",
+        "./common",
+        "../lib/types"
+      ],
+      "symbols": [
+        "makeSidebar(details: (id: string)",
+        "Sidebar()"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/styles.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "CSS"
+      ],
+      "imports": [],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/checklist.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/lib/checklist"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/info.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/lib/info"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/menu.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/ui/menu"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/poll.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/lib/poll"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/stats.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/lib/stats"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/tree.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/lib/chat_tree.json",
+        "../src/lib/tree",
+        "./tree_fixture.json"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/view.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/lib/model",
+        "../src/lib/view"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/chat-ui.spec.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:fs",
+        "@playwright/test"
+      ],
+      "symbols": [
+        "login(page)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/harness.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "load(name, file)",
+        "call(method, path, token=None, body=None, ok=(200, 201)",
+        "login(user)",
+        "serve()",
+        "seed()"
+      ],
+      "imports": [
+        "http.server"
+      ],
+      "symbols": [
+        "load(name, file)",
+        "call(method, path, token=None, body=None, ok=(200, 201)",
+        "login(user)",
+        "serve()",
+        "seed()"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/playwright.config.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [
+        "default"
+      ],
+      "imports": [],
+      "symbols": []
     },
     {
       "path": "user-comm_chat-mattermost/src/code/compose-pre-hook.sh",
