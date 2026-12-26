@@ -70,9 +70,9 @@ print("  ok   ship.yml: Caddy deploys only behind a green guard on the same comm
 for name, old, new in (
     ("no gate job", "  caddy-gate:\n", "  caddy-gate-off:\n"),
     ("deploy without the need", "needs: [detect, build, caddy-gate]", "needs: [detect, build]"),
-    ("selection ignores the gate", '[ "$CADDY_GATE" != success ]', "false"),
-    ("gate accepts pending", '[ "$CADDY_GATE" != success ]', '[ "$CADDY_GATE" != success ] && [ "$CADDY_GATE" != pending ]'),
-    ("gate accepts no result", '[ "$CADDY_GATE" != success ]', '[ -n "$CADDY_GATE" ] && [ "$CADDY_GATE" != success ]'),
+    ("selection ignores the gate", '[ "${CADDY_GATE:-}" != success ]', "false"),
+    ("gate accepts pending", '[ "${CADDY_GATE:-}" != success ]', '[ "${CADDY_GATE:-}" != success ] && [ "$CADDY_GATE" != pending ]'),
+    ("gate accepts no result", '[ "${CADDY_GATE:-}" != success ]', '[ -n "${CADDY_GATE:-}" ] && [ "$CADDY_GATE" != success ]'),
     ("gate on another commit", "sha: ${{ needs.detect.outputs.containers_sha }}", "sha: main"),
     ("refusal stays green", "if: always() && steps.built.outputs.blocked != ''", "if: false"),
 ):

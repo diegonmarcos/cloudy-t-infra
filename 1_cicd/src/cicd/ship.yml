@@ -1225,7 +1225,7 @@ jobs:
             jq -r '.services[]? | select(.status=="fail") | "::error::Deploy → '"$VM"': SKIPPING \(.dir) (its build did not succeed)"' "$TRACE"
           fi
           # #2458: fail closed. Only 'success' lets Caddy through: red, pending, cancelled, skipped or no result all refuse.
-          if [ "$CADDY_GATE" != success ]; then
+          if [ "${CADDY_GATE:-}" != success ]; then
             KEEP=""; BLOCKED=""
             for d in $DIRS; do
               case "$d" in
