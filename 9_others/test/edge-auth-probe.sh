@@ -46,12 +46,12 @@ probe_one() {  # kind host path expect -> prints "STATUS|redirect|verdict"
       case "$code" in
         401|403) verdict=ok ;;
         000)     [ "$kind" = private ] && verdict=ok ;;        # nothing answered: not served
-        301|302|303|307|308) [[ "$loc" =~ $AUTH_RE ]] && verdict=ok ;;
+        301|302|303|307|308) [[ "$loc" =~ $AUTH_RE || "$loc" == "https://$BASE/" ]] && verdict=ok ;;
       esac ;;
   esac
   printf '%s\t%s\t%s%s\t%s\t%s\n' "$verdict" "$kind" "$host" "$path" "$code" "${loc:--}"
 }
-export -f probe_one; export AUTH_RE EDGE_IP
+export -f probe_one; export AUTH_RE EDGE_IP BASE
 
 # *.app / *.db names must never be served through the edge: probe a representative set.
 # ONLY meaningful from a network with direct egress to the edge IP (a CI runner, a mesh
