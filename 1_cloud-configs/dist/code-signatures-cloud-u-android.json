@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26914,
+    "files": 26900,
     "by_lang": {
       "js": 606,
-      "sh": 1057,
-      "py": 404,
-      "kotlin": 15541,
+      "sh": 1050,
+      "py": 402,
+      "kotlin": 15536,
       "ts": 8448,
       "java": 648,
       "nix": 36,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2297,
-      "shell": 803,
+      "shell": 796,
       "hook": 196,
-      "script": 492,
+      "script": 490,
       "python": 152,
       "module": 6524,
       "java": 647,
-      "kotlin": 15537,
+      "kotlin": 15532,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -3871,7 +3871,6 @@
       "exports": [
         "ship_workflows(wf_dir)",
         "static_owners(root, wf_dir)",
-        "page_closure(root, app)",
         "owns(root, iso, owners, app, name, f)",
         "lib_manifests(root, iso)",
         "static_check(root, wf_dir)",
@@ -3887,7 +3886,6 @@
       "symbols": [
         "ship_workflows(wf_dir)",
         "static_owners(root, wf_dir)",
-        "page_closure(root, app)",
         "owns(root, iso, owners, app, name, f)",
         "lib_manifests(root, iso)",
         "static_check(root, wf_dir)",
@@ -4371,11 +4369,13 @@
         "tags_of(subject)",
         "exempt(path)",
         "owner_of(path, parent)",
+        "removed_lines(parent, sha, old_path, new_path)",
         "revert_marker_ok(message)",
         "check_commit(sha, threshold)",
         "main(argv)"
       ],
       "imports": [
+        "collections",
         "fnmatch",
         "os",
         "re",
@@ -4387,6 +4387,7 @@
         "tags_of(subject)",
         "exempt(path)",
         "owner_of(path, parent)",
+        "removed_lines(parent, sha, old_path, new_path)",
         "revert_marker_ok(message)",
         "check_commit(sha, threshold)",
         "main(argv)"
@@ -4667,30 +4668,6 @@
       ]
     },
     {
-      "path": ".github/workflows/scripts/cloud-android-wasm-inject.py",
-      "lang": "py",
-      "role": "script",
-      "exports": [
-        "web_root_module(root)",
-        "strip(lines)",
-        "glob_re(p)",
-        "watched(entries, path)",
-        "render(root, wr, name, lines)",
-        "main(a)"
-      ],
-      "imports": [
-        "glob"
-      ],
-      "symbols": [
-        "web_root_module(root)",
-        "strip(lines)",
-        "glob_re(p)",
-        "watched(entries, path)",
-        "render(root, wr, name, lines)",
-        "main(a)"
-      ]
-    },
-    {
       "path": ".github/workflows/scripts/cloud-android-wasm-purity-guard.py",
       "lang": "py",
       "role": "script",
@@ -4699,9 +4676,7 @@
         "kotlin_files(base)",
         "lines_of(path)",
         "app_forbidden(namespace)",
-        "web_shared(root, app)",
         "lib_allowances(root, lib, shim)",
-        "generated_root_libs(root)",
         "foundation_libs(root)",
         "web_roots(root)",
         "main(root)"
@@ -4715,9 +4690,7 @@
         "kotlin_files(base)",
         "lines_of(path)",
         "app_forbidden(namespace)",
-        "web_shared(root, app)",
         "lib_allowances(root, lib, shim)",
-        "generated_root_libs(root)",
         "foundation_libs(root)",
         "web_roots(root)",
         "main(root)"
@@ -4746,6 +4719,20 @@
       ]
     },
     {
+      "path": ".github/workflows/scripts/cloud-android-web-bridge-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "main(root)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "main(root)"
+      ]
+    },
+    {
       "path": ".github/workflows/scripts/cloud-android-web-parity-guard.py",
       "lang": "py",
       "role": "script",
@@ -4755,34 +4742,23 @@
         "code_only(text)",
         "twins(base)",
         "module_dirs(root, app)",
-        "leaf_pages(ui)",
-        "partial_baseline(root)",
-        "check_partial(root, app, cfg, bad)",
-        "check_shared(root, app, bad)",
-        "shim_names(root)",
+        "check_source(root, app, bad, ui_in_common)",
         "fleet_checks(root, bad)",
-        "shared_apps(root)",
-        "main(root, only=None)"
+        "main(root)"
       ],
       "imports": [
         "glob"
       ],
       "symbols": [
-        "_web_root()",
         "kt(base)",
         "no_comments(text)",
         "code_only(text)",
         "_split_top(text, sep=\",\")",
         "twins(base)",
         "module_dirs(root, app)",
-        "leaf_pages(ui)",
-        "partial_baseline(root)",
-        "check_partial(root, app, cfg, bad)",
-        "check_shared(root, app, bad)",
-        "shim_names(root)",
+        "check_source(root, app, bad, ui_in_common)",
         "fleet_checks(root, bad)",
-        "shared_apps(root)",
-        "main(root, only=None)"
+        "main(root)"
       ]
     },
     {
@@ -4791,19 +4767,8 @@
       "role": "script",
       "exports": [
         "repo_root()",
-        "web_root_module()",
         "load_app(root, app)",
         "leaf_pages(cfg)",
-        "kstr(s)",
-        "fill(root, name, values)",
-        "b64(s)",
-        "fixture(root, app, out_file)",
-        "apk_only_pages(cfg, web)",
-        "apk_only_state(sem, label)",
-        "values_of(root, app)",
-        "android(root, app, gen_dir)",
-        "wasm(root, app, web_root, receiver)",
-        "receive(out_dir, port, fixture_file, bundle_file)",
         "read(path)",
         "rgba_to_png(rgba_path, png_path)",
         "changed_ratio(a, b, diff_png=None)",
@@ -4816,120 +4781,14 @@
       ],
       "symbols": [
         "repo_root()",
-        "web_root_module()",
         "load_app(root, app)",
         "leaf_pages(cfg)",
-        "kstr(s)",
-        "fill(root, name, values)",
-        "b64(s)",
-        "fixture(root, app, out_file)",
-        "apk_only_pages(cfg, web)",
-        "apk_only_state(sem, label)",
-        "values_of(root, app)",
-        "android(root, app, gen_dir)",
-        "wasm(root, app, web_root, receiver)",
-        "receive(out_dir, port, fixture_file, bundle_file)",
         "read(path)",
         "rgba_to_png(rgba_path, png_path)",
         "changed_ratio(a, b, diff_png=None)",
         "shifted_share(a, b, y0, x0, n)",
         "compare(root, app, adir, wdir, report)",
         "main(argv)"
-      ]
-    },
-    {
-      "path": ".github/workflows/scripts/cloud-android-web-root.py",
-      "lang": "py",
-      "role": "script",
-      "exports": [
-        "repo_root()",
-        "load(path)",
-        "dig(obj, path)",
-        "web_of(cfg)",
-        "is_shared(cfg)",
-        "screen_sections(ui)",
-        "screen_ids(ui)",
-        "is_partial(web)",
-        "module_dirs(root, app)",
-        "source_dirs(root, app)",
-        "namespace_of(root, module_dir)",
-        "private_roots(root)",
-        "check_public(root, path, what, privs)",
-        "bundle_files(root, app)",
-        "docs_of(root, app, cfg)",
-        "audit(root, app)",
-        "aapt_text(el)",
-        "color_value(v, colors, where)",
-        "dimen_value(v, where)",
-        "read_values(res_dir, where)",
-        "kotlin_str(s)",
-        "vector_code(path, colors)",
-        "resources(root, app, cfg)",
-        "git(root, *args)",
-        "source_time(root)",
-        "version(root, cfg)",
-        "short_sha(root)",
-        "buildconfig(root, app, cfg, module_dir=None)",
-        "app_urls(root)",
-        "lnktree_targets(root, cfg)"
-      ],
-      "imports": [
-        "datetime",
-        "base64",
-        "cloud_android_fleet_configs",
-        "androidx.compose.ui.geometry.Offset",
-        "androidx.compose.ui.graphics.Brush",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.PathFillType",
-        "androidx.compose.ui.graphics.SolidColor",
-        "androidx.compose.ui.graphics.vector.ImageVector",
-        "androidx.compose.ui.graphics.vector.addPathNodes",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.fleet.shim.Dimen",
-        "com.diegonmarcos.fleet.shim.ResourceTable",
-        "com.diegonmarcos.fleet.shim.ShimHost"
-      ],
-      "symbols": [
-        "repo_root()",
-        "load(path)",
-        "dig(obj, path)",
-        "web_of(cfg)",
-        "is_shared(cfg)",
-        "screen_sections(ui)",
-        "screen_ids(ui)",
-        "is_partial(web)",
-        "module_dirs(root, app)",
-        "source_dirs(root, app)",
-        "namespace_of(root, module_dir)",
-        "private_roots(root)",
-        "check_public(root, path, what, privs)",
-        "bundle_files(root, app)",
-        "docs_of(root, app, cfg)",
-        "audit(root, app)",
-        "aapt_text(el)",
-        "color_value(v, colors, where)",
-        "dimen_value(v, where)",
-        "read_values(res_dir, where)",
-        "kotlin_str(s)",
-        "vector_code(path, colors)",
-        "resources(root, app, cfg)",
-        "git(root, *args)",
-        "source_time(root)",
-        "version(root, cfg)",
-        "short_sha(root)",
-        "buildconfig(root, app, cfg, module_dir=None)",
-        "app_urls(root)",
-        "lnktree_targets(root, cfg)",
-        "copy_assets(root, app, cfg)",
-        "lib_buildconfigs(root, dirs, app=None, cfg=None)",
-        "code_text(text)",
-        "write_buildconfig(path, ns, fields, origin)",
-        "referenced(root, app, typ)",
-        "app_label(root, app, res)",
-        "render(root, app, out)",
-        "libgen(root, out, lib_dirs)",
-        "inputs(root, app)",
-        "shared_apps(root)"
       ]
     },
     {
@@ -8639,7 +8498,6 @@
       "exports": [
         "ship_workflows(wf_dir)",
         "static_owners(root, wf_dir)",
-        "page_closure(root, app)",
         "owns(root, iso, owners, app, name, f)",
         "lib_manifests(root, iso)",
         "static_check(root, wf_dir)",
@@ -8655,7 +8513,6 @@
       "symbols": [
         "ship_workflows(wf_dir)",
         "static_owners(root, wf_dir)",
-        "page_closure(root, app)",
         "owns(root, iso, owners, app, name, f)",
         "lib_manifests(root, iso)",
         "static_check(root, wf_dir)",
@@ -9139,11 +8996,13 @@
         "tags_of(subject)",
         "exempt(path)",
         "owner_of(path, parent)",
+        "removed_lines(parent, sha, old_path, new_path)",
         "revert_marker_ok(message)",
         "check_commit(sha, threshold)",
         "main(argv)"
       ],
       "imports": [
+        "collections",
         "fnmatch",
         "os",
         "re",
@@ -9155,6 +9014,7 @@
         "tags_of(subject)",
         "exempt(path)",
         "owner_of(path, parent)",
+        "removed_lines(parent, sha, old_path, new_path)",
         "revert_marker_ok(message)",
         "check_commit(sha, threshold)",
         "main(argv)"
@@ -9435,30 +9295,6 @@
       ]
     },
     {
-      "path": "1_cicd/src/scripts/cloud-android-wasm-inject.py",
-      "lang": "py",
-      "role": "script",
-      "exports": [
-        "web_root_module(root)",
-        "strip(lines)",
-        "glob_re(p)",
-        "watched(entries, path)",
-        "render(root, wr, name, lines)",
-        "main(a)"
-      ],
-      "imports": [
-        "glob"
-      ],
-      "symbols": [
-        "web_root_module(root)",
-        "strip(lines)",
-        "glob_re(p)",
-        "watched(entries, path)",
-        "render(root, wr, name, lines)",
-        "main(a)"
-      ]
-    },
-    {
       "path": "1_cicd/src/scripts/cloud-android-wasm-purity-guard.py",
       "lang": "py",
       "role": "script",
@@ -9467,9 +9303,7 @@
         "kotlin_files(base)",
         "lines_of(path)",
         "app_forbidden(namespace)",
-        "web_shared(root, app)",
         "lib_allowances(root, lib, shim)",
-        "generated_root_libs(root)",
         "foundation_libs(root)",
         "web_roots(root)",
         "main(root)"
@@ -9483,9 +9317,7 @@
         "kotlin_files(base)",
         "lines_of(path)",
         "app_forbidden(namespace)",
-        "web_shared(root, app)",
         "lib_allowances(root, lib, shim)",
-        "generated_root_libs(root)",
         "foundation_libs(root)",
         "web_roots(root)",
         "main(root)"
@@ -9514,6 +9346,20 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/cloud-android-web-bridge-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "main(root)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "main(root)"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/cloud-android-web-parity-guard.py",
       "lang": "py",
       "role": "script",
@@ -9523,34 +9369,23 @@
         "code_only(text)",
         "twins(base)",
         "module_dirs(root, app)",
-        "leaf_pages(ui)",
-        "partial_baseline(root)",
-        "check_partial(root, app, cfg, bad)",
-        "check_shared(root, app, bad)",
-        "shim_names(root)",
+        "check_source(root, app, bad, ui_in_common)",
         "fleet_checks(root, bad)",
-        "shared_apps(root)",
-        "main(root, only=None)"
+        "main(root)"
       ],
       "imports": [
         "glob"
       ],
       "symbols": [
-        "_web_root()",
         "kt(base)",
         "no_comments(text)",
         "code_only(text)",
         "_split_top(text, sep=\",\")",
         "twins(base)",
         "module_dirs(root, app)",
-        "leaf_pages(ui)",
-        "partial_baseline(root)",
-        "check_partial(root, app, cfg, bad)",
-        "check_shared(root, app, bad)",
-        "shim_names(root)",
+        "check_source(root, app, bad, ui_in_common)",
         "fleet_checks(root, bad)",
-        "shared_apps(root)",
-        "main(root, only=None)"
+        "main(root)"
       ]
     },
     {
@@ -9559,19 +9394,8 @@
       "role": "script",
       "exports": [
         "repo_root()",
-        "web_root_module()",
         "load_app(root, app)",
         "leaf_pages(cfg)",
-        "kstr(s)",
-        "fill(root, name, values)",
-        "b64(s)",
-        "fixture(root, app, out_file)",
-        "apk_only_pages(cfg, web)",
-        "apk_only_state(sem, label)",
-        "values_of(root, app)",
-        "android(root, app, gen_dir)",
-        "wasm(root, app, web_root, receiver)",
-        "receive(out_dir, port, fixture_file, bundle_file)",
         "read(path)",
         "rgba_to_png(rgba_path, png_path)",
         "changed_ratio(a, b, diff_png=None)",
@@ -9584,120 +9408,14 @@
       ],
       "symbols": [
         "repo_root()",
-        "web_root_module()",
         "load_app(root, app)",
         "leaf_pages(cfg)",
-        "kstr(s)",
-        "fill(root, name, values)",
-        "b64(s)",
-        "fixture(root, app, out_file)",
-        "apk_only_pages(cfg, web)",
-        "apk_only_state(sem, label)",
-        "values_of(root, app)",
-        "android(root, app, gen_dir)",
-        "wasm(root, app, web_root, receiver)",
-        "receive(out_dir, port, fixture_file, bundle_file)",
         "read(path)",
         "rgba_to_png(rgba_path, png_path)",
         "changed_ratio(a, b, diff_png=None)",
         "shifted_share(a, b, y0, x0, n)",
         "compare(root, app, adir, wdir, report)",
         "main(argv)"
-      ]
-    },
-    {
-      "path": "1_cicd/src/scripts/cloud-android-web-root.py",
-      "lang": "py",
-      "role": "script",
-      "exports": [
-        "repo_root()",
-        "load(path)",
-        "dig(obj, path)",
-        "web_of(cfg)",
-        "is_shared(cfg)",
-        "screen_sections(ui)",
-        "screen_ids(ui)",
-        "is_partial(web)",
-        "module_dirs(root, app)",
-        "source_dirs(root, app)",
-        "namespace_of(root, module_dir)",
-        "private_roots(root)",
-        "check_public(root, path, what, privs)",
-        "bundle_files(root, app)",
-        "docs_of(root, app, cfg)",
-        "audit(root, app)",
-        "aapt_text(el)",
-        "color_value(v, colors, where)",
-        "dimen_value(v, where)",
-        "read_values(res_dir, where)",
-        "kotlin_str(s)",
-        "vector_code(path, colors)",
-        "resources(root, app, cfg)",
-        "git(root, *args)",
-        "source_time(root)",
-        "version(root, cfg)",
-        "short_sha(root)",
-        "buildconfig(root, app, cfg, module_dir=None)",
-        "app_urls(root)",
-        "lnktree_targets(root, cfg)"
-      ],
-      "imports": [
-        "datetime",
-        "base64",
-        "cloud_android_fleet_configs",
-        "androidx.compose.ui.geometry.Offset",
-        "androidx.compose.ui.graphics.Brush",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.PathFillType",
-        "androidx.compose.ui.graphics.SolidColor",
-        "androidx.compose.ui.graphics.vector.ImageVector",
-        "androidx.compose.ui.graphics.vector.addPathNodes",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.fleet.shim.Dimen",
-        "com.diegonmarcos.fleet.shim.ResourceTable",
-        "com.diegonmarcos.fleet.shim.ShimHost"
-      ],
-      "symbols": [
-        "repo_root()",
-        "load(path)",
-        "dig(obj, path)",
-        "web_of(cfg)",
-        "is_shared(cfg)",
-        "screen_sections(ui)",
-        "screen_ids(ui)",
-        "is_partial(web)",
-        "module_dirs(root, app)",
-        "source_dirs(root, app)",
-        "namespace_of(root, module_dir)",
-        "private_roots(root)",
-        "check_public(root, path, what, privs)",
-        "bundle_files(root, app)",
-        "docs_of(root, app, cfg)",
-        "audit(root, app)",
-        "aapt_text(el)",
-        "color_value(v, colors, where)",
-        "dimen_value(v, where)",
-        "read_values(res_dir, where)",
-        "kotlin_str(s)",
-        "vector_code(path, colors)",
-        "resources(root, app, cfg)",
-        "git(root, *args)",
-        "source_time(root)",
-        "version(root, cfg)",
-        "short_sha(root)",
-        "buildconfig(root, app, cfg, module_dir=None)",
-        "app_urls(root)",
-        "lnktree_targets(root, cfg)",
-        "copy_assets(root, app, cfg)",
-        "lib_buildconfigs(root, dirs, app=None, cfg=None)",
-        "code_text(text)",
-        "write_buildconfig(path, ns, fields, origin)",
-        "referenced(root, app, typ)",
-        "app_label(root, app, res)",
-        "render(root, app, out)",
-        "libgen(root, out, lib_dirs)",
-        "inputs(root, app)",
-        "shared_apps(root)"
       ]
     },
     {
@@ -12480,16 +12198,14 @@
         "ok()",
         "fail()",
         "mut()",
-        "red()",
-        "page()"
+        "red()"
       ],
       "imports": [],
       "symbols": [
         "ok()",
         "fail()",
         "mut()",
-        "red()",
-        "page()"
+        "red()"
       ]
     },
     {
@@ -13202,6 +12918,20 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/test/web-bridge-guard.test.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "stage()",
+        "expect()"
+      ],
+      "imports": [],
+      "symbols": [
+        "stage()",
+        "expect()"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/test/web-parity-guard.test.sh",
       "lang": "sh",
       "role": "script",
@@ -13209,18 +12939,14 @@
         "stage()",
         "expect()",
         "stage2()",
-        "manifest()",
-        "B()",
-        "stage3()"
+        "manifest()"
       ],
       "imports": [],
       "symbols": [
         "stage()",
         "expect()",
         "stage2()",
-        "manifest()",
-        "B()",
-        "stage3()"
+        "manifest()"
       ]
     },
     {
@@ -13231,44 +12957,14 @@
         "stage()",
         "run()",
         "expect()",
-        "img()",
-        "stage_partial()",
-        "partial()"
+        "img()"
       ],
       "imports": [],
       "symbols": [
         "stage()",
         "run()",
         "expect()",
-        "img()",
-        "stage_partial()",
-        "partial()"
-      ]
-    },
-    {
-      "path": "1_cicd/src/scripts/test/web-root.test.sh",
-      "lang": "sh",
-      "role": "script",
-      "exports": [
-        "ok()",
-        "no()",
-        "stage()",
-        "render()",
-        "refused()",
-        "edit_json()",
-        "linked()",
-        "partial_link()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "no()",
-        "stage()",
-        "render()",
-        "refused()",
-        "edit_json()",
-        "linked()",
-        "partial_link()"
+        "img()"
       ]
     },
     {
@@ -50916,23 +50612,6 @@
         "class Bar",
         "class Editor"
       ]
-    },
-    {
-      "path": "aa_cloud-superapp/web/build.gradle.kts",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "navResources",
-        "navJson",
-        "genNav",
-        "copyNav"
-      ],
-      "imports": [
-        "groovy.json.JsonOutput",
-        "groovy.json.JsonSlurper",
-        "org.jetbrains.kotlin.gradle.ExperimentalWasmDsl"
-      ],
-      "symbols": []
     },
     {
       "path": "ab_cloud-keyboard-libs/build.sh",
@@ -149624,33 +149303,6 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/web/android-shim/src/wasmJsMain/kotlin/android/util/Log.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "Log"
-      ],
-      "imports": [],
-      "symbols": [
-        "out(level: String, tag: String?, msg: String?, tr: Throwable?)",
-        "v(tag: String?, msg: String)",
-        "v(tag: String?, msg: String?, tr: Throwable?)",
-        "d(tag: String?, msg: String)",
-        "d(tag: String?, msg: String?, tr: Throwable?)",
-        "i(tag: String?, msg: String)",
-        "i(tag: String?, msg: String?, tr: Throwable?)",
-        "w(tag: String?, msg: String)",
-        "w(tag: String?, msg: String?, tr: Throwable?)",
-        "w(tag: String?, tr: Throwable?)",
-        "e(tag: String?, msg: String)",
-        "e(tag: String?, msg: String?, tr: Throwable?)",
-        "wtf(tag: String?, msg: String?)",
-        "isLoggable(tag: String?, level: Int)",
-        "getStackTraceString(tr: Throwable?)",
-        "class Log"
-      ]
-    },
-    {
       "path": "ab_cloud-libs-shared/web/android-shim/src/wasmJsMain/kotlin/android/widget/Toast.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -149704,46 +149356,6 @@
       "symbols": [
         "ofWindow()",
         "class Configuration"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/web/android-shim/src/wasmJsMain/kotlin/androidx/compose/ui/res/Resources.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "stringResource",
-        "stringArrayResource",
-        "pluralStringResource",
-        "colorResource",
-        "dimensionResource",
-        "integerResource",
-        "booleanResource",
-        "painterResource",
-        "vectorResource"
-      ],
-      "imports": [
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.ReadOnlyComposable",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.painter.Painter",
-        "androidx.compose.ui.graphics.vector.ImageVector",
-        "androidx.compose.ui.graphics.vector.rememberVectorPainter",
-        "androidx.compose.ui.unit.Dp",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.fleet.shim.ShimResources"
-      ],
-      "symbols": [
-        "stringResource(id: Int)",
-        "stringResource(id: Int, vararg formatArgs: Any)",
-        "stringArrayResource(id: Int)",
-        "pluralStringResource(id: Int, count: Int)",
-        "pluralStringResource(id: Int, count: Int, vararg formatArgs: Any)",
-        "colorResource(id: Int)",
-        "dimensionResource(id: Int)",
-        "integerResource(id: Int)",
-        "booleanResource(id: Int)",
-        "painterResource(id: Int)",
-        "vectorResource(id: Int)"
       ]
     },
     {
@@ -149973,41 +149585,32 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/web/fleet-ui/build.gradle.kts",
+      "path": "ab_cloud-libs-shared/web/foundation/dist-probe/build.gradle.kts",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "webLibs",
-        "libGenDir",
-        "repoRoot",
-        "libGen"
-      ],
+      "exports": [],
       "imports": [
-        "groovy.json.JsonSlurper",
         "org.jetbrains.kotlin.gradle.ExperimentalWasmDsl"
       ],
       "symbols": []
     },
     {
-      "path": "ab_cloud-libs-shared/web/fleet-ui/src/wasmJsMain/kotlin/com/diegonmarcos/fleet/web/FleetWebTheme.kt",
+      "path": "ab_cloud-libs-shared/web/foundation/dist-probe/src/wasmJsMain/kotlin/Main.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "FleetWebBackground",
-        "FleetWebTheme"
+        "main"
       ],
       "imports": [
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
+        "androidx.compose.material3.Text",
+        "androidx.compose.ui.ExperimentalComposeUiApi",
         "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.window.ComposeViewport",
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
         "com.diegonmarcos.superapp.uikit.KitPalette"
       ],
       "symbols": [
-        "FleetWebTheme(palette: KitPalette, content: @Composable ()"
+        "main()"
       ]
     },
     {
@@ -150067,48 +149670,6 @@
         "filesAndKeyValuesArePersisted()",
         "resourcesByName()",
         "class WebStoresTest"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/web/web-root/fixture/app/src/commonMain/kotlin/com/diegonmarcos/webrootfixture/AppRoot.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "AppRoot"
-      ],
-      "imports": [
-        "android.content.Context",
-        "android.net.Uri",
-        "android.util.Base64",
-        "android.util.Log",
-        "android.widget.Toast",
-        "androidx.activity.compose.BackHandler",
-        "androidx.compose.foundation.Image",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.LocalConfiguration",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.res.colorResource",
-        "androidx.compose.ui.res.dimensionResource",
-        "androidx.compose.ui.res.integerResource",
-        "androidx.compose.ui.res.painterResource",
-        "androidx.compose.ui.res.pluralStringResource",
-        "androidx.compose.ui.res.stringArrayResource",
-        "androidx.compose.ui.res.stringResource",
-        "com.diegonmarcos.fleet.platform.AppPlatform",
-        "com.diegonmarcos.fleet.platform.FleetDispatchers",
-        "com.diegonmarcos.fleet.platform.fleetFormat",
-        "org.json.JSONObject"
-      ],
-      "symbols": [
-        "AppRoot(platform: AppPlatform, start: String?)"
       ]
     },
     {
@@ -174529,28 +174090,6 @@
       ]
     },
     {
-      "path": "ac_cloud-c3/test/test-c3-web.sh",
-      "lang": "sh",
-      "role": "shell",
-      "exports": [
-        "ok()",
-        "bad()",
-        "want_strings()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "bad()",
-        "want_strings()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ]
-    },
-    {
       "path": "ac_cloud-c3/test/test-fleet-setup.sh",
       "lang": "sh",
       "role": "shell",
@@ -181283,28 +180822,6 @@
       "imports": [],
       "symbols": [
         "mutate()"
-      ]
-    },
-    {
-      "path": "ac_cloud-calc/test/test-calc-web.sh",
-      "lang": "sh",
-      "role": "shell",
-      "exports": [
-        "ok()",
-        "bad()",
-        "want_strings()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "bad()",
-        "want_strings()",
-        "check()",
-        "stage()",
-        "mutant()"
       ]
     },
     {
@@ -280924,26 +280441,6 @@
       ]
     },
     {
-      "path": "ac_cloud-drive/test/test-drive-web.sh",
-      "lang": "sh",
-      "role": "shell",
-      "exports": [
-        "ok()",
-        "bad()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "bad()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ]
-    },
-    {
       "path": "ac_cloud-drive/test/test-drive-webserver-section.sh",
       "lang": "sh",
       "role": "shell",
@@ -281041,23 +280538,6 @@
       "symbols": [
         "generate()"
       ]
-    },
-    {
-      "path": "ac_cloud-drive/web/build.gradle.kts",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "navResources",
-        "navJson",
-        "genNav",
-        "copyNav"
-      ],
-      "imports": [
-        "groovy.json.JsonOutput",
-        "groovy.json.JsonSlurper",
-        "org.jetbrains.kotlin.gradle.ExperimentalWasmDsl"
-      ],
-      "symbols": []
     },
     {
       "path": "ac_cloud-drive/web/src/wasmJsMain/kotlin/com/diegonmarcos/clouddrive/web/DriveLabelsWeb.kt",
@@ -614078,26 +613558,6 @@
       ]
     },
     {
-      "path": "ac_cloud-shopping/test/test-cloud-shopping-web.sh",
-      "lang": "sh",
-      "role": "shell",
-      "exports": [
-        "ok()",
-        "bad()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "bad()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ]
-    },
-    {
       "path": "ac_cloud-shopping/test/test-fleet-setup.sh",
       "lang": "sh",
       "role": "shell",
@@ -634000,28 +633460,6 @@
       "symbols": [
         "check()",
         "mutate()"
-      ]
-    },
-    {
-      "path": "ac_cloud-tools-small-llms/test/test-tools-web.sh",
-      "lang": "sh",
-      "role": "shell",
-      "exports": [
-        "ok()",
-        "bad()",
-        "want_strings()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "bad()",
-        "want_strings()",
-        "check()",
-        "stage()",
-        "mutant()"
       ]
     },
     {
@@ -700073,28 +699511,6 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/test/test-vault-web.sh",
-      "lang": "sh",
-      "role": "shell",
-      "exports": [
-        "ok()",
-        "bad()",
-        "want_strings()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "bad()",
-        "want_strings()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ]
-    },
-    {
       "path": "ac_cloud-vault/testharness/build.gradle.kts",
       "lang": "kotlin",
       "role": "kotlin",
@@ -702076,7 +701492,6 @@
         "androidx.compose.material3.TopAppBar",
         "androidx.compose.material3.TopAppBarDefaults",
         "androidx.compose.material3.TopAppBarScrollBehavior",
-        "androidx.compose.material3.rememberTopAppBarState",
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.testTag",
@@ -702087,7 +701502,6 @@
         "com.bitwarden.ui.platform.components.appbar.color.bitwardenTopAppBarColors",
         "com.bitwarden.ui.platform.components.appbar.model.TopAppBarDividerStyle",
         "com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton",
-        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
@@ -702115,7 +701529,6 @@
         "androidx.compose.material3.TopAppBar",
         "androidx.compose.material3.TopAppBarDefaults",
         "androidx.compose.material3.TopAppBarScrollBehavior",
-        "androidx.compose.material3.rememberTopAppBarState",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
@@ -702130,14 +701543,12 @@
         "androidx.compose.ui.unit.Dp",
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.util.fastMap",
-        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
         "com.bitwarden.ui.platform.base.util.bottomDivider",
         "com.bitwarden.ui.platform.base.util.mirrorIfRtl",
         "com.bitwarden.ui.platform.base.util.scrolledContainerBottomDivider",
         "com.bitwarden.ui.platform.components.appbar.color.bitwardenTopAppBarColors",
         "com.bitwarden.ui.platform.components.appbar.model.TopAppBarDividerStyle",
         "com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton",
-        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
@@ -702223,9 +701634,6 @@
         "androidx.compose.animation.fadeOut",
         "androidx.compose.animation.slideInVertically",
         "androidx.compose.animation.slideOutVertically",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.material3.Badge",
         "androidx.compose.material3.Text",
@@ -702251,7 +701659,6 @@
         "BitwardenFilledButton"
       ],
       "imports": [
-        "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.PaddingValues",
         "androidx.compose.foundation.layout.Spacer",
         "androidx.compose.foundation.layout.width",
@@ -702272,9 +701679,7 @@
         "com.bitwarden.ui.platform.components.button.color.bitwardenFilledButtonColors",
         "com.bitwarden.ui.platform.components.button.model.BitwardenButtonData",
         "com.bitwarden.ui.platform.components.model.CardStyle",
-        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
         "com.bitwarden.ui.platform.components.util.throttledClick",
-        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
         "com.bitwarden.ui.platform.resource.BitwardenString",
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
@@ -702292,7 +701697,6 @@
       ],
       "imports": [
         "androidx.compose.foundation.BorderStroke",
-        "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.PaddingValues",
         "androidx.compose.foundation.layout.Spacer",
         "androidx.compose.foundation.layout.width",
@@ -702313,9 +701717,7 @@
         "com.bitwarden.ui.platform.components.button.model.BitwardenButtonData",
         "com.bitwarden.ui.platform.components.button.model.BitwardenOutlinedButtonColors",
         "com.bitwarden.ui.platform.components.model.CardStyle",
-        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
         "com.bitwarden.ui.platform.components.util.throttledClick",
-        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
         "com.bitwarden.ui.platform.resource.BitwardenString",
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
@@ -702344,7 +701746,6 @@
         "androidx.compose.ui.semantics.semantics",
         "com.bitwarden.ui.platform.components.button.color.bitwardenStandardIconButtonColors",
         "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
-        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
         "com.bitwarden.ui.platform.resource.BitwardenString",
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
@@ -702361,7 +701762,6 @@
         "BitwardenTextButton"
       ],
       "imports": [
-        "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.PaddingValues",
         "androidx.compose.foundation.layout.Spacer",
         "androidx.compose.foundation.layout.width",
@@ -702543,7 +701943,6 @@
         "androidx.compose.ui.res.stringResource",
         "androidx.compose.ui.unit.dp",
         "com.bitwarden.ui.platform.base.util.toDp",
-        "com.bitwarden.ui.platform.components.badge.NotificationBadge",
         "com.bitwarden.ui.platform.components.button.BitwardenFilledButton",
         "com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton",
         "com.bitwarden.ui.platform.components.button.BitwardenTextButton",
@@ -702552,8 +701951,7 @@
         "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
         "com.bitwarden.ui.platform.resource.BitwardenDrawable",
         "com.bitwarden.ui.platform.resource.BitwardenString",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme",
-        "com.bitwarden.ui.util.asText"
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
         "BitwardenActionCard( cardTitle: String, actionText: String, onActionClick: ()",
@@ -703804,21 +703202,11 @@
         "toMaterialTypography"
       ],
       "imports": [
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material3.Text",
         "androidx.compose.material3.Typography",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
         "androidx.compose.ui.text.TextStyle",
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.text.style.LineHeightStyle",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+        "androidx.compose.ui.unit.sp"
       ],
       "symbols": [
         "toMaterialTypography()"
@@ -704434,29 +703822,11 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "androidx.compose.foundation.layout.RowScope",
-        "androidx.compose.foundation.layout.WindowInsets",
-        "androidx.compose.foundation.layout.WindowInsetsSides",
-        "androidx.compose.foundation.layout.displayCutout",
-        "androidx.compose.foundation.layout.only",
-        "androidx.compose.foundation.layout.union",
         "androidx.compose.material3.ExperimentalMaterial3Api",
-        "androidx.compose.material3.MediumTopAppBar",
-        "androidx.compose.material3.Text",
-        "androidx.compose.material3.TopAppBar",
         "androidx.compose.material3.TopAppBarDefaults",
-        "androidx.compose.material3.TopAppBarScrollBehavior",
         "androidx.compose.material3.rememberTopAppBarState",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.tooling.preview.Preview",
-        "androidx.compose.ui.unit.dp",
-        "com.bitwarden.ui.platform.base.util.bottomDivider",
-        "com.bitwarden.ui.platform.base.util.mirrorIfRtl",
-        "com.bitwarden.ui.platform.base.util.scrolledContainerBottomDivider",
-        "com.bitwarden.ui.platform.components.appbar.color.bitwardenTopAppBarColors",
-        "com.bitwarden.ui.platform.components.appbar.model.TopAppBarDividerStyle",
         "com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton",
         "com.bitwarden.ui.platform.resource.BitwardenDrawable",
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
@@ -704518,41 +703888,14 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "androidx.compose.foundation.layout.RowScope",
-        "androidx.compose.foundation.layout.WindowInsets",
-        "androidx.compose.foundation.layout.WindowInsetsSides",
-        "androidx.compose.foundation.layout.displayCutout",
-        "androidx.compose.foundation.layout.only",
-        "androidx.compose.foundation.layout.union",
         "androidx.compose.material3.ExperimentalMaterial3Api",
-        "androidx.compose.material3.MediumTopAppBar",
-        "androidx.compose.material3.Text",
-        "androidx.compose.material3.TopAppBar",
         "androidx.compose.material3.TopAppBarDefaults",
-        "androidx.compose.material3.TopAppBarScrollBehavior",
         "androidx.compose.material3.rememberTopAppBarState",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.painter.Painter",
-        "androidx.compose.ui.layout.SubcomposeLayout",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.TextLayoutResult",
-        "androidx.compose.ui.text.style.TextOverflow",
         "androidx.compose.ui.tooling.preview.Preview",
-        "androidx.compose.ui.unit.Dp",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.util.fastMap",
         "com.bitwarden.ui.R",
-        "com.bitwarden.ui.platform.base.util.bottomDivider",
-        "com.bitwarden.ui.platform.base.util.mirrorIfRtl",
-        "com.bitwarden.ui.platform.base.util.scrolledContainerBottomDivider",
-        "com.bitwarden.ui.platform.components.appbar.color.bitwardenTopAppBarColors",
-        "com.bitwarden.ui.platform.components.appbar.model.TopAppBarDividerStyle",
-        "com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton",
         "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
@@ -704598,27 +703941,15 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "androidx.compose.animation.AnimatedVisibility",
-        "androidx.compose.animation.fadeIn",
-        "androidx.compose.animation.fadeOut",
-        "androidx.compose.animation.slideInVertically",
-        "androidx.compose.animation.slideOutVertically",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.padding",
-        "androidx.compose.material3.Badge",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.res.pluralStringResource",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.semantics",
         "androidx.compose.ui.tooling.preview.Preview",
-        "androidx.compose.ui.unit.dp",
-        "com.bitwarden.ui.platform.resource.BitwardenPlurals",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+        "androidx.compose.ui.unit.dp"
       ],
       "symbols": [
         "NotificationBadge_preview()"
@@ -704672,32 +704003,10 @@
       "exports": [],
       "imports": [
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.PaddingValues",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.material3.Button",
-        "androidx.compose.material3.ButtonColors",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.painter.Painter",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.hideFromAccessibility",
-        "androidx.compose.ui.semantics.semantics",
         "androidx.compose.ui.tooling.preview.Preview",
-        "androidx.compose.ui.unit.dp",
-        "com.bitwarden.ui.platform.base.util.cardStyle",
-        "com.bitwarden.ui.platform.base.util.nullableTestTag",
-        "com.bitwarden.ui.platform.components.button.color.bitwardenFilledButtonColors",
-        "com.bitwarden.ui.platform.components.button.model.BitwardenButtonData",
-        "com.bitwarden.ui.platform.components.model.CardStyle",
         "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
-        "com.bitwarden.ui.platform.components.util.throttledClick",
-        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
-        "com.bitwarden.ui.platform.resource.BitwardenString",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+        "com.bitwarden.ui.platform.resource.BitwardenDrawable"
       ],
       "symbols": [
         "BitwardenFilledButton_preview()"
@@ -704778,34 +704087,11 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "androidx.compose.foundation.BorderStroke",
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.PaddingValues",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.OutlinedButton",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.painter.Painter",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.hideFromAccessibility",
-        "androidx.compose.ui.semantics.semantics",
         "androidx.compose.ui.tooling.preview.Preview",
-        "androidx.compose.ui.unit.dp",
-        "com.bitwarden.ui.platform.base.util.cardStyle",
-        "com.bitwarden.ui.platform.base.util.nullableTestTag",
-        "com.bitwarden.ui.platform.components.button.color.bitwardenOutlinedButtonColors",
-        "com.bitwarden.ui.platform.components.button.model.BitwardenButtonData",
-        "com.bitwarden.ui.platform.components.button.model.BitwardenOutlinedButtonColors",
-        "com.bitwarden.ui.platform.components.model.CardStyle",
         "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
-        "com.bitwarden.ui.platform.components.util.throttledClick",
-        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
-        "com.bitwarden.ui.platform.resource.BitwardenString",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+        "com.bitwarden.ui.platform.resource.BitwardenDrawable"
       ],
       "symbols": [
         "BitwardenOutlinedButton_preview()"
@@ -704841,21 +704127,10 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "androidx.annotation.DrawableRes",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.IconButton",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.painter.Painter",
-        "androidx.compose.ui.res.stringResource",
         "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.semantics",
         "androidx.compose.ui.tooling.preview.Preview",
-        "com.bitwarden.ui.platform.components.button.color.bitwardenStandardIconButtonColors",
-        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
         "com.bitwarden.ui.platform.resource.BitwardenDrawable",
-        "com.bitwarden.ui.platform.resource.BitwardenString",
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
@@ -704869,28 +704144,8 @@
       "exports": [],
       "imports": [
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.PaddingValues",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.Text",
-        "androidx.compose.material3.TextButton",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.painter.Painter",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.hideFromAccessibility",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.tooling.preview.Preview",
-        "androidx.compose.ui.unit.dp",
-        "com.bitwarden.ui.platform.base.util.nullableTestTag",
-        "com.bitwarden.ui.platform.components.button.color.bitwardenTextButtonColors",
-        "com.bitwarden.ui.platform.components.button.model.BitwardenButtonData",
-        "com.bitwarden.ui.platform.components.util.throttledClick",
-        "com.bitwarden.ui.platform.resource.BitwardenString",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+        "androidx.compose.ui.tooling.preview.Preview"
       ],
       "symbols": [
         "BitwardenTextButton_preview()"
@@ -705046,41 +704301,12 @@
       "exports": [],
       "imports": [
         "android.content.res.Configuration",
-        "androidx.compose.animation.fadeOut",
-        "androidx.compose.animation.shrinkVertically",
-        "androidx.compose.foundation.BorderStroke",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.material3.Card",
-        "androidx.compose.material3.CardDefaults",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableIntStateOf",
-        "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.layout.onGloballyPositioned",
-        "androidx.compose.ui.layout.positionInParent",
-        "androidx.compose.ui.res.stringResource",
         "androidx.compose.ui.tooling.preview.Preview",
-        "androidx.compose.ui.unit.dp",
-        "com.bitwarden.ui.platform.base.util.toDp",
         "com.bitwarden.ui.platform.components.badge.NotificationBadge",
-        "com.bitwarden.ui.platform.components.button.BitwardenFilledButton",
-        "com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton",
-        "com.bitwarden.ui.platform.components.button.BitwardenTextButton",
         "com.bitwarden.ui.platform.components.button.model.BitwardenButtonData",
-        "com.bitwarden.ui.platform.components.card.color.bitwardenCardColors",
-        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
-        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
-        "com.bitwarden.ui.platform.resource.BitwardenString",
         "com.bitwarden.ui.platform.theme.BitwardenTheme",
         "com.bitwarden.ui.util.asText"
       ],
@@ -706441,28 +705667,12 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.defaultMinSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
         "androidx.compose.ui.tooling.preview.Preview",
-        "androidx.compose.ui.unit.dp",
         "com.bitwarden.ui.platform.base.util.cardStyle",
-        "com.bitwarden.ui.platform.base.util.mirrorIfRtl",
-        "com.bitwarden.ui.platform.components.badge.NotificationBadge",
-        "com.bitwarden.ui.platform.components.icon.BitwardenIcon",
         "com.bitwarden.ui.platform.components.icon.model.IconData",
         "com.bitwarden.ui.platform.components.model.CardStyle",
-        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
         "com.bitwarden.ui.platform.resource.BitwardenDrawable",
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
@@ -707496,19 +706706,10 @@
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.verticalScroll",
         "androidx.compose.material3.Text",
-        "androidx.compose.material3.Typography",
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.text.PlatformTextStyle",
-        "androidx.compose.ui.text.TextStyle",
-        "androidx.compose.ui.text.font.Font",
-        "androidx.compose.ui.text.font.FontFamily",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.LineHeightStyle",
         "androidx.compose.ui.tooling.preview.Preview",
         "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "com.bitwarden.ui.R",
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
@@ -716193,28 +715394,6 @@
         "check()",
         "ok()",
         "bad()",
-        "mutant()"
-      ]
-    },
-    {
-      "path": "ad_Capital-Stack-FinTerminal/test/test-finterm-web.sh",
-      "lang": "sh",
-      "role": "shell",
-      "exports": [
-        "ok()",
-        "bad()",
-        "want_strings()",
-        "check()",
-        "stage()",
-        "mutant()"
-      ],
-      "imports": [],
-      "symbols": [
-        "ok()",
-        "bad()",
-        "want_strings()",
-        "check()",
-        "stage()",
         "mutant()"
       ]
     },
