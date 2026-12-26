@@ -6,22 +6,22 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3403,
+    "files": 3408,
     "by_lang": {
       "sh": 312,
-      "js": 191,
+      "js": 192,
       "nix": 248,
       "py": 622,
-      "ts": 1585,
+      "ts": 1589,
       "rust": 445
     },
     "by_role": {
       "shell": 240,
-      "file": 425,
+      "file": 428,
       "hook": 99,
       "nix-module": 20,
       "python": 561,
-      "module": 1043,
+      "module": 1045,
       "script": 14,
       "flake": 115,
       "compose": 113,
@@ -63029,6 +63029,8 @@
         "PLUGIN_ID"
       ],
       "imports": [
+        "./lib/theme",
+        "./ui/account",
         "./ui/api",
         "./ui/common",
         "./ui/details",
@@ -63132,10 +63134,13 @@
       "lang": "ts",
       "role": "module",
       "exports": [
-        "channelFeeds",
         "channelGroup",
         "channelDescription",
+        "placeFields",
+        "lastItemAt",
         "PREF_FEEDS",
+        "channelFeeds",
+        "channelTopics",
         "channelUrl"
       ],
       "imports": [
@@ -63143,9 +63148,11 @@
       ],
       "symbols": [
         "splitPreference(prefs: Array<{name: string; value: string}>, name: string)",
-        "channelFeeds(prefs: Array<{name: string; value: string}>, channelName: string)",
+        "listOf(prefs: Array<{name: string; value: string}>, key: 'feeds' | 'topics', channelName: string)",
         "channelGroup(tree: ChatTree, channelName: string)",
-        "channelDescription(purpose?: string)"
+        "channelDescription(purpose?: string)",
+        "placeFields(labels: string[])",
+        "lastItemAt(xml: string)"
       ]
     },
     {
@@ -63256,6 +63263,7 @@
         "record",
         "dot",
         "browserServer",
+        "routeOf",
         "Route",
         "Server",
         "Probe",
@@ -63266,7 +63274,8 @@
         "serverUrl(input: string)",
         "record(input: Partial<Server>)",
         "dot(s: Server, probes: Record<string, Probe | undefined>)",
-        "browserServer(origin: string, siteUrl: string, siteName: string)"
+        "browserServer(origin: string, siteUrl: string, siteName: string)",
+        "routeOf(s: Server, probes: Record<string, Probe | undefined>, inUse?: string)"
       ]
     },
     {
@@ -63303,6 +63312,19 @@
         "severityOf(message: string)",
         "channelStats(posts: StatPost[], now: number, pageSize: number)",
         "age(at: number | undefined, now: number)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/lib/theme.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "wantsDefaultTheme",
+        "ONYX"
+      ],
+      "imports": [],
+      "symbols": [
+        "wantsDefaultTheme(myPreferences: Record<string, unknown>)"
       ]
     },
     {
@@ -63374,15 +63396,18 @@
       "role": "module",
       "exports": [
         "unreadGroups",
+        "unreadProjects",
         "UnreadChannel",
-        "UnreadGroup"
+        "UnreadGroup",
+        "UnreadProject"
       ],
       "imports": [
         "./tree",
         "./types"
       ],
       "symbols": [
-        "unreadGroups(categories: CategoryData[], tree: ChatTree | null, moves: Map<string, string>)"
+        "unreadGroups(categories: CategoryData[], tree: ChatTree | null, moves: Map<string, string>)",
+        "unreadProjects(groups: UnreadGroup[])"
       ]
     },
     {
@@ -63401,6 +63426,22 @@
       ],
       "symbols": [
         "view(categories: CategoryData[], prefs: Array<{name: string; value: string}>, tree: ChatTree | null, filter: Filter, known: Map<string, Known>, unreadsOnTop: boolean, now: number)"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/account.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "AccountSections"
+      ],
+      "imports": [
+        "./common",
+        "./pages"
+      ],
+      "symbols": [
+        "AccountSections()",
+        "Sections({store}: {store: any})"
       ]
     },
     {
@@ -63481,6 +63522,7 @@
       ],
       "symbols": [
         "setDetailsChannel(id: string | null)",
+        "useFeedStates(urls: string[])",
         "Details()"
       ]
     },
@@ -63589,7 +63631,14 @@
       "lang": "ts",
       "role": "file",
       "exports": [
-        "Pages"
+        "useProbes",
+        "ServerList",
+        "Stats",
+        "Pages",
+        "useRedraw",
+        "siteServers",
+        "activeId",
+        "activeUrl"
       ],
       "imports": [
         "../lib/model",
@@ -63629,6 +63678,24 @@
         "press(store: any, postId: string, actionId: string)",
         "Poll({post}: {post: any})",
         "CheckList({post}: {post: any})"
+      ]
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/src/ui/selector.tsx",
+      "lang": "ts",
+      "role": "file",
+      "exports": [
+        "ServerSelector"
+      ],
+      "imports": [
+        "../lib/servers",
+        "./common",
+        "./overlay",
+        "./pages",
+        "./shell"
+      ],
+      "symbols": [
+        "ServerSelector({store}: {store: any})"
       ]
     },
     {
@@ -63679,6 +63746,7 @@
         "./common",
         "./groups",
         "./overlay",
+        "./selector",
         "../lib/grouped",
         "../lib/types"
       ],
@@ -63704,6 +63772,19 @@
       "exports": [],
       "imports": [
         "../src/lib/checklist"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/arm64/cloud-chat-ui/webapp/test/dark.test.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "../src/lib/info",
+        "../src/lib/servers",
+        "../src/lib/theme",
+        "../src/lib/unread"
       ],
       "symbols": []
     },
@@ -63810,6 +63891,17 @@
       "imports": [
         "../src/lib/model",
         "../src/lib/view"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "user-comm_chat-mattermost/src/code/chat-ui-e2e/account.spec.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "@playwright/test",
+        "./helpers.mjs"
       ],
       "symbols": []
     },
@@ -63977,6 +64069,7 @@
         "tree_display(slug, tree, label=None)",
         "plan_category_order(order, categories, tree_names)",
         "channel_feeds(rows, plan, sources=None)",
+        "channel_topics(plan)",
         "tree_preference_values(tree, limit=PREF_VALUE_MAX_RUNES, name=PREF_TREE)",
         "legacy_names(name, routing)",
         "category_of(section, groups_cfg)",
@@ -63995,8 +64088,7 @@
         "plan_filing(categories, want, last, reset=False)",
         "ws_origin(site_url, dial_url)",
         "chunk_text(text, size=POST_MAX_RUNES)",
-        "fetch_catalogue(url, timeout=30, get=None)",
-        "host_channel(peer_id, routing)"
+        "fetch_catalogue(url, timeout=30, get=None)"
       ],
       "imports": [
         "collections",
@@ -64015,6 +64107,7 @@
         "tree_display(slug, tree, label=None)",
         "plan_category_order(order, categories, tree_names)",
         "channel_feeds(rows, plan, sources=None)",
+        "channel_topics(plan)",
         "tree_preference_values(tree, limit=PREF_VALUE_MAX_RUNES, name=PREF_TREE)",
         "legacy_names(name, routing)",
         "category_of(section, groups_cfg)",
@@ -64042,8 +64135,7 @@
         "is_host_level(topic, msg, routing)",
         "classify(msg, routing, topic=None)",
         "info_origin(topic, msg, routing)",
-        "route_channels(topic, msg, routing, peers)",
-        "resolve_subject(title, routing)"
+        "route_channels(topic, msg, routing, peers)"
       ]
     },
     {
