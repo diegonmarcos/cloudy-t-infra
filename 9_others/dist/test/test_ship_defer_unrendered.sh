@@ -86,9 +86,40 @@ check "the real script defers the consumer here" "$(manual 1)" "svc-c"
 check "the mutant without _shared consumers is caught" "$(SHIP_RENDER_PENDING=1 bash "$mut" "$t")" ""
 rm -rf "$md"
 y="$root/1_cicd/src/cicd/ship.yml"
-for want in 'SHIP_CP_DEFER: ${{ github.event.client_payload.defer }}' 'cloud-ship-detect-defer.sh' 'cloud-ship-detect-unrendered.sh' 'ref: ${{ github.event.client_payload.after || needs.detect.outputs.containers_sha }}'; do
+for want in 'SHIP_CP_DEFER: ${{ github.event.client_payload.defer }}' 'cloud-ship-detect-defer.sh' 'cloud-ship-detect-pending-tip.sh' 'SHIP_DEFER="${SHIP_CP_DEFER:-$UNRENDERED}"' 'ref: ${{ github.event.client_payload.after || needs.detect.outputs.containers_sha }}'; do
   grep -qF "$want" "$y" && echo "ok   ship.yml has $want" || { echo "FAIL ship.yml lacks $want"; fail=1; }
 done
+# push / workflow_run / manual: the run's checkout can predate the tip; the pending-tip script decides on origin's main
+p="$root/1_cicd/src/scripts/cloud-ship-detect-pending-tip.sh"
+w=$(mktemp -d); mkdir "$w/bin"
+printf '#!/bin/sh\ncase "$*" in *status=in_progress*) echo "${FAKE_PENDING:-0}";; *) echo 0;; esac\n' > "$w/bin/gh"; chmod +x "$w/bin/gh"
+git clone -q "$t" "$w/co"
+tip() { FAKE_PENDING=$1 PATH="$w/bin:$PATH" bash "$p" "$w/co"; }
+g update-ref refs/courier/announced HEAD
+echo 7 > "$t/svc-a/src/c"; g commit -qam "a: src, not rendered"; a7=$(g rev-parse HEAD)
+check "an unrendered newest commit is left to its render" "$(tip 1)" "svc-a"
+check "the checkout moved to the tip it judged" "$(git -C "$w/co" rev-parse HEAD)" "$a7"
+check "no render pending: nothing is left out, the drift guard decides" "$(tip 0)" ""
+echo 7 > "$t/svc-a/dist/c"; g commit -qam "ci(render-dist): re-render svc-a/dist from ${a7:0:12} [skip ci]"
+check "a render landed since the checkout is seen" "$(tip 1)" ""
+# mutant: counting on the checkout as it was (no move to the tip) judges a stale commit
+echo 8 > "$t/svc-a/src/c"; g commit -qam "a: src 8"; git -C "$w/co" fetch -q; git -C "$w/co" checkout -q --detach origin/main
+echo 8 > "$t/svc-a/dist/c"; g commit -qam "ci(render-dist): re-render svc-a/dist from $(g rev-parse --short=12 HEAD) [skip ci]"
+mkdir "$w/scripts"; cp "$u" "$(dirname "$u")/../ship-auth-plane.json" "$w/scripts/"; mv "$w/scripts/ship-auth-plane.json" "$w/"
+grep -v ' checkout -q --detach ' "$p" > "$w/scripts/m.sh"
+check "the mutant without the move to the tip is caught" "$(FAKE_PENDING=1 PATH="$w/bin:$PATH" bash "$w/scripts/m.sh" "$w/co")" "svc-a"
+check "the real script sees that render" "$(tip 1)" ""
+rm -rf "$w"
+# a rendered commit whose dist/ is still not the render is not deferred, and the engine's drift guard turns it red
+echo 9 > "$t/svc-a/src/c"; g commit -qam "a: src 9"
+echo wrong > "$t/svc-a/dist/c"; g commit -qam "ci(render-dist): re-render svc-a/dist from $(g rev-parse --short=12 HEAD) [skip ci]"
+check "a rendered commit is shipped, not deferred" "$(manual 1)" ""
+verify=$(sed -n '/^step_verify_committed_dist() {/,/^}/p' "$root/1_cicd/src/scripts/cloud-ship-container-step-build-nix.sh")
+guard() { CI=1 SERVICE_DIR="$t/svc-a" bash -c 'log(){ :; }; log_warn(){ :; }; log_error(){ :; }; get_config(){ :; }; eval "$1"; step_verify_committed_dist >/dev/null' _ "$verify" && echo green || echo red; }
+check "dist equal to the render passes the guard" "$(guard)" "green"
+echo right > "$t/svc-a/dist/c"
+check "a rendered commit with a mismatching dist stays red" "$(guard)" "red"
+g checkout -q -- svc-a/dist/c
 # the drift guard itself is untouched: the engine still refuses a committed dist/ that is not the render
 grep -rq 'step_verify_committed_dist' "$root/1_cicd/src" && echo "ok   the dist drift guard is still wired" || { echo "FAIL drift guard gone"; fail=1; }
 exit $fail

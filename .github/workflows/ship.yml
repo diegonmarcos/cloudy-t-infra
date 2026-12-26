@@ -276,6 +276,14 @@ jobs:
           fi
           [ -n "$GHA_CONFIG" ] || { echo "::error::build-gha.json not found and no consolidated fallback available — run 9_others/build.sh" >&2; exit 1; }
 
+          # #2236: without a dispatched sha, ship main's tip and leave what is not rendered yet to its render's Ship.
+          UNRENDERED=""
+          if [ "${SHIP_EVENT_NAME}" != "repository_dispatch" ]; then
+            UNRENDERED=$(bash 1_cicd/src/scripts/cloud-ship-detect-pending-tip.sh a_solutions)
+            if [ -n "$UNRENDERED" ]; then
+              echo "::notice::waiting for their render, not shipped by this run: $UNRENDERED (their render dispatches its own Ship)"
+            fi
+          fi
           echo "containers_sha=$(git -C a_solutions rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
           # ── Resolve args from GHA inputs ──
@@ -300,16 +308,6 @@ jobs:
               CHANGED_DIRS=$(SHIP_CANDIDATES="$CHANGED_DIRS" bash 1_cicd/src/scripts/cloud-ship-guard-auth-plane.sh explicit)
             fi
 
-            # #2236: a manual Ship at the tip takes the courier's deferral while a render is pending, instead of
-            # being refused by the drift guard. The render dispatches its own Ship for what is left out here.
-            git -C a_solutions fetch -q origin '+refs/courier/*:refs/courier/*' || echo "::notice::no courier watermark yet"
-            PENDING=0
-            for st in queued in_progress pending; do
-              n=$(gh api "repos/diegonmarcos/cloudy-u-containers/actions/runs?status=$st&per_page=100" \
-                --jq '[.workflow_runs[] | select(.path | test("/(render-dist|dispatch-cloud-infra)\\.yml"))] | length' 2>/dev/null) || n=0
-              PENDING=$((PENDING + ${n:-0}))
-            done
-            UNRENDERED=$(SHIP_RENDER_PENDING=$PENDING bash 1_cicd/src/scripts/cloud-ship-detect-unrendered.sh a_solutions)
             BEFORE_DEFER="$CHANGED_DIRS"
             CHANGED_DIRS=$(SHIP_CANDIDATES="$CHANGED_DIRS" SHIP_DEFER="$UNRENDERED" bash 1_cicd/src/scripts/cloud-ship-detect-defer.sh)
             if [ -n "$UNRENDERED" ]; then
@@ -525,7 +523,7 @@ jobs:
 
             # #2236: services whose src is newer than their committed dist/ wait for their own render's Ship.
             BEFORE_DEFER="$CHANGED_DIRS"
-            CHANGED_DIRS=$(SHIP_CANDIDATES="$CHANGED_DIRS" SHIP_DEFER="${SHIP_CP_DEFER:-}" \
+            CHANGED_DIRS=$(SHIP_CANDIDATES="$CHANGED_DIRS" SHIP_DEFER="${SHIP_CP_DEFER:-$UNRENDERED}" \
               bash 1_cicd/src/scripts/cloud-ship-detect-defer.sh)
 
             VM_FILTER=""
@@ -550,8 +548,8 @@ jobs:
               # gen-configs dist refresh landing as a no-op), so it stays green.
               #
               # Exception: only no-deploy paths (_dispatch/) = proven no-op.
-              if [ -n "${BEFORE_DEFER// /}" ] && [ -n "${SHIP_CP_DEFER:-}" ]; then
-                echo "::notice::every changed service is waiting for its render ($SHIP_CP_DEFER) — the render's own Ship deploys it"
+              if [ -n "${BEFORE_DEFER// /}" ] && [ -n "${SHIP_CP_DEFER:-$UNRENDERED}" ]; then
+                echo "::notice::every changed service is waiting for its render (${SHIP_CP_DEFER:-$UNRENDERED}) — the render's own Ship deploys it"
                 echo "verdict=nothing-to-ship" >> "$GITHUB_OUTPUT"
               elif [ "${SHIP_EVENT_NAME}" = "repository_dispatch" ] \
                  && ! printf '%s\n' "$SUB_CHANGED" | bash 1_cicd/src/scripts/cloud-ship-detect-nodeploy-only.sh; then
