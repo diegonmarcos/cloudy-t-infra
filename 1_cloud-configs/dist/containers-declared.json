@@ -74,7 +74,8 @@
           "containers": [
             "agents-tmp-reaper",
             "c3-execd",
-            "disk-janitor"
+            "disk-janitor",
+            "idle-waker"
           ]
         },
         {
@@ -401,7 +402,7 @@
       "public_url": "",
       "auth": "",
       "auth_type": "mesh",
-      "run_class": "idle_pull",
+      "run_class": "idle_disk",
       "idle_after_min": "30",
       "run_class_source": "run-classes.json",
       "mem_limit": "6G",
@@ -427,7 +428,7 @@
       "public_url": "",
       "auth": "",
       "auth_type": "mesh",
-      "run_class": "idle_pull",
+      "run_class": "idle_disk",
       "idle_after_min": "30",
       "run_class_source": "run-classes.json",
       "mem_limit": "6G",
@@ -1782,7 +1783,7 @@
       "public_url": "analytics.diegonmarcos.com/matomo",
       "auth": "two_factor",
       "auth_type": "woauth",
-      "run_class": "idle_disk",
+      "run_class": "always",
       "idle_after_min": "30",
       "run_class_source": "run-classes.json",
       "volumes": "matomo_matomo_data, matomo_matomo_db, matomo_inbox",
@@ -2272,6 +2273,31 @@
       "run_class": "always",
       "idle_after_min": "30",
       "run_class_source": "run-classes.json"
+    },
+    {
+      "name": "idle-waker",
+      "kind": "container",
+      "service": "idle-waker",
+      "role": "app",
+      "dir": "infra-ops_idle-waker",
+      "group": "Infra Apps",
+      "category": "Ops-Infra",
+      "description": "#2460 waker: per-port socket proxy that starts an idle-class service on its first request and stops it again (Dagu ops_idle-stopper). Services, their ports and Caddy routes are unchanged: a nat redirect puts this process in front of each declared port. Classes: _shared/run-classes.json; managed services: waker.targets below.",
+      "image": "ghcr.io/diegonmarcos/idle-waker",
+      "host": "oci-apps",
+      "dns": "",
+      "port": null,
+      "public": false,
+      "protocol": "http",
+      "db_engine": "",
+      "legacy_category": "tools",
+      "public_url": "",
+      "auth": "",
+      "auth_type": "mesh",
+      "run_class": "always",
+      "idle_after_min": "30",
+      "run_class_source": "run-classes.json",
+      "mem_limit": "96M"
     },
     {
       "name": "cloudy-auth-google-api",
@@ -3128,7 +3154,7 @@
       "public_url": "",
       "auth": "",
       "auth_type": "mesh",
-      "run_class": "idle_pull",
+      "run_class": "idle_disk",
       "idle_after_min": "30",
       "run_class_source": "run-classes.json",
       "mem_limit": "3G"

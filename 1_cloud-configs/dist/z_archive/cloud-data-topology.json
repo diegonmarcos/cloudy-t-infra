@@ -151,6 +151,7 @@
         "c3bot-relay-go",
         "c3bot-relay-parity-sampler",
         "disk-janitor",
+        "idle-waker",
         "cloudy-auth-google-api",
         "cloudy-auth-github-api",
         "cloudy-auth-cloudflare-api",
@@ -5308,6 +5309,41 @@
         "networks": []
       },
       "flake": "infra-ops_disk-janitor"
+    },
+    "idle-waker": {
+      "category": "tools",
+      "vm": "oci-A1-f_0",
+      "folder": "infra-ops_idle-waker",
+      "description": "#2460 waker: per-port socket proxy that starts an idle-class service on its first request and stops it again (Dagu ops_idle-stopper). Services, their ports and Caddy routes are unchanged: a nat redirect puts this process in front of each declared port. Classes: _shared/run-classes.json; managed services: waker.targets below.",
+      "containers": {
+        "app": {
+          "container_name": "idle-waker",
+          "public": false,
+          "env_file": false,
+          "read_only": false,
+          "protocol": "http",
+          "healthcheck": "cmd"
+        }
+      },
+      "container_names": [
+        "idle-waker"
+      ],
+      "all_ports": [],
+      "all_dns": [],
+      "compose": {
+        "containers": [],
+        "ports": [],
+        "networks": []
+      },
+      "declared_ports": {
+        "control": 4198,
+        "wake_revealmd": 23014,
+        "wake_zap": 28102,
+        "wake_steel_browser": 23010,
+        "wake_openclaw": 28789,
+        "wake_paca": 28095
+      },
+      "flake": "infra-ops_idle-waker"
     },
     "auth-broker": {
       "category": "sec",
