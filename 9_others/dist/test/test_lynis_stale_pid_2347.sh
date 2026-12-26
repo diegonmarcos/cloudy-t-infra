@@ -33,5 +33,29 @@ for m in 's/grep -q lynis/grep -q ./' 's/^rm -f .*/:/'; do
 done
 grep -q 'ExecStartPre=/opt/scripts/lynis-stale-pid.sh' "$M/security/lynis.nix" && grep -q './security/lynis.nix' "$M/default.nix" \
   && ok "drop-in wired and module imported" || bad "module not wired"
+# #2448: under the unit's PATH the tool lynis picks for stat must be the host's.
+# The nix profile holds a BusyBox-like stat (no --format). lynis takes the first
+# hit on PATH, then TIME-3185 does arithmetic on `stat -L --format %Y`.
+R="$T/root"; PROF=/home/u/.nix-profile; NIXDEF=/nix/var/nix/profiles/default
+mkdir -p "$R/usr/bin" "$R$PROF/bin"
+printf '#!/bin/sh\nexec %s "$@"\n' "$(command -v stat)" > "$R/usr/bin/stat"
+printf '#!/bin/sh\ncase "$*" in *--format*) echo "stat: unrecognized option" >&2; exit 1;; esac\n' > "$R$PROF/bin/stat"
+chmod +x "$R/usr/bin/stat" "$R$PROF/bin/stat"
+MANAGER="$PROF/bin:$NIXDEF/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+unit_path() { # $1 = lynis.nix; a drop-in without PATH inherits the manager's
+  p=$(sed -n 's/^ *Environment=PATH=//p' "$1" | sed "s#\${config.home.profileDirectory}#$PROF#g")
+  echo "${p:-$MANAGER}"
+}
+time_test() { # $1 = lynis.nix -> 0 when TIME-3185's arithmetic succeeds
+  bin=""; IFS=:; for d in $(unit_path "$1"); do [ -z "$bin" ] && [ -x "$R$d/stat" ] && bin="$R$d/stat"; done; unset IFS
+  sh -c 'echo $(( $(date +%s) - $("$1" -L --format %Y "$2") ))' sh "$bin" "$S" >/dev/null 2>&1
+}
+time_test "$M/security/lynis.nix" && ok "time test runs with the unit PATH" || bad "lynis picks a stat without --format"
+case ":$(unit_path "$M/security/lynis.nix"):" in
+  *":$PROF/bin:"*) ok "nix profile still inventoried";; *) bad "nix profile dropped from the audit PATH";; esac
+for m in '/^ *Environment=PATH=/d' "s#^\( *Environment=PATH=\).*#\\1$MANAGER#"; do
+  sed "$m" "$M/security/lynis.nix" > "$T/mut.nix"
+  if time_test "$T/mut.nix"; then bad "mutant survived: broken PATH ($m)"; else ok "mutant caught: broken PATH"; fi
+done
 [ "$fail" -eq 0 ] && echo PASS || echo FAILED
 exit "$fail"
