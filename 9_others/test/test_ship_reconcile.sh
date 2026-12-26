@@ -353,6 +353,18 @@ ck "#2342 on-demand: a model its front cannot start (no container) is absent" "$
 od_run "embed-front${T}docker.io/x:1${T}sha256:aa${T}exited
 embed-api${T}docker.io/x:1${T}sha256:aa${T}exited"
 ck "#2342 on-demand: the resident front stopped is still a finding" "$(cut -f4 "$WORK/out")" "embed-front state=exited"
+# #2460 what the idle waker stops (idle_disk) or removes (idle_pull) is no finding; without the waker list it is.
+mkdir -p "$WORK/od/infra-ops_idle-waker"
+echo '{"waker":{"targets":[{"containers":["embed-front"]}]}}' > "$WORK/od/infra-ops_idle-waker/build.json"
+od_run "embed-front${T}docker.io/x:1${T}sha256:aa${T}exited
+embed-api${T}docker.io/x:1${T}sha256:aa${T}exited"
+ck "#2460 a service stopped by the idle waker is not redeployed" "$(cat "$WORK/out")" ""
+od_run "embed-api${T}docker.io/x:1${T}sha256:aa${T}exited"
+ck "#2460 a service the idle waker removed is not absent" "$(cat "$WORK/out")" ""
+echo '{"waker":{"targets":[]}}' > "$WORK/od/infra-ops_idle-waker/build.json"
+od_run "embed-api${T}docker.io/x:1${T}sha256:aa${T}exited"
+ck "#2460 mutant: outside the waker list the same service is a finding" "$(cut -f3,4 "$WORK/out")" "absent${T}embed-front"
+rm -rf "$WORK/od/infra-ops_idle-waker"
 
 echo "--- $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

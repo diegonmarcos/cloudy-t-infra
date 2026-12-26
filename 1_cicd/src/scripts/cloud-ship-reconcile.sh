@@ -118,6 +118,9 @@ REPO_ROOT="${CLOUD_ROOT:-$(cd "$SCRIPT_DIR/../../.." && pwd)}"
 # (diegonmarcos/cloudy-u-containers) that both CI and the shared tree place at
 # a_solutions/, which is where every in-repo reference already looks.
 SOLUTIONS_DIR="${SOLUTIONS_DIR:-$REPO_ROOT/a_solutions}"
+# #2460 containers managed by the idle waker (cloudy-u-containers infra-ops_idle-waker build.json
+# waker.targets): stopped or removed by design, never a finding and never redeployed from here.
+WAKER_STOPS="$(jq -r '[.waker.targets[]?.containers[]] | join(" ")' "$SOLUTIONS_DIR/infra-ops_idle-waker/build.json" 2>/dev/null || true)"
 
 # Registry we publish to. Anything a container runs from OUTSIDE this registry
 # is upstream (postgres, redis, …): we do not build it, so its digest moving is
@@ -316,6 +319,8 @@ for vm in $VMS; do
     fi
     [ -n "$_names" ] || { note "  $dir: no containers[].container_name — nothing running to compare"; continue; }
     printf '%s\n' "$_names" | while IFS="$(printf '\t')" read -r cn os od; do
+      # #2460 a container the idle waker stops (and, idle_pull, removes) is in its declared state.
+      case " $WAKER_STOPS " in *" $cn "*) od=elsewhere ;; esac
       [ -n "$cn" ] && printf '%s\t%s\t%s\t%s\n' "$cn" "$dir" "$os" "$od" >> "$MAP"
     done
   done < <(jq -r --arg vm "$vm" '.services | to_entries[]
