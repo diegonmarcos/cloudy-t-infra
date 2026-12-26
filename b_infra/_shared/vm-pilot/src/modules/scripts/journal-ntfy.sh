@@ -48,6 +48,8 @@ mkdir -p "$RATE_DIR" "$RATE_DIR/fp" "$RATE_DIR/open"
 # ntfy_post <priority 1-5> <topic> <title> <body> [extra tags]
 ntfy_post() {
   _p="$1"; _t="$2"; _title="$3"; _body="$4"; _tags="journal,$VM${5:+,$5}"
+  # the control topic takes only from- tagged posts
+  case "$_t,$_tags" in *,*from-*) ;; "${LOW_TOPIC:-alert_resolve}",*) _tags="$_tags,from-logs_journal" ;; esac
   # Try WG-direct first (lower latency), fall back to public edge
   for _base in "$NTFY_WG_BASE" "$NTFY_BASE"; do
     curl -sf --max-time 5 -X POST "$_base/$_t" \

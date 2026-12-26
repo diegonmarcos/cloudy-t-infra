@@ -1,12 +1,13 @@
 #!/bin/sh
 # Errors only: the host publishers post a recovery or a success to alert_resolve (tagged from-<alert topic>, so Cloud Chat still
 # resolves the error post), never to the alert topic; an error stays. Each real function is extracted from its module and run
-# with a stand-in curl; each is run again against a planted mutation and must turn red.
+# with a stand-in curl; each is run again against a planted mutation and must turn red. Also: every alert_resolve post carries a
+# from-<topic> tag, no success or info post reaches an alert topic, and no notify-policy channel lists alert_resolve.
 set -u
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 while [ ! -d "$ROOT/b_infra/_shared/vm-pilot/src/modules" ] && [ "$ROOT" != "/" ]; do ROOT="$(dirname "$ROOT")"; done
 ROOT="$ROOT" python3 - <<'PY'
-import os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 ROOT = os.environ["ROOT"]
 M = f"{ROOT}/b_infra/_shared/vm-pilot/src/modules"
 SRC = {n: open(p).read() for n, p in {"shed": f"{M}/protection/load-shedder.nix", "tier1": f"{M}/protection/tier1-apps.nix",
@@ -54,6 +55,35 @@ for name, fn, mut in (("shed", shed, ('[ "$_sev" = info ]', "false")), ("tier1",
     assert broken != SRC[name], name + ": mutant did not apply"
     red = not fn(broken)
     print(("  ok   " if ok and red else "  FAIL ") + name + ": success to alert_resolve, error to the alert topic" + ("" if red else " (mutant not caught)"))
+    fails += not (ok and red)
+def clean(got):
+    """got: "topic|tags" lines of success/info (priority <= 2) posts"""
+    return all(t.split("|")[0] == "alert_resolve" and re.search(r"(^|,)from-[a-z]", t.split("|")[1]) for t in got)
+
+def low(src):   # journal low-priority events (lint, hourly cap)
+    return clean(posts(PRE + func(src, "ntfy_post") + 'ntfy_post 2 alert_resolve T b'))
+
+def channels(pol):
+    found = []
+    def walk(o, key=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == "alert_resolve": found.append(key)
+                walk(v, k)
+        elif isinstance(o, list):
+            for v in o: walk(v, key)
+        elif o == "alert_resolve" and key != "info_topic": found.append(key)
+    walk(pol)
+    return not found
+
+POL = json.load(open(f"{ROOT}/1_cloud-configs/src/inputs/notify-policy.json"))
+for name, ok, red in (
+        ("journal low-priority post is from- tagged", low(SRC["journal"]), not low(SRC["journal"].replace(',from-logs_journal"', '"'))),
+        ("an untagged alert_resolve post fails", True, not clean(["alert_resolve|journal,vm"])),
+        ("a success or info post on an alert topic fails", True, not clean(["health_resources|from-health_resources"])),
+        ("no channel lists alert_resolve", channels(POL), not channels({**POL, "x": {"legacy_topics": ["alert_resolve"]}})
+                                                        and not channels({**POL, "x": {"topic_channels": {"alert_resolve": "c"}}}))):
+    print(("  ok   " if ok and red else "  FAIL ") + name + ("" if red else " (mutant not caught)"))
     fails += not (ok and red)
 print("FAIL" if fails else "PASS")
 sys.exit(1 if fails else 0)
