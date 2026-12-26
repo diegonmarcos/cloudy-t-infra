@@ -46,7 +46,9 @@ MODE="${1:?mode required: base|check|gate}"
 VM="${2:?vm required as argument 2}"
 ARG="${3:?run id (base|gate) or base sha (check) required as argument 3}"
 RECORD_TAG="hm-deployed-source"
-MAX_RUNS="${HM_CONSENT_MAX_RUNS:-60}"
+# Older completed runs inspected (one jobs call each) before giving up. A quiet VM's
+# last Ship is far back: oci-analytics' was the 66th and a window of 60 lost it.
+MAX_RUNS="${HM_CONSENT_MAX_RUNS:-500}"
 
 api() {  # $1 = API path; fixtures: HM_CONSENT_FIXTURES/<path with / -> _>.json
   if [ -n "${HM_CONSENT_FIXTURES:-}" ]; then
@@ -71,32 +73,42 @@ vm_paths() {  # stdin: paths -> stdout: paths that need consent for $VM
     }'
 }
 
+# Newest older run that shipped $VM, searched page by page. Newest first, so a
+# deeper hit is only ever an OLDER base (a longer range to consent, never looser).
 find_base() {
-  local runs ids id ev head jobs job sha
-  runs=$(api "actions/workflows/${HM_WORKFLOW_FILE:-ship-home-manager.yml}/runs?branch=main&per_page=100") \
-    || { echo "::warning::content-consent: cannot list runs" >&2; return 3; }
-  ids=$(printf '%s' "$runs" | jq -r --argjson me "$ARG" --argjson n "$MAX_RUNS" '
-    [(.workflow_runs // [])[] | select(.id < $me) | select(.status == "completed")]
-    | sort_by(-.id) | .[:$n][] | "\(.id) \(.event) \(.head_sha)"') || return 3
-  while read -r id ev head; do
-    [ -n "$id" ] || continue
-    jobs=$(api "actions/runs/$id/jobs?per_page=100") || return 3
-    job=$(printf '%s' "$jobs" | jq -r --arg vm "$VM" '
-      [(.jobs // [])[] | select(.name == $vm)
-       | select(any((.steps // [])[]; .name == "Ship" and .conclusion == "success"))]
-      | first | .id // empty') || return 3
-    [ -n "$job" ] || continue
-    sha=$(api "check-runs/$job/annotations" | jq -r --arg t "$RECORD_TAG $VM " '
-      [(if type == "array" then .[] else empty end) | .message // "" | select(startswith($t))
-       | ltrimstr($t) | select(test("^[0-9a-f]{40}$"))] | first // empty') || return 3
-    if [ -z "$sha" ]; then
-      case "$ev" in
-        push|workflow_dispatch) sha="$head" ;;
-        *) continue ;;  # workflow_run: the checked-out upstream head is unknown
-      esac
-    fi
-    printf '%s\n' "$sha"; return 0
-  done <<< "$ids"
+  local runs ids id ev head jobs job sha page=0 seen=0
+  while :; do
+    page=$((page + 1))
+    runs=$(api "actions/workflows/${HM_WORKFLOW_FILE:-ship-home-manager.yml}/runs?branch=main&per_page=100$([ "$page" -eq 1 ] || echo "&page=$page")") \
+      || { echo "::warning::content-consent: cannot list runs (page $page)" >&2; return 3; }
+    ids=$(printf '%s' "$runs" | jq -r --argjson me "$ARG" '
+      [(.workflow_runs // [])[] | select(.id < $me) | select(.status == "completed")]
+      | sort_by(-.id) | .[] | "\(.id) \(.event) \(.head_sha)"') || return 3
+    while read -r id ev head; do
+      [ -n "$id" ] || continue
+      [ "$seen" -lt "$MAX_RUNS" ] || break
+      seen=$((seen + 1))
+      jobs=$(api "actions/runs/$id/jobs?per_page=100") || return 3
+      job=$(printf '%s' "$jobs" | jq -r --arg vm "$VM" '
+        [(.jobs // [])[] | select(.name == $vm)
+         | select(any((.steps // [])[]; .name == "Ship" and .conclusion == "success"))]
+        | first | .id // empty') || return 3
+      [ -n "$job" ] || continue
+      sha=$(api "check-runs/$job/annotations" | jq -r --arg t "$RECORD_TAG $VM " '
+        [(if type == "array" then .[] else empty end) | .message // "" | select(startswith($t))
+         | ltrimstr($t) | select(test("^[0-9a-f]{40}$"))] | first // empty') || return 3
+      if [ -z "$sha" ]; then
+        case "$ev" in
+          push|workflow_dispatch) sha="$head" ;;
+          *) continue ;;  # workflow_run: the checked-out upstream head is unknown
+        esac
+      fi
+      printf '%s\n' "$sha"; return 0
+    done <<< "$ids"
+    [ "$seen" -lt "$MAX_RUNS" ] || break
+    [ "$(printf '%s' "$runs" | jq -r '(.workflow_runs // []) | length')" = 100 ] || break
+  done
+  echo "::warning::content-consent: NO-DEPLOY-RECORD: no recorded successful Ship of $VM in the $seen older completed run(s) searched (limit $MAX_RUNS)" >&2
   return 0
 }
 
@@ -146,7 +158,8 @@ case "$MODE" in
   gate)
     rc=0; base=$(find_base) || rc=$?
     if [ "$rc" -ne 0 ] || [ -z "$base" ]; then
-      echo "::error::home-manager deploy of $VM REFUSED (#2025, fail-closed): the revision live on $VM cannot be determined (rc=$rc), so the content cannot be shown to be consented. Ship it with workflow_dispatch vm=$VM confirm_fleet_deploy=true." >&2
+      why=NO-DEPLOY-RECORD; [ "$rc" -eq 0 ] || why="API-FAILURE rc=$rc"
+      echo "::error::home-manager deploy of $VM REFUSED (#2025, fail-closed): the revision live on $VM cannot be determined ($why), so the content cannot be shown to be consented. Ship it with workflow_dispatch vm=$VM confirm_fleet_deploy=true." >&2
       exit 1
     fi
     rc=0; check_range "$base" || rc=$?

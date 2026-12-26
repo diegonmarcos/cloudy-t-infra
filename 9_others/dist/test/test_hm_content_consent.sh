@@ -148,6 +148,19 @@ EOF
   HM_CONSENT_FIXTURES=$G bash "$S" gate oci-apps 99 >/dev/null 2>&1; ck "gate: marked shape ships" "$?" "0"
   E="$TMP/e-$RANDOM$RANDOM"; mkdir -p "$E"; fx "$E" "$RUNS_PATH" <<<'{"workflow_runs":[]}'
   HM_CONSENT_FIXTURES=$E bash "$S" gate oci-apps 99 >/dev/null 2>&1; ck "gate: no deployed revision found -> REFUSED (fail closed)" "$?" "1"
+  OUT=$(HM_CONSENT_FIXTURES=$E bash "$S" gate oci-apps 99 2>&1)
+  ck "gate: an empty search is a named error" "$(printf '%s' "$OUT" | grep -c '::error::.*cannot be determined (NO-DEPLOY-RECORD)')" "1"
+
+  # ── 3b. a quiet VM: its last Ship is past the first page of runs (run 51921905883) ──
+  Q="$TMP/q-$RANDOM$RANDOM"; mkdir -p "$Q"
+  fx "$Q" "$RUNS_PATH" <<<"$(jq -nc '{workflow_runs:[range(300;200;-1)|{id:.,event:"push",status:"completed",head_sha:("d"*40)}]}')"
+  fx "$Q" "$RUNS_PATH&page=2" <<<"{\"workflow_runs\":[{\"id\":60,\"event\":\"push\",\"status\":\"completed\",\"head_sha\":\"$C0\"}]}"
+  fx "$Q" "actions/runs/60/jobs?per_page=100" <<<'{"jobs":[{"id":600,"name":"oci-apps","steps":[{"name":"Ship","conclusion":"success"}]}]}'
+  ck "base: a Ship 101 runs back is found (default window, second page)" \
+     "$(HM_CONSENT_FIXTURES=$Q bash "$S" base oci-apps 999 2>/dev/null)" "$C0"
+  ck "base: the search stops at HM_CONSENT_MAX_RUNS" \
+     "$(HM_CONSENT_MAX_RUNS=100 HM_CONSENT_FIXTURES=$Q bash "$S" base oci-apps 999 2>/dev/null)" ""
+  HM_CONSENT_MAX_RUNS=100 HM_CONSENT_FIXTURES=$Q bash "$S" gate oci-apps 999 >/dev/null 2>&1; ck "gate: a Ship beyond the limit -> REFUSED" "$?" "1"
   cd "$REPO_ROOT" || return
 }
 
@@ -193,7 +206,11 @@ M4="$TMP/m4.sh"; sed '/cannot be determined/{n;s/exit 1/exit 0/}' "$SRC" > "$M4"
 M5="$TMP/m5.sh"; sed 's/diff-tree --cc/diff-tree --first-parent/' "$SRC" > "$M5"                 # merge by first parent
 M6="$TMP/m6.sh"; sed 's/\.conclusion == "success"))\]/.conclusion != null))]/' "$SRC" > "$M6"   # failed Ship counts
 M7="$TMP/m7.sh"; sed 's/4) exit 10 ;;/4) ;;/' "$SRC" > "$M7"                                      # superseded run deploys
-for m in "$M1" "$M2" "$M3" "$M4" "$M5" "$M6" "$M7"; do
+M8="$TMP/m8.sh"; sed 's/HM_CONSENT_MAX_RUNS:-500/HM_CONSENT_MAX_RUNS:-60/' "$SRC" > "$M8"            # the old window
+M9="$TMP/m9.sh"; sed 's/= 100 \] || break/= 0 ] || break/' "$SRC" > "$M9"                          # first page only
+M10="$TMP/m10.sh"; sed 's/why=NO-DEPLOY-RECORD;/why=rc=0;/' "$SRC" > "$M10"                       # unnamed empty result
+M11="$TMP/m11.sh"; sed 's/\[ "\$seen" -lt "\$MAX_RUNS" \] || break/:/' "$SRC" > "$M11"              # no search limit
+for m in "$M1" "$M2" "$M3" "$M4" "$M5" "$M6" "$M7" "$M8" "$M9" "$M10" "$M11"; do
   if cmp -s "$m" "$SRC"; then FAIL=$((FAIL+1)); echo "  FAIL mutant $(basename "$m") did not apply"; continue; fi
   f0=$FAIL; p0=$PASS; suite "$m" >/dev/null 2>&1; f1=$FAIL; FAIL=$f0; PASS=$p0
   if [ "$f1" -gt "$f0" ]; then PASS=$((PASS+1)); echo "  ok   mutant $(basename "$m") killed"
