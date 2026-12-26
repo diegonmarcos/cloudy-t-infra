@@ -606,7 +606,7 @@ done
 # (Rewrite) transaction lists the OLD fragments it replaced. octocode removes those
 # files itself right after committing (lance cleanup), so grepping every ".lance" name
 # out of the bytes reads a healthy compacted table as torn: 2026-10-14..20 every
-# scheduled run refused to publish cloud-infra-desktop (graphrag_nodes: the newest
+# scheduled run refused to publish cloudy-u-desktop (graphrag_nodes: the newest
 # manifest names ONE live fragment, pylance agrees, the grep found 8 and data/ held 1;
 # #1061), so its GHCR image never advanced. Real files end in "LANC" and carry the
 # manifest's offset 16 bytes from the end; decode Manifest.fragments[].files[].path

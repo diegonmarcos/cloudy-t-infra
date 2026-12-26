@@ -128,7 +128,7 @@ esac
 #     created it; a compaction (Rewrite) transaction lists the OLD fragments, which
 #     octocode deletes itself right afterwards. Grepping every ".lance" name out of
 #     the bytes read such a healthy table as torn and, from 2026-10-14, refused to
-#     publish cloud-infra-desktop on every scheduled run (pylance: 1 live fragment;
+#     publish cloudy-u-desktop on every scheduled run (pylance: 1 live fragment;
 #     the grep: 8 names; data/: 1 file). The hand-made manifests above carry no
 #     footer, so they exercise the fallback; these carry the real layout:
 #     [transaction][u32 len][Manifest proto][footer: u64 offset, 4 bytes, "LANC"].

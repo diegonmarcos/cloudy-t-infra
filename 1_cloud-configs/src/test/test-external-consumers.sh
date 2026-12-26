@@ -173,8 +173,8 @@ echo "── 5. each consumer's actual read path resolves to a real file ──"
 # and that the file at that path has the .deps.node.merged.dependencies
 # shape the activation script expects.
 for who in desktop termux; do
-    NIX_FILE="$HOME/git/cloud-infra-desktop/ba_flakes_${who}/src/modules/node-npm-deps-cloud.nix"
-    [ "$who" = "termux" ] && NIX_FILE="$HOME/git/cloud-infra-desktop/bb_flakes_${who}/src/modules/node-npm-deps-cloud.nix"
+    NIX_FILE="$HOME/git/cloudy-u-desktop/ba_flakes_${who}/src/modules/node-npm-deps-cloud.nix"
+    [ "$who" = "termux" ] && NIX_FILE="$HOME/git/cloudy-u-desktop/bb_flakes_${who}/src/modules/node-npm-deps-cloud.nix"
     if [ ! -f "$NIX_FILE" ]; then
         fail "$NIX_FILE missing"
         continue
@@ -218,7 +218,7 @@ for who in desktop termux; do
 done
 
 # 5c. cb_containers-builders/ship-services.sh must reference build-builders.json
-SHIP="$HOME/git/cloud-infra-desktop/cb_containers-builders/src/docker/ship-services.sh"
+SHIP="$HOME/git/cloudy-u-desktop/cb_containers-builders/src/docker/ship-services.sh"
 if [ -f "$SHIP" ] && grep -q "build-builders.json" "$SHIP"; then
     pass "ship-services.sh references build-builders.json"
 else

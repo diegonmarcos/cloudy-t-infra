@@ -839,7 +839,7 @@ lance_gc_unreferenced_data() { # $1 = octocode home (or staging tree)
 
 # One line per lance table: manifest count, newest manifest name, data-file count.
 # Names and counts only (hashes, no content), so it is safe in a public log. Added
-# for #1061: cloud-infra-desktop's publish gate refuses every scheduled run with a
+# for #1061: cloudy-u-desktop's publish gate refuses every scheduled run with a
 # newest manifest naming 8 fragments while data/ holds 1, but the same prune + GC on
 # the same restored image leaves 8 locally, so something between the restore and the
 # gate shrinks data/. These lines show at which step.
@@ -856,7 +856,7 @@ lance_state_summary() { # $1 = octocode home, $2 = label
 # (Rewrite) transaction lists the OLD fragments it replaced. octocode removes those
 # files itself right after committing (lance cleanup), so grepping every ".lance" name
 # out of the bytes reads a healthy compacted table as torn: 2026-10-14..20 every
-# scheduled run refused to publish cloud-infra-desktop (graphrag_nodes: the newest
+# scheduled run refused to publish cloudy-u-desktop (graphrag_nodes: the newest
 # manifest names ONE live fragment, pylance agrees, the grep found 8 and data/ held 1;
 # #1061), so its GHCR image never advanced. Real files end in "LANC" and carry the
 # manifest's offset 16 bytes from the end; decode Manifest.fragments[].files[].path
@@ -2167,7 +2167,7 @@ for r in $REPOS; do
   # front is what actually makes the "never killed mid-repo" invariant above true.
   # A repo_timeout_min of 0 (no per-repo timeout) reserves nothing and keeps the old gate.
   # ADAPTIVE RESERVE. A FIXED reserve deadlocks: it must be large enough for the slowest
-  # repo to finish (cloud-infra-desktop needs ~200m+ at measured throughput) yet small enough that a
+  # repo to finish (cloudy-u-desktop needs ~200m+ at measured throughput) yet small enough that a
   # repo is still admitted late in the run — and those cannot both hold, because admission
   # requires elapsed + reserve <= max_minutes. With reserve=180 nothing is admitted after
   # 120m; raise it so the giants fit and they are never admitted at all, since the small

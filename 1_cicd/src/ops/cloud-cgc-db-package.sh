@@ -298,7 +298,7 @@ resolve_repo_desired_visibility() { # $1=PKG (for error msg) $2=LOCAL_NAME
 # real DB, so nothing private is ever exposed even briefly.
 # BORN-PUBLIC pushes. A package pushed with the PAT is CREATED PRIVATE no matter
 # what the source LABEL says (verified 2026-08-23 and re-proven 2026-09-02: the
-# recreated cgc-db-cloud-u-containers/-cloud-infra-desktop/-cloud-u-android all
+# recreated cgc-db-cloud-u-containers/-cloudy-u-desktop/-cloud-u-android all
 # came up private again); only a GITHUB_TOKEN push creates PUBLIC (associated
 # with the public workflow repo). And GitHub has NO set-visibility API. So the
 # CREATION push of a public repo's package must be GITHUB_TOKEN-authenticated:
@@ -435,7 +435,7 @@ verify_or_delete_repo_pkg() { # $1=PKG $2=LOCAL_NAME → rc 0 ok/skip; exits the
     # silently breaks the public restore: restore-all pulls the pub volume
     # ANONYMOUSLY by design, so a wrongly-private package's pull fails and the
     # repo just vanishes from the pub octocode volume every run (this is how
-    # cgc-db-cloud-u-containers + -cloud-infra-desktop starved octocode_db for
+    # cgc-db-cloud-u-containers + -cloudy-u-desktop starved octocode_db for
     # weeks). No API can SET visibility (PUT/PATCH 404) — fail LOUDLY with the
     # two manual fixes instead of skipping the check.
     _vd_vis=$(gh_pkg_vis "$_vd_pkg")
