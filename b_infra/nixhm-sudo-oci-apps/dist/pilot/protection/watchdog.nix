@@ -279,7 +279,7 @@ in {
          && timeout 15 docker ps --format '{{.Names}}' 2>/dev/null | grep -qx disk-janitor \
          && [ "$(_age "$STAMP_DIR/disk-watchdog-janitor.stamp")" -gt 1800 ]; then
         touch "$STAMP_DIR/disk-watchdog-janitor.stamp"
-        _jout=$(timeout 1200 docker exec -e RUN_ONCE=true disk-janitor /usr/local/bin/entrypoint.sh --aggressive 2>&1 | tail -2 || true)
+        _jout=$(timeout 1200 docker exec -e RUN_ONCE=true disk-janitor /app/entrypoint.sh --aggressive 2>&1 | tail -2 || true)
         _ran_janitor=yes
         _free_now=$(df -P / | awk 'NR==2{print $4}')
         record "janitor" "aggressive pass at ''${USAGE}%" "$(( (_free_now - _free_before) * 1024 ))B"

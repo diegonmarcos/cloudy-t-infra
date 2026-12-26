@@ -10,6 +10,9 @@
 #   B2  climbing to 91% posts again (entered CRIT)
 #   B3  dropping to 80% posts one "resolved", the next run at 80% posts nothing
 #   B4  mutation: with the band check removed, three runs at 87% post three times
+#   J1  at >=85% the janitor is called at the path its image really has (/app, the
+#       image-wrapper entrypoint in disk-janitor/build.json), with --aggressive
+#   J2  mutation: the old /usr/local/bin path is caught
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC="$HERE/watchdog.nix"
@@ -99,6 +102,33 @@ rm -rf "$W/stamp" "$W/posts"; mkdir -p "$W/stamp"
 for i in 1 2 3; do runwd "$W/wd-mut.sh" 87; done
 n=$(grep -c . "$W/posts" 2>/dev/null || echo 0)
 [ "$n" = 3 ] && ok "B4 mutant without the band check posts $n times (test bites)" || bad "B4 mutant posts $n"
+
+# J1..J2 janitor path: the fake container only has the entrypoint its image ships
+ENTRY=/app/entrypoint.sh
+DECL="$HERE/../../../../../../a_solutions/infra-ops_disk-janitor/build.json"
+if [ -f "$DECL" ]; then
+  d=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["docker"]["native_build"]["entrypoint"])' "$DECL")
+  [ "$d" = "$ENTRY" ] && ok "J0 disk-janitor/build.json declares $ENTRY" || bad "J0 disk-janitor/build.json declares $d, test expects $ENTRY"
+fi
+janitor_ran() {  # janitor_ran <script>
+  mkbin 87
+  cat > "$W/bin/docker" <<EOF
+#!/bin/sh
+case "\$*" in
+  ps*) echo disk-janitor ;;
+  "exec "*" disk-janitor $ENTRY --aggressive") echo ran >> "$W/janitor" ;;
+  exec*) exit 127 ;;
+  version*) echo 27.5.1 ;;
+esac
+EOF
+  rm -rf "$W/stamp" "$W/janitor"; mkdir -p "$W/stamp"
+  env PATH="$W/bin:$PATH" STAMP_DIR="$W/stamp" WATCHDOG_LOG="$W/wd.log" bash "$1" >/dev/null 2>&1 || true
+  [ -s "$W/janitor" ]
+}
+janitor_ran "$W/wd.sh" && ok "J1 janitor runs $ENTRY --aggressive at 87%" || bad "J1 janitor not run at $ENTRY"
+sed "s#disk-janitor $ENTRY#disk-janitor /usr/local/bin/entrypoint.sh#" "$W/wd.sh" > "$W/wd-mut.sh"
+cmp -s "$W/wd.sh" "$W/wd-mut.sh" && bad "J2 mutation anchor not found"
+janitor_ran "$W/wd-mut.sh" && bad "J2 mutant with the old path still passes" || ok "J2 mutant with the old path is caught"
 
 rm -rf "$W"
 [ "$fails" = 0 ] && echo "PASS test-disk-watchdog-hang-and-bands" || { echo "FAILED $fails"; exit 1; }
