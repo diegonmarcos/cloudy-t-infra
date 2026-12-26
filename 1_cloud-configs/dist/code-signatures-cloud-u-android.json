@@ -4150,19 +4150,21 @@
         "ships(root)",
         "assets(root, app)",
         "stale(root, app, patterns, sidecars, identity, paths, decide)",
-        "verdict(runs, contains)",
+        "judged(runs, contains, off)",
+        "verdict(runs, contains, off=lambda run_id: False)",
         "rerun_due(runs, head)",
         "api(*args)",
         "runs_of(repo, wf)",
         "outcome(conclusion, notes)",
         "notes_of(repo, run_id)",
+        "publishing_off(repo, run_id)",
         "report(rows)",
         "survey(root, repo)",
         "drive(look, ship, size, pause)",
         "budget(root)",
         "hold(root, files)",
         "ship_wave(repo, wave, limit=5400, step=60)",
-        "raise_once(repo, failed, rows)",
+        "raise_once(root, repo, failed, rows)",
         "reconcile_apps(root, repo, size, dry)",
         "reconcile_verify(root, repo, dry)",
         "main(argv)"
@@ -4178,19 +4180,21 @@
         "ships(root)",
         "assets(root, app)",
         "stale(root, app, patterns, sidecars, identity, paths, decide)",
-        "verdict(runs, contains)",
+        "judged(runs, contains, off)",
+        "verdict(runs, contains, off=lambda run_id: False)",
         "rerun_due(runs, head)",
         "api(*args)",
         "runs_of(repo, wf)",
         "outcome(conclusion, notes)",
         "notes_of(repo, run_id)",
+        "publishing_off(repo, run_id)",
         "report(rows)",
         "survey(root, repo)",
         "drive(look, ship, size, pause)",
         "budget(root)",
         "hold(root, files)",
         "ship_wave(repo, wave, limit=5400, step=60)",
-        "raise_once(repo, failed, rows)",
+        "raise_once(root, repo, failed, rows)",
         "reconcile_apps(root, repo, size, dry)",
         "reconcile_verify(root, repo, dry)",
         "main(argv)"
@@ -8896,19 +8900,21 @@
         "ships(root)",
         "assets(root, app)",
         "stale(root, app, patterns, sidecars, identity, paths, decide)",
-        "verdict(runs, contains)",
+        "judged(runs, contains, off)",
+        "verdict(runs, contains, off=lambda run_id: False)",
         "rerun_due(runs, head)",
         "api(*args)",
         "runs_of(repo, wf)",
         "outcome(conclusion, notes)",
         "notes_of(repo, run_id)",
+        "publishing_off(repo, run_id)",
         "report(rows)",
         "survey(root, repo)",
         "drive(look, ship, size, pause)",
         "budget(root)",
         "hold(root, files)",
         "ship_wave(repo, wave, limit=5400, step=60)",
-        "raise_once(repo, failed, rows)",
+        "raise_once(root, repo, failed, rows)",
         "reconcile_apps(root, repo, size, dry)",
         "reconcile_verify(root, repo, dry)",
         "main(argv)"
@@ -8924,19 +8930,21 @@
         "ships(root)",
         "assets(root, app)",
         "stale(root, app, patterns, sidecars, identity, paths, decide)",
-        "verdict(runs, contains)",
+        "judged(runs, contains, off)",
+        "verdict(runs, contains, off=lambda run_id: False)",
         "rerun_due(runs, head)",
         "api(*args)",
         "runs_of(repo, wf)",
         "outcome(conclusion, notes)",
         "notes_of(repo, run_id)",
+        "publishing_off(repo, run_id)",
         "report(rows)",
         "survey(root, repo)",
         "drive(look, ship, size, pause)",
         "budget(root)",
         "hold(root, files)",
         "ship_wave(repo, wave, limit=5400, step=60)",
-        "raise_once(repo, failed, rows)",
+        "raise_once(root, repo, failed, rows)",
         "reconcile_apps(root, repo, size, dry)",
         "reconcile_verify(root, repo, dry)",
         "main(argv)"
@@ -13154,7 +13162,8 @@
         "run()",
         "expect()",
         "img()",
-        "stage_partial()"
+        "stage_partial()",
+        "partial()"
       ],
       "imports": [],
       "symbols": [
@@ -13162,7 +13171,8 @@
         "run()",
         "expect()",
         "img()",
-        "stage_partial()"
+        "stage_partial()",
+        "partial()"
       ]
     },
     {
@@ -317306,6 +317316,7 @@
         "calEnginePlaceholder",
         "mailCalEngineAction",
         "mailWebmailUrl",
+        "mailRssHost",
         "mailAiRoutingB64",
         "commsVersionCode",
         "gitShortSha",
@@ -317739,7 +317750,9 @@
         "kotlinx.serialization.json.JsonPrimitive"
       ],
       "symbols": [
-        "channels(body: String?)",
+        "channelsUrl(base: String)",
+        "allFeed(base: String)",
+        "channels(base: String, body: String?)",
         "topicsFrom(body: String)",
         "text(value: JsonElement?)",
         "class AlertRssRegistry",
@@ -317763,7 +317776,6 @@
         "app.sterna.core.data.rss.RssParseFailure",
         "app.sterna.core.data.rss.RssParseResult",
         "com.diegonmarcos.fleet.platform.AppPlatform",
-        "com.diegonmarcos.fleet.platform.FleetRequest",
         "com.diegonmarcos.fleet.platform.fleetString"
       ],
       "symbols": [
@@ -325533,14 +325545,24 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
+        "app.sterna.BuildConfig",
         "app.sterna.core.data.rss.RssFeedParser",
         "app.sterna.core.data.rss.RssParseResult",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.FleetReply",
+        "com.diegonmarcos.fleet.platform.FleetRequest",
+        "com.diegonmarcos.fleet.platform.PlatformTarget",
+        "com.diegonmarcos.superapp.fleetendpoints.FleetHttp",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext",
         "java.io.StringReader"
       ],
       "symbols": [
         "platformParseFeed(body: String)",
         "platformIsFeedAddress(raw: String)",
-        "platformResolveArticleUrl(feedUrl: String, link: String)"
+        "platformResolveArticleUrl(feedUrl: String, link: String)",
+        "platformRssBase()",
+        "platformFeedGet(platform: AppPlatform, url: String, accept: String)"
       ]
     },
     {
@@ -325585,7 +325607,6 @@
         "androidx.lifecycle.viewModelScope",
         "app.sterna.container",
         "app.sterna.core.data.rss.RssFetchFailure",
-        "app.sterna.core.data.rss.RssFeed",
         "app.sterna.core.data.rss.RssFetcher",
         "kotlinx.coroutines.flow.MutableStateFlow",
         "kotlinx.coroutines.flow.SharingStarted",
@@ -326923,7 +326944,6 @@
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.BoxScope",
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.PaddingValues",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.Spacer",
         "androidx.compose.foundation.text.KeyboardActions",
@@ -326935,7 +326955,8 @@
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.height",
         "androidx.compose.foundation.layout.imePadding",
-        "androidx.compose.foundation.layout.padding"
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.width"
       ],
       "symbols": [
         "SettingsScreen( onBack: ()",
@@ -341147,10 +341168,14 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
+        "app.sterna.BuildConfig",
         "app.sterna.core.data.rss.RssFeed",
         "app.sterna.core.data.rss.RssItem",
         "app.sterna.core.data.rss.RssParseFailure",
         "app.sterna.core.data.rss.RssParseResult",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.FleetReply",
+        "com.diegonmarcos.fleet.platform.FleetRequest",
         "kotlinx.serialization.json.Json",
         "kotlinx.serialization.json.jsonArray",
         "kotlinx.serialization.json.jsonObject",
@@ -341162,7 +341187,9 @@
         "platformParseFeed(body: String)",
         "field(name: String)",
         "platformIsFeedAddress(raw: String)",
-        "platformResolveArticleUrl(feedUrl: String, link: String)"
+        "platformResolveArticleUrl(feedUrl: String, link: String)",
+        "platformRssBase()",
+        "platformFeedGet(platform: AppPlatform, url: String, accept: String)"
       ]
     },
     {
@@ -632467,11 +632494,15 @@
         "androidx.compose.foundation.lazy.LazyColumn",
         "androidx.compose.foundation.lazy.items",
         "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.ProvideTextStyle",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.text.TextStyle",
+        "androidx.compose.ui.text.style.LineHeightStyle",
+        "androidx.compose.ui.unit.TextUnit",
         "com.diegonmarcos.cloudtoolssmallllms.R",
         "com.diegonmarcos.cloudtoolssmallllms.core.MlGroup",
         "com.diegonmarcos.cloudtoolssmallllms.core.MlLib",
@@ -632483,7 +632514,8 @@
       ],
       "symbols": [
         "MlsPage(groups: List<MlGroup>, page: String, note: String? = null)",
-        "MlRow(lib: MlLib)"
+        "MlRow(lib: MlLib)",
+        "Line(height: TextUnit, content: @Composable ()"
       ]
     },
     {
@@ -708618,7 +708650,6 @@
       "imports": [
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.lazy.items",
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.testTag",
