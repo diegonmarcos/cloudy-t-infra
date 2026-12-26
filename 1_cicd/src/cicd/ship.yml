@@ -1078,6 +1078,21 @@ jobs:
           jq -r '.services[]? | select(.status=="fail") | "  FAILED: \(.dir)"' "$T" 2>/dev/null || echo "  (no per-service trace: the build died before any service ran; nothing on this VM deploys)"
           exit 1
 
+  # ── #2458: no Caddy deploy without a green validate guard ──
+  # Run 51911756921 deployed the hub while its guard was red. The guard lives in the containers repo and is called here on the
+  # exact commit Build and Deploy check out; Deploy drops both Caddy dirs unless this job's result is 'success'.
+  # Test: 9_others/test/test_ship_caddy_gate.sh.
+  caddy-gate:
+    name: Caddy validate guard (same commit)
+    needs: detect
+    if: needs.detect.outputs.has_vms == 'true' && (contains(needs.detect.outputs.matrix, 'infra-sec_caddy') || contains(needs.detect.outputs.matrix, '"changed_dirs":""'))
+    permissions:
+      contents: read
+      packages: read
+    uses: diegonmarcos/cloudy-u-containers/.github/workflows/caddy-validate-guard.yml@main
+    with:
+      sha: ${{ needs.detect.outputs.containers_sha }}
+
   # ── Deploy: one matrix job per VM, config+secrets render + pull/up ──
   # PLAN-ghcr-artifacts.md item 2. needs: build guarantees every image this
   # pulls was freshly pushed moments ago — the same ordering the single-job
@@ -1089,7 +1104,7 @@ jobs:
   # ordering today, with digest-pinning as the next increment.
   deploy:
     name: "Deploy → ${{ matrix.vm }}"
-    needs: [detect, build]
+    needs: [detect, build, caddy-gate]
     # Deploy whatever built, even when a sibling service's build failed (the
     # build job is then red and the deploy-gate fails the run at the end).
     if: ${{ !cancelled() && needs.detect.result == 'success' && needs.detect.outputs.has_vms == 'true' }}
@@ -1188,6 +1203,7 @@ jobs:
           VM: ${{ matrix.vm }}
           CHANGED: ${{ matrix.changed_dirs }}
           TRACE: ${{ runner.temp }}/build-trace/${{ matrix.vm }}.json
+          CADDY_GATE: ${{ needs.caddy-gate.result }}
         run: |
           set -eu
           if [ ! -s "$TRACE" ]; then
@@ -1207,6 +1223,21 @@ jobs:
           else
             DIRS=$(printf '%s' "$OK" | tr '\n' ' ')
             jq -r '.services[]? | select(.status=="fail") | "::error::Deploy → '"$VM"': SKIPPING \(.dir) (its build did not succeed)"' "$TRACE"
+          fi
+          # #2458: fail closed. Only 'success' lets Caddy through: red, pending, cancelled, skipped or no result all refuse.
+          if [ "$CADDY_GATE" != success ]; then
+            KEEP=""; BLOCKED=""
+            for d in $DIRS; do
+              case "$d" in
+                infra-sec_caddy|infra-sec_caddy-public) BLOCKED="$BLOCKED $d" ;;
+                *) KEEP="$KEEP $d" ;;
+              esac
+            done
+            DIRS="$KEEP"
+            if [ -n "$BLOCKED" ]; then
+              echo "::error::Deploy → $VM: REFUSED$BLOCKED: the Caddy validate guard is not green on this commit (result='${CADDY_GATE:-none}'). Fix the guard (job 'Caddy validate guard'), then re-ship."
+              echo "blocked=$(printf '%s' "$BLOCKED" | xargs)" >> "$GITHUB_OUTPUT"
+            fi
           fi
           DIRS=$(printf '%s' "$DIRS" | xargs)
           echo "dirs=$DIRS" >> "$GITHUB_OUTPUT"
@@ -1472,6 +1503,14 @@ jobs:
           path: ${{ runner.temp }}/traces/
           retention-days: 7
           if-no-files-found: ignore
+
+      - name: Fail the leg when a Caddy deploy was refused (#2458)
+        if: always() && steps.built.outputs.blocked != ''
+        env:
+          BLOCKED: ${{ steps.built.outputs.blocked }}
+        run: |
+          echo "::error::not deployed, Caddy validate guard not green: $BLOCKED"
+          exit 1
 
   # ── Collect traces: single push to cloud-data ───────────────
   collect-traces:
