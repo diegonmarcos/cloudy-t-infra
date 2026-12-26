@@ -12,6 +12,6 @@ shipp=$(sed -n 's/.*sudo -n touch \(\/run\/[^ ]*\) .*/\1/p' "$SHIP" | head -1)
 [ -n "$nixp" ] && [ "$nixp" = "$shipp" ] && ok "marker path $nixp is the same in ship and watchdog" || bad "marker path differs (nix='$nixp' ship='$shipp')"
 grep -q 'tier1HoldMax *= prot "tier1_hold_max_secs" *600;' "$NIX" && ok "grace is 600 s" || bad "grace is not 600 s"
 # both compose PAYLOAD variants touch the marker on the line that runs `down`, before it
-n=$(grep -c '^\$TIER1_HOLD_TOUCH; .*down --remove-orphans' "$SHIP")
+n=$(grep -c '^\$TIER1_HOLD_TOUCH; .*\$_DOWN;' "$SHIP")
 [ "$n" -eq 2 ] && ok "both compose PAYLOADs touch the marker before down" || bad "marker touch in $n of 2 PAYLOADs"
 [ "$fail" -eq 0 ] && echo PASS || echo FAILED; exit "$fail"

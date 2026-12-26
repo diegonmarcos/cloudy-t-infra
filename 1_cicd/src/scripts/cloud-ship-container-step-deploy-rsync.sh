@@ -61,8 +61,8 @@ scp_secret() {
 # yet), which also keeps the old `.secrets.d/.secrets.d` nesting bug fixed.
 #
 # Any changed, added or removed key sets SECRETS_CHANGED/CONFIG_CHANGED so
-# step_compose force-recreates the service: an app that read its secret once
-# at start-up must be restarted to use the new value.
+# step_compose recreates the services that mount them or take them as env: an app
+# that read its secret once at start-up must be restarted to use the new value.
 #
 # The sync is a POSIX sh script (secrets_d_sync_script) fed to the host on
 # stdin; its last line must be SECRETS_D_SYNC_OK, so an ssh retry that re-ran
@@ -225,6 +225,8 @@ step_deploy() {
     # may have left root-owned files that the ssh user's rsync cannot update.
     ssh_with_retry "$DEPLOY_HOST" "sudo mkdir -p $DEPLOY_PATH && sudo chown -R \$(whoami):\$(whoami) $DEPLOY_PATH" >/dev/null 2>&1 \
         || log_warn "could not normalise ownership of $DEPLOY_PATH — a root-owned leftover will fail rsync"
+
+    if command -v seed_mount_record >/dev/null 2>&1; then seed_mount_record || return 1; fi
 
     # Secrets: ALWAYS via scp (never in GHCR image).
     # See scp_secret above for why these are classified and fatal.

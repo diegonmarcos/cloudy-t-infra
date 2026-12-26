@@ -185,14 +185,15 @@ echo "[ghcr] $_me: had no working ghcr.io credential — mirrored root'"'"'s (VM
     #     amd64 mispush (run 27409752538) kept winning over the corrected arm64
     #     build. When the image is UNCHANGED there is nothing new to fetch, so we
     #     use --pull missing (no needless registry hit; local cache authoritative).
-    #   • --force-recreate → only when image OR config changed. A pure
-    #     ensure-running `up -d` restarts stopped containers WITHOUT recreating
-    #     already-running ones, so re-running ship on an unchanged stack is a
-    #     near-no-op that still heals a shed/stopped container.
+    #   • recreate → compose's own verdict. A plain `up -d` recreates the services whose config or image
+    #     hash moved, starts the stopped ones and leaves the rest running (no `down`, no --force-recreate:
+    #     a changed image in one service, or a redeploy, must not restart its neighbours). What compose cannot
+    #     see is the content of a bind-mounted file this ship delivers: those services alone are recreated
+    #     (mount_record below), each logged with the reason.
     #
     # DOCKER_IMAGE_CHANGED / CONFIG_CHANGED are set by the ship pipeline. When
     # step_compose is invoked standalone (`build.sh compose`) both are UNSET; we
-    # then keep the historical full refresh (pull always + force-recreate) so the
+    # then keep the historical full refresh (pull always + down + force-recreate) so the
     # manual command still forces a clean redeploy.
     if [ -z "${DOCKER_IMAGE_CHANGED+x}" ] && [ -z "${CONFIG_CHANGED+x}" ]; then
         _PULL_POLICY="--pull always"; _RECREATE="--force-recreate"; COMPOSE_PULL_FIRST="true"
@@ -202,11 +203,17 @@ echo "[ghcr] $_me: had no working ghcr.io credential — mirrored root'"'"'s (VM
         else
             _PULL_POLICY="--pull missing"; COMPOSE_PULL_FIRST="false"
         fi
-        if [ -n "${DOCKER_IMAGE_CHANGED:-}" ] || [ -n "${CONFIG_CHANGED:-}" ]; then
-            _RECREATE="--force-recreate"
-        else
-            _RECREATE=""
-        fi
+        _RECREATE=""
+    fi
+    # A rendered compose whose mounts cannot be read is refreshed in full, as before.
+    local _mounts="" _record="" _forced=""
+    if ! _mounts="$(mount_record)"; then
+        log_warn "cannot read the bind mounts of $COMPOSE_FILE: recreating the whole stack"
+        _RECREATE="--force-recreate"
+    elif [ -z "$_RECREATE" ]; then
+        _record="$(ssh_with_retry "$DEPLOY_HOST" "cat '$DEPLOY_PATH/.mount-hashes' 2>/dev/null || echo NONE")" || return 1
+        [ "$_record" = NONE ] || _forced="$(mount_changed "$_record" "$_mounts" | tr '\n' ' ')"
+        [ -z "${_forced// /}" ] || log "recreating ${_forced}: a file it bind-mounts changed, which compose cannot see"
     fi
     COMPOSE_UP_FLAGS="--no-build $_PULL_POLICY $_RECREATE"
     if echo "$COMPOSE_FLAGS" | grep -q -- '--build'; then
@@ -447,13 +454,18 @@ PULL_GATE
             fi
             # #1873: the park helper every eviction below calls.
             ship_park_lib
+            ship_up_lib
             # #2365: wait for the runs in flight first; what follows stays right before `down`.
             [ -n "$RUN_HOLD_PRE" ] && printf '%s\n' "$RUN_HOLD_PRE"
             # #1886: a declared container this compose does not create must be live before `down`.
             [ -n "$FOREIGN_GATE" ] && printf '%s\n' "$FOREIGN_GATE"
             # Before `down`: record which addresses our own containers listen on.
             [ -n "$EVICT_SOCKET_PRE" ] && printf '%s\n' "$EVICT_SOCKET_PRE"
-            echo 'docker compose $COMPOSE_FILE_FLAG $ENV_FILE_FLAG down --remove-orphans 2>/dev/null || true'
+            if [ -n "$_RECREATE" ]; then
+                echo 'docker compose $COMPOSE_FILE_FLAG $ENV_FILE_FLAG down --remove-orphans 2>/dev/null || true'
+            else
+                echo '_SP_PROJECT="$(docker compose $COMPOSE_FILE_FLAG $ENV_FILE_FLAG config 2>/dev/null | sed -n "s/^name: //p" | head -1)"'
+            fi
             [ -n "$EVICT_NAMED" ] && echo "$EVICT_NAMED"
             [ -n "$EVICT_PORTS" ] && echo "$EVICT_PORTS"
             [ -n "$EVICT_SOCKET" ] && echo "$EVICT_SOCKET"
@@ -462,7 +474,11 @@ PULL_GATE
             # on the cache-fallback path). Swap always→missing for the up line.
             _CUSTOM_UP_FLAGS="$COMPOSE_UP_FLAGS"
             [ "$COMPOSE_PULL_FIRST" = "true" ] && _CUSTOM_UP_FLAGS="${COMPOSE_UP_FLAGS/--pull always/--pull missing}"
-            echo "docker compose \$COMPOSE_FILE_FLAG \$ENV_FILE_FLAG up -d $_CUSTOM_UP_FLAGS"
+            if [ -n "$_RECREATE" ]; then
+                echo "docker compose \$COMPOSE_FILE_FLAG \$ENV_FILE_FLAG up -d $_CUSTOM_UP_FLAGS"
+            else
+                echo "_ship_up \"$_forced\" \"docker compose \$COMPOSE_FILE_FLAG \$ENV_FILE_FLAG\" $_CUSTOM_UP_FLAGS"
+            fi
             [ -n "$RUN_HOLD_POST" ] && printf '%s\n' "$RUN_HOLD_POST"
         } > "$TMP_SCRIPT"
         chmod +x "$TMP_SCRIPT"
@@ -495,7 +511,7 @@ PULL_GATE
         # single quotes) so it can be single-quote-wrapped for fish→bash verbatim.
         CF="-f $REMOTE_COMPOSE_REL --project-directory ."
         # #1873: the park helper (multi-line text, defined before any eviction) and its gate.
-        SHIP_PARK_DEF="$(ship_park_lib)"
+        SHIP_PARK_DEF="$(ship_park_lib; ship_up_lib)"
         ENV_FILE_PROBE='ENV_FILE_FLAG="$([ -f compose/.secrets ] && echo --env-file compose/.secrets || { [ -f .secrets ] && echo --env-file .secrets; })"'
         # #1686: a service moved to Cloud Run keeps its compose under `profiles: [cloud-run]` (Rule 16: the
         # declaration stays). With every service profile-gated, `up` fails "no service selected" AFTER `down`
@@ -511,6 +527,17 @@ PULL_GATE
         # before `down` and lets it expire by itself. Best effort: a VM without
         # passwordless sudo just relies on the watchdog's own 4-check grace.
         TIER1_HOLD_TOUCH="{ sudo -n touch /run/tier1-watchdog.hold 2>/dev/null || true; }"
+        # Scoped: no `down`; evictions then only touch containers of OTHER projects (_SP_PROJECT).
+        _DC="docker compose $CF \$ENV_FILE_FLAG"
+        _STD_UP_FLAGS="$COMPOSE_UP_FLAGS"
+        [ "$COMPOSE_PULL_FIRST" = "true" ] && _STD_UP_FLAGS="${COMPOSE_UP_FLAGS/--pull always/--pull missing}"
+        if [ -n "$_RECREATE" ]; then
+            _DOWN="$_DC down --remove-orphans 2>/dev/null"
+            _UP="$_DC up -d $_STD_UP_FLAGS"
+        else
+            _DOWN="_SP_PROJECT=\"\$($_DC config 2>/dev/null | sed -n \"s/^name: //p\" | head -1)\""
+            _UP="_ship_up \"$_forced\" \"$_DC\" $_STD_UP_FLAGS"
+        fi
         if [ "$COMPOSE_PULL_FIRST" = "true" ]; then
             # Pull-gate: obtain the new image BEFORE `down`. On pull failure,
             # proceed only if every image is already cached locally; otherwise
@@ -518,13 +545,12 @@ PULL_GATE
             # image we can't start — dagu outage 2026-07-11). Gate pulls
             # explicitly → `up` uses --pull missing so the cache-fallback path
             # doesn't re-hit the failing pull.
-            _STD_UP_FLAGS="${COMPOSE_UP_FLAGS/--pull always/--pull missing}"
             PULL_GATE="docker compose $CF \$ENV_FILE_FLAG pull || { for _img in \$(docker compose $CF \$ENV_FILE_FLAG config --images 2>/dev/null); do docker image inspect \"\$_img\" >/dev/null 2>&1 || { echo \"ERROR: \$_img neither pullable nor cached — refusing teardown\" >&2; exit 1; }; done; }"
             PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
-$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${RUN_HOLD_PRE:+$RUN_HOLD_PRE; $TIER1_HOLD_TOUCH; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $_STD_UP_FLAGS${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
+$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${RUN_HOLD_PRE:+$RUN_HOLD_PRE; $TIER1_HOLD_TOUCH; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }$_DOWN; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; $_UP${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
         else
             PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
-$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${RUN_HOLD_PRE:+$RUN_HOLD_PRE; $TIER1_HOLD_TOUCH; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \$ENV_FILE_FLAG down --remove-orphans 2>/dev/null; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \$ENV_FILE_FLAG up -d $COMPOSE_UP_FLAGS${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
+$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${RUN_HOLD_PRE:+$RUN_HOLD_PRE; $TIER1_HOLD_TOUCH; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }$_DOWN; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; $_UP${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
         fi
         # Detached + poll, NOT one long-held ssh: the pull/extract can run for
         # minutes with an almost-idle ssh channel, which is exactly when the
@@ -585,7 +611,77 @@ $TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LE
     log "Verifying declared containers are live..."
     sleep 3
     assert_declared_containers_live || return 1
+    # Only a deploy that got this far moves the record, so a failed one forces the same services again.
+    if [ -n "$_mounts" ] || [ -n "$_record" ]; then write_mount_record "$_mounts" || return 1; fi
     log "Done."
+}
+
+# ── Bind-mounted files: the one change compose cannot see ──────────
+# mount_record prints "<service>\t<path on the VM>\t<sha256>" for every file this ship delivers (dist/ and
+# deploy.host_sync) that a service of the rendered compose bind-mounts, alone or through a directory inside
+# the delivery root. A directory above it (idle-waker reads all of /opt/containers) or data the service
+# writes there is not delivered config and never forces a recreate.
+mount_record() {
+    local refs
+    [ -s "$COMPOSE_FILE" ] || return 1
+    refs="$(grep -v '^#' "$COMPOSE_FILE" | jq -r --arg root "$DEPLOY_PATH" '. as $c | .services | to_entries[] | .key as $s
+        | ((.value.volumes[]? | if type == "string" then split(":")[0] else select(.type == "bind") | .source end),
+           (.value.secrets[]? | $c.secrets[if type == "string" then . else .source end].file // empty),
+           (.value.configs[]? | $c.configs[if type == "string" then . else .source end].file // empty))
+        | select(test("^[./]")) | sub("^\\.(/|$)"; $root + "/") | sub("/+$"; "") | "\($s)\t\(.)"')" || return 1
+    # shipped file: <path on the VM> <local file> <delivery root>
+    {
+        (cd "$DIST_DIR" && find . -type f) | awk -v r="$DEPLOY_PATH" -v d="$DIST_DIR" '{ sub(/^\.\//, ""); print r "/" $0 "\t" d "/" $0 "\t" r }'
+        if [ -n "${CONFIG:-}" ] && command -v host_sync_entries >/dev/null 2>&1; then
+            host_sync_entries | while IFS="$(printf '\t')" read -r _ from to files; do
+                for f in $files; do printf '%s\t%s\t%s\n' "$to/$f" "${VAULT_DIR:-$HOME/git/cloud-vault}/$from/$f" "$to"; done
+            done
+        fi
+    } | awk -F'\t' -v refs="$refs" '
+        BEGIN { n = split(refs, line, "\n") }
+        { for (i = 1; i <= n; i++) { split(line[i], r, "\t")
+              if ($1 == r[2] || (index($1, r[2] "/") == 1 && index(r[2] "/", $3 "/") == 1)) print r[1] "\t" $1 "\t" $2 } }' \
+      | while IFS="$(printf '\t')" read -r s p f; do printf '%s\t%s\t%s\n' "$s" "$p" "$(sha256sum < "$f" | cut -d' ' -f1)"; done \
+      | LC_ALL=C sort -u
+}
+# mount_changed <recorded> <current>: the services still declared whose mounted files differ.
+mount_changed() {
+    LC_ALL=C comm -3 <(printf '%s\n' "$1" | LC_ALL=C sort) <(printf '%s\n' "$2" | LC_ALL=C sort) \
+        | sed 's/^\t//' | cut -f1 | sort -u \
+        | grep -Fxf <(grep -v '^#' "$COMPOSE_FILE" | jq -r '.services | keys[]') || true
+}
+write_mount_record() {
+    printf '%s\n' "$1" | ssh $SSH_OPTS "$DEPLOY_HOST" "umask 077; cat > '$DEPLOY_PATH/.mount-hashes'" \
+        || { log_error "could not write $DEPLOY_PATH/.mount-hashes on $DEPLOY_HOST"; return 1; }
+}
+# No record yet (first ship with this engine): record what the VM holds BEFORE the rsync overwrites it.
+seed_mount_record() {
+    local cur vm
+    ssh_with_retry "$DEPLOY_HOST" "test -f '$DEPLOY_PATH/.mount-hashes'" >/dev/null 2>&1 && return 0
+    cur="$(mount_record)" || return 0
+    [ -n "$cur" ] || return 0
+    vm="$(ssh_with_retry "$DEPLOY_HOST" "sudo sha256sum -- $(printf '%s\n' "$cur" | cut -f2 | sort -u | sed "s/.*/'&'/" | tr '\n' ' ') 2>/dev/null; true")" || return 1
+    write_mount_record "$(printf '%s\n' "$cur" | awk -F'\t' -v vm="$vm" '
+        BEGIN { n = split(vm, l, "\n"); for (i = 1; i <= n; i++) h[substr(l[i], 67)] = substr(l[i], 1, 64) }
+        { print $1 "\t" $2 "\t" ($2 in h ? h[$2] : "absent") }')"
+}
+# VM side of the scoped `up`: compose recreates what it sees changed; a forced service it left in place is
+# then recreated alone.
+ship_up_lib() {
+    cat <<'SHIP_UP_LIB'
+_ship_up() {
+  _su_f=$1; _su_dc=$2; shift 2; _su_b=""
+  for _su_s in $_su_f; do _su_b="$_su_b $_su_s=$($_su_dc ps -aq $_su_s 2>/dev/null | tr '\n' ',')"; done
+  $_su_dc up -d --remove-orphans "$@" || return 1
+  for _su_s in $_su_f; do
+    _su_id=$($_su_dc ps -aq $_su_s 2>/dev/null | tr '\n' ',')
+    case "$_su_b " in
+      *" $_su_s=$_su_id "*) echo "[compose] recreating $_su_s: a file it bind-mounts changed, which compose cannot see"
+        $_su_dc up -d --no-deps --no-build --pull never --force-recreate $_su_s || return 1 ;;
+    esac
+  done
+}
+SHIP_UP_LIB
 }
 
 # ── On-demand containers stay stopped (#2133) ────────────────────────
@@ -695,6 +791,8 @@ _ship_park() {
   _sp_n=$(docker inspect --format '{{.Name}}' "$1" 2>/dev/null | sed 's#^/##')
   [ -n "$_sp_n" ] || return 0
   case "$_sp_n" in *.ship-parked) return 0 ;; esac
+  # scoped `up` (no `down`): this project's own containers are compose's to recreate
+  if [ -n "${_SP_PROJECT:-}" ] && [ "$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "$1" 2>/dev/null)" = "$_SP_PROJECT" ]; then return 0; fi
   _sp_pol=$(docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$1" 2>/dev/null)  || _sp_pol=no
   [ -n "$_sp_pol" ] || _sp_pol=no
   _sp_run=$(docker inspect --format '{{.State.Running}}' "$1" 2>/dev/null) || _sp_run=false

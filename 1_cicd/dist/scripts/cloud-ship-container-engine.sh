@@ -1090,8 +1090,8 @@ case "${1:-all}" in
         # the deploy recreated the container from the box's cached :latest
         # (sha256:77b67615, octocode 0.12.2) — green run, wrong binary, needed a
         # manual `docker compose pull` to fix. Setting DOCKER_IMAGE_CHANGED here
-        # makes the gate use `--pull always` + `--force-recreate`, the same
-        # refresh the standalone `build.sh compose` path already forces. Until
+        # makes the gate use `--pull always`; compose then recreates only the
+        # services whose image or config actually moved. Until
         # item 3 pins by digest (DEPLOY_IMAGE_DIGEST) this is what makes the
         # split deploy actually deploy what build just built.
         DOCKER_IMAGE_CHANGED=1; export DOCKER_IMAGE_CHANGED

@@ -298,7 +298,7 @@ ck "ship/redeploy/rollout/compose/up arm before step_compose" "$(grep -cE 'CUTOV
 ck "every armed path runs step_cutover_gate" "$(grep -v '^ *#' "$ENGINE" | grep -c 'step_cutover_gate')" "5"
 ck "no step installs its own EXIT trap (it would drop the restore)" "$(grep -c "trap '.*' EXIT" "$COMPOSE_STEP")" "0"
 ck "no eviction deletes with docker rm -f any more" "$(grep -cE 'evicting .*docker rm -f' "$COMPOSE_STEP")" "0"
-ck "standard payload runs the park gate before up (both variants)" "$(grep -c 'EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; docker compose $CF \\$ENV_FILE_FLAG up -d' "$COMPOSE_STEP")" "2"
+ck "standard payload runs the park gate before up (both variants)" "$(grep -c 'EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; $_UP' "$COMPOSE_STEP")" "2"
 ck "standard payload defines _ship_park (both variants)" "$(grep -c 'GATED_PROBE; $SHIP_PARK_DEF$' "$COMPOSE_STEP")" "2"
 ck "custom payload emits the park lib and the gate" "$(grep -cE '^            ship_park_lib$|^            echo "\$SHIP_PARK_GATE"$' "$COMPOSE_STEP")" "2"
 

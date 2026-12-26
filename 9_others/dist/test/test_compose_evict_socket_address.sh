@@ -256,7 +256,7 @@ done
 echo "== wiring in the step =="
 # The capture must run BEFORE `down` (afterwards our own listener is gone and
 # every bind reads as unknown) and the eviction after it, on both paths.
-std="$(grep -c 'EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }docker compose $CF \\$ENV_FILE_FLAG down' "$STEP")"
+std="$(grep -c 'EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }$_DOWN;' "$STEP")"
 ck "standard path: capture precedes down (both PAYLOAD variants)" "$std" "2"
 custom="$(grep -n -e 'printf .%s\\n. "$EVICT_SOCKET_PRE"' -e "echo 'docker compose \$COMPOSE_FILE_FLAG \$ENV_FILE_FLAG down" "$STEP" | cut -d: -f1 | tr '\n' ' ')"
 set -- $custom
