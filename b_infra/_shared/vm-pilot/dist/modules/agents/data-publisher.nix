@@ -20,6 +20,8 @@
     source = ../scripts/data-publisher.sh;
   };
 
+  # TimeoutStartSec is only the hang guard (90 s, as health-agent): a run takes ~1 s, but on a 1 GB host under a
+  # container ship `docker ps` stalls, and a 30 s guard failed the unit (oci-analytics, 2026-12-25 and 12-26).
   home.file.".local/share/vm-pilot/data-publisher.service".text = ''
     [Unit]
     Description=Data publisher — collect VM data JSONs
@@ -29,7 +31,7 @@
     Type=oneshot
     ExecStart=/opt/scripts/data-publisher.sh
     User=root
-    TimeoutStartSec=30
+    TimeoutStartSec=90
   '';
 
   home.file.".local/share/vm-pilot/data-publisher.timer".text = ''
@@ -69,7 +71,8 @@
     $SUDO systemctl daemon-reload
     $SUDO systemctl enable data-publisher.timer 2>/dev/null || true
     $SUDO systemctl start data-publisher.timer 2>/dev/null || true
-    $SUDO systemctl start data-publisher.service 2>/dev/null || true
+    # no-block: activation must never wait for a collection run
+    timeout 10 $SUDO systemctl start --no-block data-publisher.service 2>/dev/null || true
     echo "[data-publisher] deployed: timer=5min (served via dashboard-httpd)"
     ) || echo "[data-publisher] FAILED — activation continues"
   '';
