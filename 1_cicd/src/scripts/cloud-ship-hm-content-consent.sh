@@ -20,6 +20,13 @@
 # ║     not a failure). FAIL CLOSED: no deployed revision found, or a  ║
 # ║     range that cannot be computed, refuses as a failure (exit 1).  ║
 # ║                                                                    ║
+# ║   cloud-ship-hm-content-consent.sh pin                             ║
+# ║     checks out the tip of origin/main and prints its sha: the      ║
+# ║     revision the gate judges is the one the build ships. The       ║
+# ║     builder container re-syncs the mounted checkout to origin/main,║
+# ║     so on 2026-12-26 run 51942255155 judged 0a4b418 and deployed   ║
+# ║     b5c0bdb (three unmarked b_infra commits) to oci-apps.          ║
+# ║                                                                    ║
 # ║ Why (#2025): the gate decided consent from HEAD^..HEAD of the      ║
 # ║ upstream head only. A gen-configs refresh commit changes only the  ║
 # ║ consolidated artifact (path-relevance "input", no marker needed),  ║
@@ -43,8 +50,10 @@
 set -Eeuo pipefail
 
 MODE="${1:?mode required: base|check|gate}"
-VM="${2:?vm required as argument 2}"
-ARG="${3:?run id (base|gate) or base sha (check) required as argument 3}"
+if [ "$MODE" != pin ]; then
+  VM="${2:?vm required as argument 2}"
+  ARG="${3:?run id (base|gate) or base sha (check) required as argument 3}"
+fi
 RECORD_TAG="hm-deployed-source"
 # Older completed runs inspected (one jobs call each) before giving up. A quiet VM's
 # last Ship is far back: oci-analytics' was the 66th and a window of 60 lost it.
@@ -152,7 +161,16 @@ check_range() {  # $1 = base
   echo "consented $n b_infra commit(s) since $base"
 }
 
+pin_tip() {  # no origin = nothing can re-sync the checkout, HEAD stays
+  if git remote get-url origin >/dev/null 2>&1; then
+    git fetch -q --no-tags origin main && git checkout -q --detach FETCH_HEAD \
+      || { echo "::error::content-consent: cannot check out the tip of origin/main" >&2; return 1; }
+  fi
+  git rev-parse HEAD
+}
+
 case "$MODE" in
+  pin) pin_tip ;;
   base) find_base ;;
   check) check_range "$ARG" ;;
   gate)

@@ -467,13 +467,18 @@ jobs:
           #    the marker, or the delivery is held before anything ships. A
           #    dispatch with confirm_fleet_deploy=true consents to the whole
           #    content (block 2) and is how an operator clears a refusal.
+          #    What is judged must be what is built: the builder re-syncs the
+          #    mounted checkout to origin/main, so the gate first checks that
+          #    tip out and the Ship step is pinned to the same sha.
+          CONSENT=".github/workflows/scripts/cloud-ship-hm-content-consent.sh"
+          if [ ! -f "$CONSENT" ]; then
+            echo "::error::content-consent gate is missing ($CONSENT). Refusing to deploy ${VM} without it."
+            exit 1
+          fi
+          SHIP_SHA=$(bash "$CONSENT" pin)
+          echo "sha=${SHIP_SHA}" >> "$GITHUB_OUTPUT"
           case "${{ github.event_name }}" in
             push|workflow_run)
-              CONSENT=".github/workflows/scripts/cloud-ship-hm-content-consent.sh"
-              if [ ! -f "$CONSENT" ]; then
-                echo "::error::content-consent gate is missing ($CONSENT). Refusing to deploy ${VM} without it."
-                exit 1
-              fi
               consent bash "$CONSENT" gate "$VM" "${{ github.run_id }}"
               ;;
           esac
@@ -562,6 +567,7 @@ jobs:
           GITHUB_ACTIONS: true
           GITHUB_REPOSITORY: diegonmarcos/cloudy-t-infra
           GITHUB_SHA: ${{ github.sha }}
+          HM_SOURCE_SHA: ${{ steps.gate.outputs.sha }}
         run: |
           export HM_DEADLINE_EPOCH=$(( $(date +%s) + 4920 ))
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
@@ -589,6 +595,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/root/git/cloud-t-infra" \
             -e VM="${{ matrix.vm }}" \
             -e HM_DEADLINE_EPOCH \
+            -e HM_SOURCE_SHA \
             -e WG_PRIVATE_KEY="$WG_PRIVATE_KEY" \
             cloud-builder ship-hm ${{ matrix.vm }}
 
@@ -601,6 +608,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
+          HM_SOURCE_SHA: ${{ steps.gate.outputs.sha }}
         run: |
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           IMAGE="$BUILDER_IMAGE"
@@ -612,6 +620,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/root/git/cloud-t-infra" \
             -e VM="${{ matrix.vm }}" \
             -e HM_MODE=export \
+            -e HM_SOURCE_SHA \
             -e HM_EXPORT_DIR=/root/git/cloud-t-infra/hm-export \
             -e WG_PRIVATE_KEY= \
             cloud-builder ship-hm ${{ matrix.vm }}
@@ -619,6 +628,7 @@ jobs:
           # the builder container writes as root
           sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/hm-export"
           zstd -T0 -3 --rm -q "$GITHUB_WORKSPACE/hm-export/closure.nar"
+          echo "$HM_SOURCE_SHA" > "$GITHUB_WORKSPACE/hm-export/source-sha"
           ls -l "$GITHUB_WORKSPACE/hm-export"
 
       - name: Upload closure artifact (split delivery)
@@ -638,7 +648,9 @@ jobs:
       # successful Ship: a failed one leaves the older revision as the base.
       - name: Record deployed source revision
         if: steps.gate.outputs.skip != 'true' && steps.ship.outcome == 'success'
-        run: echo "::notice::hm-deployed-source ${{ matrix.vm }} $(git rev-parse HEAD)"
+        run: |
+          echo "::notice::hm-deployed-source ${{ matrix.vm }} $(git rev-parse HEAD)"
+          [ "$(git rev-parse HEAD)" = "${{ steps.gate.outputs.sha }}" ] || { echo "::error::${{ matrix.vm }} was built from a revision the consent gate did not judge (gated ${{ steps.gate.outputs.sha }})"; exit 1; }
 
   # #2166 A2: split delivery, oci-apps-ship half. Downloads the closure the hosted leg exported and streams it into the VM
   # (zstd -d | ssh <vm> nix-store --import), then runs the activate steps. The only file written on the runner is the
@@ -714,12 +726,13 @@ jobs:
           mkdir -p ~/.config/sops/age
           echo "$SOPS_AGE_KEY" > ~/.config/sops/age/keys.txt
           bash 1_cicd/src/scripts/cloud-ship-ci-ssh-config.sh
+          echo "sha=$(cat "$HM_ART/source-sha")" >> "$GITHUB_OUTPUT"
           export HM_MODE=ship-import HM_IMPORT_DIR="$HM_ART" CLOUD_ROOT="$GITHUB_WORKSPACE"
           bash 1_cicd/src/scripts/cloud-ship-orchestrate-homemanager.sh "${{ matrix.vm }}"
 
       - name: Record deployed source revision
         if: steps.imp.outcome == 'success'
-        run: printf '::notice::hm-deployed-source %s %s\n' "${{ matrix.vm }}" "$(git rev-parse HEAD)"
+        run: printf '::notice::hm-deployed-source %s %s\n' "${{ matrix.vm }}" "${{ steps.imp.outputs.sha }}"
 
       - name: Record runner host disk burst
         if: always() && steps.split.outputs.mode == 'on'

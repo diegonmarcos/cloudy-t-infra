@@ -164,7 +164,36 @@ EOF
   cd "$REPO_ROOT" || return
 }
 
+# ── the gated revision is the built revision (run 51942255155) ──
+pin_suite() {  # $1 = consent script, $2 = orchestrator, $3 = workflow
+  local S="$1" d="$TMP/pin-$RANDOM$RANDOM" base head pinned
+  git init -q --bare -b main "$d.origin"; git clone -q "$d.origin" "$d.w" 2>/dev/null; cd "$d.w" || return
+  git config user.email t@t; git config user.name t; git checkout -q -B main
+  mkdir -p b_infra/nixhm-sudo-oci-apps; echo a > b_infra/nixhm-sudo-oci-apps/a.nix
+  printf '#!/bin/sh\ngit rev-parse HEAD > "$BUILT"\n' > b_infra/nixhm-sudo-oci-apps/build.sh
+  git add -A; git commit -qm c0; base=$(git rev-parse HEAD); git push -q origin main 2>/dev/null
+  git clone -q "$d.origin" "$d.r"
+  echo n > b_infra/nixhm-sudo-oci-apps/n.nix; git add -A; git commit -qm "unmarked, pushed after the trigger"; head=$(git rev-parse HEAD); git push -q origin main 2>/dev/null
+  cd "$d.r" || return
+  ck "pin: the stale checkout alone would pass (the hole)" "$(bash "$S" check oci-apps "$base" >/dev/null 2>&1; echo $?)" "0"
+  pinned=$(bash "$S" pin 2>/dev/null)
+  ck "pin: prints the tip of origin/main" "$pinned" "$head"
+  ck "pin: the gate now refuses the unmarked commit" "$(bash "$S" check oci-apps "$base" >/dev/null 2>&1; echo $?)" "1"
+  # a commit lands after the gate and the builder re-syncs: the build stays on the gated sha
+  cd "$d.w" || return; echo l > late; git add -A; git commit -qm late; git push -q origin main 2>/dev/null
+  cd "$d.r" || return; git fetch -q origin main; git checkout -q --detach FETCH_HEAD
+  env -u GITHUB_WORKSPACE BUILT="$d.built" HM_SOURCE_SHA="$head" bash "$2" oci-apps >/dev/null 2>&1
+  ck "pin: the orchestrator builds the gated revision, not the newer tip" "$(cat "$d.built" 2>/dev/null)" "$head"
+  ck "pin: the gate pins before content consent, for every event" "$(grep -c '^          SHIP_SHA=$(bash "$CONSENT" pin)$' "$3")" "1"
+  ck "pin: build and export containers receive the gated sha" "$(grep -c '^            -e HM_SOURCE_SHA \\$' "$3")" "2"
+  ck "pin: build and export steps take it from the gate" "$(grep -c 'HM_SOURCE_SHA: ${{ steps.gate.outputs.sha }}' "$3")" "2"
+  ck "pin: a build from another revision goes red" "$(grep -c '"$(git rev-parse HEAD)" = "${{ steps.gate.outputs.sha }}" ] ||' "$3")" "1"
+  cd "$REPO_ROOT" || return
+}
+ORCH="$REPO_ROOT/1_cicd/src/scripts/cloud-ship-orchestrate-homemanager.sh"
+
 suite "$SRC"
+pin_suite "$SRC" "$ORCH" "$WF_SRC"
 
 # ── 4. the real history: 3eea40f^ was live, 06ee323 (input-only refresh) was the build ──
 INC_BAD=3eea40f2acb5b258e9cc991f5cc38b1c5cfebb24
@@ -207,7 +236,7 @@ M5="$TMP/m5.sh"; sed 's/diff-tree --cc/diff-tree --first-parent/' "$SRC" > "$M5"
 M6="$TMP/m6.sh"; sed 's/\.conclusion == "success"))\]/.conclusion != null))]/' "$SRC" > "$M6"   # failed Ship counts
 M7="$TMP/m7.sh"; sed 's/4) exit 10 ;;/4) ;;/' "$SRC" > "$M7"                                      # superseded run deploys
 M8="$TMP/m8.sh"; sed 's/HM_CONSENT_MAX_RUNS:-500/HM_CONSENT_MAX_RUNS:-60/' "$SRC" > "$M8"            # the old window
-M9="$TMP/m9.sh"; sed 's/= 100 \] || break/= 0 ] || break/' "$SRC" > "$M9"                          # first page only
+M9="$TMP/m9.sh"; sed 's/= 100 \] || break/= -1 ] || break/' "$SRC" > "$M9"                          # first page only
 M10="$TMP/m10.sh"; sed 's/why=NO-DEPLOY-RECORD;/why=rc=0;/' "$SRC" > "$M10"                       # unnamed empty result
 M11="$TMP/m11.sh"; sed 's/\[ "\$seen" -lt "\$MAX_RUNS" \] || break/:/' "$SRC" > "$M11"              # no search limit
 for m in "$M1" "$M2" "$M3" "$M4" "$M5" "$M6" "$M7" "$M8" "$M9" "$M10" "$M11"; do
@@ -215,6 +244,17 @@ for m in "$M1" "$M2" "$M3" "$M4" "$M5" "$M6" "$M7" "$M8" "$M9" "$M10" "$M11"; do
   f0=$FAIL; p0=$PASS; suite "$m" >/dev/null 2>&1; f1=$FAIL; FAIL=$f0; PASS=$p0
   if [ "$f1" -gt "$f0" ]; then PASS=$((PASS+1)); echo "  ok   mutant $(basename "$m") killed"
   else FAIL=$((FAIL+1)); echo "  FAIL mutant $(basename "$m") SURVIVED"; fi
+done
+
+P1="$TMP/p1.sh"; sed 's/git checkout -q --detach FETCH_HEAD/true/' "$SRC" > "$P1"                  # no pin in the gate
+P2="$TMP/p2.sh"; sed 's/git checkout -q --detach "$HM_SOURCE_SHA"/true/' "$ORCH" > "$P2"              # build ignores the sha
+P3="$TMP/p3.yml"; sed '/^            -e HM_SOURCE_SHA \\$/d' "$WF_SRC" > "$P3"                              # sha not passed in
+P4="$TMP/p4.yml"; sed 's/SHIP_SHA=$(bash "$CONSENT" pin)/SHIP_SHA=$(git rev-parse HEAD)/' "$WF_SRC" > "$P4"  # pin not called
+for m in "p1:$P1:$ORCH:$WF_SRC" "p2:$SRC:$P2:$WF_SRC" "p3:$SRC:$ORCH:$P3" "p4:$SRC:$ORCH:$P4"; do
+  IFS=: read -r n ms mo mw <<<"$m"
+  f0=$FAIL; p0=$PASS; pin_suite "$ms" "$mo" "$mw" >/dev/null 2>&1; f1=$FAIL; FAIL=$f0; PASS=$p0
+  if [ "$f1" -gt "$f0" ]; then PASS=$((PASS+1)); echo "  ok   mutant $n killed"
+  else FAIL=$((FAIL+1)); echo "  FAIL mutant $n SURVIVED"; fi
 done
 
 echo "── $PASS passed, $FAIL failed ──"

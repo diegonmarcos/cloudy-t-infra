@@ -92,7 +92,7 @@ suite() {  # $1 = workflow, $2 = scripts dir
   run_gate "$g" workflow_run "unmarked content" "trigger [deploy-fleet]" "$2"
   ck "unconsented content: held, not deployed, not failed" "$RC/$SKIP/$HELD" "0/true/true"
   # a fault is not a refusal
-  local broken="$TMP/broken-$RANDOM$RANDOM"; mkdir -p "$broken"; cp "$2"/*.sh "$broken/"; echo 'exit 2' > "$broken/cloud-ship-hm-content-consent.sh"
+  local broken="$TMP/broken-$RANDOM$RANDOM"; mkdir -p "$broken"; cp "$2"/*.sh "$broken/"; printf '%s\n' '[ "$1" = pin ] && exec git rev-parse HEAD' 'exit 2' > "$broken/cloud-ship-hm-content-consent.sh"
   run_gate "$g" workflow_run "change [deploy-fleet]" "change [deploy-fleet]" "$broken"
   ck "consent script fault: job fails, nothing marked to deploy" "$([ "$RC" -ne 0 ] && echo red)/$SKIP" "red/"
 

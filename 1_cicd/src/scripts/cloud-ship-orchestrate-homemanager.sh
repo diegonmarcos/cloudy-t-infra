@@ -8,6 +8,13 @@ VM="${1:-}"
 REPO_ROOT="${GITHUB_WORKSPACE:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 cd "$REPO_ROOT"
 
+# The builder container re-syncs this checkout to origin/main before this script runs.
+# HM_SOURCE_SHA is the revision the consent gate judged (#2025): build that one, nothing newer.
+if [ -n "${HM_SOURCE_SHA:-}" ]; then
+  git checkout -q --detach "$HM_SOURCE_SHA" || { echo "::error::cannot check out the gated revision $HM_SOURCE_SHA" >&2; exit 1; }
+  echo "building the gated revision $(git rev-parse HEAD)"
+fi
+
 VMS="${VM:-gcp-proxy gcp-t4 oci-mail oci-analytics oci-apps}"
 OK=0; FAIL=0
 
