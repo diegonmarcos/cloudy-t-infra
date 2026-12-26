@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26875,
+    "files": 26910,
     "by_lang": {
       "js": 606,
       "sh": 1057,
       "py": 404,
-      "kotlin": 15502,
+      "kotlin": 15537,
       "ts": 8448,
       "java": 648,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 152,
       "module": 6524,
       "java": 647,
-      "kotlin": 15498,
+      "kotlin": 15533,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -146074,11 +146074,14 @@
       "symbols": [
         "attach(web: WebView, origins: Set<String>, ask: ()",
         "clicked(web: WebView, intent: Intent?)",
+        "tappedUrl(ctx: Context, intent: Intent?)",
+        "onOrigin(origin: String, url: String)",
+        "tapIntent(ctx: Context, launch: Intent, id: Int, url: String?)",
         "permission(ctx: Context)",
-        "onMessage(ctx: Context, view: WebView, data: String, reply: JavaScriptReplyProxy?, ask: ()",
+        "onMessage(ctx: Context, view: WebView, data: String, reply: JavaScriptReplyProxy?, origin: String = \"\", ask: ()",
         "poll(left: Int)",
         "key(m: JSONObject)",
-        "show(ctx: Context, m: JSONObject)",
+        "show(ctx: Context, m: JSONObject, url: String? = null)",
         "script(permission: String)",
         "class WebNotifications"
       ]
@@ -146210,8 +146213,10 @@
       ],
       "imports": [
         "android.app.NotificationManager",
+        "android.content.Intent",
         "android.webkit.WebView",
         "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
         "org.junit.Assert.assertTrue",
         "org.junit.Test",
         "org.junit.runner.RunWith",
@@ -158074,6 +158079,168 @@
       ]
     },
     {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/commonMain/KeepAliveFlow.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "KeepAliveFlow"
+      ],
+      "imports": [],
+      "symbols": [
+        "enterForeground()",
+        "serviceAllowed()",
+        "stopServers()",
+        "stopSelfNow()",
+        "startServers()",
+        "onStartCommand(host: Host, action: String?)",
+        "guarded(goForeground: ()",
+        "reasonOf(t: Throwable)",
+        "decideStart(allowed: Boolean, sdk: Int, appForeground: Boolean, origin: Origin)",
+        "class KeepAliveFlow",
+        "class Host",
+        "class name",
+        "class Origin",
+        "class Decision"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/commonMain/ui/HomeModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AdbLive",
+        "Lights",
+        "SummaryState",
+        "HomeModel"
+      ],
+      "imports": [
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "bool(o: JSONObject?, key: String)",
+        "svcFlag(pw: JSONObject?, key: String)",
+        "svcOn(pw: JSONObject?, key: String)",
+        "neutral(pw: JSONObject?, key: String)",
+        "off(pw: JSONObject?)",
+        "summary(pw: JSONObject?, services: List<Lights>, adbUp: Boolean?)",
+        "pages(pw: JSONObject?, served: JSONObject?)",
+        "ours(rows: List<JSONObject>)",
+        "pagesCause(served: JSONObject?)",
+        "apiCause(health: JSONObject?)",
+        "sshdCause(sshd: JSONObject?)",
+        "adbCause(adb: JSONObject?, live: AdbLive)",
+        "summaryRows(pw: JSONObject?, health: JSONObject?, served: JSONObject?, sshd: JSONObject?, adb: JSONObject?, live: AdbLive)",
+        "cause(l: Lights, c: String)",
+        "attentionWhy(rows: List<SumRow>)",
+        "api(pw: JSONObject?, health: JSONObject?)",
+        "server(pw: JSONObject?)",
+        "doorOn(d: JSONObject)",
+        "sshd(sshd: JSONObject?, pw: JSONObject? = null)",
+        "statusRows(enabled: Boolean?, serverOn: Boolean?, l: Lights, ports: String, probe: String)",
+        "portsOf(pw: JSONObject?, vararg names: String)",
+        "svcSet(key: String, on: Boolean)",
+        "adbOff(adb: JSONObject?, live: AdbLive)",
+        "adbFault(adb: JSONObject?, live: AdbLive)",
+        "adb(adb: JSONObject?, live: AdbLive)",
+        "idleOf(l: Lights, enabled: Boolean?)",
+        "onOff(b: Boolean?)",
+        "startStopMsg(pw: JSONObject?, adb: JSONObject?)",
+        "adbKeepAliveNote(live: AdbLive, fmt: (Long)",
+        "keepAliveMsg(pw: JSONObject?, live: AdbLive)",
+        "servicesMsg(pw: JSONObject?)",
+        "probeMsg(served: JSONObject?, health: JSONObject?, sshd: JSONObject?, adb: JSONObject?, live: AdbLive)",
+        "class AdbLive",
+        "class Lights",
+        "class SummaryState",
+        "class HomeModel",
+        "class SumRow",
+        "class SRow"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/commonMain/ui/Json.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "JSONObject",
+        "JSONArray",
+        "fmtUp"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "fmtUp(sec: Long?)"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/commonMain/ui/SshdStatus.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SshState",
+        "sshState",
+        "sshOff",
+        "sshWord",
+        "sshMesh",
+        "sshRow",
+        "sshChecks",
+        "sshCommand",
+        "sshExpanded",
+        "doorFacts",
+        "bindText"
+      ],
+      "imports": [
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "sshState(d: JSONObject)",
+        "sshOff(d: JSONObject)",
+        "sshWord(d: JSONObject)",
+        "sshMesh(d: JSONObject)",
+        "sshRow(d: JSONObject)",
+        "sshChecks(d: JSONObject)",
+        "sshCommand(d: JSONObject)",
+        "sshExpanded(d: JSONObject)",
+        "doorFacts(d: JSONObject)",
+        "bindText(d: JSONObject)",
+        "class SshState"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/commonMain/ui/VpnModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VpnMeshDecl",
+        "VpnPeer",
+        "VpnMeshReading",
+        "VpnReading",
+        "VpnModel"
+      ],
+      "imports": [
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "decls(vpn: JSONObject?)",
+        "cidrContains(cidr: String, ip: String)",
+        "v(s: String)",
+        "age(ms: Long, now: Long)",
+        "fresh(p: VpnPeer, now: Long)",
+        "tunnelRows(r: VpnReading?)",
+        "meshRows(m: VpnMeshReading)",
+        "allRows(r: VpnReading?)",
+        "verdict(r: VpnReading?)",
+        "markdown(r: VpnReading?)",
+        "class VpnMeshDecl",
+        "class VpnPeer",
+        "class VpnMeshReading",
+        "class VpnReading",
+        "class VpnModel"
+      ]
+    },
+    {
       "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/Core.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -158251,37 +158418,6 @@
       ]
     },
     {
-      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/KeepAliveFlow.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "KeepAliveFlow",
-        "KeepAliveReason"
-      ],
-      "imports": [],
-      "symbols": [
-        "enterForeground()",
-        "serviceAllowed()",
-        "stopServers()",
-        "stopSelfNow()",
-        "startServers()",
-        "onStartCommand(host: Host, action: String?)",
-        "guarded(goForeground: ()",
-        "reasonOf(t: Throwable)",
-        "decideStart(allowed: Boolean, sdk: Int, appForeground: Boolean, origin: Origin)",
-        "file(ctx: android.content.Context)",
-        "set(ctx: android.content.Context, reason: String)",
-        "clear(ctx: android.content.Context)",
-        "get(ctx: android.content.Context)",
-        "class KeepAliveFlow",
-        "class Host",
-        "class name",
-        "class Origin",
-        "class Decision",
-        "class KeepAliveReason"
-      ]
-    },
-    {
       "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/KeepAliveHealth.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -158320,6 +158456,22 @@
         "class Probe",
         "class KeepAliveHealth",
         "class ContextProbe"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/KeepAliveReason.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "KeepAliveReason"
+      ],
+      "imports": [],
+      "symbols": [
+        "file(ctx: android.content.Context)",
+        "set(ctx: android.content.Context, reason: String)",
+        "clear(ctx: android.content.Context)",
+        "get(ctx: android.content.Context)",
+        "class KeepAliveReason"
       ]
     },
     {
@@ -158761,60 +158913,6 @@
       ]
     },
     {
-      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/ui/HomeModel.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "AdbLive",
-        "Lights",
-        "SummaryState",
-        "HomeModel"
-      ],
-      "imports": [
-        "org.json.JSONObject"
-      ],
-      "symbols": [
-        "bool(o: JSONObject?, key: String)",
-        "svcFlag(pw: JSONObject?, key: String)",
-        "svcOn(pw: JSONObject?, key: String)",
-        "neutral(pw: JSONObject?, key: String)",
-        "off(pw: JSONObject?)",
-        "summary(pw: JSONObject?, services: List<Lights>, adbUp: Boolean?)",
-        "pages(pw: JSONObject?, served: JSONObject?)",
-        "ours(rows: List<JSONObject>)",
-        "pagesCause(served: JSONObject?)",
-        "apiCause(health: JSONObject?)",
-        "sshdCause(sshd: JSONObject?)",
-        "adbCause(adb: JSONObject?, live: AdbLive)",
-        "summaryRows(pw: JSONObject?, health: JSONObject?, served: JSONObject?, sshd: JSONObject?, adb: JSONObject?, live: AdbLive)",
-        "cause(l: Lights, c: String)",
-        "attentionWhy(rows: List<SumRow>)",
-        "api(pw: JSONObject?, health: JSONObject?)",
-        "server(pw: JSONObject?)",
-        "doorOn(d: JSONObject)",
-        "sshd(sshd: JSONObject?, pw: JSONObject? = null)",
-        "statusRows(enabled: Boolean?, serverOn: Boolean?, l: Lights, ports: String, probe: String)",
-        "portsOf(pw: JSONObject?, vararg names: String)",
-        "svcSet(key: String, on: Boolean)",
-        "adbOff(adb: JSONObject?, live: AdbLive)",
-        "adbFault(adb: JSONObject?, live: AdbLive)",
-        "adb(adb: JSONObject?, live: AdbLive)",
-        "idleOf(l: Lights, enabled: Boolean?)",
-        "onOff(b: Boolean?)",
-        "startStopMsg(pw: JSONObject?, adb: JSONObject?)",
-        "adbKeepAliveNote(live: AdbLive, fmt: (Long)",
-        "keepAliveMsg(pw: JSONObject?, live: AdbLive)",
-        "servicesMsg(pw: JSONObject?)",
-        "probeMsg(served: JSONObject?, health: JSONObject?, sshd: JSONObject?, adb: JSONObject?, live: AdbLive)",
-        "class AdbLive",
-        "class Lights",
-        "class SummaryState",
-        "class HomeModel",
-        "class SumRow",
-        "class SRow"
-      ]
-    },
-    {
       "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/ui/HomePage.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -158923,10 +159021,7 @@
         "ActButton",
         "rememberTick",
         "toast",
-        "copyText",
-        "JSONObject",
-        "JSONArray",
-        "fmtUp"
+        "copyText"
       ],
       "imports": [
         "android.content.ClipData",
@@ -158993,7 +159088,6 @@
         "rememberTick()",
         "toast(ctx: Context, text: String)",
         "copyText(ctx: Context, label: String, text: String)",
-        "fmtUp(sec: Long?)",
         "class Tone",
         "class Load",
         "class Loading",
@@ -159227,14 +159321,22 @@
       ]
     },
     {
+      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/ui/SshdClock.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "clock(ms: Long)"
+      ]
+    },
+    {
       "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/ui/SshdPage.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "SshdSection",
         "SshdPage",
-        "doorFacts",
-        "bindText",
         "doorsText",
         "StateDot"
       ],
@@ -159264,43 +159366,10 @@
       "symbols": [
         "SshdSection(page: String?)",
         "SshdPage()",
-        "doorFacts(d: JSONObject)",
-        "bindText(d: JSONObject)",
         "doorsText(data: JSONObject)",
         "StateDot(s: SshState, off: Boolean = false)",
         "Door(d: JSONObject, cidrs: List<String>, actions: Actions, bump: ()",
         "op(o: String)"
-      ]
-    },
-    {
-      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/ui/SshdStatus.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SshState",
-        "sshState",
-        "sshOff",
-        "sshWord",
-        "sshMesh",
-        "sshRow",
-        "sshChecks",
-        "sshCommand",
-        "sshExpanded"
-      ],
-      "imports": [
-        "org.json.JSONObject"
-      ],
-      "symbols": [
-        "sshState(d: JSONObject)",
-        "sshOff(d: JSONObject)",
-        "sshWord(d: JSONObject)",
-        "sshMesh(d: JSONObject)",
-        "sshRow(d: JSONObject)",
-        "clock(ms: Long)",
-        "sshChecks(d: JSONObject)",
-        "sshCommand(d: JSONObject)",
-        "sshExpanded(d: JSONObject)",
-        "class SshState"
       ]
     },
     {
@@ -159365,38 +159434,6 @@
         "class UiMode",
         "class HomeData",
         "class SumService"
-      ]
-    },
-    {
-      "path": "ac_cloud-c3-webserver/src-tauri/gen/android/app/src/main/java/com/diegonmarcos/cloudwebserver/ui/VpnModel.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "VpnMeshDecl",
-        "VpnPeer",
-        "VpnMeshReading",
-        "VpnReading",
-        "VpnModel"
-      ],
-      "imports": [
-        "org.json.JSONObject"
-      ],
-      "symbols": [
-        "decls(vpn: JSONObject?)",
-        "cidrContains(cidr: String, ip: String)",
-        "v(s: String)",
-        "age(ms: Long, now: Long)",
-        "fresh(p: VpnPeer, now: Long)",
-        "tunnelRows(r: VpnReading?)",
-        "meshRows(m: VpnMeshReading)",
-        "allRows(r: VpnReading?)",
-        "verdict(r: VpnReading?)",
-        "markdown(r: VpnReading?)",
-        "class VpnMeshDecl",
-        "class VpnPeer",
-        "class VpnMeshReading",
-        "class VpnReading",
-        "class VpnModel"
       ]
     },
     {
@@ -259793,6 +259830,239 @@
       ]
     },
     {
+      "path": "ac_cloud-dialer/app/src/commonMain/kotlin/org/fossify/phone/perms/DialerAskPlan.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AskKind",
+        "AskStep",
+        "DialerAskPlan"
+      ],
+      "imports": [],
+      "symbols": [
+        "applicable(step: AskStep, sdk: Int)",
+        "covered()",
+        "pending(held: (AskStep)",
+        "missing(held: (AskStep)",
+        "permanentlyDenied(asked: Boolean, missing: List<String>, rationale: (String)",
+        "class AskKind",
+        "class AskStep",
+        "class DialerAskPlan"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/commonMain/kotlin/org/fossify/phone/sim/SimDetect.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SubRecord",
+        "SubLive",
+        "SubSource",
+        "SimDetect"
+      ],
+      "imports": [],
+      "symbols": [
+        "active()",
+        "accessible()",
+        "live(subscriptionId: Int)",
+        "cards(src: SubSource)",
+        "card(src: SubSource, r: SubRecord, l: SubLive, active: Boolean)",
+        "class mapped",
+        "class SubRecord",
+        "class SubLive",
+        "class SubSource",
+        "class SimDetect"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/commonMain/kotlin/org/fossify/phone/sim/SimModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SimCard",
+        "SimManual",
+        "SimRow",
+        "SimMask",
+        "SimFields"
+      ],
+      "imports": [],
+      "symbols": [
+        "get(id: String)",
+        "mask(value: String?, keep: Int = 4)",
+        "secret(value: String?)",
+        "v(s: String?)",
+        "yn(b: Boolean?)",
+        "na(s: String?, needs: String)",
+        "detected(c: SimCard, m: SimManual, reveal: Boolean = false)",
+        "key(c: SimCard)",
+        "title(c: SimCard)",
+        "class SimCard",
+        "class SimManual",
+        "class SimRow",
+        "class SimMask",
+        "class SimFields"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/commonMain/kotlin/org/fossify/phone/sim/SimNumbers.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SimNumbers",
+        "SimPermsLink"
+      ],
+      "imports": [],
+      "symbols": [
+        "resolve( sdk: Int, hasNumbers: Boolean, hasState: Boolean, viaManager: ()",
+        "target(value: String)",
+        "class SimNumbers",
+        "class SimPermsLink"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/commonMain/kotlin/org/fossify/phone/sim/SimVCard.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SimVCard"
+      ],
+      "imports": [],
+      "symbols": [
+        "escape(s: String)",
+        "number(raw: String?)",
+        "build(name: String?, rawNumber: String?, fallbackName: String? = null)",
+        "ownerName(m: SimManual)",
+        "shareNumber(c: SimCard, m: SimManual)",
+        "class SimVCard"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/commonMain/kotlin/org/fossify/phone/sms/SimSelection.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SimInfo",
+        "SimChoice",
+        "SimSelection"
+      ],
+      "imports": [],
+      "symbols": [
+        "choose( sims: List<SimInfo>, picked: Int? = null, lastUsedInThread: Int? = null, appPreferred: Int? = null, systemDefault: Int? = null, )",
+        "class SimInfo",
+        "class SimChoice",
+        "class NoSim",
+        "class Use",
+        "class Ask",
+        "class SimSelection"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/commonMain/kotlin/org/fossify/phone/sms/SmsModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SmsType",
+        "SmsStatusCode",
+        "MmsAttachment",
+        "SmsMessage",
+        "DeliveryState",
+        "deliveryState",
+        "ThreadRow",
+        "Conversation",
+        "Conversations",
+        "Threads"
+      ],
+      "imports": [],
+      "symbols": [
+        "deliveryState()",
+        "build( rows: List<ThreadRow>, addressOf: (Long)",
+        "order(list: List<Conversation>)",
+        "visible(all: List<Conversation>, showArchived: Boolean, query: String)",
+        "group(messages: List<SmsMessage>)",
+        "conversationsOf( messages: List<SmsMessage>, nameOf: (String)",
+        "dayStarts(messages: List<SmsMessage>, dayOf: (Long)",
+        "class SmsType",
+        "class SmsStatusCode",
+        "class MmsAttachment",
+        "class SmsMessage",
+        "class DeliveryState",
+        "class ThreadRow",
+        "class Conversation",
+        "class Conversations",
+        "class Threads"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/commonMain/kotlin/org/fossify/phone/sms/SmsSegmenter.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SmsEncoding",
+        "SmsSegments",
+        "SmsSegmenter"
+      ],
+      "imports": [],
+      "symbols": [
+        "isGsm(text: String)",
+        "cost(c: Char)",
+        "split(text: String)",
+        "splitGsm(text: String)",
+        "splitUcs2(text: String)",
+        "class SmsEncoding",
+        "class SmsSegments",
+        "class SmsSegmenter"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/commonMain/kotlin/org/fossify/phone/spam/ScreeningLog.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ScreeningLog"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.buildJsonArray",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "kotlinx.serialization.json.longOrNull"
+      ],
+      "symbols": [
+        "parse(json: String)",
+        "serialize(entries: List<Entry>)",
+        "add(entries: List<Entry>, entry: Entry)",
+        "class ScreeningLog",
+        "class Entry"
+      ]
+    },
+    {
+      "path": "ac_cloud-dialer/app/src/commonMain/kotlin/org/fossify/phone/spam/SpamMatcher.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SpamMatcher"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive"
+      ],
+      "symbols": [
+        "parse(json: String)",
+        "normalize(number: String)",
+        "match(number: String?, rules: List<Rule>)",
+        "isSpam(number: String?, rules: List<Rule>)",
+        "class SpamMatcher",
+        "class Rule"
+      ]
+    },
+    {
       "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/activities/AboutActivity.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -262742,27 +263012,6 @@
       ]
     },
     {
-      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/perms/DialerAskPlan.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "AskKind",
-        "AskStep",
-        "DialerAskPlan"
-      ],
-      "imports": [],
-      "symbols": [
-        "applicable(step: AskStep, sdk: Int)",
-        "covered()",
-        "pending(held: (AskStep)",
-        "missing(held: (AskStep)",
-        "permanentlyDenied(asked: Boolean, missing: List<String>, rationale: (String)",
-        "class AskKind",
-        "class AskStep",
-        "class DialerAskPlan"
-      ]
-    },
-    {
       "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/perms/DialerPermsRows.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -263046,30 +263295,6 @@
       ]
     },
     {
-      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sim/SimDetect.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SubRecord",
-        "SubLive",
-        "SubSource",
-        "SimDetect"
-      ],
-      "imports": [],
-      "symbols": [
-        "active()",
-        "accessible()",
-        "live(subscriptionId: Int)",
-        "cards(src: SubSource)",
-        "card(src: SubSource, r: SubRecord, l: SubLive, active: Boolean)",
-        "class mapped",
-        "class SubRecord",
-        "class SubLive",
-        "class SubSource",
-        "class SimDetect"
-      ]
-    },
-    {
       "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sim/SimLiveModel.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -263180,51 +263405,6 @@
         "save(key: String, id: String, value: String)",
         "secret(key: String, id: String)",
         "class SimManualStore"
-      ]
-    },
-    {
-      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sim/SimModel.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SimCard",
-        "SimManual",
-        "SimRow",
-        "SimMask",
-        "SimFields"
-      ],
-      "imports": [],
-      "symbols": [
-        "get(id: String)",
-        "mask(value: String?, keep: Int = 4)",
-        "secret(value: String?)",
-        "v(s: String?)",
-        "yn(b: Boolean?)",
-        "na(s: String?, needs: String)",
-        "detected(c: SimCard, m: SimManual, reveal: Boolean = false)",
-        "key(c: SimCard)",
-        "title(c: SimCard)",
-        "class SimCard",
-        "class SimManual",
-        "class SimRow",
-        "class SimMask",
-        "class SimFields"
-      ]
-    },
-    {
-      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sim/SimNumbers.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SimNumbers",
-        "SimPermsLink"
-      ],
-      "imports": [],
-      "symbols": [
-        "resolve( sdk: Int, hasNumbers: Boolean, hasState: Boolean, viaManager: ()",
-        "target(value: String)",
-        "class SimNumbers",
-        "class SimPermsLink"
       ]
     },
     {
@@ -263597,23 +263777,6 @@
       ]
     },
     {
-      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sim/SimVCard.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SimVCard"
-      ],
-      "imports": [],
-      "symbols": [
-        "escape(s: String)",
-        "number(raw: String?)",
-        "build(name: String?, rawNumber: String?, fallbackName: String? = null)",
-        "ownerName(m: SimManual)",
-        "shareNumber(c: SimCard, m: SimManual)",
-        "class SimVCard"
-      ]
-    },
-    {
       "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sms/ContactLookup.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -263784,26 +263947,6 @@
       ]
     },
     {
-      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sms/SimSelection.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SimInfo",
-        "SimChoice",
-        "SimSelection"
-      ],
-      "imports": [],
-      "symbols": [
-        "choose( sims: List<SimInfo>, picked: Int? = null, lastUsedInThread: Int? = null, appPreferred: Int? = null, systemDefault: Int? = null, )",
-        "class SimInfo",
-        "class SimChoice",
-        "class NoSim",
-        "class Use",
-        "class Ask",
-        "class SimSelection"
-      ]
-    },
-    {
       "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sms/SmsAccess.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -263939,42 +264082,6 @@
       ]
     },
     {
-      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sms/SmsModel.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SmsType",
-        "SmsStatusCode",
-        "MmsAttachment",
-        "SmsMessage",
-        "DeliveryState",
-        "deliveryState",
-        "ThreadRow",
-        "Conversation",
-        "Conversations",
-        "Threads"
-      ],
-      "imports": [],
-      "symbols": [
-        "deliveryState()",
-        "build( rows: List<ThreadRow>, addressOf: (Long)",
-        "order(list: List<Conversation>)",
-        "visible(all: List<Conversation>, showArchived: Boolean, query: String)",
-        "group(messages: List<SmsMessage>)",
-        "conversationsOf( messages: List<SmsMessage>, nameOf: (String)",
-        "dayStarts(messages: List<SmsMessage>, dayOf: (Long)",
-        "class SmsType",
-        "class SmsStatusCode",
-        "class MmsAttachment",
-        "class SmsMessage",
-        "class DeliveryState",
-        "class ThreadRow",
-        "class Conversation",
-        "class Conversations",
-        "class Threads"
-      ]
-    },
-    {
       "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sms/SmsNotifier.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -264074,27 +264181,6 @@
         "isDefault(context: Context)",
         "requestIntent(context: Context)",
         "class SmsRole"
-      ]
-    },
-    {
-      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/sms/SmsSegmenter.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SmsEncoding",
-        "SmsSegments",
-        "SmsSegmenter"
-      ],
-      "imports": [],
-      "symbols": [
-        "isGsm(text: String)",
-        "cost(c: Char)",
-        "split(text: String)",
-        "splitGsm(text: String)",
-        "splitUcs2(text: String)",
-        "class SmsEncoding",
-        "class SmsSegments",
-        "class SmsSegmenter"
       ]
     },
     {
@@ -264256,55 +264342,6 @@
         "draftFor(threadId: Long)",
         "saveDraft(threadId: Long, address: String, body: String)",
         "class TelephonyRepo"
-      ]
-    },
-    {
-      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/spam/ScreeningLog.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "ScreeningLog"
-      ],
-      "imports": [
-        "kotlinx.serialization.json.Json",
-        "kotlinx.serialization.json.JsonPrimitive",
-        "kotlinx.serialization.json.buildJsonArray",
-        "kotlinx.serialization.json.buildJsonObject",
-        "kotlinx.serialization.json.contentOrNull",
-        "kotlinx.serialization.json.jsonArray",
-        "kotlinx.serialization.json.jsonObject",
-        "kotlinx.serialization.json.jsonPrimitive",
-        "kotlinx.serialization.json.longOrNull"
-      ],
-      "symbols": [
-        "parse(json: String)",
-        "serialize(entries: List<Entry>)",
-        "add(entries: List<Entry>, entry: Entry)",
-        "class ScreeningLog",
-        "class Entry"
-      ]
-    },
-    {
-      "path": "ac_cloud-dialer/app/src/main/kotlin/org/fossify/phone/spam/SpamMatcher.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SpamMatcher"
-      ],
-      "imports": [
-        "kotlinx.serialization.json.Json",
-        "kotlinx.serialization.json.contentOrNull",
-        "kotlinx.serialization.json.jsonArray",
-        "kotlinx.serialization.json.jsonObject",
-        "kotlinx.serialization.json.jsonPrimitive"
-      ],
-      "symbols": [
-        "parse(json: String)",
-        "normalize(number: String)",
-        "match(number: String?, rules: List<Rule>)",
-        "isSpam(number: String?, rules: List<Rule>)",
-        "class SpamMatcher",
-        "class Rule"
       ]
     },
     {
@@ -265550,6 +265587,43 @@
       ]
     },
     {
+      "path": "ac_cloud-dialer/wasm-logic/build.gradle.kts",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "org.jetbrains.kotlin.gradle.ExperimentalWasmDsl"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-drive/app/src/commonMain/kotlin/com/diegonmarcos/clouddrive/configs/ConfigsFsyncList.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ConfigsFsyncList"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.vector.ImageVector",
+        "com.diegonmarcos.clouddrive.sync.ConnectionLine",
+        "com.diegonmarcos.clouddrive.sync.ConnectionRow",
+        "com.diegonmarcos.clouddrive.ui.DriveMetrics",
+        "com.diegonmarcos.clouddrive.ui.EmptyState",
+        "com.diegonmarcos.clouddrive.ui.SectionHeader"
+      ],
+      "symbols": [
+        "ConfigsFsyncList( header: String, body: String, emptyText: String, emptyIcon: ImageVector, rows: List<ConnectionLine>, modifier: Modifier = Modifier, account: @Composable ()"
+      ]
+    },
+    {
       "path": "ac_cloud-drive/app/src/commonMain/kotlin/com/diegonmarcos/clouddrive/manage/FileClassifier.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -265620,6 +265694,38 @@
         "tickMinutes(baseMinutes: Long, optedInMinutes: List<Long>)",
         "nextRunMinutes(on: Boolean, periodMinutes: Long, lastSyncEpochSeconds: Long, nowEpochSeconds: Long, tickInMinutes: Long?)",
         "class AutoSyncPlan"
+      ]
+    },
+    {
+      "path": "ac_cloud-drive/app/src/commonMain/kotlin/com/diegonmarcos/clouddrive/sync/ConnectionRow.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ConnectionLine",
+        "ConnectionRow"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "com.diegonmarcos.clouddrive.ui.DriveMetrics",
+        "com.diegonmarcos.clouddrive.ui.DriveTags",
+        "com.diegonmarcos.clouddrive.ui.Hairline",
+        "com.diegonmarcos.clouddrive.ui.StatusLight",
+        "com.diegonmarcos.clouddrive.ui.StatusLightRow"
+      ],
+      "symbols": [
+        "ConnectionRow(c: ConnectionLine)",
+        "class ConnectionLine"
       ]
     },
     {
@@ -266515,12 +266621,6 @@
         "ConfigsFsyncPage"
       ],
       "imports": [
-        "androidx.compose.foundation.lazy.LazyColumn",
-        "androidx.compose.foundation.lazy.items",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.res.stringResource",
@@ -266529,11 +266629,8 @@
         "com.diegonmarcos.clouddrive.R",
         "com.diegonmarcos.clouddrive.storage.StorageCoordinator",
         "com.diegonmarcos.clouddrive.sync.AccountLine",
-        "com.diegonmarcos.clouddrive.sync.ConnectionRow",
-        "com.diegonmarcos.clouddrive.ui.DriveMetrics",
-        "com.diegonmarcos.clouddrive.ui.EmptyState",
-        "com.diegonmarcos.clouddrive.ui.IconCatalog",
-        "com.diegonmarcos.clouddrive.ui.SectionHeader"
+        "com.diegonmarcos.clouddrive.sync.line",
+        "com.diegonmarcos.clouddrive.ui.IconCatalog"
       ],
       "symbols": [
         "ConfigsFsyncPage(storage: StorageCoordinator, actions: DriveActions, modifier: Modifier = Modifier)"
@@ -272391,15 +272488,13 @@
       "role": "kotlin",
       "exports": [
         "MountsSyncScreen",
-        "ConnectionRow"
+        "ConnectionRow",
+        "line"
       ],
       "imports": [
         "androidx.compose.foundation.background",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.Spacer",
         "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.layout.width",
         "androidx.compose.foundation.lazy.LazyColumn",
@@ -272418,11 +272513,8 @@
         "androidx.compose.runtime.collectAsState",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.remember",
-        "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.text.font.FontFamily",
         "androidx.compose.ui.text.style.TextOverflow",
         "com.diegonmarcos.clouddrive.Declarations",
         "com.diegonmarcos.clouddrive.DriveActions",
@@ -272433,11 +272525,18 @@
         "com.diegonmarcos.clouddrive.ui.DriveCard",
         "com.diegonmarcos.clouddrive.ui.DriveMetrics",
         "com.diegonmarcos.clouddrive.ui.DriveTags",
-        "com.diegonmarcos.clouddrive.ui.EmptyState"
+        "com.diegonmarcos.clouddrive.ui.EmptyState",
+        "com.diegonmarcos.clouddrive.ui.Pill",
+        "com.diegonmarcos.clouddrive.ui.PillRow",
+        "com.diegonmarcos.clouddrive.ui.SectionHeader",
+        "com.diegonmarcos.clouddrive.ui.StatusLight",
+        "com.diegonmarcos.cloudlib.mounts.MountType",
+        "com.diegonmarcos.cloudlib.rclone.RcloneOutput"
       ],
       "symbols": [
         "MountsSyncScreen( coordinator: RcloneCoordinator, prefs: DrivePrefs, actions: DriveActions, onMessage: (String)",
-        "ConnectionRow(c: Declarations.ConnectionDecl)"
+        "ConnectionRow(c: Declarations.ConnectionDecl)",
+        "line()"
       ]
     },
     {
@@ -481844,6 +481943,31 @@
       ]
     },
     {
+      "path": "ac_cloud-myterminal/hub/src/commonMain/kotlin/com/diegonmarcos/ide/update/UpdateProgress.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "UpdateProgress"
+      ],
+      "imports": [
+        "kotlin.concurrent.Volatile"
+      ],
+      "symbols": [
+        "setListener(l: ((State)",
+        "update(next: State)",
+        "reset()",
+        "class UpdateProgress",
+        "class State",
+        "class Idle",
+        "class CheckingManifest",
+        "class UpToDate",
+        "class Downloading",
+        "class Installing",
+        "class Done",
+        "class Failed"
+      ]
+    },
+    {
       "path": "ac_cloud-myterminal/hub/src/main/assets/frontend/js/boot.js",
       "lang": "js",
       "role": "module",
@@ -482816,29 +482940,6 @@
       ]
     },
     {
-      "path": "ac_cloud-myterminal/hub/src/main/java/com/diegonmarcos/ide/update/UpdateProgress.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "UpdateProgress"
-      ],
-      "imports": [],
-      "symbols": [
-        "setListener(l: ((State)",
-        "update(next: State)",
-        "reset()",
-        "class UpdateProgress",
-        "class State",
-        "class Idle",
-        "class CheckingManifest",
-        "class UpToDate",
-        "class Downloading",
-        "class Installing",
-        "class Done",
-        "class Failed"
-      ]
-    },
-    {
       "path": "ac_cloud-myterminal/hub/src/main/java/com/diegonmarcos/ide/update/Updater.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -483465,6 +483566,124 @@
         "reset(ctx: Context)",
         "class TimelineWalkTest",
         "class TimelineState0"
+      ]
+    },
+    {
+      "path": "ac_cloud-nav/app/src/commonMain/kotlin/com/diegonmarcos/cloudnav/tracker/DeadReckoning.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LatLon",
+        "Leg",
+        "Estimate",
+        "DeadReckoning"
+      ],
+      "imports": [
+        "kotlin.math.PI",
+        "kotlin.math.asin",
+        "kotlin.math.atan2",
+        "kotlin.math.cos",
+        "kotlin.math.max",
+        "kotlin.math.min",
+        "kotlin.math.sin",
+        "kotlin.math.sqrt"
+      ],
+      "symbols": [
+        "radians(deg: Double)",
+        "degrees(rad: Double)",
+        "haversineM(a: LatLon, b: LatLon)",
+        "displace(from: LatLon, headingDeg: Double, distM: Double)",
+        "measuredStepM(from: LatLon, to: LatLon, steps: Long)",
+        "calibrate(current: Double, sample: Double?)",
+        "radiusM(anchorAccuracyM: Double, steps: Int, stepM: Double)",
+        "predict(anchor: LatLon, anchorAccuracyM: Double, legs: List<Leg>, stepM: Double)",
+        "class LatLon",
+        "class Leg",
+        "class Estimate",
+        "class DeadReckoning"
+      ]
+    },
+    {
+      "path": "ac_cloud-nav/app/src/commonMain/kotlin/com/diegonmarcos/cloudnav/tracker/EngineConfig.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Provider",
+        "Action",
+        "EngineConfig",
+        "SourceRules",
+        "EngineState",
+        "TriggerPlanner",
+        "BatteryPolicy"
+      ],
+      "imports": [],
+      "symbols": [
+        "withSources(gps: Boolean, cell: Boolean)",
+        "step(presets: List<Int>, cur: Int, dir: Int)",
+        "accurateProvider(c: EngineConfig)",
+        "lowPowerProvider(c: EngineConfig)",
+        "accurateDue(c: EngineConfig, s: EngineState, nowMs: Long)",
+        "due(c: EngineConfig, s: EngineState, nowMs: Long, moving: Boolean = false)",
+        "isMoving(stepsSinceLastTick: Long)",
+        "accurateProvider(c: EngineConfig, moving: Boolean)",
+        "allowGps(moving: Boolean)",
+        "class Provider",
+        "class Action",
+        "class EngineConfig",
+        "class SourceRules",
+        "class EngineState",
+        "class TriggerPlanner",
+        "class BatteryPolicy"
+      ]
+    },
+    {
+      "path": "ac_cloud-nav/app/src/commonMain/kotlin/com/diegonmarcos/cloudnav/tracker/Explanation.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Explanation"
+      ],
+      "imports": [],
+      "symbols": [
+        "sections(c: EngineConfig)",
+        "class Explanation"
+      ]
+    },
+    {
+      "path": "ac_cloud-nav/app/src/commonMain/kotlin/com/diegonmarcos/cloudnav/tracker/PoiCategory.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PoiCategory"
+      ],
+      "imports": [],
+      "symbols": [
+        "of(osmClass: String?, osmType: String?)",
+        "parse(s: String?)",
+        "class PoiCategory"
+      ]
+    },
+    {
+      "path": "ac_cloud-nav/app/src/commonMain/kotlin/com/diegonmarcos/cloudnav/tracker/WakePolicy.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WakeKind",
+        "WakeState",
+        "WakePolicy"
+      ],
+      "imports": [],
+      "symbols": [
+        "apply(s: WakeState, kind: WakeKind, now: Long)",
+        "effectiveMoving(stepsMoving: Boolean, s: WakeState, now: Long)",
+        "accurateWhileMoving(moving: Boolean, lastAccurateMs: Long, now: Long)",
+        "tickMinutes(sourcesArmed: Boolean)",
+        "fenceRadiusM(accuracyM: Double)",
+        "needsFence(s: WakeState, lat: Double, lon: Double)",
+        "movesFor(kind: WakeKind)",
+        "class WakeKind",
+        "class WakeState",
+        "class WakePolicy"
       ]
     },
     {
@@ -485633,71 +485852,6 @@
       ]
     },
     {
-      "path": "ac_cloud-nav/app/src/main/java/com/diegonmarcos/cloudnav/tracker/DeadReckoning.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "LatLon",
-        "Leg",
-        "Estimate",
-        "DeadReckoning"
-      ],
-      "imports": [
-        "kotlin.math.asin",
-        "kotlin.math.atan2",
-        "kotlin.math.cos",
-        "kotlin.math.max",
-        "kotlin.math.min",
-        "kotlin.math.sin",
-        "kotlin.math.sqrt"
-      ],
-      "symbols": [
-        "haversineM(a: LatLon, b: LatLon)",
-        "displace(from: LatLon, headingDeg: Double, distM: Double)",
-        "measuredStepM(from: LatLon, to: LatLon, steps: Long)",
-        "calibrate(current: Double, sample: Double?)",
-        "radiusM(anchorAccuracyM: Double, steps: Int, stepM: Double)",
-        "predict(anchor: LatLon, anchorAccuracyM: Double, legs: List<Leg>, stepM: Double)",
-        "class LatLon",
-        "class Leg",
-        "class Estimate",
-        "class DeadReckoning"
-      ]
-    },
-    {
-      "path": "ac_cloud-nav/app/src/main/java/com/diegonmarcos/cloudnav/tracker/EngineConfig.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "Provider",
-        "Action",
-        "EngineConfig",
-        "SourceRules",
-        "EngineState",
-        "TriggerPlanner",
-        "BatteryPolicy"
-      ],
-      "imports": [],
-      "symbols": [
-        "withSources(gps: Boolean, cell: Boolean)",
-        "step(presets: List<Int>, cur: Int, dir: Int)",
-        "accurateProvider(c: EngineConfig)",
-        "lowPowerProvider(c: EngineConfig)",
-        "accurateDue(c: EngineConfig, s: EngineState, nowMs: Long)",
-        "due(c: EngineConfig, s: EngineState, nowMs: Long, moving: Boolean = false)",
-        "isMoving(stepsSinceLastTick: Long)",
-        "accurateProvider(c: EngineConfig, moving: Boolean)",
-        "allowGps(moving: Boolean)",
-        "class Provider",
-        "class Action",
-        "class EngineConfig",
-        "class SourceRules",
-        "class EngineState",
-        "class TriggerPlanner",
-        "class BatteryPolicy"
-      ]
-    },
-    {
       "path": "ac_cloud-nav/app/src/main/java/com/diegonmarcos/cloudnav/tracker/EngineRunner.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -485779,19 +485933,6 @@
         "get(ctx: Context)",
         "class EnginePrefs",
         "class EngineDb"
-      ]
-    },
-    {
-      "path": "ac_cloud-nav/app/src/main/java/com/diegonmarcos/cloudnav/tracker/Explanation.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "Explanation"
-      ],
-      "imports": [],
-      "symbols": [
-        "sections(c: EngineConfig)",
-        "class Explanation"
       ]
     },
     {
@@ -486336,20 +486477,6 @@
         "class Stay",
         "class StopFix",
         "class PlacesDigest"
-      ]
-    },
-    {
-      "path": "ac_cloud-nav/app/src/main/java/com/diegonmarcos/cloudnav/tracker/PoiCategory.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "PoiCategory"
-      ],
-      "imports": [],
-      "symbols": [
-        "of(osmClass: String?, osmType: String?)",
-        "parse(s: String?)",
-        "class PoiCategory"
       ]
     },
     {
@@ -487160,29 +487287,6 @@
         "class Trips",
         "class HomeStore",
         "class TripsJson"
-      ]
-    },
-    {
-      "path": "ac_cloud-nav/app/src/main/java/com/diegonmarcos/cloudnav/tracker/WakePolicy.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "WakeKind",
-        "WakeState",
-        "WakePolicy"
-      ],
-      "imports": [],
-      "symbols": [
-        "apply(s: WakeState, kind: WakeKind, now: Long)",
-        "effectiveMoving(stepsMoving: Boolean, s: WakeState, now: Long)",
-        "accurateWhileMoving(moving: Boolean, lastAccurateMs: Long, now: Long)",
-        "tickMinutes(sourcesArmed: Boolean)",
-        "fenceRadiusM(accuracyM: Double)",
-        "needsFence(s: WakeState, lat: Double, lon: Double)",
-        "movesFor(kind: WakeKind)",
-        "class WakeKind",
-        "class WakeState",
-        "class WakePolicy"
       ]
     },
     {
@@ -488418,6 +488522,16 @@
         "cache(url, name)",
         "hull(points)"
       ]
+    },
+    {
+      "path": "ac_cloud-nav/wasm-logic/build.gradle.kts",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "org.jetbrains.kotlin.gradle.ExperimentalWasmDsl"
+      ],
+      "symbols": []
     },
     {
       "path": "ac_cloud-news/app/src/main/assets/events-core.js",
@@ -548579,6 +548693,115 @@
       ]
     },
     {
+      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/commonMain/kotlin/app/cloudnotes/pro/NativeNav.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "com.diegonmarcos.superapp.bottomnav.NavPage"
+      ],
+      "symbols": [
+        "quote(s: String?)",
+        "dispatch(section: String, page: String?)",
+        "openSettings()",
+        "openDoc(id: String)",
+        "open(id: String)",
+        "openPage(page: NavPage)",
+        "openPage(section: String, page: String)",
+        "route(section: String, page: String?)",
+        "class NativeNavScript",
+        "class NativeNav"
+      ]
+    },
+    {
+      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/commonMain/kotlin/app/cloudnotes/pro/theme/Colors.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CloudNotesColorScheme",
+        "LocalCloudNotesColors"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Immutable",
+        "androidx.compose.runtime.staticCompositionLocalOf",
+        "androidx.compose.ui.graphics.Color"
+      ],
+      "symbols": [
+        "class CloudNotesColorScheme"
+      ]
+    },
+    {
+      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/commonMain/kotlin/app/cloudnotes/pro/theme/ObsidianTokens.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ObsidianTokens",
+        "cloudNotesLightScheme",
+        "cloudNotesDarkScheme"
+      ],
+      "imports": [
+        "androidx.compose.ui.graphics.Color"
+      ],
+      "symbols": [
+        "class ObsidianTokens",
+        "class Light",
+        "class Dark"
+      ]
+    },
+    {
+      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/commonMain/kotlin/app/cloudnotes/pro/theme/Theme.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CloudNotesTheme",
+        "cloudNotesScheme",
+        "obsidianMaterialColors",
+        "ThemeMode"
+      ],
+      "imports": [
+        "androidx.compose.material3.lightColorScheme",
+        "androidx.compose.material3.darkColorScheme",
+        "androidx.compose.material3.ColorScheme",
+        "androidx.compose.foundation.isSystemInDarkTheme",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.ReadOnlyComposable"
+      ],
+      "symbols": [
+        "cloudNotesScheme(dark: Boolean)",
+        "obsidianMaterialColors(dark: Boolean)",
+        "CloudNotesTheme( mode: ThemeMode = ThemeMode.System, content: @Composable ()",
+        "of(name: String)",
+        "class CloudNotesTheme",
+        "class ThemeMode"
+      ]
+    },
+    {
+      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/commonMain/kotlin/app/cloudnotes/pro/theme/Typography.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CloudNotesTypography",
+        "cloudNotesTypography",
+        "LocalCloudNotesTypography"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Immutable",
+        "androidx.compose.runtime.staticCompositionLocalOf",
+        "androidx.compose.ui.text.TextStyle",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.sp"
+      ],
+      "symbols": [
+        "class CloudNotesTypography"
+      ]
+    },
+    {
       "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/main/java/app/cloudnotes/pro/AndroidImeState.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -548996,31 +549219,6 @@
         "finish()",
         "class MainActivity",
         "class added"
-      ]
-    },
-    {
-      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/main/java/app/cloudnotes/pro/NativeNav.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.setValue",
-        "com.diegonmarcos.superapp.bottomnav.NavDecl",
-        "com.diegonmarcos.superapp.bottomnav.NavPage"
-      ],
-      "symbols": [
-        "quote(s: String?)",
-        "dispatch(section: String, page: String?)",
-        "openSettings()",
-        "openDoc(id: String)",
-        "open(id: String)",
-        "openPage(page: NavPage)",
-        "openPage(section: String, page: String)",
-        "route(section: String, page: String?)",
-        "class NativeNavScript",
-        "class NativeNav"
       ]
     },
     {
@@ -549511,90 +549709,6 @@
         "docId()",
         "docContentInMD()",
         "class WebService"
-      ]
-    },
-    {
-      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/main/java/app/cloudnotes/pro/theme/Colors.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "CloudNotesColorScheme",
-        "LocalCloudNotesColors"
-      ],
-      "imports": [
-        "androidx.compose.runtime.Immutable",
-        "androidx.compose.runtime.staticCompositionLocalOf",
-        "androidx.compose.ui.graphics.Color"
-      ],
-      "symbols": [
-        "class CloudNotesColorScheme"
-      ]
-    },
-    {
-      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/main/java/app/cloudnotes/pro/theme/ObsidianTokens.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "ObsidianTokens",
-        "cloudNotesLightScheme",
-        "cloudNotesDarkScheme"
-      ],
-      "imports": [
-        "androidx.compose.ui.graphics.Color"
-      ],
-      "symbols": [
-        "class ObsidianTokens",
-        "class Light",
-        "class Dark"
-      ]
-    },
-    {
-      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/main/java/app/cloudnotes/pro/theme/Theme.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "CloudNotesTheme",
-        "cloudNotesScheme",
-        "obsidianMaterialColors",
-        "ThemeMode"
-      ],
-      "imports": [
-        "androidx.compose.material3.lightColorScheme",
-        "androidx.compose.material3.darkColorScheme",
-        "androidx.compose.material3.ColorScheme",
-        "androidx.compose.foundation.isSystemInDarkTheme",
-        "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.CompositionLocalProvider",
-        "androidx.compose.runtime.ReadOnlyComposable"
-      ],
-      "symbols": [
-        "cloudNotesScheme(dark: Boolean)",
-        "obsidianMaterialColors(dark: Boolean)",
-        "CloudNotesTheme( mode: ThemeMode = ThemeMode.System, content: @Composable ()",
-        "of(name: String)",
-        "class CloudNotesTheme",
-        "class ThemeMode"
-      ]
-    },
-    {
-      "path": "ac_cloud-notes/packages/frontend/apps/android/App/app/src/main/java/app/cloudnotes/pro/theme/Typography.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "CloudNotesTypography",
-        "cloudNotesTypography",
-        "LocalCloudNotesTypography"
-      ],
-      "imports": [
-        "androidx.compose.runtime.Immutable",
-        "androidx.compose.runtime.staticCompositionLocalOf",
-        "androidx.compose.ui.text.TextStyle",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.unit.sp"
-      ],
-      "symbols": [
-        "class CloudNotesTypography"
       ]
     },
     {
@@ -637020,6 +637134,59 @@
       ]
     },
     {
+      "path": "ac_cloud-vault/app/src/commonMain/kotlin/com/x8bit/bitwarden/ui/platform/feature/settings/Settings.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Settings"
+      ],
+      "imports": [
+        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
+        "com.bitwarden.ui.platform.resource.BitwardenString",
+        "com.bitwarden.ui.util.Text",
+        "com.bitwarden.ui.util.asText"
+      ],
+      "symbols": [
+        "class Settings"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/app/src/commonMain/kotlin/com/x8bit/bitwarden/ui/platform/feature/settings/SettingsContent.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SettingsContent"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.navigationBarsPadding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.ExperimentalMaterial3Api",
+        "androidx.compose.material3.TopAppBarDefaults",
+        "androidx.compose.material3.rememberTopAppBarState",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.input.nestedscroll.nestedScroll",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.base.util.standardHorizontalMargin",
+        "com.bitwarden.ui.platform.base.util.toListItemCardStyle",
+        "com.bitwarden.ui.platform.components.appbar.BitwardenMediumTopAppBar",
+        "com.bitwarden.ui.platform.components.appbar.NavigationIcon",
+        "com.bitwarden.ui.platform.components.icon.model.IconData",
+        "com.bitwarden.ui.platform.components.row.BitwardenPushRow",
+        "com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold"
+      ],
+      "symbols": [
+        "SettingsContent( title: String, navigationIcon: NavigationIcon?, rows: List<Settings>, notificationCounts: Map<Settings, Int>, onRowClick: (Settings)"
+      ]
+    },
+    {
       "path": "ac_cloud-vault/app/src/commonMain/kotlin/com/x8bit/bitwarden/ui/platform/manager/keychain/KeyChainManager.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -637188,6 +637355,43 @@
       ]
     },
     {
+      "path": "ac_cloud-vault/app/src/commonMain/kotlin/com/x8bit/bitwarden/VaultRoot.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VaultRoot"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.base.util.standardHorizontalMargin",
+        "com.bitwarden.ui.platform.resource.BitwardenString",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme",
+        "com.bitwarden.ui.util.asText",
+        "com.diegonmarcos.fleet.platform.fleetPage",
+        "com.x8bit.bitwarden.ui.platform.feature.settings.Settings",
+        "com.x8bit.bitwarden.ui.platform.feature.settings.SettingsContent"
+      ],
+      "symbols": [
+        "VaultRoot(platform: Any, page: String)",
+        "NeedsDevice(label: String, onBack: ()"
+      ]
+    },
+    {
       "path": "ac_cloud-vault/app/src/fdroid/kotlin/com/bitwarden/ui/platform/feature/cardscanner/util/CardTextAnalyzerImpl.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -637254,6 +637458,20 @@
       "symbols": [
         "promptForReview()",
         "class AppReviewManagerImpl"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/app/src/main/kotlin/com/diegonmarcos/fleet/platform/FleetPage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "fleetPage"
+      ],
+      "imports": [
+        "androidx.compose.ui.Modifier"
+      ],
+      "symbols": [
+        "fleetPage(id: String)"
       ]
     },
     {
@@ -658673,23 +658891,14 @@
         "SettingsScreen"
       ],
       "imports": [
-        "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.navigationBarsPadding",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.verticalScroll",
         "androidx.compose.material3.ExperimentalMaterial3Api",
         "androidx.compose.material3.Icon",
-        "androidx.compose.material3.TopAppBarDefaults",
-        "androidx.compose.material3.rememberTopAppBarState",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.input.nestedscroll.nestedScroll",
-        "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.res.stringResource",
         "androidx.compose.ui.unit.dp",
         "androidx.core.net.toUri",
@@ -658697,13 +658906,8 @@
         "androidx.lifecycle.compose.collectAsStateWithLifecycle",
         "com.bitwarden.ui.platform.base.util.EventsEffect",
         "com.bitwarden.ui.platform.base.util.standardHorizontalMargin",
-        "com.bitwarden.ui.platform.base.util.toListItemCardStyle",
-        "com.bitwarden.ui.platform.components.appbar.BitwardenMediumTopAppBar",
         "com.bitwarden.ui.platform.components.appbar.NavigationIcon",
         "com.bitwarden.ui.platform.components.card.BitwardenActionCard",
-        "com.bitwarden.ui.platform.components.icon.model.IconData",
-        "com.bitwarden.ui.platform.components.row.BitwardenPushRow",
-        "com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold",
         "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
         "com.bitwarden.ui.platform.composition.LocalIntentManager",
         "com.bitwarden.ui.platform.manager.IntentManager",
@@ -658723,20 +658927,13 @@
         "SettingsViewModel",
         "SettingsState",
         "SettingsEvent",
-        "SettingsAction",
-        "Settings"
+        "SettingsAction"
       ],
       "imports": [
-        "androidx.annotation.DrawableRes",
-        "androidx.compose.material3.Text",
         "androidx.lifecycle.SavedStateHandle",
         "androidx.lifecycle.viewModelScope",
         "com.bitwarden.ui.platform.base.BaseViewModel",
         "com.bitwarden.ui.platform.base.DeferredBackgroundEvent",
-        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
-        "com.bitwarden.ui.platform.resource.BitwardenString",
-        "com.bitwarden.ui.util.Text",
-        "com.bitwarden.ui.util.asText",
         "com.x8bit.bitwarden.data.billing.manager.PremiumStateManager",
         "com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL",
         "com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager",
@@ -658784,8 +658981,7 @@
         "class SettingsNotificationCountUpdate",
         "class PlanRowEligibilityReceive",
         "class UpgradedToPremiumCardEligibilityReceive",
-        "class SelfHostedStatusReceive",
-        "class Settings"
+        "class SelfHostedStatusReceive"
       ]
     },
     {
@@ -701513,6 +701709,1150 @@
       "symbols": []
     },
     {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/base/util/DensityExtensions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "toDp",
+        "toDpSize",
+        "toPx",
+        "toUnscaledTextUnit",
+        "maxScaledSp",
+        "toMaxScale"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.platform.LocalConfiguration",
+        "androidx.compose.ui.platform.LocalDensity",
+        "androidx.compose.ui.text.TextStyle",
+        "androidx.compose.ui.unit.Density",
+        "androidx.compose.ui.unit.Dp",
+        "androidx.compose.ui.unit.DpSize",
+        "androidx.compose.ui.unit.IntSize",
+        "androidx.compose.ui.unit.TextUnit",
+        "androidx.compose.ui.unit.TextUnitType",
+        "androidx.compose.ui.unit.sp"
+      ],
+      "symbols": [
+        "toDp()",
+        "toDp(density: Density)",
+        "toDpSize(density: Density)",
+        "toPx()",
+        "toUnscaledTextUnit()",
+        "maxScaledSp(maxScaleFactor: Float)",
+        "toMaxScale( maxScaleFactor: Float, )"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/base/util/ListExtensions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "List",
+        "Collection"
+      ],
+      "imports": [
+        "androidx.compose.ui.unit.Dp",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.components.model.CardStyle"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/base/util/ModifierExtensions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "scrolledContainerBackground",
+        "simpleVerticalScrollbar",
+        "scrolledContainerBottomDivider",
+        "nullableClickable",
+        "nullableTestTag",
+        "topDivider",
+        "bottomDivider",
+        "endDivider",
+        "mirrorIfRtl",
+        "tabNavigation",
+        "cardStyle",
+        "cardBackground",
+        "cardPadding"
+      ],
+      "imports": [
+        "androidx.compose.foundation.ScrollState",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.interaction.MutableInteractionSource",
+        "androidx.compose.foundation.layout.PaddingValues",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.ExperimentalMaterial3Api",
+        "androidx.compose.material3.TopAppBarScrollBehavior",
+        "androidx.compose.material3.ripple",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.Stable",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.CombinedModifier",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.draw.drawBehind",
+        "androidx.compose.ui.draw.drawWithCache",
+        "androidx.compose.ui.draw.drawWithContent",
+        "androidx.compose.ui.draw.scale",
+        "androidx.compose.ui.focus.FocusDirection",
+        "androidx.compose.ui.geometry.CornerRadius",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.geometry.Size",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.RectangleShape",
+        "androidx.compose.ui.input.key.Key",
+        "androidx.compose.ui.input.key.KeyEventType",
+        "androidx.compose.ui.input.key.isShiftPressed",
+        "androidx.compose.ui.input.key.key",
+        "androidx.compose.ui.input.key.onPreviewKeyEvent",
+        "androidx.compose.ui.input.key.type",
+        "androidx.compose.ui.platform.LocalFocusManager",
+        "androidx.compose.ui.platform.LocalLayoutDirection",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.Dp",
+        "androidx.compose.ui.unit.LayoutDirection",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.annotation.OmitFromCoverage",
+        "com.bitwarden.ui.platform.components.model.CardStyle",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "scrolledContainerBackground( topAppBarScrollBehavior: TopAppBarScrollBehavior, )",
+        "simpleVerticalScrollbar( state: ScrollState, scrollbarWidth: Dp = 6.dp, color: Color = BitwardenTheme.colorScheme.stroke.divider, layoutDirection: LayoutDirection = LocalLayoutDirection.current, )",
+        "scrolledContainerBottomDivider( topAppBarScrollBehavior: TopAppBarScrollBehavior, enabled: Boolean = true, )",
+        "nullableClickable( indicationColor: Color = BitwardenTheme.colorScheme.background.pressed, enabled: Boolean = true, onClick: (()",
+        "nullableTestTag( tag: String?, )",
+        "topDivider( paddingStart: Dp = 0.dp, paddingEnd: Dp = 0.dp, thickness: Dp = (0.5)",
+        "bottomDivider( paddingStart: Dp = 0.dp, paddingEnd: Dp = 0.dp, thickness: Dp = (0.5)",
+        "endDivider( paddingTop: Dp = 0.dp, paddingBottom: Dp = 0.dp, thickness: Dp = (0.5)",
+        "mirrorIfRtl()",
+        "tabNavigation()",
+        "cardStyle( cardStyle: CardStyle?, onClick: (()",
+        "cardBackground( cardStyle: CardStyle?, color: Color = BitwardenTheme.colorScheme.background.secondary, )",
+        "cardPadding( cardStyle: CardStyle?, paddingValues: PaddingValues = PaddingValues(vertical = 12.dp)"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/base/util/TopAppBarScrollBehaviorExtensions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "toScrolledContainerColor",
+        "toScrolledContainerDividerAlpha"
+      ],
+      "imports": [
+        "androidx.compose.animation.core.FastOutLinearInEasing",
+        "androidx.compose.material3.ExperimentalMaterial3Api",
+        "androidx.compose.material3.TopAppBarScrollBehavior",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.lerp",
+        "androidx.compose.ui.util.lerp"
+      ],
+      "symbols": [
+        "toScrolledContainerColor( expandedColor: Color, collapsedColor: Color, )",
+        "toScrolledContainerDividerAlpha()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/appbar/BitwardenMediumTopAppBar.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenMediumTopAppBar"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.RowScope",
+        "androidx.compose.foundation.layout.WindowInsets",
+        "androidx.compose.foundation.layout.WindowInsetsSides",
+        "androidx.compose.foundation.layout.displayCutout",
+        "androidx.compose.foundation.layout.only",
+        "androidx.compose.foundation.layout.union",
+        "androidx.compose.material3.ExperimentalMaterial3Api",
+        "androidx.compose.material3.MediumTopAppBar",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TopAppBar",
+        "androidx.compose.material3.TopAppBarDefaults",
+        "androidx.compose.material3.TopAppBarScrollBehavior",
+        "androidx.compose.material3.rememberTopAppBarState",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.base.util.bottomDivider",
+        "com.bitwarden.ui.platform.base.util.mirrorIfRtl",
+        "com.bitwarden.ui.platform.base.util.scrolledContainerBottomDivider",
+        "com.bitwarden.ui.platform.components.appbar.color.bitwardenTopAppBarColors",
+        "com.bitwarden.ui.platform.components.appbar.model.TopAppBarDividerStyle",
+        "com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton",
+        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenMediumTopAppBar( title: String, scrollBehavior: TopAppBarScrollBehavior, modifier: Modifier = Modifier, windowInsets: WindowInsets = TopAppBarDefaults.windowInsets .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/appbar/BitwardenTopAppBar.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenTopAppBar",
+        "NavigationIcon"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.RowScope",
+        "androidx.compose.foundation.layout.WindowInsets",
+        "androidx.compose.foundation.layout.WindowInsetsSides",
+        "androidx.compose.foundation.layout.displayCutout",
+        "androidx.compose.foundation.layout.only",
+        "androidx.compose.foundation.layout.union",
+        "androidx.compose.material3.ExperimentalMaterial3Api",
+        "androidx.compose.material3.MediumTopAppBar",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TopAppBar",
+        "androidx.compose.material3.TopAppBarDefaults",
+        "androidx.compose.material3.TopAppBarScrollBehavior",
+        "androidx.compose.material3.rememberTopAppBarState",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.painter.Painter",
+        "androidx.compose.ui.layout.SubcomposeLayout",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.TextLayoutResult",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.Dp",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.util.fastMap",
+        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
+        "com.bitwarden.ui.platform.base.util.bottomDivider",
+        "com.bitwarden.ui.platform.base.util.mirrorIfRtl",
+        "com.bitwarden.ui.platform.base.util.scrolledContainerBottomDivider",
+        "com.bitwarden.ui.platform.components.appbar.color.bitwardenTopAppBarColors",
+        "com.bitwarden.ui.platform.components.appbar.model.TopAppBarDividerStyle",
+        "com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton",
+        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenTopAppBar( title: String, scrollBehavior: TopAppBarScrollBehavior, navigationIcon: Painter, navigationIconContentDescription: String, onNavigationIconClick: ()",
+        "BitwardenTopAppBar( title: String, scrollBehavior: TopAppBarScrollBehavior, navigationIcon: NavigationIcon?, modifier: Modifier = Modifier, windowInsets: WindowInsets = TopAppBarDefaults.windowInsets .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)",
+        "InternalMediumTopAppBar( title: String, scrollBehavior: TopAppBarScrollBehavior, navigationIcon: NavigationIcon?, windowInsets: WindowInsets, dividerStyle: TopAppBarDividerStyle, actions: @Composable RowScope.()",
+        "InternalDefaultTopAppBar( title: String, scrollBehavior: TopAppBarScrollBehavior, navigationIcon: NavigationIcon?, windowInsets: WindowInsets, dividerStyle: TopAppBarDividerStyle, actions: @Composable RowScope.()",
+        "NavigationIconButton( navigationIcon: NavigationIcon?, modifier: Modifier = Modifier, )",
+        "TitleText( title: String, modifier: Modifier = Modifier, maxLines: Int = 2, softWrap: Boolean = true, onTextLayout: ((TextLayoutResult)",
+        "topAppBarModifier( scrollBehavior: TopAppBarScrollBehavior, dividerStyle: TopAppBarDividerStyle, )",
+        "class NavigationIcon"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/appbar/color/BitwardenTopAppBarColors.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "bitwardenTopAppBarColors"
+      ],
+      "imports": [
+        "androidx.compose.material3.TopAppBarColors",
+        "androidx.compose.runtime.Composable",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "bitwardenTopAppBarColors()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/appbar/model/TopAppBarDividerStyle.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TopAppBarDividerStyle"
+      ],
+      "imports": [],
+      "symbols": [
+        "class TopAppBarDividerStyle"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/badge/NotificationBadge.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NotificationBadge"
+      ],
+      "imports": [
+        "androidx.compose.animation.AnimatedVisibility",
+        "androidx.compose.animation.fadeIn",
+        "androidx.compose.animation.fadeOut",
+        "androidx.compose.animation.slideInVertically",
+        "androidx.compose.animation.slideOutVertically",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.Badge",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.res.pluralStringResource",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.resource.BitwardenPlurals",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "NotificationBadge( notificationCount: Int, modifier: Modifier = Modifier, isVisible: Boolean = true, backgroundColor: Color = BitwardenTheme.colorScheme.icon.badgeBackground, contentColor: Color = BitwardenTheme.colorScheme.icon.badgeForeground, )"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/button/BitwardenFilledButton.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenFilledButton"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.PaddingValues",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.material3.Button",
+        "androidx.compose.material3.ButtonColors",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.painter.Painter",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.hideFromAccessibility",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.base.util.cardStyle",
+        "com.bitwarden.ui.platform.base.util.nullableTestTag",
+        "com.bitwarden.ui.platform.components.button.color.bitwardenFilledButtonColors",
+        "com.bitwarden.ui.platform.components.button.model.BitwardenButtonData",
+        "com.bitwarden.ui.platform.components.model.CardStyle",
+        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
+        "com.bitwarden.ui.platform.components.util.throttledClick",
+        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
+        "com.bitwarden.ui.platform.resource.BitwardenString",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenFilledButton( buttonData: BitwardenButtonData, modifier: Modifier = Modifier, colors: ButtonColors = bitwardenFilledButtonColors()",
+        "BitwardenFilledButton( label: String, onClick: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/button/BitwardenOutlinedButton.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenOutlinedButton"
+      ],
+      "imports": [
+        "androidx.compose.foundation.BorderStroke",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.PaddingValues",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.OutlinedButton",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.painter.Painter",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.hideFromAccessibility",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.base.util.cardStyle",
+        "com.bitwarden.ui.platform.base.util.nullableTestTag",
+        "com.bitwarden.ui.platform.components.button.color.bitwardenOutlinedButtonColors",
+        "com.bitwarden.ui.platform.components.button.model.BitwardenButtonData",
+        "com.bitwarden.ui.platform.components.button.model.BitwardenOutlinedButtonColors",
+        "com.bitwarden.ui.platform.components.model.CardStyle",
+        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
+        "com.bitwarden.ui.platform.components.util.throttledClick",
+        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
+        "com.bitwarden.ui.platform.resource.BitwardenString",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenOutlinedButton( buttonData: BitwardenButtonData, modifier: Modifier = Modifier, colors: BitwardenOutlinedButtonColors = bitwardenOutlinedButtonColors()",
+        "BitwardenOutlinedButton( label: String, onClick: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/button/BitwardenStandardIconButton.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenStandardIconButton"
+      ],
+      "imports": [
+        "androidx.annotation.DrawableRes",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.IconButton",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.painter.Painter",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "com.bitwarden.ui.platform.components.button.color.bitwardenStandardIconButtonColors",
+        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
+        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
+        "com.bitwarden.ui.platform.resource.BitwardenString",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenStandardIconButton( @DrawableRes vectorIconRes: Int, contentDescription: String, onClick: ()",
+        "BitwardenStandardIconButton( painter: Painter, contentDescription: String, onClick: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/button/BitwardenTextButton.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenTextButton"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.PaddingValues",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.painter.Painter",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.hideFromAccessibility",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.base.util.nullableTestTag",
+        "com.bitwarden.ui.platform.components.button.color.bitwardenTextButtonColors",
+        "com.bitwarden.ui.platform.components.button.model.BitwardenButtonData",
+        "com.bitwarden.ui.platform.components.util.throttledClick",
+        "com.bitwarden.ui.platform.resource.BitwardenString",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenTextButton( buttonData: BitwardenButtonData, modifier: Modifier = Modifier, contentColor: Color = BitwardenTheme.colorScheme.outlineButton.foreground, )",
+        "BitwardenTextButton( label: String, onClick: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/button/color/BitwardenButtonColors.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "bitwardenFilledButtonColors",
+        "bitwardenFilledErrorButtonColors",
+        "bitwardenOutlinedButtonColors",
+        "bitwardenTextButtonColors"
+      ],
+      "imports": [
+        "androidx.compose.material3.ButtonColors",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.Color",
+        "com.bitwarden.ui.platform.components.button.model.BitwardenOutlinedButtonColors",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "bitwardenFilledButtonColors()",
+        "bitwardenFilledErrorButtonColors()",
+        "bitwardenOutlinedButtonColors( contentColor: Color = BitwardenTheme.colorScheme.outlineButton.foreground, outlineColor: Color = BitwardenTheme.colorScheme.outlineButton.border, outlineColorDisabled: Color = BitwardenTheme.colorScheme.outlineButton.borderDisabled, )",
+        "bitwardenTextButtonColors( contentColor: Color = BitwardenTheme.colorScheme.outlineButton.foreground, )"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/button/color/BitwardenIconButtonColors.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "bitwardenFilledIconButtonColors",
+        "bitwardenStandardIconButtonColors",
+        "bitwardenTonalIconButtonColors"
+      ],
+      "imports": [
+        "androidx.compose.material3.IconButtonColors",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.Color",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "bitwardenFilledIconButtonColors()",
+        "bitwardenStandardIconButtonColors( contentColor: Color = BitwardenTheme.colorScheme.icon.primary, )",
+        "bitwardenTonalIconButtonColors()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/button/model/BitwardenButtonData.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenButtonData"
+      ],
+      "imports": [
+        "androidx.compose.ui.graphics.painter.Painter",
+        "com.bitwarden.ui.util.Text"
+      ],
+      "symbols": [
+        "class BitwardenButtonData"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/button/model/BitwardenOutlinedButtonColors.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenOutlinedButtonColors"
+      ],
+      "imports": [
+        "androidx.compose.material3.ButtonColors",
+        "androidx.compose.runtime.Immutable",
+        "androidx.compose.ui.graphics.Color",
+        "com.bitwarden.ui.platform.components.button.BitwardenOutlinedButton"
+      ],
+      "symbols": [
+        "class BitwardenOutlinedButtonColors"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/card/BitwardenActionCard.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenActionCard",
+        "actionCardExitAnimation"
+      ],
+      "imports": [
+        "androidx.compose.animation.fadeOut",
+        "androidx.compose.animation.shrinkVertically",
+        "androidx.compose.foundation.BorderStroke",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.material3.Card",
+        "androidx.compose.material3.CardDefaults",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.layout.onGloballyPositioned",
+        "androidx.compose.ui.layout.positionInParent",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.base.util.toDp",
+        "com.bitwarden.ui.platform.components.badge.NotificationBadge",
+        "com.bitwarden.ui.platform.components.button.BitwardenFilledButton",
+        "com.bitwarden.ui.platform.components.button.BitwardenStandardIconButton",
+        "com.bitwarden.ui.platform.components.button.BitwardenTextButton",
+        "com.bitwarden.ui.platform.components.button.model.BitwardenButtonData",
+        "com.bitwarden.ui.platform.components.card.color.bitwardenCardColors",
+        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
+        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
+        "com.bitwarden.ui.platform.resource.BitwardenString",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme",
+        "com.bitwarden.ui.util.asText"
+      ],
+      "symbols": [
+        "BitwardenActionCard( cardTitle: String, actionText: String, onActionClick: ()",
+        "actionCardExitAnimation()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/card/color/BitwardenCardColors.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "bitwardenCardColors"
+      ],
+      "imports": [
+        "androidx.compose.material3.CardColors",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.Color",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "bitwardenCardColors( containerColor: Color = BitwardenTheme.colorScheme.background.tertiary, contentColor: Color = BitwardenTheme.colorScheme.text.primary, disabledContainerColor: Color = BitwardenTheme.colorScheme.filledButton.backgroundDisabled, disabledContentColor: Color = BitwardenTheme.colorScheme.filledButton.foregroundDisabled, )"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/model/CardStyle.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CardStyle"
+      ],
+      "imports": [
+        "androidx.compose.ui.unit.Dp",
+        "androidx.compose.ui.unit.dp"
+      ],
+      "symbols": [
+        "class CardStyle",
+        "class Top",
+        "class Middle",
+        "class Bottom",
+        "class Full"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/navigation/BitwardenBottomAppBar.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenBottomAppBar"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.WindowInsets",
+        "androidx.compose.material3.BottomAppBar",
+        "androidx.compose.material3.BottomAppBarDefaults",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.testTag",
+        "com.bitwarden.ui.platform.base.util.topDivider",
+        "com.bitwarden.ui.platform.components.navigation.model.NavigationItem",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenBottomAppBar( navigationItems: List<NavigationItem>, selectedItem: NavigationItem?, onClick: (NavigationItem)"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/navigation/BitwardenNavigationBarItem.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenNavigationBarItem"
+      ],
+      "imports": [
+        "androidx.annotation.DrawableRes",
+        "androidx.annotation.StringRes",
+        "androidx.compose.foundation.layout.RowScope",
+        "androidx.compose.material3.BadgedBox",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.NavigationBarItem",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.res.pluralStringResource",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "com.bitwarden.ui.platform.components.badge.NotificationBadge",
+        "com.bitwarden.ui.platform.components.navigation.color.bitwardenNavigationBarItemColors",
+        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
+        "com.bitwarden.ui.platform.resource.BitwardenPlurals",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenNavigationBarItem( @StringRes labelRes: Int, @DrawableRes selectedIconRes: Int, @DrawableRes unselectedIconRes: Int, isSelected: Boolean, onClick: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/navigation/BitwardenNavigationRail.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenNavigationRail"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.WindowInsets",
+        "androidx.compose.foundation.layout.WindowInsetsSides",
+        "androidx.compose.foundation.layout.displayCutout",
+        "androidx.compose.foundation.layout.fillMaxHeight",
+        "androidx.compose.foundation.layout.only",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.statusBars",
+        "androidx.compose.foundation.layout.union",
+        "androidx.compose.foundation.layout.widthIn",
+        "androidx.compose.foundation.layout.windowInsetsPadding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.NavigationRailDefaults",
+        "androidx.compose.material3.Surface",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.LocalDensity",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.base.util.endDivider",
+        "com.bitwarden.ui.platform.base.util.toDp",
+        "com.bitwarden.ui.platform.components.navigation.model.NavigationItem",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenNavigationRail( navigationItems: List<NavigationItem>, selectedItem: NavigationItem?, onClick: (NavigationItem)"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/navigation/BitwardenNavigationRailItem.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenNavigationRailItem"
+      ],
+      "imports": [
+        "androidx.annotation.DrawableRes",
+        "androidx.annotation.StringRes",
+        "androidx.compose.foundation.layout.ColumnScope",
+        "androidx.compose.material3.BadgedBox",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.NavigationRailItem",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.res.pluralStringResource",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "com.bitwarden.ui.platform.components.badge.NotificationBadge",
+        "com.bitwarden.ui.platform.components.navigation.color.bitwardenNavigationRailItemColors",
+        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
+        "com.bitwarden.ui.platform.resource.BitwardenPlurals",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenNavigationRailItem( @StringRes labelRes: Int, @DrawableRes selectedIconRes: Int, @DrawableRes unselectedIconRes: Int, isSelected: Boolean, onClick: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/navigation/color/BitwardenNavigationBarItemColors.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "bitwardenNavigationBarItemColors"
+      ],
+      "imports": [
+        "androidx.compose.material3.NavigationBarItemColors",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.Color",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "bitwardenNavigationBarItemColors()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/navigation/color/BitwardenNavigationRailItemColors.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "bitwardenNavigationRailItemColors"
+      ],
+      "imports": [
+        "androidx.compose.material3.NavigationRailItemColors",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.Color",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "bitwardenNavigationRailItemColors()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/navigation/model/NavigationItem.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NavigationItem"
+      ],
+      "imports": [],
+      "symbols": [
+        "class NavigationItem"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/row/BitwardenPushRow.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenPushRow"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.defaultMinSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.base.util.cardStyle",
+        "com.bitwarden.ui.platform.base.util.mirrorIfRtl",
+        "com.bitwarden.ui.platform.components.badge.NotificationBadge",
+        "com.bitwarden.ui.platform.components.icon.BitwardenIcon",
+        "com.bitwarden.ui.platform.components.icon.model.IconData",
+        "com.bitwarden.ui.platform.components.model.CardStyle",
+        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
+        "com.bitwarden.ui.platform.resource.BitwardenDrawable",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenPushRow( text: String, onClick: ()",
+        "TrailingContent( notificationCount: Int, modifier: Modifier = Modifier, )"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/scaffold/BitwardenScaffold.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenScaffold"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.WindowInsets",
+        "androidx.compose.foundation.layout.WindowInsetsSides",
+        "androidx.compose.foundation.layout.consumeWindowInsets",
+        "androidx.compose.foundation.layout.displayCutout",
+        "androidx.compose.foundation.layout.fillMaxHeight",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.imePadding",
+        "androidx.compose.foundation.layout.navigationBars",
+        "androidx.compose.foundation.layout.only",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.union",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.layout.windowInsetsPadding",
+        "androidx.compose.foundation.layout.wrapContentWidth",
+        "androidx.compose.material3.FabPosition",
+        "androidx.compose.material3.Scaffold",
+        "androidx.compose.material3.ScaffoldDefaults",
+        "androidx.compose.material3.pulltorefresh.PullToRefreshDefaults",
+        "androidx.compose.material3.pulltorefresh.pullToRefresh",
+        "androidx.compose.material3.pulltorefresh.rememberPullToRefreshState",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.layout.onGloballyPositioned",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.isTraversalGroup",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.semantics.testTagsAsResourceId",
+        "androidx.compose.ui.semantics.traversalIndex",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.zIndex"
+      ],
+      "symbols": [
+        "BitwardenScaffold( modifier: Modifier = Modifier, topBar: @Composable ()",
+        "ScaffoldBottomAppBar( navigationData: ScaffoldNavigationData, modifier: Modifier = Modifier, )",
+        "ScaffoldNavigationRail( navigationData: ScaffoldNavigationData, modifier: Modifier = Modifier, )",
+        "consumeWindowInsetsForMainContent( isNavigationRailVisible: Boolean, isNavigationBarVisible: Boolean, )"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/scaffold/model/BitwardenPullToRefreshState.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenPullToRefreshState",
+        "rememberBitwardenPullToRefreshState"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.remember"
+      ],
+      "symbols": [
+        "rememberBitwardenPullToRefreshState( isEnabled: Boolean = false, isRefreshing: Boolean = false, onRefresh: ()",
+        "class BitwardenPullToRefreshState"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/scaffold/model/ScaffoldNavigationData.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ScaffoldNavigationData"
+      ],
+      "imports": [
+        "com.bitwarden.ui.platform.components.navigation.model.NavigationItem"
+      ],
+      "symbols": [
+        "class ScaffoldNavigationData"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/scrim/BitwardenAnimatedScrim.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenAnimatedScrim"
+      ],
+      "imports": [
+        "androidx.compose.animation.AnimatedVisibility",
+        "androidx.compose.animation.fadeIn",
+        "androidx.compose.animation.fadeOut",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.interaction.MutableInteractionSource",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.Modifier",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "BitwardenAnimatedScrim( isVisible: Boolean, onClick: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/util/RememberVectorPainter.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "rememberVectorPainter"
+      ],
+      "imports": [
+        "androidx.annotation.DrawableRes",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.SolidColor",
+        "androidx.compose.ui.graphics.vector.ImageVector",
+        "androidx.compose.ui.graphics.vector.VectorGroup",
+        "androidx.compose.ui.graphics.vector.VectorPainter",
+        "androidx.compose.ui.graphics.vector.VectorPath",
+        "androidx.compose.ui.graphics.vector.rememberVectorPainter",
+        "androidx.compose.ui.res.vectorResource",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme",
+        "com.bitwarden.ui.platform.theme.color.BitwardenColorScheme"
+      ],
+      "symbols": [
+        "rememberVectorPainter( @DrawableRes id: Int, )",
+        "multiTonalVectorResource( @DrawableRes id: Int, )",
+        "cloneVectorGroupWithUpdatedColors( vectorGroup: VectorGroup, colors: BitwardenColorScheme, )"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/components/util/ThrottledClick.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "throttledClick"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.launch"
+      ],
+      "symbols": [
+        "throttledClick( coroutineScope: CoroutineScope = rememberCoroutineScope()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/model/WindowSize.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WindowSize"
+      ],
+      "imports": [],
+      "symbols": [
+        "class WindowSize"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/theme/BitwardenThemeTokens.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenTheme",
+        "LocalBitwardenColorScheme",
+        "LocalBitwardenDynamicLightColorScheme",
+        "LocalBitwardenDynamicDarkColorScheme",
+        "LocalBitwardenShapes",
+        "LocalBitwardenTypography"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.ProvidableCompositionLocal",
+        "androidx.compose.runtime.ReadOnlyComposable",
+        "androidx.compose.runtime.compositionLocalOf",
+        "com.bitwarden.ui.platform.theme.color.BitwardenColorScheme",
+        "com.bitwarden.ui.platform.theme.color.darkBitwardenColorScheme",
+        "com.bitwarden.ui.platform.theme.color.lightBitwardenColorScheme",
+        "com.bitwarden.ui.platform.theme.shape.BitwardenShapes",
+        "com.bitwarden.ui.platform.theme.shape.bitwardenShapes",
+        "com.bitwarden.ui.platform.theme.type.BitwardenTypography",
+        "com.bitwarden.ui.platform.theme.type.bitwardenTypography"
+      ],
+      "symbols": [
+        "class BitwardenTheme"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/theme/color/BitwardenColorScheme.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenColorScheme"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Immutable",
+        "androidx.compose.ui.graphics.Color"
+      ],
+      "symbols": [
+        "class BitwardenColorScheme",
+        "class TextColors",
+        "class BackgroundColors",
+        "class StrokeColors",
+        "class IconColors",
+        "class FilledButtonColors",
+        "class OutlineButtonColors",
+        "class ToggleButtonColors",
+        "class SliderButtonColors",
+        "class StatusColors",
+        "class StatusBadgeColors",
+        "class StatusBadgeVariantColors",
+        "class IllustrationColors"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/theme/color/ColorScheme.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "darkBitwardenColorScheme",
+        "lightBitwardenColorScheme"
+      ],
+      "imports": [
+        "androidx.compose.material3.ColorScheme",
+        "androidx.compose.ui.graphics.Color"
+      ],
+      "symbols": [
+        "dynamicBitwardenColorScheme( materialColorScheme: ColorScheme, isDarkTheme: Boolean, )",
+        "toMaterialColorScheme( defaultColorScheme: ColorScheme, )",
+        "class PrimitiveColors"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/theme/shape/BitwardenShapes.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenShapes"
+      ],
+      "imports": [
+        "androidx.compose.foundation.shape.CornerBasedShape",
+        "androidx.compose.runtime.Immutable"
+      ],
+      "symbols": [
+        "class BitwardenShapes"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/theme/shape/Shapes.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "bitwardenShapes"
+      ],
+      "imports": [
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.ui.unit.dp"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/theme/type/BitwardenTypography.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenTypography"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Immutable",
+        "androidx.compose.ui.text.TextStyle"
+      ],
+      "symbols": [
+        "class BitwardenTypography"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/commonMain/kotlin/com/bitwarden/ui/platform/theme/type/Typography.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "bitwardenTypography",
+        "toMaterialTypography"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.Typography",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.text.TextStyle",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.LineHeightStyle",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.bitwarden.ui.platform.theme.BitwardenTheme"
+      ],
+      "symbols": [
+        "toMaterialTypography()"
+      ]
+    },
+    {
       "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/base/BackgroundEvent.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -701597,41 +702937,6 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/base/util/DensityExtensions.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "toDp",
-        "toDpSize",
-        "toPx",
-        "toUnscaledTextUnit",
-        "maxScaledSp",
-        "toMaxScale"
-      ],
-      "imports": [
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.platform.LocalConfiguration",
-        "androidx.compose.ui.platform.LocalDensity",
-        "androidx.compose.ui.text.TextStyle",
-        "androidx.compose.ui.unit.Density",
-        "androidx.compose.ui.unit.Dp",
-        "androidx.compose.ui.unit.DpSize",
-        "androidx.compose.ui.unit.IntSize",
-        "androidx.compose.ui.unit.TextUnit",
-        "androidx.compose.ui.unit.TextUnitType",
-        "androidx.compose.ui.unit.sp"
-      ],
-      "symbols": [
-        "toDp()",
-        "toDp(density: Density)",
-        "toDpSize(density: Density)",
-        "toPx()",
-        "toUnscaledTextUnit()",
-        "maxScaledSp(maxScaleFactor: Float)",
-        "toMaxScale( maxScaleFactor: Float, )"
-      ]
-    },
-    {
       "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/base/util/EventsEffect.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -701677,101 +702982,38 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/base/util/ListExtensions.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/base/util/ModifierAdaptiveExtensions.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "List",
-        "Collection"
+        "standardHorizontalMargin"
       ],
       "imports": [
-        "androidx.compose.ui.unit.Dp",
-        "androidx.compose.ui.unit.dp",
-        "com.bitwarden.ui.platform.components.model.CardStyle"
-      ],
-      "symbols": []
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/base/util/ModifierExtensions.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "scrolledContainerBackground",
-        "simpleVerticalScrollbar",
-        "scrolledContainerBottomDivider",
-        "nullableClickable",
-        "nullableTestTag",
-        "topDivider",
-        "bottomDivider",
-        "endDivider",
-        "mirrorIfRtl",
-        "tabNavigation",
-        "standardHorizontalMargin",
-        "cardStyle",
-        "cardBackground",
-        "cardPadding"
-      ],
-      "imports": [
-        "android.os.Build",
-        "androidx.compose.foundation.ScrollState",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.interaction.MutableInteractionSource",
-        "androidx.compose.foundation.layout.PaddingValues",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.material3.ExperimentalMaterial3Api",
-        "androidx.compose.material3.TopAppBarScrollBehavior",
         "androidx.compose.material3.adaptive.WindowAdaptiveInfo",
         "androidx.compose.material3.adaptive.currentWindowAdaptiveInfo",
-        "androidx.compose.material3.ripple",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.Stable",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.ui.CombinedModifier",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.draw.drawBehind",
-        "androidx.compose.ui.draw.drawWithCache",
-        "androidx.compose.ui.draw.drawWithContent",
-        "androidx.compose.ui.draw.scale",
-        "androidx.compose.ui.focus.FocusDirection",
-        "androidx.compose.ui.geometry.CornerRadius",
-        "androidx.compose.ui.geometry.Offset",
-        "androidx.compose.ui.geometry.Size",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.RectangleShape",
-        "androidx.compose.ui.input.key.Key",
-        "androidx.compose.ui.input.key.KeyEventType",
-        "androidx.compose.ui.input.key.isShiftPressed",
-        "androidx.compose.ui.input.key.key",
-        "androidx.compose.ui.input.key.onPreviewKeyEvent",
-        "androidx.compose.ui.input.key.type",
         "androidx.compose.ui.layout.Measurable",
         "androidx.compose.ui.layout.MeasureResult",
         "androidx.compose.ui.layout.MeasureScope",
         "androidx.compose.ui.node.LayoutModifierNode",
         "androidx.compose.ui.node.ModifierNodeElement",
-        "androidx.compose.ui.platform.LocalFocusManager"
+        "androidx.compose.ui.unit.Constraints",
+        "androidx.compose.ui.unit.Dp",
+        "androidx.compose.ui.unit.constrainWidth",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.offset",
+        "com.bitwarden.annotation.OmitFromCoverage",
+        "com.bitwarden.ui.platform.model.WindowSize",
+        "com.bitwarden.ui.platform.util.getWindowSize"
       ],
       "symbols": [
-        "scrolledContainerBackground( topAppBarScrollBehavior: TopAppBarScrollBehavior, )",
-        "simpleVerticalScrollbar( state: ScrollState, scrollbarWidth: Dp = 6.dp, color: Color = BitwardenTheme.colorScheme.stroke.divider, layoutDirection: LayoutDirection = LocalLayoutDirection.current, )",
-        "scrolledContainerBottomDivider( topAppBarScrollBehavior: TopAppBarScrollBehavior, enabled: Boolean = true, )",
-        "nullableClickable( indicationColor: Color = BitwardenTheme.colorScheme.background.pressed, enabled: Boolean = true, onClick: (()",
-        "nullableTestTag( tag: String?, )",
-        "topDivider( paddingStart: Dp = 0.dp, paddingEnd: Dp = 0.dp, thickness: Dp = (0.5)",
-        "bottomDivider( paddingStart: Dp = 0.dp, paddingEnd: Dp = 0.dp, thickness: Dp = (0.5)",
-        "endDivider( paddingTop: Dp = 0.dp, paddingBottom: Dp = 0.dp, thickness: Dp = (0.5)",
-        "mirrorIfRtl()",
-        "tabNavigation()",
         "standardHorizontalMargin( compact: Dp = 16.dp, medium: Dp = 48.dp, )",
         "standardHorizontalMargin( compact: Dp = 16.dp, medium: Dp = 48.dp, windowAdaptiveInfo: WindowAdaptiveInfo, )",
         "create()",
         "update(node: StandardHorizontalMarginConsumerNode)",
         "measure( measurable: Measurable, constraints: Constraints, )",
-        "cardStyle( cardStyle: CardStyle?, onClick: (()",
-        "cardBackground( cardStyle: CardStyle?, color: Color = BitwardenTheme.colorScheme.background.secondary, )",
-        "cardPadding( cardStyle: CardStyle?, paddingValues: PaddingValues = PaddingValues(vertical = 12.dp)",
         "class StandardHorizontalMarginElement",
         "class StandardHorizontalMarginConsumerNode"
       ]
@@ -701844,6 +703086,18 @@
         "max( other: PaddingValues, direction: LayoutDirection, )",
         "max( windowInsets: WindowInsets, )",
         "max( other: PaddingValues, )"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/base/util/RunningUnderRobolectric.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.os.Build"
+      ],
+      "symbols": [
+        "isRobolectric()"
       ]
     },
     {
@@ -701997,27 +703251,6 @@
       "symbols": [
         "annotatedStringResource( @StringRes id: Int, vararg args: String, style: SpanStyle = bitwardenDefaultSpanStyle, emphasisHighlightStyle: SpanStyle = bitwardenBoldSpanStyle, linkHighlightStyle: SpanStyle = bitwardenClickableTextSpanStyle, resources: Resources = LocalResources.current, onAnnotationClick: ((annotationKey: String)",
         "annotatedPluralsResource( @PluralsRes id: Int, quantity: Int, vararg args: CharSequence, style: SpanStyle = bitwardenDefaultSpanStyle, emphasisHighlightStyle: SpanStyle = bitwardenBoldSpanStyle, linkHighlightStyle: SpanStyle = bitwardenClickableTextSpanStyle, resources: Resources = LocalResources.current, onAnnotationClick: ((annotationKey: String)"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/base/util/TopAppBarScrollBehaviorExtensions.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "toScrolledContainerColor",
-        "toScrolledContainerDividerAlpha"
-      ],
-      "imports": [
-        "androidx.compose.animation.core.FastOutLinearInEasing",
-        "androidx.compose.material3.ExperimentalMaterial3Api",
-        "androidx.compose.material3.TopAppBarScrollBehavior",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.lerp",
-        "androidx.compose.ui.util.lerp"
-      ],
-      "symbols": [
-        "toScrolledContainerColor( expandedColor: Color, collapsedColor: Color, )",
-        "toScrolledContainerDividerAlpha()"
       ]
     },
     {
@@ -702310,12 +703543,10 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/appbar/BitwardenMediumTopAppBar.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/appbar/BitwardenMediumTopAppBarPreview.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "BitwardenMediumTopAppBar"
-      ],
+      "exports": [],
       "imports": [
         "androidx.compose.foundation.layout.RowScope",
         "androidx.compose.foundation.layout.WindowInsets",
@@ -702345,7 +703576,6 @@
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
-        "BitwardenMediumTopAppBar( title: String, scrollBehavior: TopAppBarScrollBehavior, modifier: Modifier = Modifier, windowInsets: WindowInsets = TopAppBarDefaults.windowInsets .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)",
         "BitwardenMediumTopAppBar_preview()"
       ]
     },
@@ -702397,13 +703627,10 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/appbar/BitwardenTopAppBar.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/appbar/BitwardenTopAppBarPreview.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "BitwardenTopAppBar",
-        "NavigationIcon"
-      ],
+      "exports": [],
       "imports": [
         "androidx.compose.foundation.layout.RowScope",
         "androidx.compose.foundation.layout.WindowInsets",
@@ -702444,17 +703671,9 @@
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
-        "BitwardenTopAppBar( title: String, scrollBehavior: TopAppBarScrollBehavior, navigationIcon: Painter, navigationIconContentDescription: String, onNavigationIconClick: ()",
-        "BitwardenTopAppBar( title: String, scrollBehavior: TopAppBarScrollBehavior, navigationIcon: NavigationIcon?, modifier: Modifier = Modifier, windowInsets: WindowInsets = TopAppBarDefaults.windowInsets .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)",
-        "InternalMediumTopAppBar( title: String, scrollBehavior: TopAppBarScrollBehavior, navigationIcon: NavigationIcon?, windowInsets: WindowInsets, dividerStyle: TopAppBarDividerStyle, actions: @Composable RowScope.()",
-        "InternalDefaultTopAppBar( title: String, scrollBehavior: TopAppBarScrollBehavior, navigationIcon: NavigationIcon?, windowInsets: WindowInsets, dividerStyle: TopAppBarDividerStyle, actions: @Composable RowScope.()",
-        "NavigationIconButton( navigationIcon: NavigationIcon?, modifier: Modifier = Modifier, )",
-        "TitleText( title: String, modifier: Modifier = Modifier, maxLines: Int = 2, softWrap: Boolean = true, onTextLayout: ((TextLayoutResult)",
-        "topAppBarModifier( scrollBehavior: TopAppBarScrollBehavior, dividerStyle: TopAppBarDividerStyle, )",
         "BitwardenTopAppBar_preview()",
         "BitwardenTopAppBarOverflow_preview()",
-        "BitwardenTopAppBarOverflowCutoff_preview()",
-        "class NavigationIcon"
+        "BitwardenTopAppBarOverflowCutoff_preview()"
       ]
     },
     {
@@ -702475,22 +703694,6 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/appbar/color/BitwardenTopAppBarColors.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "bitwardenTopAppBarColors"
-      ],
-      "imports": [
-        "androidx.compose.material3.TopAppBarColors",
-        "androidx.compose.runtime.Composable",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
-      ],
-      "symbols": [
-        "bitwardenTopAppBarColors()"
-      ]
-    },
-    {
       "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/appbar/model/OverflowMenuItemData.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -702502,18 +703705,6 @@
       ],
       "symbols": [
         "class OverflowMenuItemData"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/appbar/model/TopAppBarDividerStyle.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "TopAppBarDividerStyle"
-      ],
-      "imports": [],
-      "symbols": [
-        "class TopAppBarDividerStyle"
       ]
     },
     {
@@ -702547,12 +703738,10 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/badge/NotificationBadge.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/badge/NotificationBadgePreview.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "NotificationBadge"
-      ],
+      "exports": [],
       "imports": [
         "androidx.compose.animation.AnimatedVisibility",
         "androidx.compose.animation.fadeIn",
@@ -702577,7 +703766,6 @@
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
-        "NotificationBadge( notificationCount: Int, modifier: Modifier = Modifier, isVisible: Boolean = true, backgroundColor: Color = BitwardenTheme.colorScheme.icon.badgeBackground, contentColor: Color = BitwardenTheme.colorScheme.icon.badgeForeground, )",
         "NotificationBadge_preview()"
       ]
     },
@@ -702623,12 +703811,10 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/BitwardenFilledButton.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/BitwardenFilledButtonPreview.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "BitwardenFilledButton"
-      ],
+      "exports": [],
       "imports": [
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.PaddingValues",
@@ -702659,8 +703845,6 @@
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
-        "BitwardenFilledButton( buttonData: BitwardenButtonData, modifier: Modifier = Modifier, colors: ButtonColors = bitwardenFilledButtonColors()",
-        "BitwardenFilledButton( label: String, onClick: ()",
         "BitwardenFilledButton_preview()"
       ]
     },
@@ -702734,12 +703918,10 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/BitwardenOutlinedButton.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/BitwardenOutlinedButtonPreview.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "BitwardenOutlinedButton"
-      ],
+      "exports": [],
       "imports": [
         "androidx.compose.foundation.BorderStroke",
         "androidx.compose.foundation.layout.Column",
@@ -702771,8 +703953,6 @@
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
-        "BitwardenOutlinedButton( buttonData: BitwardenButtonData, modifier: Modifier = Modifier, colors: BitwardenOutlinedButtonColors = bitwardenOutlinedButtonColors()",
-        "BitwardenOutlinedButton( label: String, onClick: ()",
         "BitwardenOutlinedButton_preview()"
       ]
     },
@@ -702801,12 +703981,10 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/BitwardenStandardIconButton.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/BitwardenStandardIconButtonPreview.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "BitwardenStandardIconButton"
-      ],
+      "exports": [],
       "imports": [
         "androidx.annotation.DrawableRes",
         "androidx.compose.material3.Icon",
@@ -702826,18 +704004,14 @@
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
-        "BitwardenStandardIconButton( @DrawableRes vectorIconRes: Int, contentDescription: String, onClick: ()",
-        "BitwardenStandardIconButton( painter: Painter, contentDescription: String, onClick: ()",
         "BitwardenStandardIconButton_preview()"
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/BitwardenTextButton.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/BitwardenTextButtonPreview.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "BitwardenTextButton"
-      ],
+      "exports": [],
       "imports": [
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.PaddingValues",
@@ -702864,8 +704038,6 @@
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
-        "BitwardenTextButton( buttonData: BitwardenButtonData, modifier: Modifier = Modifier, contentColor: Color = BitwardenTheme.colorScheme.outlineButton.foreground, )",
-        "BitwardenTextButton( label: String, onClick: ()",
         "BitwardenTextButton_preview()"
       ]
     },
@@ -702950,66 +704122,6 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/color/BitwardenButtonColors.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "bitwardenFilledButtonColors",
-        "bitwardenFilledErrorButtonColors",
-        "bitwardenOutlinedButtonColors",
-        "bitwardenTextButtonColors"
-      ],
-      "imports": [
-        "androidx.compose.material3.ButtonColors",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.graphics.Color",
-        "com.bitwarden.ui.platform.components.button.model.BitwardenOutlinedButtonColors",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
-      ],
-      "symbols": [
-        "bitwardenFilledButtonColors()",
-        "bitwardenFilledErrorButtonColors()",
-        "bitwardenOutlinedButtonColors( contentColor: Color = BitwardenTheme.colorScheme.outlineButton.foreground, outlineColor: Color = BitwardenTheme.colorScheme.outlineButton.border, outlineColorDisabled: Color = BitwardenTheme.colorScheme.outlineButton.borderDisabled, )",
-        "bitwardenTextButtonColors( contentColor: Color = BitwardenTheme.colorScheme.outlineButton.foreground, )"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/color/BitwardenIconButtonColors.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "bitwardenFilledIconButtonColors",
-        "bitwardenStandardIconButtonColors",
-        "bitwardenTonalIconButtonColors"
-      ],
-      "imports": [
-        "androidx.compose.material3.IconButtonColors",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.graphics.Color",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
-      ],
-      "symbols": [
-        "bitwardenFilledIconButtonColors()",
-        "bitwardenStandardIconButtonColors( contentColor: Color = BitwardenTheme.colorScheme.icon.primary, )",
-        "bitwardenTonalIconButtonColors()"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/model/BitwardenButtonData.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenButtonData"
-      ],
-      "imports": [
-        "androidx.compose.ui.graphics.painter.Painter",
-        "com.bitwarden.ui.util.Text"
-      ],
-      "symbols": [
-        "class BitwardenButtonData"
-      ]
-    },
-    {
       "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/model/BitwardenHelpButtonData.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -703020,23 +704132,6 @@
       "symbols": [
         "class representing",
         "class BitwardenHelpButtonData"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/button/model/BitwardenOutlinedButtonColors.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenOutlinedButtonColors"
-      ],
-      "imports": [
-        "androidx.compose.material3.ButtonColors",
-        "androidx.compose.runtime.Immutable",
-        "androidx.compose.ui.graphics.Color",
-        "com.bitwarden.ui.platform.components.button.BitwardenOutlinedButton"
-      ],
-      "symbols": [
-        "class BitwardenOutlinedButtonColors"
       ]
     },
     {
@@ -703133,13 +704228,10 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/card/BitwardenActionCard.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/card/BitwardenActionCardPreview.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "BitwardenActionCard",
-        "actionCardExitAnimation"
-      ],
+      "exports": [],
       "imports": [
         "android.content.res.Configuration",
         "androidx.compose.animation.fadeOut",
@@ -703181,8 +704273,6 @@
         "com.bitwarden.ui.util.asText"
       ],
       "symbols": [
-        "BitwardenActionCard( cardTitle: String, actionText: String, onActionClick: ()",
-        "actionCardExitAnimation()",
         "BitwardenActionCardWithSubtitleNoDismiss_preview()",
         "BitwardenActionCard_preview()",
         "BitwardenActionCardWithLeadingContent_preview()",
@@ -703285,23 +704375,6 @@
       "symbols": [
         "BitwardenInfoCalloutCard( text: String, modifier: Modifier = Modifier, startIcon: IconData? = null, )",
         "BitwardenInfoCallout_preview()"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/card/color/BitwardenCardColors.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "bitwardenCardColors"
-      ],
-      "imports": [
-        "androidx.compose.material3.CardColors",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.graphics.Color",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
-      ],
-      "symbols": [
-        "bitwardenCardColors( containerColor: Color = BitwardenTheme.colorScheme.background.tertiary, contentColor: Color = BitwardenTheme.colorScheme.text.primary, disabledContainerColor: Color = BitwardenTheme.colorScheme.filledButton.backgroundDisabled, disabledContentColor: Color = BitwardenTheme.colorScheme.filledButton.foregroundDisabled, )"
       ]
     },
     {
@@ -704786,202 +705859,6 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/model/CardStyle.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "CardStyle"
-      ],
-      "imports": [
-        "androidx.compose.ui.unit.Dp",
-        "androidx.compose.ui.unit.dp"
-      ],
-      "symbols": [
-        "class CardStyle",
-        "class Top",
-        "class Middle",
-        "class Bottom",
-        "class Full"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/navigation/BitwardenBottomAppBar.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenBottomAppBar"
-      ],
-      "imports": [
-        "androidx.compose.foundation.layout.WindowInsets",
-        "androidx.compose.material3.BottomAppBar",
-        "androidx.compose.material3.BottomAppBarDefaults",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.platform.testTag",
-        "com.bitwarden.ui.platform.base.util.topDivider",
-        "com.bitwarden.ui.platform.components.navigation.model.NavigationItem",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme",
-        "kotlinx.collections.immutable.ImmutableList"
-      ],
-      "symbols": [
-        "BitwardenBottomAppBar( navigationItems: ImmutableList<NavigationItem>, selectedItem: NavigationItem?, onClick: (NavigationItem)"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/navigation/BitwardenNavigationBarItem.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenNavigationBarItem"
-      ],
-      "imports": [
-        "androidx.annotation.DrawableRes",
-        "androidx.annotation.StringRes",
-        "androidx.compose.foundation.layout.RowScope",
-        "androidx.compose.material3.BadgedBox",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.NavigationBarItem",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.res.pluralStringResource",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.text.style.TextOverflow",
-        "com.bitwarden.ui.platform.components.badge.NotificationBadge",
-        "com.bitwarden.ui.platform.components.navigation.color.bitwardenNavigationBarItemColors",
-        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
-        "com.bitwarden.ui.platform.resource.BitwardenPlurals",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
-      ],
-      "symbols": [
-        "BitwardenNavigationBarItem( @StringRes labelRes: Int, @DrawableRes selectedIconRes: Int, @DrawableRes unselectedIconRes: Int, isSelected: Boolean, onClick: ()"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/navigation/BitwardenNavigationRail.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenNavigationRail"
-      ],
-      "imports": [
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.WindowInsets",
-        "androidx.compose.foundation.layout.WindowInsetsSides",
-        "androidx.compose.foundation.layout.displayCutout",
-        "androidx.compose.foundation.layout.fillMaxHeight",
-        "androidx.compose.foundation.layout.only",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.statusBars",
-        "androidx.compose.foundation.layout.union",
-        "androidx.compose.foundation.layout.widthIn",
-        "androidx.compose.foundation.layout.windowInsetsPadding",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material3.NavigationRailDefaults",
-        "androidx.compose.material3.Surface",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.platform.LocalDensity",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.unit.dp",
-        "com.bitwarden.ui.platform.base.util.endDivider",
-        "com.bitwarden.ui.platform.base.util.toDp",
-        "com.bitwarden.ui.platform.components.navigation.model.NavigationItem",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme",
-        "kotlinx.collections.immutable.ImmutableList"
-      ],
-      "symbols": [
-        "BitwardenNavigationRail( navigationItems: ImmutableList<NavigationItem>, selectedItem: NavigationItem?, onClick: (NavigationItem)"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/navigation/BitwardenNavigationRailItem.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenNavigationRailItem"
-      ],
-      "imports": [
-        "androidx.annotation.DrawableRes",
-        "androidx.annotation.StringRes",
-        "androidx.compose.foundation.layout.ColumnScope",
-        "androidx.compose.material3.BadgedBox",
-        "androidx.compose.material3.Icon",
-        "androidx.compose.material3.NavigationRailItem",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.res.pluralStringResource",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.text.style.TextOverflow",
-        "com.bitwarden.ui.platform.components.badge.NotificationBadge",
-        "com.bitwarden.ui.platform.components.navigation.color.bitwardenNavigationRailItemColors",
-        "com.bitwarden.ui.platform.components.util.rememberVectorPainter",
-        "com.bitwarden.ui.platform.resource.BitwardenPlurals",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
-      ],
-      "symbols": [
-        "BitwardenNavigationRailItem( @StringRes labelRes: Int, @DrawableRes selectedIconRes: Int, @DrawableRes unselectedIconRes: Int, isSelected: Boolean, onClick: ()"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/navigation/color/BitwardenNavigationBarItemColors.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "bitwardenNavigationBarItemColors"
-      ],
-      "imports": [
-        "androidx.compose.material3.NavigationBarItemColors",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.graphics.Color",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
-      ],
-      "symbols": [
-        "bitwardenNavigationBarItemColors()"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/navigation/color/BitwardenNavigationRailItemColors.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "bitwardenNavigationRailItemColors"
-      ],
-      "imports": [
-        "androidx.compose.material3.NavigationRailItemColors",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.graphics.Color",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
-      ],
-      "symbols": [
-        "bitwardenNavigationRailItemColors()"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/navigation/model/NavigationItem.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "NavigationItem"
-      ],
-      "imports": [],
-      "symbols": [
-        "class NavigationItem"
-      ]
-    },
-    {
       "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/preview/ImagePreviewContent.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -705086,12 +705963,10 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/row/BitwardenPushRow.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/row/BitwardenPushRowPreview.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "BitwardenPushRow"
-      ],
+      "exports": [],
       "imports": [
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
@@ -705119,8 +705994,6 @@
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
-        "BitwardenPushRow( text: String, onClick: ()",
-        "TrailingContent( notificationCount: Int, modifier: Modifier = Modifier, )",
         "BitwardenPushRow_preview()"
       ]
     },
@@ -705194,118 +706067,6 @@
         "HelpButton( helpData: BitwardenHelpButtonData, )",
         "BitwardenTextRowWithTooltipAndContent_Preview()",
         "BitwardenTextRowWithDividerDisabled_Preview()"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/scaffold/BitwardenScaffold.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenScaffold"
-      ],
-      "imports": [
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.WindowInsets",
-        "androidx.compose.foundation.layout.WindowInsetsSides",
-        "androidx.compose.foundation.layout.consumeWindowInsets",
-        "androidx.compose.foundation.layout.displayCutout",
-        "androidx.compose.foundation.layout.fillMaxHeight",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.imePadding",
-        "androidx.compose.foundation.layout.navigationBars",
-        "androidx.compose.foundation.layout.only",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.union",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.layout.windowInsetsPadding",
-        "androidx.compose.foundation.layout.wrapContentWidth",
-        "androidx.compose.material3.FabPosition",
-        "androidx.compose.material3.Scaffold",
-        "androidx.compose.material3.ScaffoldDefaults",
-        "androidx.compose.material3.pulltorefresh.PullToRefreshDefaults",
-        "androidx.compose.material3.pulltorefresh.pullToRefresh",
-        "androidx.compose.material3.pulltorefresh.rememberPullToRefreshState",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableIntStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.layout.onGloballyPositioned",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.isTraversalGroup",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.semantics.testTagsAsResourceId",
-        "androidx.compose.ui.semantics.traversalIndex",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.zIndex"
-      ],
-      "symbols": [
-        "BitwardenScaffold( modifier: Modifier = Modifier, topBar: @Composable ()",
-        "ScaffoldBottomAppBar( navigationData: ScaffoldNavigationData, modifier: Modifier = Modifier, )",
-        "ScaffoldNavigationRail( navigationData: ScaffoldNavigationData, modifier: Modifier = Modifier, )",
-        "consumeWindowInsetsForMainContent( isNavigationRailVisible: Boolean, isNavigationBarVisible: Boolean, )"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/scaffold/model/BitwardenPullToRefreshState.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenPullToRefreshState",
-        "rememberBitwardenPullToRefreshState"
-      ],
-      "imports": [
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.remember"
-      ],
-      "symbols": [
-        "rememberBitwardenPullToRefreshState( isEnabled: Boolean = false, isRefreshing: Boolean = false, onRefresh: ()",
-        "class BitwardenPullToRefreshState"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/scaffold/model/ScaffoldNavigationData.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "ScaffoldNavigationData"
-      ],
-      "imports": [
-        "com.bitwarden.ui.platform.components.navigation.model.NavigationItem",
-        "kotlinx.collections.immutable.ImmutableList"
-      ],
-      "symbols": [
-        "class ScaffoldNavigationData"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/scrim/BitwardenAnimatedScrim.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenAnimatedScrim"
-      ],
-      "imports": [
-        "androidx.compose.animation.AnimatedVisibility",
-        "androidx.compose.animation.fadeIn",
-        "androidx.compose.animation.fadeOut",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.interaction.MutableInteractionSource",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.ui.Modifier",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme"
-      ],
-      "symbols": [
-        "BitwardenAnimatedScrim( isVisible: Boolean, onClick: ()"
       ]
     },
     {
@@ -705919,54 +706680,6 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/util/RememberVectorPainter.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "rememberVectorPainter"
-      ],
-      "imports": [
-        "androidx.annotation.DrawableRes",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.graphics.SolidColor",
-        "androidx.compose.ui.graphics.vector.ImageVector",
-        "androidx.compose.ui.graphics.vector.VectorGroup",
-        "androidx.compose.ui.graphics.vector.VectorPainter",
-        "androidx.compose.ui.graphics.vector.VectorPath",
-        "androidx.compose.ui.graphics.vector.rememberVectorPainter",
-        "androidx.compose.ui.res.vectorResource",
-        "com.bitwarden.ui.platform.theme.BitwardenTheme",
-        "com.bitwarden.ui.platform.theme.color.BitwardenColorScheme"
-      ],
-      "symbols": [
-        "rememberVectorPainter( @DrawableRes id: Int, )",
-        "multiTonalVectorResource( @DrawableRes id: Int, )",
-        "cloneVectorGroupWithUpdatedColors( vectorGroup: VectorGroup, colors: BitwardenColorScheme, )"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/components/util/ThrottledClick.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "throttledClick"
-      ],
-      "imports": [
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.rememberCoroutineScope",
-        "androidx.compose.runtime.setValue",
-        "kotlinx.coroutines.CoroutineScope",
-        "kotlinx.coroutines.delay",
-        "kotlinx.coroutines.launch"
-      ],
-      "symbols": [
-        "throttledClick( coroutineScope: CoroutineScope = rememberCoroutineScope()"
-      ]
-    },
-    {
       "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/composition/LocalProviders.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -706564,18 +707277,6 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/model/WindowSize.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "WindowSize"
-      ],
-      "imports": [],
-      "symbols": [
-        "class WindowSize"
-      ]
-    },
-    {
       "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/resource/BitwardenResources.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -706592,12 +707293,7 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "BitwardenTheme",
-        "LocalBitwardenColorScheme",
-        "LocalBitwardenDynamicLightColorScheme",
-        "LocalBitwardenDynamicDarkColorScheme",
-        "LocalBitwardenShapes",
-        "LocalBitwardenTypography"
+        "BitwardenTheme"
       ],
       "imports": [
         "android.content.Context",
@@ -706610,103 +707306,22 @@
         "androidx.compose.material3.lightColorScheme",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.CompositionLocalProvider",
-        "androidx.compose.runtime.ProvidableCompositionLocal",
-        "androidx.compose.runtime.ReadOnlyComposable",
-        "androidx.compose.runtime.compositionLocalOf",
         "androidx.compose.ui.platform.LocalContext",
         "com.bitwarden.core.util.isBuildVersionAtLeast",
         "com.bitwarden.ui.platform.components.field.interceptor.IncognitoInput",
         "com.bitwarden.ui.platform.feature.settings.appearance.model.AppTheme",
-        "com.bitwarden.ui.platform.theme.color.BitwardenColorScheme",
         "com.bitwarden.ui.platform.theme.color.darkBitwardenColorScheme",
         "com.bitwarden.ui.platform.theme.color.dynamicBitwardenColorScheme",
         "com.bitwarden.ui.platform.theme.color.lightBitwardenColorScheme",
         "com.bitwarden.ui.platform.theme.color.toMaterialColorScheme",
-        "com.bitwarden.ui.platform.theme.shape.BitwardenShapes",
         "com.bitwarden.ui.platform.theme.shape.bitwardenShapes",
-        "com.bitwarden.ui.platform.theme.type.BitwardenTypography",
         "com.bitwarden.ui.platform.theme.type.bitwardenTypography",
         "com.bitwarden.ui.platform.theme.type.toMaterialTypography",
         "com.bitwarden.ui.platform.util.isDarkMode"
       ],
       "symbols": [
-        "BitwardenTheme( context: Context = LocalContext.current, theme: AppTheme = AppTheme.DEFAULT, dynamicColor: Boolean = false, content: @Composable ()",
-        "class BitwardenTheme"
+        "BitwardenTheme( context: Context = LocalContext.current, theme: AppTheme = AppTheme.DEFAULT, dynamicColor: Boolean = false, content: @Composable ()"
       ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/theme/color/BitwardenColorScheme.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenColorScheme"
-      ],
-      "imports": [
-        "androidx.compose.runtime.Immutable",
-        "androidx.compose.ui.graphics.Color"
-      ],
-      "symbols": [
-        "class BitwardenColorScheme",
-        "class TextColors",
-        "class BackgroundColors",
-        "class StrokeColors",
-        "class IconColors",
-        "class FilledButtonColors",
-        "class OutlineButtonColors",
-        "class ToggleButtonColors",
-        "class SliderButtonColors",
-        "class StatusColors",
-        "class StatusBadgeColors",
-        "class StatusBadgeVariantColors",
-        "class IllustrationColors"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/theme/color/ColorScheme.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "darkBitwardenColorScheme",
-        "lightBitwardenColorScheme"
-      ],
-      "imports": [
-        "androidx.compose.material3.ColorScheme",
-        "androidx.compose.ui.graphics.Color"
-      ],
-      "symbols": [
-        "dynamicBitwardenColorScheme( materialColorScheme: ColorScheme, isDarkTheme: Boolean, )",
-        "toMaterialColorScheme( defaultColorScheme: ColorScheme, )",
-        "class PrimitiveColors"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/theme/shape/BitwardenShapes.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "BitwardenShapes"
-      ],
-      "imports": [
-        "androidx.compose.foundation.shape.CornerBasedShape",
-        "androidx.compose.runtime.Immutable"
-      ],
-      "symbols": [
-        "class BitwardenShapes"
-      ]
-    },
-    {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/theme/shape/Shapes.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "bitwardenShapes"
-      ],
-      "imports": [
-        "androidx.compose.foundation.shape.CircleShape",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.ui.unit.dp"
-      ],
-      "symbols": []
     },
     {
       "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/theme/Transition.kt",
@@ -706743,28 +707358,23 @@
       ]
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/theme/type/BitwardenTypography.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/theme/type/TypographyFonts.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "BitwardenTypography"
-      ],
+      "exports": [],
       "imports": [
-        "androidx.compose.runtime.Immutable",
-        "androidx.compose.ui.text.TextStyle"
+        "androidx.compose.ui.text.PlatformTextStyle",
+        "androidx.compose.ui.text.font.Font",
+        "androidx.compose.ui.text.font.FontFamily",
+        "com.bitwarden.ui.R"
       ],
-      "symbols": [
-        "class BitwardenTypography"
-      ]
+      "symbols": []
     },
     {
-      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/theme/type/Typography.kt",
+      "path": "ac_cloud-vault/ui/src/main/kotlin/com/bitwarden/ui/platform/theme/type/TypographyPreview.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "bitwardenTypography",
-        "toMaterialTypography"
-      ],
+      "exports": [],
       "imports": [
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
@@ -706788,7 +707398,6 @@
         "com.bitwarden.ui.platform.theme.BitwardenTheme"
       ],
       "symbols": [
-        "toMaterialTypography()",
         "BitwardenTypography_preview()"
       ]
     },
@@ -707810,6 +708419,172 @@
         "onFirstNodeWithTextAfterScroll( text: String, )",
         "performCustomAccessibilityAction(label: String)",
         "assertLinkAnnotationIsAppliedAndInvokeClickAction( mainString: String, expectedLinkCount: Int? = null, )"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/wasmJsMain/kotlin/androidx/compose/ui/semantics/TestTagsAsResourceId.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SemanticsPropertyReceiver"
+      ],
+      "imports": [],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/wasmJsMain/kotlin/com/bitwarden/annotation/OmitFromCoverage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "OmitFromCoverage"
+      ],
+      "imports": [],
+      "symbols": [
+        "class OmitFromCoverage"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/wasmJsMain/kotlin/com/bitwarden/ui/platform/base/util/ModifierAdaptiveExtensions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "standardHorizontalMargin"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.unit.Dp",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.model.WindowSize",
+        "com.bitwarden.ui.platform.util.rememberWindowSize"
+      ],
+      "symbols": [
+        "standardHorizontalMargin( compact: Dp = 16.dp, medium: Dp = 48.dp, )",
+        "isRobolectric()",
+        "class margin"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/wasmJsMain/kotlin/com/bitwarden/ui/platform/components/icon/BitwardenIcon.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenIcon"
+      ],
+      "imports": [
+        "androidx.compose.material3.Icon",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "com.bitwarden.ui.platform.base.util.nullableTestTag",
+        "com.bitwarden.ui.platform.components.icon.model.IconData",
+        "com.bitwarden.ui.platform.components.util.rememberVectorPainter"
+      ],
+      "symbols": [
+        "BitwardenIcon( iconData: IconData, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, )"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/wasmJsMain/kotlin/com/bitwarden/ui/platform/components/icon/model/IconData.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "IconData"
+      ],
+      "imports": [
+        "com.bitwarden.ui.util.Text"
+      ],
+      "symbols": [
+        "class IconData",
+        "class Local",
+        "class Network"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/wasmJsMain/kotlin/com/bitwarden/ui/platform/resource/BitwardenResources.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenDrawable",
+        "BitwardenString",
+        "BitwardenPlurals"
+      ],
+      "imports": [],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/wasmJsMain/kotlin/com/bitwarden/ui/platform/theme/BitwardenTheme.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BitwardenTheme"
+      ],
+      "imports": [
+        "androidx.compose.foundation.isSystemInDarkTheme",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.darkColorScheme",
+        "androidx.compose.material3.lightColorScheme",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "com.bitwarden.ui.platform.theme.color.darkBitwardenColorScheme",
+        "com.bitwarden.ui.platform.theme.color.lightBitwardenColorScheme",
+        "com.bitwarden.ui.platform.theme.color.toMaterialColorScheme",
+        "com.bitwarden.ui.platform.theme.shape.bitwardenShapes",
+        "com.bitwarden.ui.platform.theme.type.bitwardenTypography",
+        "com.bitwarden.ui.platform.theme.type.toMaterialTypography"
+      ],
+      "symbols": [
+        "BitwardenTheme(content: @Composable ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/wasmJsMain/kotlin/com/bitwarden/ui/platform/theme/type/TypographyFonts.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.ui.text.PlatformTextStyle",
+        "androidx.compose.ui.text.font.FontFamily"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/wasmJsMain/kotlin/com/bitwarden/ui/platform/util/WindowAdaptiveInfoExtensions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "rememberWindowSize"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.platform.LocalDensity",
+        "androidx.compose.ui.platform.LocalWindowInfo",
+        "androidx.compose.ui.unit.dp",
+        "com.bitwarden.ui.platform.model.WindowSize"
+      ],
+      "symbols": [
+        "rememberWindowSize()"
+      ]
+    },
+    {
+      "path": "ac_cloud-vault/ui/src/wasmJsMain/kotlin/com/bitwarden/ui/util/Text.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Text",
+        "asText"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.res.stringResource"
+      ],
+      "symbols": [
+        "invoke()",
+        "asText()",
+        "class Text",
+        "class ResText",
+        "class StringText"
       ]
     },
     {
