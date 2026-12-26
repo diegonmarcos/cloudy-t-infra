@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-gcp-proxy/src/pilot/security/sshd-hardening.nix
+# ║   Source : sshd-cloudy-t-infra/b_infra/nixhm-sudo-gcp-proxy/src/pilot/security/sshd-hardening.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -115,7 +115,8 @@ in
 PasswordAuthentication no
 PermitRootLogin prohibit-password
 MaxAuthTries 3
-MaxStartups 3:50:10
+# Sized for our own bursts: a dozen Dagu DAGs start on the same minute and dial, next to the CI runners (cold ssh masters)
+MaxStartups 20:30:60
 LoginGraceTime 20
 # Performance
 UseDNS no
