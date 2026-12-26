@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26849,
+    "files": 26846,
     "by_lang": {
       "js": 605,
       "sh": 1056,
       "py": 404,
-      "kotlin": 15464,
+      "kotlin": 15469,
       "ts": 8448,
-      "java": 662,
+      "java": 654,
       "nix": 36,
       "rust": 174
     },
@@ -24,8 +24,8 @@
       "script": 490,
       "python": 152,
       "module": 6523,
-      "java": 661,
-      "kotlin": 15460,
+      "java": 653,
+      "kotlin": 15465,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -4772,6 +4772,8 @@
         "fill(root, name, values)",
         "b64(s)",
         "fixture(root, app, out_file)",
+        "apk_only_pages(cfg, web)",
+        "apk_only_state(sem, label)",
         "values_of(root, app)",
         "android(root, app, gen_dir)",
         "wasm(root, app, web_root, receiver)",
@@ -4795,6 +4797,8 @@
         "fill(root, name, values)",
         "b64(s)",
         "fixture(root, app, out_file)",
+        "apk_only_pages(cfg, web)",
+        "apk_only_state(sem, label)",
         "values_of(root, app)",
         "android(root, app, gen_dir)",
         "wasm(root, app, web_root, receiver)",
@@ -9514,6 +9518,8 @@
         "fill(root, name, values)",
         "b64(s)",
         "fixture(root, app, out_file)",
+        "apk_only_pages(cfg, web)",
+        "apk_only_state(sem, label)",
         "values_of(root, app)",
         "android(root, app, gen_dir)",
         "wasm(root, app, web_root, receiver)",
@@ -9537,6 +9543,8 @@
         "fill(root, name, values)",
         "b64(s)",
         "fixture(root, app, out_file)",
+        "apk_only_pages(cfg, web)",
+        "apk_only_state(sem, label)",
         "values_of(root, app)",
         "android(root, app, gen_dir)",
         "wasm(root, app, web_root, receiver)",
@@ -13159,14 +13167,16 @@
         "stage()",
         "run()",
         "expect()",
-        "img()"
+        "img()",
+        "stage_partial()"
       ],
       "imports": [],
       "symbols": [
         "stage()",
         "run()",
         "expect()",
-        "img()"
+        "img()",
+        "stage_partial()"
       ]
     },
     {
@@ -136841,6 +136851,58 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/terminal-core/src/commonMain/kotlin/com/termux/terminal/KeyHandler.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "KeyHandler"
+      ],
+      "imports": [],
+      "symbols": [
+        "getCodeFromTermcap(termcap: String, cursorKeysApplication: Boolean, keypadApplication: Boolean)",
+        "getCode(keyCode: Int, keyMode: Int, cursorApp: Boolean, keypadApplication: Boolean)",
+        "getCode(keyCode: Int, keyMode: Int, cursorApp: Boolean, keypadApplication: Boolean, pageKeyModifiers: Boolean)",
+        "transformForModifiers(start: String, keymod: Int, lastChar: Char)",
+        "class KeyHandler"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/terminal-core/src/commonMain/kotlin/com/termux/terminal/TerminalColors.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TerminalColors"
+      ],
+      "imports": [
+        "kotlin.math.floor",
+        "kotlin.math.pow",
+        "kotlin.math.sqrt"
+      ],
+      "symbols": [
+        "reset(index: Int)",
+        "reset()",
+        "tryParseColor(intoIndex: Int, textParameter: String)",
+        "parse(c: String)",
+        "getPerceivedBrightnessOfColor(color: Int)",
+        "class TerminalColors"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/terminal-core/src/commonMain/kotlin/com/termux/terminal/TerminalColorScheme.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TerminalColorScheme"
+      ],
+      "imports": [],
+      "symbols": [
+        "reset()",
+        "updateWith(props: Map<*, *>)",
+        "setCursorColorForBackground()",
+        "class TerminalColorScheme"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/terminal-core/src/commonMain/kotlin/com/termux/terminal/TextStyle.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -136871,6 +136933,43 @@
         "zeroWidthCharsCount(chars: CharArray, start: Int, end: Int)",
         "codePoint(high: Char, low: Char)",
         "class WcWidth"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/terminal-core/src/commonTest/kotlin/com/termux/terminal/KeyHandlerTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "KeyHandlerTest"
+      ],
+      "imports": [
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull"
+      ],
+      "symbols": [
+        "assertKeysEquals(expected: String, actual: String?)",
+        "testTermCaps()",
+        "testKeyCodes()",
+        "testPageKeyModifiers()",
+        "class KeyHandlerTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/terminal-core/src/commonTest/kotlin/com/termux/terminal/TerminalColorsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TerminalColorsTest"
+      ],
+      "imports": [
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals"
+      ],
+      "symbols": [
+        "testParseColor()",
+        "testColorSchemeUpdate()",
+        "class TerminalColorsTest"
       ]
     },
     {
@@ -491256,63 +491355,6 @@
       ]
     },
     {
-      "path": "ac_cloud-nix-on-droid/terminal-emulator/src/main/java/com/termux/terminal/KeyHandler.java",
-      "lang": "java",
-      "role": "java",
-      "exports": [
-        "KeyHandler",
-        "getCode"
-      ],
-      "imports": [
-        "java.util.HashMap",
-        "java.util.Map",
-        "android.view.KeyEvent.KEYCODE_BACK",
-        "android.view.KeyEvent.KEYCODE_BREAK",
-        "android.view.KeyEvent.KEYCODE_DEL",
-        "android.view.KeyEvent.KEYCODE_DPAD_CENTER",
-        "android.view.KeyEvent.KEYCODE_DPAD_DOWN",
-        "android.view.KeyEvent.KEYCODE_DPAD_LEFT",
-        "android.view.KeyEvent.KEYCODE_DPAD_RIGHT",
-        "android.view.KeyEvent.KEYCODE_DPAD_UP",
-        "android.view.KeyEvent.KEYCODE_ENTER",
-        "android.view.KeyEvent.KEYCODE_ESCAPE",
-        "android.view.KeyEvent.KEYCODE_F1",
-        "android.view.KeyEvent.KEYCODE_F10",
-        "android.view.KeyEvent.KEYCODE_F11",
-        "android.view.KeyEvent.KEYCODE_F12",
-        "android.view.KeyEvent.KEYCODE_F2",
-        "android.view.KeyEvent.KEYCODE_F3",
-        "android.view.KeyEvent.KEYCODE_F4",
-        "android.view.KeyEvent.KEYCODE_F5",
-        "android.view.KeyEvent.KEYCODE_F6",
-        "android.view.KeyEvent.KEYCODE_F7",
-        "android.view.KeyEvent.KEYCODE_F8",
-        "android.view.KeyEvent.KEYCODE_F9",
-        "android.view.KeyEvent.KEYCODE_FORWARD_DEL",
-        "android.view.KeyEvent.KEYCODE_INSERT",
-        "android.view.KeyEvent.KEYCODE_MOVE_END",
-        "android.view.KeyEvent.KEYCODE_MOVE_HOME",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_0",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_1",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_2",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_3",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_4",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_5",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_6",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_7",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_8",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_9",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_ADD",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_COMMA"
-      ],
-      "symbols": [
-        "getCodeFromTermcap(String termcap, boolean cursorKeysApplication, boolean keypadApplication)",
-        "getCode(int keyCode, int keyMode, boolean cursorApp, boolean keypadApplication)",
-        "transformForModifiers(String start, int keymod, char lastChar)",
-        "class KeyHandler"
-      ]
-    },
-    {
       "path": "ac_cloud-nix-on-droid/terminal-emulator/src/main/java/com/termux/terminal/Logger.java",
       "lang": "java",
       "role": "java",
@@ -491401,50 +491443,6 @@
         "setOrClearEffect(int bits, boolean setOrClear, boolean reverse, boolean rectangular, int leftMargin, int rightMargin, int top, int left, int bottom, int right)",
         "clearTranscript()",
         "class TerminalBuffer"
-      ]
-    },
-    {
-      "path": "ac_cloud-nix-on-droid/terminal-emulator/src/main/java/com/termux/terminal/TerminalColors.java",
-      "lang": "java",
-      "role": "java",
-      "exports": [
-        "TerminalColors",
-        "reset",
-        "tryParseColor",
-        "getPerceivedBrightnessOfColor"
-      ],
-      "imports": [
-        "android.graphics.Color"
-      ],
-      "symbols": [
-        "TerminalColors()",
-        "reset(int index)",
-        "reset()",
-        "parse(String c)",
-        "tryParseColor(int intoIndex, String textParameter)",
-        "getPerceivedBrightnessOfColor(int color)",
-        "class TerminalColors"
-      ]
-    },
-    {
-      "path": "ac_cloud-nix-on-droid/terminal-emulator/src/main/java/com/termux/terminal/TerminalColorScheme.java",
-      "lang": "java",
-      "role": "java",
-      "exports": [
-        "TerminalColorScheme",
-        "updateWith",
-        "setCursorColorForBackground"
-      ],
-      "imports": [
-        "java.util.Map",
-        "java.util.Properties"
-      ],
-      "symbols": [
-        "TerminalColorScheme()",
-        "reset()",
-        "updateWith(Properties props)",
-        "setCursorColorForBackground()",
-        "class TerminalColorScheme"
       ]
     },
     {
@@ -491845,27 +491843,6 @@
       ]
     },
     {
-      "path": "ac_cloud-nix-on-droid/terminal-emulator/src/test/java/com/termux/terminal/KeyHandlerTest.java",
-      "lang": "java",
-      "role": "java",
-      "exports": [
-        "KeyHandlerTest",
-        "testTermCaps",
-        "testKeyCodes"
-      ],
-      "imports": [
-        "android.view.KeyEvent",
-        "junit.framework.TestCase"
-      ],
-      "symbols": [
-        "stringToHex(String s)",
-        "assertKeysEquals(String expected, String actual)",
-        "testTermCaps()",
-        "testKeyCodes()",
-        "class KeyHandlerTest"
-      ]
-    },
-    {
       "path": "ac_cloud-nix-on-droid/terminal-emulator/src/test/java/com/termux/terminal/OperatingSystemControlTest.java",
       "lang": "java",
       "role": "java",
@@ -492102,7 +492079,6 @@
         "testSelectGraphics",
         "selectGraphicsTestRun",
         "testBackgroundColorErase",
-        "testParseColor",
         "testLineDrawing",
         "testSoftTerminalReset",
         "testBel",
@@ -492125,7 +492101,6 @@
         "testSelectGraphics()",
         "selectGraphicsTestRun(char separator)",
         "testBackgroundColorErase()",
-        "testParseColor()",
         "testLineDrawing()",
         "testSoftTerminalReset()",
         "testBel()",
@@ -627154,63 +627129,6 @@
       ]
     },
     {
-      "path": "ac_cloud-termux/terminal-emulator/src/main/java/com/termux/terminal/KeyHandler.java",
-      "lang": "java",
-      "role": "java",
-      "exports": [
-        "KeyHandler",
-        "getCode"
-      ],
-      "imports": [
-        "java.util.HashMap",
-        "java.util.Map",
-        "android.view.KeyEvent.KEYCODE_BACK",
-        "android.view.KeyEvent.KEYCODE_BREAK",
-        "android.view.KeyEvent.KEYCODE_DEL",
-        "android.view.KeyEvent.KEYCODE_DPAD_CENTER",
-        "android.view.KeyEvent.KEYCODE_DPAD_DOWN",
-        "android.view.KeyEvent.KEYCODE_DPAD_LEFT",
-        "android.view.KeyEvent.KEYCODE_DPAD_RIGHT",
-        "android.view.KeyEvent.KEYCODE_DPAD_UP",
-        "android.view.KeyEvent.KEYCODE_ENTER",
-        "android.view.KeyEvent.KEYCODE_ESCAPE",
-        "android.view.KeyEvent.KEYCODE_F1",
-        "android.view.KeyEvent.KEYCODE_F10",
-        "android.view.KeyEvent.KEYCODE_F11",
-        "android.view.KeyEvent.KEYCODE_F12",
-        "android.view.KeyEvent.KEYCODE_F2",
-        "android.view.KeyEvent.KEYCODE_F3",
-        "android.view.KeyEvent.KEYCODE_F4",
-        "android.view.KeyEvent.KEYCODE_F5",
-        "android.view.KeyEvent.KEYCODE_F6",
-        "android.view.KeyEvent.KEYCODE_F7",
-        "android.view.KeyEvent.KEYCODE_F8",
-        "android.view.KeyEvent.KEYCODE_F9",
-        "android.view.KeyEvent.KEYCODE_FORWARD_DEL",
-        "android.view.KeyEvent.KEYCODE_INSERT",
-        "android.view.KeyEvent.KEYCODE_MOVE_END",
-        "android.view.KeyEvent.KEYCODE_MOVE_HOME",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_0",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_1",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_2",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_3",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_4",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_5",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_6",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_7",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_8",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_9",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_ADD",
-        "android.view.KeyEvent.KEYCODE_NUMPAD_COMMA"
-      ],
-      "symbols": [
-        "getCodeFromTermcap(String termcap, boolean cursorKeysApplication, boolean keypadApplication)",
-        "getCode(int keyCode, int keyMode, boolean cursorApp, boolean keypadApplication)",
-        "transformForModifiers(String start, int keymod, char lastChar)",
-        "class KeyHandler"
-      ]
-    },
-    {
       "path": "ac_cloud-termux/terminal-emulator/src/main/java/com/termux/terminal/Logger.java",
       "lang": "java",
       "role": "java",
@@ -627299,50 +627217,6 @@
         "setOrClearEffect(int bits, boolean setOrClear, boolean reverse, boolean rectangular, int leftMargin, int rightMargin, int top, int left, int bottom, int right)",
         "clearTranscript()",
         "class TerminalBuffer"
-      ]
-    },
-    {
-      "path": "ac_cloud-termux/terminal-emulator/src/main/java/com/termux/terminal/TerminalColors.java",
-      "lang": "java",
-      "role": "java",
-      "exports": [
-        "TerminalColors",
-        "reset",
-        "tryParseColor",
-        "getPerceivedBrightnessOfColor"
-      ],
-      "imports": [
-        "android.graphics.Color"
-      ],
-      "symbols": [
-        "TerminalColors()",
-        "reset(int index)",
-        "reset()",
-        "parse(String c)",
-        "tryParseColor(int intoIndex, String textParameter)",
-        "getPerceivedBrightnessOfColor(int color)",
-        "class TerminalColors"
-      ]
-    },
-    {
-      "path": "ac_cloud-termux/terminal-emulator/src/main/java/com/termux/terminal/TerminalColorScheme.java",
-      "lang": "java",
-      "role": "java",
-      "exports": [
-        "TerminalColorScheme",
-        "updateWith",
-        "setCursorColorForBackground"
-      ],
-      "imports": [
-        "java.util.Map",
-        "java.util.Properties"
-      ],
-      "symbols": [
-        "TerminalColorScheme()",
-        "reset()",
-        "updateWith(Properties props)",
-        "setCursorColorForBackground()",
-        "class TerminalColorScheme"
       ]
     },
     {
@@ -627736,27 +627610,6 @@
       ]
     },
     {
-      "path": "ac_cloud-termux/terminal-emulator/src/test/java/com/termux/terminal/KeyHandlerTest.java",
-      "lang": "java",
-      "role": "java",
-      "exports": [
-        "KeyHandlerTest",
-        "testTermCaps",
-        "testKeyCodes"
-      ],
-      "imports": [
-        "android.view.KeyEvent",
-        "junit.framework.TestCase"
-      ],
-      "symbols": [
-        "stringToHex(String s)",
-        "assertKeysEquals(String expected, String actual)",
-        "testTermCaps()",
-        "testKeyCodes()",
-        "class KeyHandlerTest"
-      ]
-    },
-    {
       "path": "ac_cloud-termux/terminal-emulator/src/test/java/com/termux/terminal/OperatingSystemControlTest.java",
       "lang": "java",
       "role": "java",
@@ -627993,7 +627846,6 @@
         "testSelectGraphics",
         "selectGraphicsTestRun",
         "testBackgroundColorErase",
-        "testParseColor",
         "testLineDrawing",
         "testSoftTerminalReset",
         "testBel",
@@ -628016,7 +627868,6 @@
         "testSelectGraphics()",
         "selectGraphicsTestRun(char separator)",
         "testBackgroundColorErase()",
-        "testParseColor()",
         "testLineDrawing()",
         "testSoftTerminalReset()",
         "testBel()",
