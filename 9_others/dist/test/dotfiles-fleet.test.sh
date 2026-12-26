@@ -104,7 +104,7 @@ out="$(PATH="$T/stub:$PATH" sh "$ROOT/9_others/src/fetch-fleet-public.sh" "$S/ma
 grep -q 'p1 fetched' <<<"$out" && grep -q 'p2 skipped (ci_skip' <<<"$out" && grep -q 'v skipped (private' <<<"$out" && ok "C11 fetcher: public→fetched, ci_skip→skipped, private→skipped" || { bad "C11 fetcher misclassifies repos"; echo "$out" | sed 's/^/    /'; }
 
 # C12 (#760): scope "public" — a repo that owns its own .claude/.mcp.json and
-# module copy (cloud-infra-desktop) takes ONLY the public gates, and the CI
+# module copy (cloudy-u-desktop) takes ONLY the public gates, and the CI
 # fetcher asks GitHub for only those paths.
 P="$T/pub"; mkdir -p "$P/src" "$P/dist/claude" "$P/dist/githooks" "$P/dist/root" "$P/base/pp/.claude" "$P/base/pp/_dotfiles/apps/src/root"
 echo shared > "$P/dist/claude/helper.sh"; echo gate > "$P/dist/githooks/history-gate"; echo '{"shared":1}' > "$P/dist/root/mcp.json"
