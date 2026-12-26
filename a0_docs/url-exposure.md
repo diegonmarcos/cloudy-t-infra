@@ -6,7 +6,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 
 | Tier | Meaning | Access |
 |---|---|---|
-| a) private | mesh / WireGuard only; never served by the public edge | 403 to any non-mesh source |
+| a) private | mesh / WireGuard only; never served by the public edge | 403, or a 302 to the landing page, for any non-mesh source |
 | b) public-protected | **default** for anything public; `import edge_auth` | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session; else 401 (API) / 302 to auth. (browser) |
 | c) public-open | anonymous; ONLY what is listed below, each with a reason | none |
 
@@ -19,9 +19,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-pub.diegonmarcos.com | whole host | Routing tier pub (#1104): Cloudflare-proxied, explicit unauthenticated allowlist only (_shared/fleet-addressing.json tiers.pub); every other path answers 404 and no upstream is reachable beyond the listed paths. |
 | mcp.diegonmarcos.com | paths: `/.well-known/oauth-protected-resource*` `/.well-known/oauth-authorization-server*` `/.well-known/openid-configuration*` `/register` `/authorize` `/token` `/callback` `/oauth/*` `/*/.well-known/oauth-protected-resource*` `/*/.well-known/oauth-authorization-server*` `/*/register` `/*/authorize` `/*/token` `/*/callback` | Owner decision 2026-10-16 + item 5 (MCP auth discovery): a claude.ai MCP connector completes the OAuth sign-in BEFORE it holds a token -- discovery metadata (RFC 9728 / RFC 8414, incl. per-resource variants), Dynamic Client Registration (/register), /authorize, /token and the callback. The tool endpoints (/<route>/mcp) stay Bearer-protected; a request to any of these paths is answered by the MCP side itself. |
 | analytics.diegonmarcos.com | paths: `/umami/script.js` `/umami/api/send` `/matomo/matomo.js` `/matomo/piwik.js` `/matomo/matomo.php` `/matomo/piwik.php` `/matomo/js/*` | Owner decision 2026-10-16: the tracker script and its event-collection endpoint are loaded by anonymous visitors of the public websites (umami script.js + /api/send; Matomo's tracker equivalents). Dashboards, the reporting APIs (matomo api.php, umami /api/*) and OpenObserve stay protected. |
-| matrix.diegonmarcos.com | paths: `/_matrix/federation/*` `/_matrix/key/*` `/.well-known/matrix/*` `/_matrix/client/*` | Owner decision 2026-10-16: other homeservers federate and discover this one without credentials. Owner decision 22: the Matrix client API (/_matrix/client/*) is open for Element web and token-less clients -- the homeserver does its own auth. Media and everything else stays protected. |
-| chat.diegonmarcos.com | paths: `/api/v4/*` | Owner decision 22: Mattermost mobile login and API -- Mattermost does its own authentication on /api/v4/*. The web UI stays gated. |
-| git.diegonmarcos.com | paths: `/*/*/info/refs` `/*/*/git-upload-pack` `/*/*/git-receive-pack` `/api/v1/*` | Owner decision 22: git-over-HTTPS (smart HTTP) with Basic auth and the Gitea API -- Gitea does its own authentication; git clients cannot do a cookie/bearer handshake. The web UI stays gated. |
+| matrix.diegonmarcos.com | paths: `/_matrix/federation/*` `/_matrix/key/*` `/.well-known/matrix/*` | Owner decision 2026-10-16: other homeservers federate and discover this one without credentials. #2458: the client API is no longer public (its users can join the mesh); everything else on this host is mesh only. |
 | diegonmarcos.com | whole host | Routing tier public HTML (#1104, owner ruling 2026-10-22): the apex and www are the ONLY unauthenticated public hosts. Static landing page plus WKD (OpenPGP public keys by design) and the /.well-known/jmap autoconfig redirect. |
 | www.diegonmarcos.com | whole host | Routing tier public HTML (#1104, owner ruling 2026-10-22): www and the apex are the ONLY unauthenticated public hosts; static landing page. |
 | nexus.diegonmarcos.com | whole host | Owner ruling 2026-10-22 (#1104): GitHub Pages custom domain, explicit public HTML host without auth; the content is public on github.io anyway. |
@@ -35,14 +33,49 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | every host | cors-preflight: `OPTIONS with Access-Control-Request-Method` | Browsers never attach credentials to a CORS preflight. The (edge_auth) snippet answers it itself with 204; it is never proxied to an upstream, so it serves no content. Plain OPTIONS (WebDAV discovery) is NOT exempt. |
 | imap.diegonmarcos.com, smtps.diegonmarcos.com | mail-protocol-l4: `non-HTTP listener` | IMAPS / SMTPS are not HTTP: caddy-l4 forwards the raw TLS stream to Stalwart, which authenticates the mail login itself. There is no HTTP request to carry a bearer or cookie. |
 
+## Kept behind the gate: hosts and the non-mesh client that needs each (#2458)
+
+| Public door | Non-mesh consumer |
+|---|---|
+| c3-pvt.diegonmarcos.com | path router; restricted per container below |
+| mcp.diegonmarcos.com | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer); OAuth sign-in |
+| mail.diegonmarcos.com | redirect-only host kept behind sign-in by the #1292 ruling (test-fleet-addressing.mjs) |
+| fin-api.diegonmarcos.com | redirect-only host kept behind sign-in by the #1292 ruling (test-fleet-addressing.mjs) |
+| api.diegonmarcos.com | Cloudflare email worker posts inbound mail to /pub/mail/http-to-smtp; its other paths are already mesh only |
+| jmap.diegonmarcos.com | off-mesh mail clients; target of the apex JMAP autoconfig |
+| mails.diegonmarcos.com | same JMAP surface as jmap. |
+| app.diegonmarcos.com | GitHub Pages landing page; its service paths are already mesh only |
+| cloud.diegonmarcos.com | GitHub Pages landing page; its service paths are already mesh only |
+| c3-pvt.diegonmarcos.com/am-api | Claude cloud sessions |
+| c3-pvt.diegonmarcos.com/cloudy-c3-api | Claude cloud sessions (also the c3-infra-api alias) |
+| c3-pvt.diegonmarcos.com/c3bot-relay | agent tracker and owner relay calls from Claude cloud sessions |
+| c3-pvt.diegonmarcos.com/ntfy | GitHub Actions runners post alerts (secret NTFY_URL) |
+| c3-pvt.diegonmarcos.com/mcp-oauth | claude.ai connector sign-in (/authorize) |
+| c3-pvt.diegonmarcos.com/cloud-cgc-pub-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/cloud-drive-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/cloud-infra-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/cloud-mail-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/cloud-mattermost-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/cloud-services-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/cloud-superapp-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/cloudy-all-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/cloudy-apps-communication-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/cloudy-apps-drive-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/google-personal-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| c3-pvt.diegonmarcos.com/google-workspace-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
+| 31 APK web hosts on GitHub Pages | public source, gate unchanged |
+| c3-pvt MCP aliases | same consumers as the MCP servers |
+
+Every other c3-pvt container path and gated host is mesh only.
+
 ## Public edge (caddy-public, oci-analytics): sites
 
 | Host | Tier | Current auth | Exempt (tier c) paths |
 |---|---|---|---|
+| matrix.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | `/_matrix/federation/*` `/_matrix/key/*` `/.well-known/matrix/*` |
+| vpn.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | c3-pvt.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| matrix.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | `/_matrix/federation/*` `/_matrix/key/*` `/.well-known/matrix/*` `/_matrix/client/*` |
 | mcp.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session -- enforced for non-mesh sources; mesh peers keep WG trust | `/.well-known/oauth-protected-resource*` `/.well-known/oauth-authorization-server*` `/.well-known/openid-configuration*` `/register` `/authorize` `/token` `/callback` `/oauth/*` `/*/.well-known/oauth-protected-resource*` `/*/.well-known/oauth-authorization-server*` `/*/register` `/*/authorize` `/*/token` `/*/callback` |
-| vpn.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session -- except `Upgrade: websocket` | - |
 | auth.diegonmarcos.com, account.diegonmarcos.com, sso.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | diegonmarcos.com, www.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | linktree.diegonmarcos.com | c | none (anonymous) | `whole host` |
@@ -59,6 +92,8 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | `:2020` | a (loopback / mesh-bound listener) | not reachable off-mesh | - |
 | am-api-http-3114.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | am-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| analytics.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | `/umami/script.js` `/umami/api/send` `/matomo/matomo.js` `/matomo/piwik.js` `/matomo/matomo.php` `/matomo/piwik.php` `/matomo/js/*` |
+| analytics.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | `/umami/script.js` `/umami/api/send` `/matomo/matomo.js` `/matomo/piwik.js` `/matomo/matomo.php` `/matomo/piwik.php` `/matomo/js/*` |
 | authelia-http-9091.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | authelia.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-am-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -197,19 +232,25 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | capital-stack-news-gdelt-api-http-3019.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | capital-stack-news-gdelt-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | chat-mattermost.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| chat.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | chat.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-cgc-pub-mcp-http-3105.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-cgc-pub-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud-chat.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | cloud-chat.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud-contacts.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | cloud-contacts.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-drive-mcp-http-3109.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-drive-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud-gallery.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | cloud-gallery.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-infra-mcp-http-3100.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-infra-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-mail-mcp-http-3103.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-mail-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud-mail.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | cloud-mail.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud-matrix.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | cloud-matrix.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-mattermost-mcp-http-3102.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-mattermost-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -225,6 +266,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud-spec.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-superapp-mcp-http-3113.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-superapp-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud-tasks.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | cloud-tasks.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-webmail-http-3000.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-webmail.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -360,7 +402,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | g-personal-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | g-workspace-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | git-proxy-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| git.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| git.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | gitea-http-3002.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | gitea.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | google-personal-mcp-http-3106.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -382,6 +424,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | matrix-continuwuity.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | matrix-element-http-8083.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | matrix-element.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| matrix.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | `/_matrix/federation/*` `/_matrix/key/*` `/.well-known/matrix/*` |
 | mattermost-http-8065.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | mattermost-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | mattermost.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -401,6 +444,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | photos.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | playlist-syncer-http-8101.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | playlist-syncer.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| playlist.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | proxy.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | rss.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | s3-backups-binaries.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -426,17 +470,15 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | vault.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | vaultwarden-http-8880.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | vaultwarden.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| vpn.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | webmail.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | webmail.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | wireguard-mesh-http-8084.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | wireguard-mesh.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | workflows.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| analytics.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | `/umami/script.js` `/umami/api/send` `/matomo/matomo.js` `/matomo/piwik.js` `/matomo/matomo.php` `/matomo/piwik.php` `/matomo/js/*` |
-| analytics.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | `/umami/script.js` `/umami/api/send` `/matomo/matomo.js` `/matomo/piwik.js` `/matomo/matomo.php` `/matomo/piwik.php` `/matomo/js/*` |
 | api.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | app.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | c3-pvt.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| chat.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session -- enforced for non-mesh sources; mesh peers keep WG trust; plus mesh guard on the rest | `/api/v4/*` |
 | cloud-browser.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-c3-morpheus.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-c3-watchdog.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
@@ -445,16 +487,11 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud-calc.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-camera.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-canvas.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-chat.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-code.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-contacts.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-dialer.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-drive.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-gallery.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-keyboard.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-kg-store.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-mail.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-matrix.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-me.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-media-center.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-myterminal.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
@@ -467,7 +504,6 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | cloud-store.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-superapp.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-superintel.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-tasks.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-terminal-nix.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-terminal-termux.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-tools-small-llms.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
@@ -479,10 +515,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | jmap.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session -- enforced for non-mesh sources; mesh peers keep WG trust; plus mesh guard on the rest | - |
 | mail.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | mails.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session -- enforced for non-mesh sources; mesh peers keep WG trust; plus mesh guard on the rest | - |
-| matrix.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | `/_matrix/federation/*` `/_matrix/key/*` `/.well-known/matrix/*` `/_matrix/client/*` |
 | mcp.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session -- enforced for non-mesh sources; mesh peers keep WG trust | `/.well-known/oauth-protected-resource*` `/.well-known/oauth-authorization-server*` `/.well-known/openid-configuration*` `/register` `/authorize` `/token` `/callback` `/oauth/*` `/*/.well-known/oauth-protected-resource*` `/*/.well-known/oauth-authorization-server*` `/*/register` `/*/authorize` `/*/token` `/*/callback` |
-| playlist.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session -- enforced for non-mesh sources; mesh peers keep WG trust; plus mesh guard on the rest | - |
-| vpn.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session -- except `Upgrade: websocket` | - |
 | *.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | auth.diegonmarcos.com, account.diegonmarcos.com, sso.diegonmarcos.com | c | none (anonymous) | `whole host` |
 | c3-pub.diegonmarcos.com | c | none (anonymous) | `whole host` |
@@ -556,15 +589,9 @@ A tier-b host's gate runs before any of these; the inner column is the *addition
 | analytics.diegonmarcos.com | `/matomo/matomo.php` | c | declared public-open |
 | analytics.diegonmarcos.com | `/matomo/piwik.php` | c | declared public-open |
 | analytics.diegonmarcos.com | `/matomo/js/*` | c | declared public-open |
-| chat.diegonmarcos.com | `/api/v4/*` | c | declared public-open |
-| git.diegonmarcos.com | `/*/*/info/refs` | c | declared public-open |
-| git.diegonmarcos.com | `/*/*/git-upload-pack` | c | declared public-open |
-| git.diegonmarcos.com | `/*/*/git-receive-pack` | c | declared public-open |
-| git.diegonmarcos.com | `/api/v1/*` | c | declared public-open |
 | matrix.diegonmarcos.com | `/_matrix/federation/*` | c | declared public-open |
 | matrix.diegonmarcos.com | `/_matrix/key/*` | c | declared public-open |
 | matrix.diegonmarcos.com | `/.well-known/matrix/*` | c | declared public-open |
-| matrix.diegonmarcos.com | `/_matrix/client/*` | c | declared public-open |
 | mcp.diegonmarcos.com | `/.well-known/oauth-protected-resource*` | c | declared public-open |
 | mcp.diegonmarcos.com | `/.well-known/oauth-authorization-server*` | c | declared public-open |
 | mcp.diegonmarcos.com | `/.well-known/openid-configuration*` | c | declared public-open |

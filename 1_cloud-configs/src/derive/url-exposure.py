@@ -45,6 +45,93 @@ GATES = ("edge_auth", "edge_auth_offmesh", "edge_auth_ws")
 MESH_PREFIXES = ("10.0.0.", "127.", "::1", "fd0c:")
 
 
+# ───────────────────────── essential exposure ceiling (#2458) ─────────────────────────
+# Owner 2026-12-26: public only what a client that cannot join the mesh needs. These are the CEILINGS of every public
+# door; edge_auth in build.json may declare less, never more. They only shrink: adding a name here needs a consumer
+# that cannot join the mesh. APK web hosts that serve GitHub Pages are derived from the routes (public source).
+def D(*names):
+    return {n if n.endswith(".com") else n + ".diegonmarcos.com" for n in names}
+
+
+CEIL_OPEN_HOSTS = D("auth", "account", "sso", "linktree", "c3-pub", "diegonmarcos.com", "www", "nexus", "suite", "maps",
+                    "search", "*", "mta-sts")
+CEIL_GATED_HOSTS = D("c3-pvt", "mcp", "api", "jmap", "mails", "app", "cloud", "mail", "fin-api")
+CEIL_REDIRECTED_MESH = D("git")
+CEIL_WEBSOCKET = D("vpn")
+_MCP_OAUTH = ["/.well-known/oauth-protected-resource*", "/.well-known/oauth-authorization-server*",
+              "/.well-known/openid-configuration*", "/register", "/authorize", "/token", "/callback", "/oauth/*",
+              "/*/.well-known/oauth-protected-resource*", "/*/.well-known/oauth-authorization-server*", "/*/register",
+              "/*/authorize", "/*/token", "/*/callback"]
+_TRACKER = ["/umami/script.js", "/umami/api/send", "/matomo/matomo.js", "/matomo/piwik.js", "/matomo/matomo.php",
+            "/matomo/piwik.php", "/matomo/js/*"]
+CEIL_OPEN_PATHS = {
+    "mcp.diegonmarcos.com": set(_MCP_OAUTH),
+    "analytics.diegonmarcos.com": set(_TRACKER),
+    "matrix.diegonmarcos.com": {"/_matrix/federation/*", "/_matrix/key/*", "/.well-known/matrix/*"},
+}
+CEIL_C3PVT = set("am-api cloudy-c3-api c3bot-relay ntfy mcp-oauth cloud-cgc-pub-mcp cloud-drive-mcp cloud-infra-mcp "
+                 "cloud-mail-mcp cloud-mattermost-mcp cloud-services-mcp cloud-superapp-mcp cloudy-all-mcp "
+                 "cloudy-apps-communication-mcp cloudy-apps-drive-mcp google-personal-mcp google-workspace-mcp".split())
+# c3-pvt paths that are MCP aliases (fleet-addressing.json tiers.pvt.mcp_aliases): no container handle of their own
+MCP_ALIAS_PATHS = set("cloudy-c3-mcp c3-infra-mcp cloudy-android-mcp cloudy-cgc-pub-mcp cloud-me-cgc-pvt-mcp "
+                      "cloud-cgc-pvt-mcp cloud-mattermost-mcp g-workspace g-personal".split())
+LANDING = "https://diegonmarcos.com/"
+
+
+def pages_hosts(hub_json):
+    return {r["domain"] for r in hub_json.get("routes", []) if r.get("apk")
+            and (r.get("landing_only") or str(r.get("upstream", "")).startswith("https://diegonmarcos.github.io"))}
+
+
+def ceiling_problems(ea, hub_json, hub_text, res):
+    probs = []
+    pages = pages_hosts(hub_json)
+    for e in ea.get("public_open", []):
+        h, scope = e["host"], e.get("scope", "host")
+        if scope == "host" and h not in CEIL_OPEN_HOSTS:
+            probs.append(f"[essential] {h}: new public-open host, not in the essential ceiling")
+        if scope == "websocket" and h not in CEIL_WEBSOCKET:
+            probs.append(f"[essential] {h}: new websocket exemption, not in the essential ceiling")
+        if scope == "paths":
+            for p in sorted(set(e.get("paths", [])) - CEIL_OPEN_PATHS.get(h, set())):
+                probs.append(f"[essential] {h}{p}: new public path, not in the essential ceiling")
+    ess = ea.get("essential")
+    if not ess:
+        probs.append("[essential] edge_auth.essential is missing (#2458)")
+        return probs
+    for e in ess.get("gated_hosts", []):
+        if e["host"] not in CEIL_GATED_HOSTS or not e.get("consumer"):
+            probs.append(f"[essential] {e['host']}: gated public host outside the ceiling or without a consumer")
+    for e in ess.get("c3pvt", []):
+        if e["container"] not in CEIL_C3PVT or not e.get("consumer"):
+            probs.append(f"[essential] c3-pvt/{e['container']}: outside the ceiling or without a consumer")
+    for r in res["hub"] + res["edge"]:
+        for h in r["hosts"]:
+            if r["tier"] == "b" and h not in CEIL_GATED_HOSTS | pages | CEIL_WEBSOCKET:
+                probs.append(f"[essential] {h}: public (tier b) host outside the essential ceiling")
+    for h in sorted(CEIL_REDIRECTED_MESH):
+        if not any(h in r["hosts"] and r["why"].startswith("off-mesh redirect") for r in res["hub"]):
+            probs.append(f"[essential] {h}: must answer off-mesh with the landing redirect")
+    # every c3-pvt handle is either essential / an MCP alias, or redirects off-mesh
+    for s in parse_sites(hub_text)[1]:
+        if [host_of(a) for a in s["addrs"]] != ["c3-pvt.diegonmarcos.com"]:
+            continue
+        lines = s["lines"]
+        for i, (d, t) in enumerate(lines):
+            m = re.match(r"handle_path /([^/]+)/\* \{$", t)
+            if not (d == 1 and m):
+                continue
+            body = []
+            for dd, tt in lines[i + 1:]:
+                if dd <= 1:
+                    break
+                body.append(tt)
+            name = m.group(1)
+            if f"redir @ea_offmesh {LANDING} 302" not in body and name not in CEIL_C3PVT | MCP_ALIAS_PATHS:
+                probs.append(f"[essential] c3-pvt/{name}: public route outside the essential ceiling")
+    return probs
+
+
 # ───────────────────────── Caddyfile parsing ─────────────────────────
 def _count(line):
     line = re.sub(r"`[^`]*`", "``", line)
@@ -129,11 +216,25 @@ def analyse(site):
     responds = any(d == 1 and re.match(r"(respond|error) " + re.escape(guard or "@@") + r"\b", t) and "403" in t for d, t in lines) if guard else False
     if guard and not responds:
         guard = None
-    bare_redir = [t for t in kids if t.startswith("redir ")]
+    # #2458 off-mesh redirect: `@ea_offmesh { not remote_ip ..; not path .. }` + `redir @ea_offmesh <landing> 302`
+    offmesh, off_paths, off_ws = False, [], False
+    for i, (d, t) in enumerate(lines):
+        if d == 1 and t == "@ea_offmesh {":
+            body = []
+            for dd, tt in lines[i + 1:]:
+                if dd <= 1:
+                    break
+                body.append(tt)
+            if any(b.startswith("not remote_ip") for b in body):
+                offmesh = f"redir @ea_offmesh {LANDING} 302" in kids
+                off_paths = [p for b in body if b.startswith("not path ") for p in b.split()[2:]]
+                off_ws = "not header Upgrade websocket" in body
+    bare_redir = [t for t in kids if t.startswith("redir ") and not t.startswith("redir @ea_offmesh ")]
     bare_serving = [t for t in kids if re.match(r"(reverse_proxy|file_server|respond)\b", t) and not t.startswith("respond @ea_pre")
                     and not (guard and t.startswith("respond " + guard))]
     return {"binds": binds, "mesh_bound": mesh_bound, "gate": gate, "gate_paths": gate_paths,
-            "guard": guard, "wg_exempt_paths": exempt, "bare_redir": bare_redir}
+            "guard": guard, "wg_exempt_paths": exempt, "bare_redir": bare_redir,
+            "offmesh": offmesh, "off_paths": off_paths, "off_ws": off_ws}
 
 
 # ───────────────────────── policy ─────────────────────────
@@ -194,6 +295,22 @@ def classify(where, site, open_hosts, path_open, ws_hosts, held=frozenset()):
         if f["bare_redir"]:
             probs.append("site-level `redir` runs BEFORE the gate (wrap in handle {}): " + "; ".join(f["bare_redir"]))
         return "b", ("offmesh" if f["gate"] == "edge_auth_offmesh" else f["gate"]), probs, f
+    if f["offmesh"]:
+        want = {ACME}
+        for h in hosts:
+            want.update(path_open.get(h, []))
+        got = set(f["off_paths"])
+        if got - want:
+            probs.append("undeclared exemption path(s) rendered: " + " ".join(sorted(got - want)))
+        if want - got:
+            probs.append("declared exemption path(s) not rendered: " + " ".join(sorted(want - got)))
+        if f["off_ws"] != any(h in ws_hosts for h in hosts):
+            probs.append("websocket exemption and the off-mesh redirect disagree")
+        if any_open:
+            probs.append("in TWO tiers: declared public-open (host) but redirected off-mesh")
+        if f["bare_redir"]:
+            probs.append("site-level `redir` next to the off-mesh redirect: " + "; ".join(f["bare_redir"]))
+        return "a", "off-mesh redirect to the landing page", probs, f
     if f["mesh_bound"]:
         if any_open:
             probs.append("in TWO tiers: declared public-open but bound to the mesh only")
@@ -248,7 +365,9 @@ def evaluate():
                 if need not in body:
                     problems.append(f"[{where}] ({snip}) snippet lacks `{need}` (X-Fleet-Authorization path)")
     # the edge must not serve a private site
-    hub_private = {h for r in res["hub"] if r["tier"] == "a" for h in r["hosts"]}
+    # a redirected host that still has public doors (open paths, websocket) is legitimately served by the edge
+    hub_private = {h for r in res["hub"] if r["tier"] == "a" for h in r["hosts"]
+                   if not (r["feat"]["offmesh"] and (set(r["feat"]["off_paths"]) - {ACME} or r["feat"]["off_ws"]))}
     for r in res["edge"]:
         for h in r["hosts"]:
             if h in hub_private:
@@ -282,6 +401,7 @@ def evaluate():
     for e in ea.get("technical", []):
         if not e.get("reason"):
             problems.append(f"[policy] technical entry {e.get('id')} has no reason")
+    problems += ceiling_problems(ea, hub_json, hub_text, res)
     return res, problems, (ea, open_hosts, path_open, ws_hosts, tech_hosts), hub_json, edge_json
 
 
@@ -304,7 +424,7 @@ def build_table():
     L.append("Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.** "
              "Every route is in exactly one tier:\n")
     L.append("| Tier | Meaning | Access |\n|---|---|---|")
-    L.append("| a) private | mesh / WireGuard only; never served by the public edge | 403 to any non-mesh source |")
+    L.append("| a) private | mesh / WireGuard only; never served by the public edge | 403, or a 302 to the landing page, for any non-mesh source |")
     L.append(f"| b) public-protected | **default** for anything public; `import edge_auth` | {BEARER_OR_COOKIE}; else 401 (API) / 302 to auth. (browser) |")
     L.append("| c) public-open | anonymous; ONLY what is listed below, each with a reason | none |\n")
 
@@ -326,6 +446,18 @@ def build_table():
         for e in ea["held"]:
             L.append(f"| {e['host']} | {md_escape(e.get('reason',''))} |")
         L.append("")
+
+    ess = ea.get("essential") or {}
+    if ess:
+        L.append("## Kept behind the gate: hosts and the non-mesh client that needs each (#2458)\n")
+        L.append("| Public door | Non-mesh consumer |\n|---|---|")
+        for e in ess.get("gated_hosts", []):
+            L.append(f"| {e['host']} | {md_escape(e['consumer'])} |")
+        for e in ess.get("c3pvt", []):
+            L.append(f"| c3-pvt.diegonmarcos.com/{e['container']} | {md_escape(e['consumer'])} |")
+        L.append(f"| {len(pages_hosts(hub_json))} APK web hosts on GitHub Pages | public source, gate unchanged |")
+        L.append("| c3-pvt MCP aliases | same consumers as the MCP servers |")
+        L.append("\nEvery other c3-pvt container path and gated host is mesh only.\n")
 
     for where, title in (("edge", "Public edge (caddy-public, oci-analytics)"), ("hub", "Hub (caddy, gcp-proxy)")):
         L.append(f"## {title}: sites\n")
@@ -352,6 +484,10 @@ def build_table():
                     auth += "; plus mesh guard on the rest"
                 ex = [p for p in f["gate_paths"] if p != ACME]
                 tier = "b"
+            elif r["tier"] == "a" and f["offmesh"]:
+                auth = "mesh only (302 to the landing page off-mesh)"
+                ex = [p for p in f["off_paths"] if p != ACME]
+                tier = "a"
             elif r["tier"] == "a":
                 auth = "mesh only (403 off-mesh)"
                 ex = []
