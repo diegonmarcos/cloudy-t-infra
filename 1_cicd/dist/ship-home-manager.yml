@@ -469,14 +469,20 @@ jobs:
           #    content (block 2) and is how an operator clears a refusal.
           #    What is judged must be what is built: the builder re-syncs the
           #    mounted checkout to origin/main, so the gate first checks that
-          #    tip out and the Ship step is pinned to the same sha.
+          #    tip out and the Ship step is pinned to the same sha. Done here,
+          #    not by a script of the checkout: workflow_run checks out the
+          #    upstream head, whose scripts can be older than this file.
+          if git remote get-url origin >/dev/null 2>&1; then
+            git fetch -q --no-tags origin main
+            git checkout -q --detach FETCH_HEAD
+          fi
+          SHIP_SHA=$(git rev-parse HEAD)
+          echo "sha=${SHIP_SHA}" >> "$GITHUB_OUTPUT"
           CONSENT=".github/workflows/scripts/cloud-ship-hm-content-consent.sh"
           if [ ! -f "$CONSENT" ]; then
             echo "::error::content-consent gate is missing ($CONSENT). Refusing to deploy ${VM} without it."
             exit 1
           fi
-          SHIP_SHA=$(bash "$CONSENT" pin)
-          echo "sha=${SHIP_SHA}" >> "$GITHUB_OUTPUT"
           case "${{ github.event_name }}" in
             push|workflow_run)
               consent bash "$CONSENT" gate "$VM" "${{ github.run_id }}"

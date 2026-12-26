@@ -32,7 +32,7 @@ echo "── home-manager held delivery ──"
 gate_of() {  # $1 = workflow: the Gate step's run block, Actions expressions filled in
   awk '/^        id: gate$/{g=1} g && /^        run: \|$/{r=1; next} r && /^      [-#]/{exit} r' "$1" \
     | sed -e 's/^          //' \
-          -e 's/\${{ inputs\.vm }}//g' -e 's/\${{ matrix\.vm }}/oci-apps/g' \
+          -e 's/\${{ inputs\.vm }}//g' -e "s/\\\${{ matrix\\.vm }}/${GATE_VM:-oci-apps}/g" \
           -e "s/\\\${{ github\\.event_name }}/$2/g" -e 's/\${{ github\.run_id }}/99/g' \
           -e 's/\${{ inputs\.confirm_fleet_deploy }}/false/g' -e 's/\${{ inputs\.include_opt_in_vms }}/false/g'
 }
@@ -60,7 +60,7 @@ run_gate() {  # $1 = gate script, $2 = event, $3 = commit message, $4 = head mes
   jq -n --arg m "$4" '{commits:[{id:"c1",message:$m,added:["b_infra/nixhm-sudo-oci-apps/b.nix"],modified:[],removed:[]}],
     workflow_run:{head_commit:{message:$m}}}' > "$d.event"
   : > "$d.out"; : > "$d.sum"
-  GITHUB_OUTPUT="$d.out" GITHUB_STEP_SUMMARY="$d.sum" GITHUB_EVENT_PATH="$d.event" HM_OPT_IN_VMS=oci-mail \
+  GITHUB_OUTPUT="$d.out" GITHUB_STEP_SUMMARY="$d.sum" GITHUB_EVENT_PATH="$d.event" HM_OPT_IN_VMS="${OPTIN_VMS-oci-mail}" \
     B_INFRA_DEPLOY_MARKER='[deploy-fleet]' HM_CONSENT_FIXTURES="$d.fx" HM_RANGE_RUNS_JSON="$d.runs" \
     bash -e "$1" > "$d.log" 2>&1
   RC=$?
@@ -96,6 +96,17 @@ suite() {  # $1 = workflow, $2 = scripts dir
   run_gate "$g" workflow_run "change [deploy-fleet]" "change [deploy-fleet]" "$broken"
   ck "consent script fault: job fails, nothing marked to deploy" "$([ "$RC" -ne 0 ] && echo red)/$SKIP" "red/"
 
+  # every matrix VM: the checkout's consent script is called once, as `gate <vm> <run_id>`, and nothing else
+  # (run 51953307000: the workflow asked an older checked-out script for a mode it did not have)
+  local vm d stub
+  for vm in $(cd "$REPO_ROOT/b_infra" && ls -d nixhm-sudo-* | sed 's/^nixhm-sudo-//'); do
+    stub="$TMP/stub-$RANDOM$RANDOM"; mkdir -p "$stub"; cp "$2"/*.sh "$stub/"
+    printf 'echo "$*" >> "%s/calls"\n' "$stub" > "$stub/cloud-ship-hm-content-consent.sh"
+    GATE_VM=$vm gate_of "$1" workflow_run > "$g"
+    OPTIN_VMS= run_gate "$g" workflow_run "change [deploy-fleet]" "change [deploy-fleet]" "$stub"
+    ck "$vm: the consent step runs with the vm" "$RC/$(tr '\n' ';' < "$stub/calls" 2>/dev/null)" "0/gate $vm 99;"
+  done
+
   # every step after the gate that can act is gated on skip, so held = no deploy
   local loose
   loose=$(awk '/^  deploy:$/{d=1} /^  import:$/{d=0}
@@ -127,6 +138,7 @@ mutant "held continues to deploy"  wf '/This run being green does \*\*not\*\* me
 mutant "every failure is held"     wf 's/\[ "\$rc" -eq 10 \] || exit "\$rc"/true/'
 mutant "content refusal passes"    cloud-ship-hm-content-consent.sh 's/1) exit 10 ;;/1) ;;/'
 mutant "trigger refusal passes"    cloud-ship-b-infra-deploy-authorization.sh 's/^    exit 10$/    return 0/'
+mutant "consent called without a vm" wf 's/^\( *\)CONSENT=\(.*\)$/\1CONSENT=\2\n\1bash "$CONSENT" pin/'
 mutant "Ship step ignores verdict" wf "s/if: steps.gate.outputs.skip != 'true' \&\& steps.split.outputs.mode != 'on'/if: steps.split.outputs.mode != 'on'/"
 
 echo "── $PASS passed, $FAIL failed ──"
