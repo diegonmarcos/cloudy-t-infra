@@ -82716,6 +82716,7 @@
         "AuthMethod",
         "Source",
         "Raw",
+        "Alerts",
         "Config"
       ],
       "imports": [
@@ -82735,7 +82736,9 @@
       "lang": "rust",
       "role": "rust-module",
       "exports": [
-        "deliver_raw"
+        "is_permanent",
+        "deliver_raw",
+        "SmtpReject"
       ],
       "imports": [
         "anyhow::",
@@ -82743,16 +82746,21 @@
         "std::sync::Arc",
         "tokio::",
         "tokio_rustls::",
-        "crate::config::SmtpTarget"
+        "crate::config::SmtpTarget",
+        "super::"
       ],
       "symbols": [
+        "fmt(&self, f: &mut std::fmt::Formatter<'_>)",
+        "is_permanent(e: &anyhow::Error)",
         "deliver_raw(\n    target_name: &str,\n    target: &SmtpTarget,\n    envelope_from: &str,\n    envelope_to: &str,\n    _subject_hint: &str,\n    raw_rfc822: &[u8],\n)",
         "normalise_for_data(input: &[u8])",
         "tls_client_config()",
         "verify_server_cert(\n        &self,\n        _end_entity: &CertificateDer<'_>,\n        _intermediates: &[CertificateDer<'_>],\n        _server_name: &ServerName<'_>,\n        _ocsp: &[u8],\n        _now: UnixTime,\n    )",
         "verify_tls12_signature(\n        &self,\n        _: &[u8],\n        _: &CertificateDer<'_>,\n        _: &DigitallySignedStruct,\n    )",
         "verify_tls13_signature(\n        &self,\n        _: &[u8],\n        _: &CertificateDer<'_>,\n        _: &DigitallySignedStruct,\n    )",
-        "supported_verify_schemes(&self)"
+        "supported_verify_schemes(&self)",
+        "reply(stage: &str, code: u16)",
+        "only_a_5xx_about_the_message_is_permanent()"
       ]
     },
     {
@@ -82773,7 +82781,8 @@
         "std::env",
         "crate::",
         "of",
-        "super::"
+        "super::",
+        "Verdict::"
       ],
       "symbols": [
         "process(&mut self, _challenge: &[u8])",
@@ -82781,10 +82790,15 @@
         "run(src: &Source, mbox: &str, cfg: &Config, state: State)",
         "one_cycle(src: &Source, mbox: &str, cfg: &Config, state: &State)",
         "nothing_new(uid_next: Option<u32>, from_uid: u32)",
+        "next_cursor(from_uid: u32, seen: &[(u32, Verdict)",
+        "alert(cfg: &Config, title: &str, body: String)",
         "initial_from_uid(session: &mut Session<ImapStream>, since: &str, uid_next: Option<u32>)",
         "to_imap_date(s: &str)",
         "fetch_and_deliver(\n    session: &mut Session<ImapStream>,\n    src: &Source,\n    mbox: &str,\n    cfg: &Config,\n    state: &State,\n    from_uid: u32,\n    uidvalidity: u32,\n)",
         "skips_fetch_only_when_uidnext_proves_nothing_new()",
+        "a_transient_failure_holds_the_cursor_before_the_message()",
+        "delivered_and_permanently_refused_messages_are_passed()",
+        "a_skip_is_recorded_in_the_state_store()",
         "imap_date_format()"
       ]
     },
@@ -82834,6 +82848,8 @@
         "open",
         "get_cursor",
         "set_cursor",
+        "record_skipped",
+        "record_held",
         "was_delivered",
         "record_delivered",
         "State"
@@ -82846,6 +82862,8 @@
       "symbols": [
         "get_cursor(&self, source_id: &str, mailbox: &str)",
         "set_cursor(&self, source_id: &str, mailbox: &str, uidvalidity: u32, last_uid: u32)",
+        "record_skipped(&self, source_id: &str, mailbox: &str, uidvalidity: u32, uid: u32, reason: &str)",
+        "record_held(&self, source_id: &str, mailbox: &str, uid: u32)",
         "was_delivered(&self, source_id: &str, target: &str, message_id: &str)",
         "record_delivered(&self, source_id: &str, target: &str, message_id: &str)"
       ]

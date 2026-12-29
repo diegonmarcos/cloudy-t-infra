@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26971,
+    "files": 26976,
     "by_lang": {
       "js": 606,
-      "sh": 1051,
-      "py": 407,
-      "kotlin": 15601,
+      "sh": 1052,
+      "py": 409,
+      "kotlin": 15603,
       "ts": 8448,
       "java": 648,
       "nix": 36,
@@ -21,11 +21,11 @@
       "file": 2297,
       "shell": 796,
       "hook": 196,
-      "script": 493,
+      "script": 496,
       "python": 155,
       "module": 6524,
       "java": 647,
-      "kotlin": 15597,
+      "kotlin": 15599,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -4598,6 +4598,24 @@
         "glob_to_re(g)",
         "load(root, path)",
         "git(root, *args)",
+        "main(argv)"
+      ]
+    },
+    {
+      "path": ".github/workflows/scripts/cloud-android-vault-names-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "names(data)",
+        "findings(root, found)",
+        "main(argv)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "names(data)",
+        "findings(root, found)",
         "main(argv)"
       ]
     },
@@ -9261,6 +9279,24 @@
       ]
     },
     {
+      "path": "1_cicd/src/scripts/cloud-android-vault-names-guard.py",
+      "lang": "py",
+      "role": "script",
+      "exports": [
+        "names(data)",
+        "findings(root, found)",
+        "main(argv)"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "names(data)",
+        "findings(root, found)",
+        "main(argv)"
+      ]
+    },
+    {
       "path": "1_cicd/src/scripts/cloud-android-version-guard-inject.py",
       "lang": "py",
       "role": "script",
@@ -12928,6 +12964,26 @@
         "fail()",
         "scan()",
         "flush()"
+      ]
+    },
+    {
+      "path": "1_cicd/src/scripts/test/vault-names-guard.test.sh",
+      "lang": "sh",
+      "role": "script",
+      "exports": [
+        "ok()",
+        "fail()",
+        "mk()",
+        "run()",
+        "red()"
+      ],
+      "imports": [],
+      "symbols": [
+        "ok()",
+        "fail()",
+        "mk()",
+        "run()",
+        "red()"
       ]
     },
     {
@@ -470022,6 +470078,7 @@
       "exports": [
         "VaultFolder",
         "VaultRow",
+        "VaultData",
         "VaultRows"
       ],
       "imports": [
@@ -470034,6 +470091,7 @@
         "walk(f: VaultFolder)",
         "class VaultFolder",
         "class VaultRow",
+        "class VaultData",
         "class VaultRows"
       ]
     },
@@ -470043,6 +470101,7 @@
       "role": "kotlin",
       "exports": [
         "VaultFolderTags",
+        "VaultStateScreen",
         "VaultFolderScreen"
       ],
       "imports": [
@@ -470081,6 +470140,7 @@
       "symbols": [
         "sub(path: String)",
         "note(name: String)",
+        "VaultStateScreen(state: VaultData, onRetry: ()",
         "VaultFolderScreen(text: String, path: String, modifier: Modifier = Modifier)",
         "class VaultFolderTags"
       ]
@@ -470738,6 +470798,10 @@
       "imports": [
         "android.content.Context",
         "android.net.Uri",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
         "com.diegonmarcos.superapp.fleetconfig.FleetHttpSeam",
         "com.diegonmarcos.superapp.fleetendpoints.android.FleetBoot",
         "com.diegonmarcos.superapp.fleetendpoints.android.FleetEndpointsClient",
@@ -470753,7 +470817,8 @@
         "mappedAssets(ctx: Context)",
         "walk(p: String)",
         "url(base: String, remote: String)",
-        "sync(ctx: Context)",
+        "sync(ctx: Context, force: Boolean = false, done: ()",
+        "settle(ctx: Context, failed: Boolean)",
         "syncNow(app: Context)",
         "class CloudMeApiData"
       ]
@@ -474202,6 +474267,9 @@
         "android.content.Context",
         "android.util.Log",
         "android.util.Base64",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
         "com.diegonmarcos.superapp.bottomnav.NavDecl",
         "com.diegonmarcos.superapp.bottomnav.NavPage",
         "com.diegonmarcos.superapp.bottomnav.NavSection",
@@ -474211,6 +474279,7 @@
       "symbols": [
         "path(id: String?)",
         "page(id: String?)",
+        "reload(ctx: Context)",
         "all()",
         "byId(id: String?)",
         "bottom()",
@@ -474225,7 +474294,7 @@
         "details(ctx: Context, sectionId: String)",
         "detail(ctx: Context, sectionId: String, id: String?)",
         "detailStack(ctx: Context, sectionId: String, d: Detail)",
-        "load()",
+        "load(rows: List<VaultRow>, state: VaultData)",
         "parse(arr: JSONArray)",
         "entryFor(all: List<Entry>, target: String)",
         "hintExtras(all: List<Entry>, target: String)",
@@ -474235,6 +474304,7 @@
         "launch(ctx: Context, target: String)",
         "class Section",
         "class Sections",
+        "class Graph",
         "class Detail",
         "class ExternalApps",
         "class Entry",
@@ -474292,6 +474362,7 @@
         "PageContent(section: Section, page: Page, modifier: Modifier, detailRequest: String? = null)",
         "StackBody(stack: org.json.JSONArray, key: String, page: Page, modifier: Modifier)",
         "assetText(asset: String)",
+        "VaultMissing(modifier: Modifier)",
         "pageIcon(ctx: Context, name: String)",
         "healthFragment(o: JSONObject)",
         "HostedFragment(key: String, modifier: Modifier, create: ()",
@@ -474708,6 +474779,22 @@
         "class TrackersLive",
         "class Seg",
         "class MediaItem"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/main/java/com/diegonmarcos/cloudme/VaultNav.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VaultNav"
+      ],
+      "imports": [
+        "org.json.JSONArray",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "expand(sections: JSONArray, rows: List<VaultRow>, state: VaultData)",
+        "class VaultNav"
       ]
     },
     {
@@ -479536,9 +479623,10 @@
         "android.app.Application"
       ],
       "symbols": [
-        "groups(s: String)",
+        "byId(a: JSONArray)",
+        "groups(s: String, of: Map<String, JSONObject> = baked)",
         "ids(a: JSONArray)",
-        "pages(s: String)",
+        "pages(s: String, of: Map<String, JSONObject> = baked)",
         "class VaultRowsTest"
       ]
     },
@@ -480851,6 +480939,7 @@
       "lang": "py",
       "role": "python",
       "exports": [
+        "use(data)",
         "nat(s)",
         "visible(path)",
         "number(name)",
@@ -480867,6 +480956,7 @@
         "json"
       ],
       "symbols": [
+        "use(data)",
         "nat(s)",
         "visible(path)",
         "number(name)",
@@ -482428,6 +482518,7 @@
         "rules()",
         "golden()",
         "mk()",
+        "regen()",
         "sum_tree()",
         "apply()",
         "red_check()",
@@ -482442,6 +482533,7 @@
         "rules()",
         "golden()",
         "mk()",
+        "regen()",
         "sum_tree()",
         "apply()",
         "red_check()",
@@ -623987,8 +624079,8 @@
         "families(n: JSONObject)",
         "projects(outline: String)",
         "lead(decl: String, groupId: String)",
-        "parse(vaultRows: String, outline: String, decl: String)",
-        "load(context: Context)",
+        "parse(vaultRows: String, outline: String, decl: String, vault: VaultState = VaultState.READY)",
+        "load(context: Context, state: VaultState = VaultState.LOADING)",
         "read(n: String)",
         "class Node",
         "class Structure"
@@ -624122,6 +624214,34 @@
         "class Here",
         "class App",
         "class TripRoadmap"
+      ]
+    },
+    {
+      "path": "ac_cloud-tasks/app/src/main/java/com/diegonmarcos/cloudagenda/data/VaultSync.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VaultState",
+        "VaultSync"
+      ],
+      "imports": [
+        "android.content.Context",
+        "android.net.Uri",
+        "com.diegonmarcos.superapp.fleetconfig.FleetHttpSeam",
+        "com.diegonmarcos.superapp.fleetendpoints.android.FleetBoot",
+        "com.diegonmarcos.superapp.fleetendpoints.android.FleetEndpointsClient",
+        "com.diegonmarcos.superapp.fleetendpoints.android.FleetHttpInstall",
+        "org.json.JSONObject",
+        "java.io.File",
+        "kotlin.concurrent.thread"
+      ],
+      "symbols": [
+        "file(ctx: Context)",
+        "cached(ctx: Context)",
+        "refresh(ctx: Context, done: (VaultState)",
+        "fetch(app: Context)",
+        "class VaultState",
+        "class VaultSync"
       ]
     },
     {
@@ -624304,6 +624424,8 @@
         "com.diegonmarcos.cloudagenda.data.PrefsNotesStore",
         "com.diegonmarcos.cloudagenda.data.SampleProjects",
         "com.diegonmarcos.cloudagenda.data.Structure",
+        "com.diegonmarcos.cloudagenda.data.VaultState",
+        "com.diegonmarcos.cloudagenda.data.VaultSync",
         "com.diegonmarcos.cloudagenda.data.ThemeMode",
         "com.diegonmarcos.cloudagenda.data.TasksDb",
         "com.diegonmarcos.cloudagenda.data.TripRoadmap",
@@ -624324,6 +624446,7 @@
         "open(a: Attachment)",
         "picked(uri: android.net.Uri)",
         "consumePicked()",
+        "refreshStructure()",
         "loadModels()",
         "saveAgent(config: AgentConfig, secret: String)",
         "runAgent()",
@@ -625100,6 +625223,7 @@
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.ui.draw.drawBehind",
         "androidx.compose.runtime.collectAsState",
@@ -625121,12 +625245,12 @@
         "androidx.core.view.WindowCompat",
         "com.diegonmarcos.cloudagenda.data.AgentConfig",
         "com.diegonmarcos.cloudagenda.data.Backlog",
-        "com.diegonmarcos.cloudagenda.data.BacklogSnapshot",
-        "com.diegonmarcos.cloudagenda.data.BacklogSource"
+        "com.diegonmarcos.cloudagenda.data.BacklogSnapshot"
       ],
       "symbols": [
         "saveThemeMode(mode: ThemeMode)",
         "consumePicked()",
+        "refreshStructure()",
         "loadModels()",
         "saveAgent(config: AgentConfig, secret: String)",
         "runAgent()",
@@ -625281,6 +625405,7 @@
       "exports": [
         "MockTags",
         "statusInk",
+        "LocalVaultRetry",
         "CollectionPage",
         "CalendarView",
         "GanttView",
@@ -625331,6 +625456,7 @@
       ],
       "symbols": [
         "page(id: String)",
+        "vault(kind: String)",
         "expand(kind: String)",
         "collapse(kind: String)",
         "tree(kind: String)",
@@ -625368,8 +625494,7 @@
         "BarWeek(w: WeekBars, gantt: Boolean, allLanes: List<String>, today: LocalDate, selected: LocalDate, onSelect: (String)",
         "GanttView(items: List<MockTask>, today: LocalDate, modifier: Modifier = Modifier)",
         "KanbanView(items: List<MockTask>, today: LocalDate, modifier: Modifier = Modifier)",
-        "MindmapView(items: List<MockTask>, modifier: Modifier = Modifier)",
-        "MindBranch(node: MindNode, depth: Int)"
+        "MindmapView(items: List<MockTask>, modifier: Modifier = Modifier)"
       ]
     },
     {
