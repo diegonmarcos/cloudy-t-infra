@@ -1479,6 +1479,10 @@ jobs:
           # container after the nuke, and A_SOLUTIONS_SHA pins that clone to
           # the commit detect diffed. Deploy renders each service's config and
           # compose from <svc>/src, so an absent tree here deploys nothing.
+          # #2304: one deploy per host, whatever group or runner the other one is in; freed when this shell ends
+          . 1_cicd/src/scripts/cloud-ship-host-lock.sh
+          trap 'ship_host_unlock; ship_burst_stop' EXIT
+          SHIP_LOCK_SSH_OPTS="-F $HOME/.ssh/config -i $HOME/.ssh/id_deploy" ship_host_lock "$SSH_ALIAS"
           docker compose -f /tmp/cloud-builder-compose.yaml run --rm \
             --name "$BUILDER_NAME" \
             --cap-add NET_ADMIN \

@@ -455,6 +455,7 @@ PULL_GATE
             # #1873: the park helper every eviction below calls.
             ship_park_lib
             ship_up_lib
+            echo "_ship_stack_lock"
             # #2365: wait for the runs in flight first; what follows stays right before `down`.
             [ -n "$RUN_HOLD_PRE" ] && printf '%s\n' "$RUN_HOLD_PRE"
             # #1886: a declared container this compose does not create must be live before `down`.
@@ -475,7 +476,7 @@ PULL_GATE
             _CUSTOM_UP_FLAGS="$COMPOSE_UP_FLAGS"
             [ "$COMPOSE_PULL_FIRST" = "true" ] && _CUSTOM_UP_FLAGS="${COMPOSE_UP_FLAGS/--pull always/--pull missing}"
             if [ -n "$_RECREATE" ]; then
-                echo "docker compose \$COMPOSE_FILE_FLAG \$ENV_FILE_FLAG up -d $_CUSTOM_UP_FLAGS"
+                echo "_dc_retry docker compose \$COMPOSE_FILE_FLAG \$ENV_FILE_FLAG up -d $_CUSTOM_UP_FLAGS"
             else
                 echo "_ship_up \"$_forced\" \"docker compose \$COMPOSE_FILE_FLAG \$ENV_FILE_FLAG\" $_CUSTOM_UP_FLAGS"
             fi
@@ -533,7 +534,7 @@ PULL_GATE
         [ "$COMPOSE_PULL_FIRST" = "true" ] && _STD_UP_FLAGS="${COMPOSE_UP_FLAGS/--pull always/--pull missing}"
         if [ -n "$_RECREATE" ]; then
             _DOWN="$_DC down --remove-orphans 2>/dev/null"
-            _UP="$_DC up -d $_STD_UP_FLAGS"
+            _UP="_dc_retry $_DC up -d $_STD_UP_FLAGS"
         else
             _DOWN="_SP_PROJECT=\"\$($_DC config 2>/dev/null | sed -n \"s/^name: //p\" | head -1)\""
             _UP="_ship_up \"$_forced\" \"$_DC\" $_STD_UP_FLAGS"
@@ -547,10 +548,10 @@ PULL_GATE
             # doesn't re-hit the failing pull.
             PULL_GATE="docker compose $CF \$ENV_FILE_FLAG pull || { for _img in \$(docker compose $CF \$ENV_FILE_FLAG config --images 2>/dev/null); do docker image inspect \"\$_img\" >/dev/null 2>&1 || { echo \"ERROR: \$_img neither pullable nor cached — refusing teardown\" >&2; exit 1; }; done; }"
             PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
-$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${RUN_HOLD_PRE:+$RUN_HOLD_PRE; $TIER1_HOLD_TOUCH; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }$_DOWN; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; $_UP${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
+_ship_stack_lock; $TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }$PULL_GATE; ${RUN_HOLD_PRE:+$RUN_HOLD_PRE; $TIER1_HOLD_TOUCH; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }$_DOWN; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; $_UP${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
         else
             PAYLOAD="cd \"$DEPLOY_PATH\" && $ENV_FILE_PROBE; $GATED_PROBE; $SHIP_PARK_DEF
-$TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${RUN_HOLD_PRE:+$RUN_HOLD_PRE; $TIER1_HOLD_TOUCH; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }$_DOWN; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; $_UP${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
+_ship_stack_lock; $TIER1_HOLD_TOUCH; ${FOREIGN_GATE:+$FOREIGN_GATE; }${LEGACY_COMPOSE_CLEANUP:+$LEGACY_COMPOSE_CLEANUP; }${RUN_HOLD_PRE:+$RUN_HOLD_PRE; $TIER1_HOLD_TOUCH; }${EVICT_SOCKET_PRE:+$EVICT_SOCKET_PRE; }$_DOWN; ${EVICT_NAMED:+$EVICT_NAMED; }${EVICT_PORTS:+$EVICT_PORTS; }${EVICT_SOCKET:+$EVICT_SOCKET; }$SHIP_PARK_GATE; $_UP${RUN_HOLD_POST:+ && { $RUN_HOLD_POST; \}}"
         fi
         # Detached + poll, NOT one long-held ssh: the pull/extract can run for
         # minutes with an almost-idle ssh channel, which is exactly when the
@@ -669,15 +670,42 @@ seed_mount_record() {
 # then recreated alone.
 ship_up_lib() {
     cat <<'SHIP_UP_LIB'
+# #2304: one compose at a time on this stack. A detached payload outlives a cancelled job, so the job lock alone
+# does not cover it.
+_ship_stack_lock() {
+  command -v flock >/dev/null 2>&1 || return 0
+  exec 9>"${SHIP_LOCK_DIR:-/tmp}/ship-compose-$(basename "$PWD").lock"
+  flock -w "${SHIP_STACK_WAIT:-600}" 9 || { echo "[compose] ERROR: another deploy of this stack still holds it" >&2; exit 1; }
+}
+# #2304: docker refuses a recreate while a removal of the old container is still running. Wait for that
+# removal to finish, then run the same command again (3 attempts in all).
+_dc_retry() {
+  _dr_f=$(mktemp) || return 1; _dr_n=1
+  while :; do
+    { _dr_c=0; "$@" 2>&1 || _dr_c=$?; echo "$_dr_c" > "$_dr_f.rc"; } | tee "$_dr_f"
+    _dr_rc=$(cat "$_dr_f.rc" 2>/dev/null || echo 1)
+    [ "$_dr_rc" = 0 ] && break
+    _dr_id=$(grep -oE "removal of container [0-9a-f]+ is already in progress" "$_dr_f" | head -1 | cut -d" " -f4)
+    [ -n "$_dr_id" ] && [ "$_dr_n" -lt 3 ] || break
+    _dr_n=$((_dr_n+1)); _dr_w=0
+    echo "[compose] a removal of container $_dr_id is in progress: waiting for it, then attempt $_dr_n of 3"
+    while docker inspect --format "{{.Id}}" "$_dr_id" >/dev/null 2>&1; do
+      [ "$_dr_w" -lt 60 ] || break
+      _dr_w=$((_dr_w+1)); sleep "${SHIP_RETRY_SLEEP:-2}"
+    done
+  done
+  rm -f "$_dr_f" "$_dr_f.rc"
+  return "$_dr_rc"
+}
 _ship_up() {
   _su_f=$1; _su_dc=$2; shift 2; _su_b=""
   for _su_s in $_su_f; do _su_b="$_su_b $_su_s=$($_su_dc ps -aq $_su_s 2>/dev/null | tr '\n' ',')"; done
-  $_su_dc up -d --remove-orphans "$@" || return 1
+  _dc_retry $_su_dc up -d --remove-orphans "$@" || return 1
   for _su_s in $_su_f; do
     _su_id=$($_su_dc ps -aq $_su_s 2>/dev/null | tr '\n' ',')
     case "$_su_b " in
       *" $_su_s=$_su_id "*) echo "[compose] recreating $_su_s: a file it bind-mounts changed, which compose cannot see"
-        $_su_dc up -d --no-deps --no-build --pull never --force-recreate $_su_s || return 1 ;;
+        _dc_retry $_su_dc up -d --no-deps --no-build --pull never --force-recreate $_su_s || return 1 ;;
     esac
   done
 }
