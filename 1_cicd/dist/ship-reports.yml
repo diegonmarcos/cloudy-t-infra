@@ -226,8 +226,10 @@ jobs:
             -t "$IMAGE:$ARCH" \
             -t "$IMAGE:$SHA-$ARCH" \
             '${{ steps.meta.outputs.context }}'
-          docker push "$IMAGE:$ARCH"
-          docker push "$IMAGE:$SHA-$ARCH"
+          # GHCR can answer "unknown blob" to a push that shares layers with one in flight (run 52618155482): three tries
+          push() { for try in 1 2 3; do docker push "$1" && return 0; [ "$try" = 3 ] || { echo "::warning::push of $1 failed, try $try of 3"; sleep 20; }; done; return 1; }
+          push "$IMAGE:$ARCH"
+          push "$IMAGE:$SHA-$ARCH"
 
       - name: Smoke-test — report binaries and sops on PATH
         # sops is load-bearing: entrypoint.sh §3b decrypts NOREPLY_PASSWORD
