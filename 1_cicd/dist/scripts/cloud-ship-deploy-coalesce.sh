@@ -13,21 +13,23 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 # cloud-ship-deploy-coalesce.sh — newest wins: a "Deploy → <vm>" job drops the services a NEWER
-# Ship run will deploy to the same VM anyway (#2144).
+# Ship run HAS ALREADY deployed to the same VM (#2144, #2304).
 #
-# Why: deploys to one VM queue in FIFO order (group ship-deploy-<vm>), and every queued run is
-# pinned to the commit it was triggered at. N queued runs therefore replay N stale trees one
-# after another, and an older build can land over a newer compose (seen 03:44-03:46 on
-# 2026-12-16, embeddings stayed down behind the replay). Once a job holds its lane it asks the
-# Actions API which NEWER Ship runs (higher run id, main, same workflow) already built the VM's
-# services, and skips every service one of them covers. The newer run deploys it right after,
-# from the same lane, with the newest tree.
+# Why drop: deploys to one VM queue in FIFO order (group ship-deploy-<vm>), and every queued run is
+# pinned to the commit it was triggered at. A run whose build was slower can take the lane after a
+# newer one and would replay an older tree over it.
+#
+# Why only "already deployed": the first version also dropped what a newer run had merely built and
+# queued to deploy. With a steady stream of Ships every job saw a newer one, so a service was passed
+# from run to run and never deployed (#1979 went live 2h50m after its push, #1883 3h45m after). A
+# promise is not a deploy: every job that holds the lane deploys what no newer run has deployed, so
+# a service is live after the first lane turn that carries it. The per-service deployed-sha markers
+# (cloud-ship-deployed-sha.sh superseded) still refuse an older tree over a newer one on the VM.
 #
 # A newer run COVERS service <dir> for <vm> only when ALL hold:
-#   * its job "Build → <vm>" concluded success,
-#   * its job "Deploy → <vm>" exists and is queued/pending/waiting/in_progress, or completed
-#     with conclusion success (a failed, cancelled or skipped deploy covers nothing),
-#   * its build trace (artifact trace-build-<vm>) lists <dir> with status ok.
+#   * its job "Deploy → <vm>" completed with conclusion success,
+#   * its DEPLOY trace (artifact trace-deploy-<vm>) lists <dir> with status ok (skip and fail are
+#     not deploys; a build trace is never consulted).
 # Anything else keeps the service: when in doubt the job deploys (never a silent skip).
 #
 # Env (all required unless noted):
@@ -38,7 +40,7 @@
 # Seams (the tester replaces them; each prints JSON on stdout):
 #   COALESCE_RUNS_CMD                 the workflow's runs: {"workflow_runs":[...]}
 #   COALESCE_JOBS_CMD  <run_id>       that run's jobs:     {"jobs":[...]}
-#   COALESCE_TRACE_CMD <run_id> <vm>  the build trace of <vm> in that run (empty when none)
+#   COALESCE_TRACE_CMD <run_id> <vm>  the deploy trace of <vm> in that run (empty when none)
 # Opt-out: SHIP_NO_COALESCE=true keeps every service (an explicit re-deploy of an older tree).
 set -uo pipefail
 
@@ -73,7 +75,7 @@ jobs_json() {
 trace_json() { # <run_id> <vm>
   if [ -n "${COALESCE_TRACE_CMD:-}" ]; then $COALESCE_TRACE_CMD "$1" "$2"; return; fi
   local aid tmp
-  aid=$(api "repos/$GH_REPO/actions/runs/$1/artifacts?name=trace-build-$2&per_page=1" \
+  aid=$(api "repos/$GH_REPO/actions/runs/$1/artifacts?name=trace-deploy-$2&per_page=1" \
         --jq '.artifacts[0] | select(. != null and .expired == false) | .id' 2>/dev/null) || return 0
   [ -n "$aid" ] || return 0
   tmp="$(mktemp -d)" || return 0
@@ -89,7 +91,7 @@ if ! printf '%s' "$RUNS" | jq -e '.workflow_runs' >/dev/null 2>&1; then
   finish "$DIRS" ""
 fi
 
-# Newer runs that could still deploy: higher id, not already failed/cancelled/skipped as a whole.
+# Newer runs that may have deployed: higher id, not already failed/cancelled/skipped as a whole.
 NEWER="$(printf '%s' "$RUNS" | jq -r --argjson me "$RUN_ID" '
   [.workflow_runs[] | select(.id > $me)
    | select((.conclusion // "") as $c | ($c != "cancelled" and $c != "failure" and $c != "skipped" and $c != "timed_out" and $c != "startup_failure"))
@@ -99,18 +101,15 @@ COVERED=""   # "<dir> <run>" lines
 for r in $NEWER; do
   J="$(jobs_json "$r" 2>/dev/null)" || continue
   printf '%s' "$J" | jq -e '.jobs' >/dev/null 2>&1 || continue
-  BUILD_OK="$(printf '%s' "$J" | jq -r --arg n "Build → $VM" '[.jobs[] | select(.name == $n) | select(.status == "completed" and .conclusion == "success")] | length')"
   DEPLOY_OK="$(printf '%s' "$J" | jq -r --arg n "Deploy → $VM" '
-    [.jobs[] | select(.name == $n)
-     | select((.status == "queued" or .status == "pending" or .status == "waiting" or .status == "in_progress")
-              or (.status == "completed" and .conclusion == "success"))] | length')"
-  if [ "${BUILD_OK:-0}" -lt 1 ] || [ "${DEPLOY_OK:-0}" -lt 1 ]; then
-    echo "[coalesce] run $r does not cover $VM (build ok: ${BUILD_OK:-0}, live/ok deploy: ${DEPLOY_OK:-0})"
+    [.jobs[] | select(.name == $n) | select(.status == "completed" and .conclusion == "success")] | length')"
+  if [ "${DEPLOY_OK:-0}" -lt 1 ]; then
+    echo "[coalesce] run $r has not deployed $VM yet: covers nothing"
     continue
   fi
   T="$(trace_json "$r" "$VM" 2>/dev/null)"
   OKDIRS="$(printf '%s' "$T" | jq -r '.services[]? | select(.status == "ok") | .dir' 2>/dev/null)"
-  [ -n "$OKDIRS" ] || { echo "[coalesce] run $r: no readable build trace for $VM, covers nothing"; continue; }
+  [ -n "$OKDIRS" ] || { echo "[coalesce] run $r: no readable deploy trace for $VM, covers nothing"; continue; }
   for d in $DIRS; do
     printf '%s\n' "$OKDIRS" | grep -qxF "$d" && COVERED="$COVERED
 $d $r"
@@ -121,10 +120,10 @@ KEPT=""; DROPPED=""
 for d in $DIRS; do
   by="$(printf '%s\n' "$COVERED" | awk -v d="$d" '$1 == d {print $2; exit}')"
   if [ -n "$by" ]; then
-    echo "::notice::[coalesce] $VM: skip $d, newer run $by built it and deploys it from this lane (newest wins)"
+    echo "::notice::[coalesce] $VM: skip $d, newer run $by already deployed it (newest wins)"
     DROPPED="$DROPPED $d"
   else
-    echo "[coalesce] $VM: keep $d (no newer run covers it)"
+    echo "[coalesce] $VM: keep $d (no newer run has deployed it)"
     KEPT="$KEPT $d"
   fi
 done

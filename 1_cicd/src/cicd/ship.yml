@@ -1246,11 +1246,11 @@ jobs:
           fetch-depth: 2
           submodules: false
 
-      # #2144 newest wins. This job only starts once it holds its lane, so by now newer Ship runs
-      # for the same VM may have built the same services: drop those, the newer run deploys them
-      # next from the same lane with the newest tree. Anything not provably covered stays.
+      # #2144 newest wins. This job only starts once it holds its lane: drop the services a newer Ship run
+      # has ALREADY deployed to this VM. A newer run that only built or queued them covers nothing (#2304:
+      # deferring to a queued run starved services under a steady stream). Anything not provably deployed stays.
       # (needs this checkout: the script lives in the repo.) Logic + tests: cloud-ship-deploy-coalesce.sh, 9_others/test/test_ship_deploy_coalesce.sh.
-      - name: Newest wins (drop services a newer Ship run deploys)
+      - name: Newest wins (drop services a newer Ship run already deployed)
         id: newest
         if: steps.built.outputs.go == 'true'
         env:
