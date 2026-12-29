@@ -7934,13 +7934,16 @@
         "group": "Infra Apps",
         "category": "Ops-Observability"
       },
-      "_doc_2152": "#2152/#2178 configs-sync runs ON DEMAND, not as a container: the data repo's GitHub Actions workflow .github/workflows/configs-sync.yml (cron 4,19,34,49 * * * *, workflow_dispatch) builds src/code on the runner and runs `entrypoint.sh once` with that repo's own GITHUB_TOKEN, so the published containers-declared.json (the app's and the c3 API's /configs/containers) stays fresh without a resident container on oci-apps. The container declaration is kept for the day the ship_hold lifts.",
+      "_doc_2152": "#2152/#2178/#2462 configs-sync runs ON DEMAND, not as a container: the data repo workflow .github/workflows/configs-sync.yml builds src/code on the runner and runs `entrypoint.sh once` with that repo's own GITHUB_TOKEN. Its clock is the Dagu job `runner.dagu` (every 15 min); GitHub's own cron for the workflow fires only every few hours. The container declaration is kept for the day the ship_hold lifts.",
+      "runner": {
+        "dagu": "infra-obs_dagu/src/dags/ops_configs-sync.yaml"
+      },
       "timezone": "Europe/Berlin",
       "resources": {
         "mem_reservation": "128m"
       },
       "on_demand": true,
-      "_doc_on_demand": "#2178 stopped by design: the engine is run every 15 minutes by the data repo workflow configs-sync.yml (GitHub Actions), not by a resident container, so the liveness guard and the health probe do not expect a running container. fleet-liveness-guard checks that the published containers-declared.json is fresh instead.",
+      "_doc_on_demand": "#2178 stopped by design: the engine is run by the data repo workflow configs-sync.yml (GitHub Actions), started every 15 minutes by the Dagu job runner.dagu, not by a resident container, so the liveness guard and the health probe do not expect a running container. fleet-liveness-guard checks that the published containers-declared.json is fresh instead.",
       "tests": {
         "containers-guard": {
           "cmd": "bash test/test-containers-guard.sh",
@@ -8088,6 +8091,10 @@
         "ops_private-repo-jobs": {
           "cmd": "python3 src/dags/test_ops_private-repo-jobs.py",
           "_doc": "#2437 the private-repo jobs off GitHub Actions: backlog build, test, commit and push as the former workflow did; nothing pushed on red; mutants red."
+        },
+        "ops_configs-sync": {
+          "cmd": "python3 src/dags/test_ops_configs-sync.py",
+          "_doc": "#2462 the configs-sync workflow is started every 15 min from the fleet; a refused start or a failed run is red; mutants red."
         },
         "ops_idle-stopper": {
           "cmd": "python3 src/dags/test_ops_idle-stopper.py",
