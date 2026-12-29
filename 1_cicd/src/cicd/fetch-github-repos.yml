@@ -54,6 +54,8 @@ jobs:
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the push retry below merges main, which a depth-1 clone cannot
 
       - name: Fetch vault
         uses: ./.github/actions/fetch-vault
@@ -147,4 +149,11 @@ jobs:
           git config user.email "noreply@anthropic.com"
           git add 1_cloud-configs/src/inputs/github-repos.json
           git commit -m "chore(configs): refresh GitHub repo inventory"
-          git push origin HEAD:main
+          # Another push can land while the inventory is fetched: merge main and try again (never a force push).
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            sleep $((i * 5))
+            git fetch -q origin main
+            git merge -q --no-edit origin/main
+          done
+          echo "::error::the inventory commit could not be pushed after 5 tries"; exit 1
