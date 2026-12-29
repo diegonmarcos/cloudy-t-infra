@@ -61,6 +61,8 @@ declare -A TF_DIRS=(
 )
 
 OK=0; FAIL=0; SKIP=0; STATE_CHANGED=false
+# #2468 the marker the app's DNS commit writes (cloud-decl-apply.py); DNS_DONE holds its copy once a confirmed apply took it
+DNS_PENDING="c_vps/ba-clo_cloudflare/dns-apply-pending"; DNS_DONE=""
 
 # ── Change detection ──
 # On push events, CHANGES_* env vars indicate what changed.
@@ -222,6 +224,22 @@ for name in cloudflare gcloud oci hetzner; do
     tf_cleanup; SKIP=$((SKIP + 1)); cd "$REPO_ROOT"; continue
   fi
 
+  # #2468 DNS never auto-applies: while an app DNS commit is pending, every run stops at the plan above (push, workflow_run,
+  # dispatch) until a workflow_dispatch sets confirm_dns_apply=true, and a confirmed apply refuses any delete or replacement.
+  DNS_CONFIRMED=false
+  if [ "$name" = cloudflare ]; then
+    if [ "${CONFIRM_DNS_APPLY:-false}" = true ] && [ "${EVENT_NAME:-}" = workflow_dispatch ]; then
+      if ! terraform show -no-color tfplan | grep -qE '^(Plan: .*[^0-9]0 to destroy\.|No changes\.)'; then
+        echo "FAIL $name: the plan deletes or replaces a resource (refused under confirm_dns_apply), nothing applied"
+        tf_cleanup; FAIL=$((FAIL + 1)); cd "$REPO_ROOT"; continue
+      fi
+      DNS_CONFIRMED=true
+    elif [ -f "$REPO_ROOT/$DNS_PENDING" ]; then
+      echo "HOLD $name: $DNS_PENDING (a DNS change from the app): plan only, nothing applied. Review the plan, then dispatch this workflow with project=cloudflare confirm_dns_apply=true"
+      tf_cleanup; SKIP=$((SKIP + 1)); cd "$REPO_ROOT"; continue
+    fi
+  fi
+
   # apply's exit code is captured, NOT branched on immediately: terraform
   # writes terraform.tfstate incrementally as each resource in the graph
   # finishes, so a PARTIAL apply (one resource created, a later one failing
@@ -257,6 +275,9 @@ for name in cloudflare gcloud oci hetzner; do
     continue
   fi
 
+  if [ "$DNS_CONFIRMED" = true ] && [ -f "$REPO_ROOT/$DNS_PENDING" ]; then
+    DNS_DONE="$(mktemp)"; cp "$REPO_ROOT/$DNS_PENDING" "$DNS_DONE"
+  fi
   echo "OK $name"
   OK=$((OK + 1))
   cd "$REPO_ROOT"
@@ -270,10 +291,10 @@ done
 # outside a fresh CI clone — every subsequent operator commit on that
 # repo would then be authored as github-actions, masking the real author
 # and potentially confusing webhook delivery / branch-protection rules.
-if [ "$STATE_CHANGED" = true ]; then
+if [ "$STATE_CHANGED" = true ] || [ -n "$DNS_DONE" ]; then
   echo "── Committing updated tfstate.enc files ──"
   git add c_vps/*/src/terraform.tfstate.enc
-  if ! git diff --cached --quiet; then
+  if ! git diff --cached --quiet || [ -n "$DNS_DONE" ]; then
     # [skip ci]: the state-commit touches c_vps/*/src/terraform.tfstate.enc,
     # which matches this very workflow's push-path trigger. sops re-encryption
     # is non-deterministic, so without the marker every apply would re-trigger
@@ -291,6 +312,8 @@ if [ "$STATE_CHANGED" = true ]; then
     git checkout -q --detach origin/main
     (cd "$_st" && find . -type f) | while read -r f; do cp "$_st/$f" "$f"; git add "$f"; done
     rm -rf "$_st"
+    # only the change that was applied is released: a newer app commit that arrived meanwhile keeps its own marker
+    if [ -n "$DNS_DONE" ] && cmp -s "$DNS_DONE" "$DNS_PENDING"; then git rm -q "$DNS_PENDING"; fi
     git diff --cached --quiet && { echo "  tfstate unchanged against origin/main"; exit_after_state=1; }
     [ "${exit_after_state:-0}" = 1 ] || git \
       -c user.name="github-actions" \

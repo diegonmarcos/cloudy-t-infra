@@ -33,8 +33,13 @@ CANDS=$(printf '%s\n' ${SHIP_CANDIDATES:-} | grep -v '^$' | sort -u | tr '\n' ' 
 DIRECT=" ${SHIP_DIRECT:-} "
 N=$(printf '%s' "$CANDS" | wc -w | tr -d ' ')
 
-KEPT=""; HELD=""
+KEPT=""; HELD=""; DNS_HELD=""
+SOLUTIONS="${SHIP_SOLUTIONS:-$REPO_ROOT/a_solutions}"
 for d in $CANDS; do
+  # #2468 DNS committed from the app never auto-deploys: its dns-apply-pending marker holds the service until a Ship names it
+  if [ "$MODE" = auto ] && [ -f "$SOLUTIONS/$d/dns-apply-pending" ]; then
+    DNS_HELD="$DNS_HELD $d"; echo "dns-hold: $d HELD (dns-apply-pending)" >&2; continue
+  fi
   case "$AUTH" in
     *" $d "*)
       if [ "$MODE" = explicit ]; then
@@ -57,5 +62,7 @@ done
 if [ -n "$HELD" ]; then
   echo "::warning::auth plane held out of this Ship:$HELD. It ships only by an explicit, approved Ship: workflow_dispatch services=$(printf '%s' "$HELD" | sed 's/^ //; s/ /,/g') (see 1_cicd/src/ship-auth-plane.json, #1886)" >&2
 fi
+[ -z "$DNS_HELD" ] || echo "::warning::pending app DNS change, held out of this Ship:$DNS_HELD. Release it (containers decl-apply confirm_dns_apply=true), then Ship it by name (#2468)" >&2
+HELD="$HELD$DNS_HELD"
 [ -z "${SHIP_HELD_OUT:-}" ] || printf '%s\n' "${HELD# }" > "$SHIP_HELD_OUT"
 printf '%s' "${KEPT# }"

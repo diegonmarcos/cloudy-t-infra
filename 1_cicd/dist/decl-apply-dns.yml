@@ -1,0 +1,78 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/cicd/decl-apply-dns.yml
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+name: "decl-apply (public DNS commit)"
+
+# #2468 The C3 app's Commit button for public DNS records. COMMIT ONLY: it re-plans the app's structured change list against the
+# declaration (cloud-decl-apply.py: stale base_sha, delete and non-allowlisted path refused), commits src + dist and a
+# dns-apply-pending marker with the built-in GITHUB_TOKEN, and dispatches nothing. That push starts no workflow (not
+# ship-terraform, not gen-configs), and the marker makes every later cloudflare run plan only until ship-terraform is
+# dispatched with confirm_dns_apply=true (9_others/test/test_decl_apply.sh proves both).
+run-name: "decl-apply ${{ inputs.request_id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "dns-public"
+        required: false
+        default: "dns-public"
+      ops:
+        description: 'JSON [{op, key, fields}]'
+        required: true
+      base_sha:
+        description: "commit of this repo the app's declarations were generated from"
+        required: true
+      request_id:
+        description: "the app's id for this commit (names the run)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: decl-apply-dns
+  cancel-in-progress: false
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Plan and write (refuses a stale base, a delete, a path outside the allowlist)
+        id: plan
+        env:
+          DECL_OPS: ${{ inputs.ops }}
+          TARGET: ${{ inputs.target }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: |
+          set -euo pipefail
+          [ "$TARGET" = dns-public ] || { echo "::error::this repository applies dns-public only"; exit 1; }
+          python3 -I 1_cicd/src/scripts/cloud-decl-apply.py --target "$TARGET" --root . --base-sha "$BASE_SHA" --request-id "$REQUEST_ID"
+      - name: Commit and push (GITHUB_TOKEN starts no workflow; a moved main refuses the push)
+        env:
+          FILES: ${{ steps.plan.outputs.files }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          git add -- $FILES
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "dns: app change to the public zone declaration, awaiting apply (#2468) [skip ci]"
+          git push origin HEAD:main || { echo "::error::main moved while committing: nothing pushed, commit again"; exit 1; }
+          { echo "### Committed, awaiting apply"; git show --stat --format='%H' HEAD; git show --format= HEAD -- c_vps/ba-clo_cloudflare/src
+            echo "Apply: dispatch ship-terraform with project=cloudflare (plan only), then again with confirm_dns_apply=true."; } >> "$GITHUB_STEP_SUMMARY"
