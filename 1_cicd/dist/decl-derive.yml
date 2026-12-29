@@ -1,0 +1,189 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/cicd/decl-derive.yml
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+name: "decl-derive (derive only, commit nothing)"
+
+# #2468 decl-apply (cloudy-u-containers) has just committed a Caddy declaration and must validate the Caddyfile that declaration
+# renders, not the previous one: build-caddy*.json exists only after gen-configs derives it. This runs the same derivation as
+# ship-gen-configs.yml at the announced containers commit and uploads build-caddy*.json. It commits and pushes NOTHING, and no
+# workflow follows it, so nothing is deployed. The steps are ship-gen-configs' own (9_others/test/test_decl_derive.sh holds them equal).
+run-name: "decl-derive ${{ github.event.client_payload.sha }}"
+
+on:
+  repository_dispatch:
+    types: [decl-derive]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decl-derive-${{ github.event.client_payload.sha }}
+  cancel-in-progress: true
+
+jobs:
+  derive:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    # Job-level so the composite `fetch-vault` action (Fetch vault step) inherits
+    # it and can materialise the age key + sops-decrypt BEFORE the Generate step.
+    # Without this the run aborts "No SOPS age key available". Same fix as
+    # ship-home-manager.yml.
+    env:
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+    steps:
+      # Checkout required so the local composite action ./.github/actions/fetch-vault
+      # is on disk before we reference it.
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      # a_solutions is its OWN repository (diegonmarcos/cloudy-u-containers),
+      # NOT a submodule of this one (split out 2026-09-06). It is checked out
+      # at the path every in-repo reference already uses, so nothing
+      # downstream changes. fetch-depth: 0 — per-service change detection
+      # walks its history. Both repos are public, so GITHUB_TOKEN suffices.
+      - name: Checkout cloud-u-containers into a_solutions
+        uses: actions/checkout@v4
+        with:
+          repository: diegonmarcos/cloudy-u-containers
+          path: a_solutions
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # Pin to the exact commit the dispatch announced, so the tree that
+          # was detected is the tree that gets shipped. Empty on every other
+          # event, which checks out the default branch as before.
+          ref: ${{ github.event.client_payload.sha }}
+
+      # Allowlist: `submodules: true` aborts checkout on the first submodule
+      # CI cannot reach (vault / notes / cloud-data-lfs are private siblings;
+      # cloud-master's own .gitmodules is SSH-only). Init just what is used.
+      - uses: ./.github/actions/init-submodules
+        with:
+          include: I_cloud
+          cloud_data_deploy_key: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+
+      # derive-mcp-json.ts reads mcp-policy.json's direct_http block (endpoints
+      # reached at a mesh IP, e.g. cloud-vault-mcp — no build.json field can
+      # express that) from cloud-u-linux. Without this checkout the deriver ran
+      # with no policy input and silently emitted two servers short of
+      # mcp.desktop.json.tpl, which gen-mcp-tpl.sh (cloud-u-linux) already
+      # merges the same block into. Same pattern as lint-pipeline.yml's Phase
+      # 44-45: git clone, not actions/checkout (path: cannot land outside
+      # $GITHUB_WORKSPACE), sibling of the workspace so it lines up with the
+      # ~/git/cloud-u-linux layout derive-mcp-json.ts defaults to. Public repo,
+      # no token needed.
+      - name: Checkout cloud-u-linux (mcp-policy.json)
+        run: git clone --depth 1 https://github.com/diegonmarcos/cloudy-u-linux.git "$(dirname "$GITHUB_WORKSPACE")/cloud-u-linux"
+
+      # derive-code-signatures declares cloud-u-android at root '../cloud-u-android'
+      # (1_cloud-configs/src/derivers.json), i.e. a SIBLING of the cloud-infra root.
+      # Nothing cloned it here, so every gen-configs run emitted
+      #   ::warning:: declared repo 'cloud-u-android' root /root/git/cloud-u-android
+      #   is not checked out — its signatures were NOT refreshed
+      # and dist/code-signatures-cloud-u-android.json was never produced in CI at
+      # all — the biggest repo in the fleet (13k+ files, ~9,900 of them Kotlin) was
+      # missing from the structure layer that feeds the code graph, and the only
+      # symptom was a warning nobody's exit code ever saw. Same pattern as
+      # cloud-u-linux above: git clone (actions/checkout cannot land outside
+      # $GITHUB_WORKSPACE), sibling of the workspace, shallow, public repo so no
+      # token. GIT_LFS_SKIP_SMUDGE is mandatory, not an optimisation: this repo's
+      # element-x fork tracks images through LFS and the runner's smudge filter
+      # fails on them, which fails the WHOLE clone. Signature extraction reads
+      # source text and never needs an LFS payload.
+      - name: Checkout cloud-u-android (code signatures)
+        env:
+          GIT_LFS_SKIP_SMUDGE: 1
+        run: git clone --depth 1 https://github.com/diegonmarcos/cloudy-u-android.git "$(dirname "$GITHUB_WORKSPACE")/cloud-u-android"
+
+      # Vault clone — provides ~/git/cloud-vault/vault-keys-docker.envfile that
+      # cloud-builder's compose.yaml references via env_file:. Without it,
+      # `docker compose run cloud-builder` aborts: "env file ... not found".
+      - name: Fetch vault
+        uses: ./.github/actions/fetch-vault
+        with:
+          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+
+      - name: Resolve builder image
+        uses: ./.github/actions/resolve-builder-image
+
+      - name: Generate inside cloud-builder
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          CLOUD_DATA_DEPLOY_KEY: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTIONS: true
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          # BUILDER_IMAGE is exported by ./.github/actions/resolve-builder-image
+          # which reads II_Unix/cb_containers-builders/build.json (master).
+          IMAGE="$BUILDER_IMAGE"
+          docker pull "$IMAGE"
+          # Write secrets to runner fs — compose mounts :ro
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null || true
+          mkdir -p ~/.config/sops/age
+          echo "$SOPS_AGE_KEY" > ~/.config/sops/age/keys.txt
+          # Run
+          # --cap-add NET_ADMIN bootstraps wg-quick inside the container until
+          # new cloud-builder images ship with cap_add baked in compose.yaml.
+          docker run --rm "$IMAGE" cat /opt/cloud-builder/compose.yaml > /tmp/cloud-builder-compose.yaml
+          # Mount the runner's checkout AS the container's cloud repo so the
+          # derive writes the regenerated dist/ INTO the workspace the commit
+          # step stages. Without this, gen-configs runs on the image-baked
+          # /root/git/cloud-t-infra and its output is discarded with the --rm container
+          # → the commit step saw "nothing to commit", so newly-declared
+          # cloud-data (e.g. wg-public clients + vault keys) never reached origin.
+          # See a0_tasks/PLAN_gen-configs-dist-propagation-fix.md.
+          # cloud-u-linux mounted at the same path derive-mcp-json.ts's
+          # CLAUDE_SOT_DIR default resolves to inside the container (HOME=/root
+          # there): /root/git/cloud-u-linux/da_my-ai/data/claude/mcp-policy.json.
+          docker compose -f /tmp/cloud-builder-compose.yaml run --rm \
+            --cap-add NET_ADMIN \
+            -v "$HOME/git/cloud-vault:/root/git/cloud-vault:ro" \
+            -v "$(dirname "$GITHUB_WORKSPACE")/cloud-u-linux:/root/git/cloud-u-linux:ro" \
+            -v "$(dirname "$GITHUB_WORKSPACE")/cloud-u-android:/root/git/cloud-u-android:ro" \
+            -v "$GITHUB_WORKSPACE:/root/git/cloud-t-infra" \
+            -e CLOUD_DATA_DEPLOY_KEY \
+            cloud-builder gen-configs
+          # The container runs as root inside the mounted workspace; reclaim
+          # ownership so the runner's git add/commit (next step) can write .git.
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+
+      # Commit + push the regenerated dist/ back to main.
+      #
+      # The orchestrator script (1_cicd/src/scripts/cloud-ship-orchestrate-gen-configs.sh)
+      # explicitly says "The regenerated files are committed by the standard
+      # ci flow (the workflow caller commits + pushes)" — but until this step
+      # was added, no such commit happened. dist/ on origin diverged from what
+      # the engine actually produces, and downstream ship-home-manager (which
+      # checks out workflow_run.head_sha and reads committed dist/ as-is) saw
+      # stale data. Newly declared peers — e.g. wg-public clients added via
+      # config.json or new vault keys — never propagated to the running VMs.
+      #
+      # Why this won't infinite-loop:
+      #   • commits made with GITHUB_TOKEN do not re-trigger workflows
+      #     (documented GitHub Actions anti-loop)
+      #   • the commit message carries [skip ci] as belt-and-braces
+      #   • a downstream workflow_run consumer (ship-home-manager) still fires
+      #     once per parent ship-gen-configs completion, but by that point
+      #     origin/main has the fresh dist for its checkout to pull
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decl-derive
+          path: 1_cloud-configs/dist/build-caddy*.json
+          if-no-files-found: error
