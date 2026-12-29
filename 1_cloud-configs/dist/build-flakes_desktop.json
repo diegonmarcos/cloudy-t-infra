@@ -2653,6 +2653,11 @@
         ]
       },
       "tests": {
+        "nonblocking": {
+          "cmd": "node --experimental-strip-types --no-warnings test-nonblocking.mts",
+          "cwd": "src/code",
+          "_doc": "#2427 tools use the async SSH path, one transport per request, a repeated idempotency key acts once."
+        },
         "fleet-maint": {
           "cmd": "node --experimental-strip-types --no-warnings test-fleet-maint.mts",
           "cwd": "src/code"
@@ -4355,7 +4360,7 @@
           "_doc": "#2110 the generated catalogue is fresh; every tool has a full schema and an untruncated description with access and identity; no write tool in a read-only group; the router surface is exactly search_tools/describe_tool/call_tool/list_servers under 2048 B; every router server and -mcp alias has a c3-pvt route (vault excepted); the two example searches top-rank. 12 planted mutants must go red."
         },
         "router-unit": {
-          "cmd": "node --test mcp/router.test.ts mcp/facade.test.ts mcp/errclass.test.ts mcp/mail-switches.test.ts mcp/redact.test.ts",
+          "cmd": "node --test mcp/router.test.ts mcp/facade.test.ts mcp/errclass.test.ts mcp/legs.test.ts mcp/mail-switches.test.ts mcp/redact.test.ts",
           "cwd": "src/code"
         }
       },
@@ -6115,7 +6120,7 @@
       "category": "data",
       "vm": "oci-A1-f_0",
       "folder": "infra-api_motis-api",
-      "description": "#2107 the fleet's own MOTIS 2 timetable service (official image, MIT) on open-licence GTFS / GTFS-RT feeds only: the SuperApp Mobility board's departures (/api/v6/stoptimes). Mesh motis-api.mesh.diegonmarcos.com:8093, public c3-pvt.diegonmarcos.com/motis-api behind the shared gate (fleet bearer). Held until oci-apps has the disk (#1994).",
+      "description": "#2107 the fleet's own MOTIS 2 timetable service (official image, MIT) on open-licence GTFS / GTFS-RT feeds only: the SuperApp Mobility board's departures (/api/v6/stoptimes). Mesh motis-api.mesh.diegonmarcos.com:8093, public c3-pvt.diegonmarcos.com/motis-api behind the shared gate (fleet bearer).",
       "enabled": true,
       "flake": "infra-api_motis-api",
       "port": 8093,
@@ -6200,9 +6205,11 @@
         "disk_gate": {
           "host": "oci-apps",
           "min_free_gb": 15,
+          "measured_free_gb": 16,
+          "measured_on": "2026-12-29",
           "ticket": "#1994",
           "dataset_estimate": "about 1 MB of GTFS and a few tens of MB of MOTIS data for the current feed list; the image is about 60 MB",
-          "_doc": "build.ship_hold stays while oci-apps has less than min_free_gb free."
+          "_doc": "Released 2026-12-29: df on oci-apps showed 16.2 GB free, above min_free_gb plus the image and data estimate."
         }
       },
       "tests": {
@@ -16277,7 +16284,10 @@
         },
         "admin": {
           "name": "me",
-          "pass_env": "ME_PASSWORD"
+          "pass_env": "ME_PASSWORD",
+          "aliases": [
+            "postmaster"
+          ]
         },
         "noreply": {
           "name": "no-reply",
@@ -16622,7 +16632,10 @@
         },
         "admin": {
           "name": "me",
-          "pass_env": "ME_PASSWORD"
+          "pass_env": "ME_PASSWORD",
+          "aliases": [
+            "postmaster"
+          ]
         },
         "noreply": {
           "name": "no-reply",
@@ -16789,6 +16802,10 @@
         },
         "tls-cert-reload": {
           "cmd": "python3 test-apply-tls-cert.py",
+          "cwd": "src"
+        },
+        "aliases": {
+          "cmd": "python3 test-apply-aliases.py",
           "cwd": "src"
         }
       },
