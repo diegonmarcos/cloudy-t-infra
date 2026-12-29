@@ -148,9 +148,14 @@ _ih_build_header() {
     local rel_src="$2"
     local engine="$3"
 
+    # CSS and LESS have no line comment (`//` breaks postcss): "/*" means one block comment around the banner.
+    local open="" close=""
+    if [ "$prefix" = "/*" ]; then open="/*"; close="*/"; prefix=""; fi
+    [ -z "$open" ] || printf '%s\n' "$open"
     _ih_render_banner "$rel_src" "$engine" | while IFS= read -r line; do
         printf '%s %s\n' "$prefix" "$line"
     done
+    [ -z "$close" ] || printf '%s\n' "$close"
 }
 
 # Is this JSON basename opted out of stamping? (schema-strict formats, or

@@ -139,6 +139,31 @@ $SCOPES_TSV
 SCOPES
 
 echo ""
+# CSS/LESS banner is a block comment: a `//` banner is not CSS and postcss rejects the file (cloud-webmail build,
+# Ship 52609840246). Stamps real files through the real library; the mutant declares `//` again and must be caught.
+css_stamp_ok() { # css_stamp_ok <dir holding inject-header.sh + generated-header.json>
+    local t ext rc=0
+    t="$(mktemp -d)"
+    for ext in css less; do
+        printf 'a { color: red; }\n' > "$t/in.$ext"
+        bash "$1/inject-header.sh" file "$t/in.$ext" "$t/out.$ext" || rc=1
+        [ "$(head -n1 "$t/out.$ext")" = "/*" ] || rc=1
+        grep -q '^//' "$t/out.$ext" && rc=1
+        grep -qx '\*/' "$t/out.$ext" || rc=1
+        grep -q 'GENERATED FILE' "$t/out.$ext" || rc=1
+        [ "$(tail -n1 "$t/out.$ext")" = 'a { color: red; }' ] || rc=1
+    done
+    rm -f "$t"/in.* "$t"/out.*; rmdir "$t"
+    return "$rc"
+}
+LIBDIR="$REPO_ROOT/9_others/src"
+if css_stamp_ok "$LIBDIR"; then echo "  ok: css/less get a block-comment banner"; else echo "  FAIL: css/less banner is not a block comment"; FAIL=1; fi
+MUT="$(mktemp -d)"
+cp "$LIBDIR/inject-header.sh" "$MUT/"
+jq '.comment_by_ext.css = "//" | .comment_by_ext.less = "//"' "$LIBDIR/generated-header.json" > "$MUT/generated-header.json"
+if css_stamp_ok "$MUT"; then echo "  FAIL: mutant survived (a // css banner passed)"; FAIL=1; else echo "  ok: mutant red (a // css banner)"; fi
+rm -f "$MUT/inject-header.sh" "$MUT/generated-header.json"; rmdir "$MUT"
+
 # CHECKED == 0 was an `exit 0` with a "SKIPPED (0 in-scope files)" banner. That
 # is the #363 shape exactly — a detector that reaches nothing and reports green.
 # It is a failure now. The per-scope assertions above will normally fire first
