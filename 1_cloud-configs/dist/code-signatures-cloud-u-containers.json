@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3436,
+    "files": 3441,
     "by_lang": {
       "sh": 316,
       "js": 194,
       "nix": 250,
       "py": 631,
-      "ts": 1600,
+      "ts": 1605,
       "rust": 445
     },
     "by_role": {
@@ -21,13 +21,13 @@
       "hook": 99,
       "nix-module": 20,
       "python": 565,
-      "module": 1054,
+      "module": 1058,
       "script": 14,
       "flake": 116,
       "compose": 114,
       "rust-module": 441,
       "entrypoint": 73,
-      "mcp-tool": 197,
+      "mcp-tool": 198,
       "workflow-dag": 69
     }
   },
@@ -10223,6 +10223,31 @@
       ]
     },
     {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/health-signals.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "edgeCmd",
+        "parseEdge",
+        "deviceTargets",
+        "dagEvents",
+        "runnerEvents",
+        "EDGE_WINDOW_S",
+        "CADDY_LOG",
+        "EdgeHost",
+        "EdgeStatus",
+        "SignalEvent"
+      ],
+      "imports": [],
+      "symbols": [
+        "edgeCmd(windowS = EDGE_WINDOW_S)",
+        "parseEdge(out: string, windowS = EDGE_WINDOW_S)",
+        "deviceTargets(meshPeers: any)",
+        "dagEvents(body: any)",
+        "runnerEvents(feed: any)"
+      ]
+    },
+    {
       "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/health.ts",
       "lang": "ts",
       "role": "module",
@@ -10679,6 +10704,7 @@
       "exports": [
         "getHostReadings",
         "getLastPaths",
+        "getLastEdge",
         "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
@@ -10687,7 +10713,8 @@
         "stopPoller",
         "TICK_INTERVAL_MS",
         "pollerEvents",
-        "FleetHealthSnapshot"
+        "FleetHealthSnapshot",
+        "DevicePath"
       ],
       "imports": [
         "events",
@@ -10697,6 +10724,7 @@
         "./db.js",
         "./notify.js",
         "./health-history.js",
+        "./health-signals.js",
         "./tick-phases.js",
         "./incidents.js",
         "./alert-engine.js",
@@ -10709,6 +10737,10 @@
         "getHostReadings()",
         "getLastPaths()",
         "samplePaths()",
+        "getLastEdge()",
+        "sampleEdge()",
+        "sampleHosts()",
+        "recordHost(vmId: string, block: string, mem: { usedMb: number } | null, at: string)",
         "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
@@ -18631,9 +18663,13 @@
       ],
       "imports": [
         "fastify",
-        "../../shared/libs/db.js"
+        "../../shared/libs/db.js",
+        "../../shared/libs/ops.js",
+        "../../shared/libs/health-signals.js",
+        "./shipProgress.js"
       ],
       "symbols": [
+        "fetchDagEvents()",
         "fetchCiEvents()",
         "inWindow(ts: string, from?: string, to?: string)"
       ]
@@ -18989,6 +19025,7 @@
       "exports": [
         "ghHeaders",
         "readers",
+        "shipFeed",
         "SHIP_REPO",
         "SHIP_WORKFLOW",
         "registerShipProgressRoutes"
@@ -19001,7 +19038,8 @@
       ],
       "symbols": [
         "ghHeaders(token: string | undefined)",
-        "readers(token: string | undefined, note: (source: \"proxy\" | \"github\")"
+        "readers(token: string | undefined, note: (source: \"proxy\" | \"github\")",
+        "shipFeed(limit: number)"
       ]
     },
     {
@@ -20426,6 +20464,31 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/health-signals.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "edgeCmd",
+        "parseEdge",
+        "deviceTargets",
+        "dagEvents",
+        "runnerEvents",
+        "EDGE_WINDOW_S",
+        "CADDY_LOG",
+        "EdgeHost",
+        "EdgeStatus",
+        "SignalEvent"
+      ],
+      "imports": [],
+      "symbols": [
+        "edgeCmd(windowS = EDGE_WINDOW_S)",
+        "parseEdge(out: string, windowS = EDGE_WINDOW_S)",
+        "deviceTargets(meshPeers: any)",
+        "dagEvents(body: any)",
+        "runnerEvents(feed: any)"
+      ]
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/code/shared/libs/health.ts",
       "lang": "ts",
       "role": "module",
@@ -20882,6 +20945,7 @@
       "exports": [
         "getHostReadings",
         "getLastPaths",
+        "getLastEdge",
         "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
@@ -20890,7 +20954,8 @@
         "stopPoller",
         "TICK_INTERVAL_MS",
         "pollerEvents",
-        "FleetHealthSnapshot"
+        "FleetHealthSnapshot",
+        "DevicePath"
       ],
       "imports": [
         "events",
@@ -20900,6 +20965,7 @@
         "./db.js",
         "./notify.js",
         "./health-history.js",
+        "./health-signals.js",
         "./tick-phases.js",
         "./incidents.js",
         "./alert-engine.js",
@@ -20912,6 +20978,10 @@
         "getHostReadings()",
         "getLastPaths()",
         "samplePaths()",
+        "getLastEdge()",
+        "sampleEdge()",
+        "sampleHosts()",
+        "recordHost(vmId: string, block: string, mem: { usedMb: number } | null, at: string)",
         "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
@@ -22042,6 +22112,21 @@
         "node:assert/strict",
         "node:fs",
         "./code/shared/libs/auth-decision.ts"
+      ],
+      "symbols": []
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-health-signals.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert",
+        "./code/shared/libs/health-signals.ts",
+        "node:child_process",
+        "node:fs",
+        "node:os",
+        "node:path"
       ],
       "symbols": []
     },
@@ -26361,6 +26446,7 @@
         "container_name",
         "network_mode",
         "entrypoint",
+        "env_file",
         "volumes",
         "limits",
         "reservations",
@@ -26478,6 +26564,7 @@
         "entrypoint",
         "environment",
         "TZ",
+        "env_file",
         "volumes",
         "restart",
         "bup_data",
@@ -41256,6 +41343,31 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/health-signals.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "edgeCmd",
+        "parseEdge",
+        "deviceTargets",
+        "dagEvents",
+        "runnerEvents",
+        "EDGE_WINDOW_S",
+        "CADDY_LOG",
+        "EdgeHost",
+        "EdgeStatus",
+        "SignalEvent"
+      ],
+      "imports": [],
+      "symbols": [
+        "edgeCmd(windowS = EDGE_WINDOW_S)",
+        "parseEdge(out: string, windowS = EDGE_WINDOW_S)",
+        "deviceTargets(meshPeers: any)",
+        "dagEvents(body: any)",
+        "runnerEvents(feed: any)"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/health.ts",
       "lang": "ts",
       "role": "module",
@@ -41712,6 +41824,7 @@
       "exports": [
         "getHostReadings",
         "getLastPaths",
+        "getLastEdge",
         "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
@@ -41720,7 +41833,8 @@
         "stopPoller",
         "TICK_INTERVAL_MS",
         "pollerEvents",
-        "FleetHealthSnapshot"
+        "FleetHealthSnapshot",
+        "DevicePath"
       ],
       "imports": [
         "events",
@@ -41730,6 +41844,7 @@
         "./db.js",
         "./notify.js",
         "./health-history.js",
+        "./health-signals.js",
         "./tick-phases.js",
         "./incidents.js",
         "./alert-engine.js",
@@ -41742,6 +41857,10 @@
         "getHostReadings()",
         "getLastPaths()",
         "samplePaths()",
+        "getLastEdge()",
+        "sampleEdge()",
+        "sampleHosts()",
+        "recordHost(vmId: string, block: string, mem: { usedMb: number } | null, at: string)",
         "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
@@ -44027,6 +44146,31 @@
       ]
     },
     {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/health-signals.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "edgeCmd",
+        "parseEdge",
+        "deviceTargets",
+        "dagEvents",
+        "runnerEvents",
+        "EDGE_WINDOW_S",
+        "CADDY_LOG",
+        "EdgeHost",
+        "EdgeStatus",
+        "SignalEvent"
+      ],
+      "imports": [],
+      "symbols": [
+        "edgeCmd(windowS = EDGE_WINDOW_S)",
+        "parseEdge(out: string, windowS = EDGE_WINDOW_S)",
+        "deviceTargets(meshPeers: any)",
+        "dagEvents(body: any)",
+        "runnerEvents(feed: any)"
+      ]
+    },
+    {
       "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/health.ts",
       "lang": "ts",
       "role": "mcp-tool",
@@ -44483,6 +44627,7 @@
       "exports": [
         "getHostReadings",
         "getLastPaths",
+        "getLastEdge",
         "getTickTimings",
         "getLastFleetHealthSnapshot",
         "evaluateAlertRules",
@@ -44491,7 +44636,8 @@
         "stopPoller",
         "TICK_INTERVAL_MS",
         "pollerEvents",
-        "FleetHealthSnapshot"
+        "FleetHealthSnapshot",
+        "DevicePath"
       ],
       "imports": [
         "events",
@@ -44501,6 +44647,7 @@
         "./db.js",
         "./notify.js",
         "./health-history.js",
+        "./health-signals.js",
         "./tick-phases.js",
         "./incidents.js",
         "./alert-engine.js",
@@ -44513,6 +44660,10 @@
         "getHostReadings()",
         "getLastPaths()",
         "samplePaths()",
+        "getLastEdge()",
+        "sampleEdge()",
+        "sampleHosts()",
+        "recordHost(vmId: string, block: string, mem: { usedMb: number } | null, at: string)",
         "getTickTimings(limit?: number)",
         "getLastFleetHealthSnapshot()",
         "sampleAllTargets()",
