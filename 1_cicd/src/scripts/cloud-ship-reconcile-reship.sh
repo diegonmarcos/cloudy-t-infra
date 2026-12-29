@@ -87,6 +87,13 @@ if [ -n "$AUTH_HELD" ]; then
   SELECTED="$(printf '%s\n' "$SELECTED" | grep -vFxf <(printf '%s\n' "$AUTH_DIRS") || true)"
 fi
 
+# #2468 nor does a service with a pending app DNS change (a reconcile names it, which the Ship guard would read as an ask)
+for d in $SELECTED; do
+  [ -f "${SHIP_SOLUTIONS:-$REPO_ROOT/a_solutions}/$d/dns-apply-pending" ] || continue
+  note "::warning::$d holds a pending app DNS change (#2468), not re-shipped"
+  SELECTED="$(printf '%s\n' "$SELECTED" | grep -vxF "$d" || true)"
+done
+
 if [ -z "$SELECTED" ]; then
   note "no findings in re-shippable classes ($CLASSES) — nothing to dispatch"
   exit 0

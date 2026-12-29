@@ -43,6 +43,12 @@ on:
         description: "Target project (cloudflare, gcloud, oci, hetzner, cf-worker, or empty for all changed)"
         required: false
         type: string
+      # #2468 a DNS change committed from the app waits for this: without it every run only plans cloudflare.
+      confirm_dns_apply:
+        description: "true = apply the pending app DNS change (plan printed first, deletes refused). Never sent by the app."
+        required: false
+        default: "false"
+        type: string
 
 concurrency:
   group: terraform
@@ -215,6 +221,7 @@ jobs:
         if: ${{ steps.paths.outputs.skip != 'true' }}
         env:
           INPUT_PROJECT: ${{ inputs.project }}
+          CONFIRM_DNS_APPLY: ${{ inputs.confirm_dns_apply }}
           EVENT_NAME: ${{ github.event_name }}
           CHANGES_CLOUDFLARE: ${{ steps.changes.outputs.cloudflare }}
           CHANGES_GCLOUD: ${{ steps.changes.outputs.gcloud }}
@@ -265,6 +272,7 @@ jobs:
             "$@" \
             -e INPUT_PROJECT \
             -e EVENT_NAME \
+            -e CONFIRM_DNS_APPLY \
             -e CHANGES_CLOUDFLARE -e CHANGES_GCLOUD -e CHANGES_OCI -e CHANGES_HETZNER -e CHANGES_CF_WORKER \
             -e TF_VAR_cloudflare_api_key -e CLOUDFLARE_API_KEY -e CLOUDFLARE_EMAIL \
             -e TF_VAR_ssh_public_key \
