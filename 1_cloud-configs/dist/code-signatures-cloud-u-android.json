@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26923,
+    "files": 26933,
     "by_lang": {
       "js": 606,
       "sh": 1050,
-      "py": 404,
-      "kotlin": 15557,
+      "py": 405,
+      "kotlin": 15566,
       "ts": 8448,
       "java": 648,
       "nix": 36,
@@ -22,10 +22,10 @@
       "shell": 796,
       "hook": 196,
       "script": 490,
-      "python": 154,
+      "python": 155,
       "module": 6524,
       "java": 647,
-      "kotlin": 15553,
+      "kotlin": 15562,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -16596,6 +16596,8 @@
         "str(k: String)",
         "parseStoptimes(body: String?, modes: List<String>)",
         "window(deps: List<Departure>, nowMs: Long, minutes: Int)",
+        "planUrl(base: String, fromLat: Double, fromLon: Double, toLat: Double, toLon: Double)",
+        "parsePlan(body: String?)",
         "encodeStop(s: Stop)",
         "decodeStop(o: JSONObject?)",
         "encodeDeps(deps: List<Departure>)",
@@ -16714,6 +16716,7 @@
         "load(ctx: Context, mode: Transit.Mode)",
         "get(ctx: Context, url: String, userInitiated: Boolean)",
         "fleetGet(ctx: Context, url: String, userInitiated: Boolean)",
+        "trips(ctx: Context, from: Pair<Double, Double>, to: Pair<Double, Double>)",
         "stopsStale(stopsMs: Long, lat: Double?, lon: Double?, hereLat: Double, hereLon: Double, nowMs: Long)",
         "refreshStops(ctx: Context, lat: Double, lon: Double, userInitiated: Boolean, nowMs: Long = System.currentTimeMillis()",
         "refreshDepartures(ctx: Context, mode: Transit.Mode, userInitiated: Boolean, nowMs: Long = System.currentTimeMillis()",
@@ -21584,6 +21587,7 @@
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
         "androidx.compose.runtime.rememberCoroutineScope",
         "androidx.compose.runtime.saveable.rememberSaveable",
         "androidx.compose.runtime.setValue",
@@ -21592,6 +21596,8 @@
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.res.stringResource",
         "com.diegonmarcos.superapp.R",
+        "com.diegonmarcos.superapp.boards.mobility.Transit",
+        "com.diegonmarcos.superapp.boards.mobility.TransitStore",
         "com.diegonmarcos.superapp.location.NavLocation",
         "com.diegonmarcos.superapp.notificationcenter.PlaceName",
         "com.diegonmarcos.superapp.uikit.KitDensity",
@@ -21601,6 +21607,9 @@
         "kotlinx.coroutines.Dispatchers",
         "kotlinx.coroutines.launch",
         "kotlinx.coroutines.withContext",
+        "java.time.Instant",
+        "java.time.ZoneId",
+        "java.time.format.DateTimeFormatter",
         "java.util.Locale"
       ],
       "symbols": [
@@ -21611,8 +21620,11 @@
         "label(name: String?, lat: Double, lon: Double)",
         "forTrip(text: String)",
         "coordsOf(text: String)",
+        "trip(i: Int)",
         "mode(label: String)",
         "BoardMobilityBody(panel: Sections.StackPanel, onOpen: (String)",
+        "TripTimetable(from: Pair<Double, Double>?, to: Pair<Double, Double>?)",
+        "clock(ms: Long)",
         "class MobilityModel",
         "class MobilityTags"
       ]
@@ -36254,6 +36266,26 @@
       "symbols": [
         "offences(name: String, text: String)",
         "class TransitStyleGuardTest"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/boards/mobility/TripPlan2093Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TripPlan2093Test"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner"
+      ],
+      "symbols": [
+        "leg(mode: String, line: String, agency: String)",
+        "trip(start: String, end: String, secs: Int, transfers: Int, vararg legs: String)",
+        "class TripPlan2093Test"
       ]
     },
     {
@@ -91420,6 +91452,7 @@
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateListOf",
         "androidx.compose.runtime.mutableStateOf",
@@ -91435,16 +91468,16 @@
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetRemoteTools",
         "com.diegonmarcos.superapp.fleetxray.export.XrayBundle",
         "com.diegonmarcos.superapp.fleetxray.export.XrayCollect",
         "com.diegonmarcos.superapp.fleetxray.export.XrayEntry",
         "com.diegonmarcos.superapp.fleetxray.export.XrayPart",
         "com.diegonmarcos.superapp.fleetxray.perf.XrayPerfReport",
-        "com.diegonmarcos.superapp.fleetxray.perf.XrayProfiler",
-        "com.diegonmarcos.superapp.fleetxray.perf.perfDevice",
-        "com.diegonmarcos.superapp.fleetxray.tests.XrayResult"
+        "com.diegonmarcos.superapp.fleetxray.perf.XrayProfiler"
       ],
       "symbols": [
+        "screen(label: String)",
         "save(p: XrayPart)",
         "share(p: XrayPart)",
         "result(id: String)",
@@ -91453,6 +91486,7 @@
         "writeZip(ctx: Context, part: XrayPart, out: OutputStream)",
         "fileName(ctx: Context, part: XrayPart)",
         "report(n: Pair<Int, Int>)",
+        "ScreenCard(c: ThemeColors)",
         "ExportCard(c: ThemeColors)",
         "share(part: XrayPart)",
         "TestsCard(c: ThemeColors)",
@@ -140579,6 +140613,7 @@
         "android.content.ClipboardManager",
         "android.content.Context",
         "android.content.Intent",
+        "android.net.TrafficStats",
         "android.os.Handler",
         "android.os.Looper",
         "android.os.Process",
@@ -140612,8 +140647,7 @@
         "androidx.compose.ui.text.style.TextAlign",
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.unit.sp",
-        "com.diegonmarcos.superapp.themebg.ThemeBackground",
-        "com.diegonmarcos.superapp.themebg.ThemeColors"
+        "com.diegonmarcos.superapp.themebg.ThemeBackground"
       ],
       "symbols": [
         "group(kind: String)",
@@ -151594,6 +151628,8 @@
         "outcomeJson(o: Outcome)",
         "fromBuild()",
         "get(b64: String)",
+        "send(ctx: Context, use: String, body: String)",
+        "agentRelay(ctx: Context)",
         "relay(ctx: Context)",
         "openKeySettings(ctx: Context, provider: String)",
         "class SearchAddon",
@@ -152386,6 +152422,7 @@
         "json(withShot: Boolean = false)",
         "check(messages: JSONArray)",
         "run(job: WebJob, prompt: String, maxSteps: Int, model: (JSONArray)",
+        "seen(m: JSONArray)",
         "act(job: WebJob, c: AgentLoop.Call)",
         "class WebEngine",
         "class WebAgentDecl",
@@ -154946,6 +154983,7 @@
         "passwordCardAndCodeFieldsAreNeverFilled()",
         "turns(vararg t: AgentLoop.ModelTurn)",
         "theGoalLoopObservesActsAndAnswers()",
+        "withVisionOffNoPictureReachesTheModel()",
         "aPictureAttachedToTheTranscriptIsRefused()",
         "aStoppedGoalCallsNoModel()",
         "frame(text: String)",
@@ -161146,8 +161184,8 @@
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.painter.Painter",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.painterResource",
         "androidx.compose.ui.text.style.TextAlign",
         "androidx.compose.ui.text.style.TextOverflow",
         "androidx.compose.ui.unit.dp",
@@ -163077,6 +163115,7 @@
         "MachinesScreen",
         "ServerlessScreen",
         "StorageScreen",
+        "VolumesScreen",
         "NodePythonScreen",
         "PublicDomainsScreen",
         "DevicesScreen",
@@ -163118,10 +163157,12 @@
         "C3McpScreen(section: String, group: ApiProviders.Group, mcp: C3Mcp.Decl)",
         "C3ApiScreen(section: String, fleetGroup: ApiProviders.Group, fleet: FleetEndpoints.Decl, mcpGroup: ApiProviders.Group, mcp: C3Mcp.Decl)",
         "C3McpRows(section: String, group: ApiProviders.Group, mcp: C3Mcp.Decl)",
-        "ProvidersScreen(slice: FleetModel.Slice, live: FleetLiveState)",
+        "ProvidersScreen(slice: FleetModel.Slice, live: FleetLiveState, selfHosted: Boolean = false)",
         "MachinesScreen(slice: FleetModel.Slice)",
         "ServerlessScreen(slice: FleetModel.Slice)",
-        "StorageScreen(slice: FleetModel.Slice, live: FleetLiveState)",
+        "StorageScreen(section: String, kind: String?, slice: FleetModel.Slice, live: FleetLiveState, storage: StorageDecl.Decl = StorageDecl.Decl()",
+        "unitsOf(r: FleetModel.StorageRow)",
+        "VolumesScreen(storage: StorageDecl.Decl)",
         "NodePythonScreen(slice: FleetModel.Slice)",
         "PublicDomainsScreen(slice: FleetModel.Slice, identities: PrivateIdentitiesState = PrivateIdentitiesState()",
         "TokenField(onToken: (String)",
@@ -164108,6 +164149,8 @@
       "imports": [
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.ColumnScope",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxHeight",
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
@@ -164120,8 +164163,10 @@
         "com.diegonmarcos.superapp.bottomnav.NavPage",
         "com.diegonmarcos.superapp.bottomnav.NavSection",
         "com.diegonmarcos.superapp.bottomnav.SecondRowMode",
+        "com.diegonmarcos.superapp.bottomnav.SideMenuPresence",
         "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRow",
-        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRows"
+        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRows",
+        "com.diegonmarcos.superapp.navbartop2.NavSideMenu"
       ],
       "symbols": [
         "holds(pages: List<NavPage>, id: String?)",
@@ -164131,7 +164176,7 @@
         "select(id: String?)",
         "selectLeaf(id: String)",
         "pickSub(id: String)",
-        "C3PagedRows( declared: List<NavPage>, state: C3PageState, grouped: NavSection?, ownBody: Boolean = false, groupSelectedIds: Set<String> = emptySet()",
+        "C3PagedRows( declared: List<NavPage>, state: C3PageState, grouped: NavSection?, side: NavSection? = null, ownBody: Boolean = false, groupSelectedIds: Set<String> = emptySet()",
         "C3NestedRows(kids: List<NavPage>, pageId: String, deep: String?, onShown: (String)",
         "section()",
         "firstPage(group: String?)",
@@ -164753,6 +164798,36 @@
         "class LastBuild",
         "class Feed",
         "class BuildState"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/StorageDecl.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StorageDecl"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonElement",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull"
+      ],
+      "symbols": [
+        "s(k: String)",
+        "objs(k: String)",
+        "shown(e: JsonElement)",
+        "facts(vararg skip: String)",
+        "item(o: JsonObject)",
+        "parse(text: String)",
+        "class StorageDecl",
+        "class StorageUnit",
+        "class Item",
+        "class Volume",
+        "class Decl"
       ]
     },
     {
@@ -165529,6 +165604,7 @@
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.material3.Text",
+        "androidx.compose.material3.OutlinedTextField",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
@@ -165537,6 +165613,8 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.Alignment",
         "androidx.compose.ui.text.font.FontFamily",
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.unit.dp",
@@ -165559,6 +165637,11 @@
         "key(id: String)",
         "cause(id: String)",
         "input(mesh: String, id: String)",
+        "summary(tier: String)",
+        "node(id: String)",
+        "telemetry(tier: String)",
+        "telemetryPeer(mesh: String, name: String)",
+        "dns(part: String)",
         "ink(name: String)",
         "Head(text: String)",
         "Line(text: String, color: Color = LocalKitPalette.current.textSecondary, mono: Boolean = false, modifier: Modifier = Modifier)",
@@ -165578,8 +165661,9 @@
         "Actions(c: VpnConsole, page: String, skip: Set<String> = emptySet()",
         "Peers(c: VpnConsole, mesh: JsonObject)",
         "Keys(c: VpnConsole, cells: List<VpnFramework.Cell>, mesh: JsonObject)",
-        "class VpnConsoleTags",
-        "class VpnConsole"
+        "VpnSearch(query: String, tag: String, onQuery: (String)",
+        "VpnFilter(options: List<Pair<String, String>>, on: String?, tag: String, onPick: (String?)",
+        "VpnSummary(d: VpnFramework.Decl)"
       ]
     },
     {
@@ -165751,6 +165835,33 @@
         "keys(doc: ReportMd.Doc, i: In, cells: List<VpnFramework.Cell>)",
         "class VpnReport",
         "class In"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/VpnTunnels.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VpnStatus",
+        "VpnDns"
+      ],
+      "imports": [],
+      "symbols": [
+        "vpnMatches(query: String, vararg fields: String)",
+        "activeTier(d: VpnFramework.Decl, r: VpnFramework.Readings, peers: List<VpnFramework.PeerRow>)",
+        "record(log: String, tier: String, nowMs: Long)",
+        "events(log: String)",
+        "latency(d: VpnFramework.Decl, r: VpnFramework.Readings, tier: String)",
+        "diagram(d: VpnFramework.Decl, r: VpnFramework.Readings, cells: List<VpnFramework.Cell>, peers: List<VpnFramework.PeerRow>, sel: String)",
+        "searchDomains(p: VpnFramework.Profile)",
+        "bits(route: String)",
+        "exitNodes(p: VpnFramework.Profile, v6: Boolean)",
+        "subnetRoutes(d: VpnFramework.Decl, p: VpnFramework.Profile)",
+        "inMesh(route: String)",
+        "class VpnStatus",
+        "class Node",
+        "class Event",
+        "class VpnDns"
       ]
     },
     {
@@ -166488,6 +166599,7 @@
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableIntStateOf",
         "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.res.colorResource",
@@ -166503,8 +166615,7 @@
         "com.diegonmarcos.cloudc3.pages.ConfigsFragment",
         "com.diegonmarcos.cloudc3.pages.TopologyFragment",
         "com.diegonmarcos.cloudc3.pages.HomeFragment",
-        "com.diegonmarcos.cloudc3.pages.InfraFragment",
-        "com.diegonmarcos.cloudc3.pages.StoresFragment"
+        "com.diegonmarcos.cloudc3.pages.InfraFragment"
       ],
       "symbols": [
         "chooseSource(source: UiSource)",
@@ -168880,6 +168991,7 @@
         "com.diegonmarcos.cloudc3.cloud.C3StackFragment",
         "com.diegonmarcos.superapp.bottomnav.NavPage",
         "com.diegonmarcos.superapp.bottomnav.NavSection",
+        "com.diegonmarcos.superapp.bottomnav.SecondRowMode",
         "com.diegonmarcos.superapp.uikit.KitComposeFragment",
         "com.diegonmarcos.superapp.uikit.KitPalette"
       ],
@@ -168949,6 +169061,7 @@
         "com.diegonmarcos.cloudlib.web.CloudWeb",
         "com.diegonmarcos.cloudlib.web.CloudWebClient",
         "com.diegonmarcos.cloudlib.web.WebProfile",
+        "com.diegonmarcos.superapp.fleetdata.FleetData",
         "java.io.ByteArrayInputStream",
         "java.security.MessageDigest"
       ],
@@ -168956,16 +169069,16 @@
         "load(ctx: Context)",
         "save(ctx: Context, source: UiSource)",
         "decl(ctx: Context)",
-        "assetSha(ctx: Context, decl: UiSourceDecl)",
-        "pageUrl(decl: UiSourceDecl, route: String)",
+        "assetSha(ctx: Context)",
+        "pageUrl(route: String)",
         "onOrigin(u: Uri)",
         "shouldInterceptRequest(view: WebView, request: WebResourceRequest)",
         "shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest)",
         "doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean)",
         "onRecovered(dead: WebView, fresh: WebView?)",
         "refused(code: Int, why: String)",
-        "webView(ctx: Context, decl: UiSourceDecl, route: String, onUrl: (String)",
-        "Page(decl: UiSourceDecl, route: String, onUrl: (String)",
+        "webView(ctx: Context, route: String, onUrl: (String)",
+        "Page(route: String, onUrl: (String)",
         "class UiSourceStore",
         "class UiSourceWeb",
         "class Client"
@@ -171010,6 +171123,30 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/Infra2469Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Infra2469Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.FleetModel",
+        "com.diegonmarcos.cloudc3.pages.InfraSections",
+        "com.diegonmarcos.cloudc3.pages.StorageDecl",
+        "com.diegonmarcos.superapp.bottomnav.SecondRowMode",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "class Infra2469Test"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/InfraProjectsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -172943,13 +173080,15 @@
         "UiSourceTest"
       ],
       "imports": [
+        "android.content.ComponentName",
         "android.content.Context",
         "android.net.Uri",
         "android.webkit.WebResourceRequest",
         "android.webkit.WebResourceResponse",
         "android.webkit.WebView",
+        "androidx.activity.ComponentActivity",
         "androidx.compose.ui.test.assertIsDisplayed",
-        "androidx.compose.ui.test.junit4.createComposeRule",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
         "androidx.compose.ui.test.onNodeWithTag",
         "androidx.compose.ui.test.onNodeWithText",
         "androidx.compose.ui.test.performClick",
@@ -172966,12 +173105,18 @@
         "org.junit.Assert.assertTrue",
         "org.junit.Rule",
         "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
         "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.Shadows.shadowOf",
         "org.robolectric.RobolectricTestRunner",
         "org.robolectric.RuntimeEnvironment",
-        "org.robolectric.annotation.Config"
+        "org.robolectric.annotation.Config",
+        "java.io.File"
       ],
       "symbols": [
+        "evaluate()",
         "get(url: String)",
         "request(url: String)",
         "getUrl()",
@@ -173020,6 +173165,30 @@
       "symbols": [
         "appDir()",
         "class Unix2276Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/Vpn2468Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Vpn2468Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.NetLive",
+        "com.diegonmarcos.cloudc3.pages.VpnDns",
+        "com.diegonmarcos.cloudc3.pages.VpnFramework",
+        "com.diegonmarcos.cloudc3.pages.VpnStatus",
+        "java.io.File",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.jsonObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "read(p: String)",
+        "class Vpn2468Test"
       ]
     },
     {
@@ -173753,6 +173922,30 @@
         "caddy_section(cont, infra)",
         "build(cont, infra)",
         "main(argv)"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/data/gen_storage_decl.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "arg(name, default)",
+        "load(path)",
+        "mount(spec)",
+        "storage_source()",
+        "build(containers, consolidated, declared)",
+        "main()"
+      ],
+      "imports": [
+        "glob"
+      ],
+      "symbols": [
+        "arg(name, default)",
+        "load(path)",
+        "mount(spec)",
+        "storage_source()",
+        "build(containers, consolidated, declared)",
+        "main()"
       ]
     },
     {
@@ -468771,6 +468964,189 @@
       ]
     },
     {
+      "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/HeritageModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "HeritagePerson",
+        "prettyJson",
+        "HeritageFamily",
+        "HeritageEdit",
+        "HeritageAdded",
+        "HeritageDoc",
+        "isoToFlag",
+        "flags",
+        "initials",
+        "truncate",
+        "HeritagePedigree",
+        "pedigree",
+        "Hsl",
+        "branchShade",
+        "CARD_W",
+        "CARD_H",
+        "Pt",
+        "HeritageEdge",
+        "TreeLayout",
+        "treeLayout",
+        "FAN_START",
+        "FAN_SPAN",
+        "FAN_RINGS",
+        "fanSlots",
+        "ahnPath",
+        "fanHit"
+      ],
+      "imports": [
+        "kotlin.math.abs",
+        "kotlin.math.max",
+        "kotlin.math.min",
+        "kotlin.math.pow",
+        "kotlin.random.Random",
+        "kotlinx.serialization.ExperimentalSerializationApi",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonElement",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "prettyJson(e: JsonElement)",
+        "of(p: HeritagePerson)",
+        "obj(vararg pairs: Pair<String, JsonElement>)",
+        "s(v: String)",
+        "strings(v: List<String>)",
+        "with(vararg pairs: Pair<String, JsonElement>)",
+        "without(key: String)",
+        "child(key: String)",
+        "newId(prefix: String)",
+        "newPerson(id: String, first: String, name: String, female: Boolean)",
+        "familyJson(id: String, father: String?, mother: String?, children: List<String>)",
+        "person(id: String?)",
+        "parentFamily(id: String)",
+        "spouseFamilies(id: String)",
+        "encode()",
+        "inTree(change: (JsonObject)",
+        "putPerson(id: String, p: JsonObject)",
+        "putFamily(f: HeritageFamily)",
+        "switchFamily(id: String)",
+        "focus(id: String)",
+        "newFamily()",
+        "addParent(childId: String, female: Boolean)",
+        "addSpouse(of: String)",
+        "addChild(of: String)",
+        "delete(id: String)",
+        "save(id: String, e: HeritageEdit)",
+        "blank()",
+        "parse(text: String)",
+        "isoToFlag(iso: String)",
+        "flags(codes: List<String>)",
+        "initials(p: HeritagePerson)",
+        "truncate(s: String, n: Int)",
+        "pedigree(doc: HeritageDoc)",
+        "up(id: String?, path: String, seen: Set<String>)",
+        "hexToHsl(hex: String)",
+        "branchShade(path: String, father: String, mother: String)",
+        "treeLayout(doc: HeritageDoc)",
+        "has(id: String?)",
+        "widthUp(id: String, seen: Set<String>)",
+        "placeUp(id: String, cx: Float, y: Float, seen: Set<String>)"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/HeritageScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "HeritageTags",
+        "HeritageIncoming",
+        "HeritageScreen"
+      ],
+      "imports": [
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.gestures.detectTapGestures",
+        "androidx.compose.foundation.gestures.detectTransformGestures",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.PaddingValues",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.heightIn",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.layout.widthIn",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.text.BasicTextField",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.DropdownMenu",
+        "androidx.compose.material3.DropdownMenuItem",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberUpdatedState",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier"
+      ],
+      "symbols": [
+        "card(id: String)",
+        "tab(view: String)",
+        "color()",
+        "fill()",
+        "hexColor(hex: String)",
+        "HeritageScreen( stored: ()",
+        "apply(next: HeritageDoc, say: String = \"\")",
+        "show(next: String)",
+        "Center(content: @Composable ()",
+        "Chip(label: String, on: Boolean, modifier: Modifier = Modifier, color: Color = Ink, onClick: ()",
+        "Menu(label: String, options: List<Pair<String, String>>, selected: String, onPick: (String)",
+        "Field(value: String, onChange: (String)",
+        "zoom(factor: Float, around: Offset, pan: Offset = Offset.Zero)",
+        "Stage( doc: HeritageDoc, fan: Boolean, gens: Int, colorMode: Boolean, father: String, mother: String, hit: String?, centerOn: String?, centered: ()",
+        "fit()",
+        "nodeOf(id: String)",
+        "center(id: String, scale: Float)",
+        "slotAt(at: Offset)",
+        "Dock(glyph: String, label: String, onClick: ()",
+        "PalettePanel(father: String, mother: String, onColors: (String, String)",
+        "ColorRow(label: String, value: String, paths: List<String>, father: String, mother: String, onChange: (String)",
+        "drawEdges(doc: HeritageDoc, layout: TreeLayout, ped: HeritagePedigree, father: String, mother: String)",
+        "shade(id: String?, fallback: String)",
+        "line(path: Path, color: Color, pedLine: Boolean)",
+        "path(vararg pts: Pair<Float, Float>)",
+        "Cards(doc: HeritageDoc, layout: TreeLayout, ped: HeritagePedigree, father: String, mother: String, hit: String?, tf: View2, onPerson: (String)",
+        "marks(p: HeritagePerson)",
+        "years(p: HeritagePerson)",
+        "place(city: String, country: String)",
+        "places(p: HeritagePerson)",
+        "Card(p: HeritagePerson, focus: Boolean, inPed: Boolean, shade: Color?, hit: Boolean, onClick: ()",
+        "CardRow(left: String, right: String)",
+        "label(measurer: TextMeasurer, at: Offset, degrees: Float, lines: List<Pair<AnnotatedString, TextStyle>>)",
+        "drawFan( doc: HeritageDoc, slots: Map<Int, String>, gens: Int, c: Float, colorMode: Boolean, father: String, mother: String, hit: String?, measurer: TextMeasurer, )",
+        "rect(r: Float)",
+        "JsonView(text: String, onText: (String)",
+        "PersonSheet( p: HeritagePerson, onClose: ()",
+        "Labeled(label: String, value: String, hint: String = \"\", onChange: (String)",
+        "class HeritageTags",
+        "class HeritageIncoming"
+      ]
+    },
+    {
       "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/InventoryLayout.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -471144,6 +471520,29 @@
         "class Tracked",
         "class TrackedHc",
         "class else"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/main/java/com/diegonmarcos/cloudme/HeritagePage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "HeritagePage"
+      ],
+      "imports": [
+        "androidx.activity.compose.rememberLauncherForActivityResult",
+        "androidx.activity.result.contract.ActivityResultContracts",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext"
+      ],
+      "symbols": [
+        "HeritagePage(modifier: Modifier = Modifier)"
       ]
     },
     {
@@ -476713,6 +477112,37 @@
         "parity()",
         "v(x: String)",
         "class HealthBento2408Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/HeritageTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "HeritageTest"
+      ],
+      "imports": [
+        "android.app.Application",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onNodeWithText",
+        "androidx.compose.ui.test.performClick",
+        "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "doc()",
+        "class HeritageTest"
       ]
     },
     {
@@ -715247,7 +715677,7 @@
         "arr(a: JSONArray)",
         "theBarIsInTheAskedOrderWithTheAskedNames()",
         "pmHoldsTheFourRowsWithEveryOldPage()",
-        "everyStackEntryAndRedirectIsUnchanged()",
+        "everyStackEntryIsUnchangedAndNoRedirectIsDropped()",
         "homeListsEveryPageAndTheAppPages()",
         "class Nav2465Test"
       ]
