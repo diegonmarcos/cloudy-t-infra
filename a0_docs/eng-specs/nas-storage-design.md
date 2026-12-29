@@ -10,7 +10,7 @@ disks and their Docker volumes. The OCI storage bill for December 2026 (month to
 
 Gaps found while classifying (none is changed by this design):
 - `my-photos` has no second copy and versioning is disabled.
-- `stalwart_stalwart_data`, the only mailbox store, declares `backup.enabled` but no Dagu job reads it.
+- `stalwart_stalwart_data`, the only mailbox store, declares `backup.enabled` but no Dagu job reads it. Since then `ops_backup-mail` (#2235) archives it daily to Google Drive, encrypted.
 - `cloud-backups-media` (Archive) is empty; the media job writes to `cloud-backups-binaries-medias`.
 - Bucket `paca` exists live and is declared nowhere.
 - The oci-apps boot volume is 88 percent full.

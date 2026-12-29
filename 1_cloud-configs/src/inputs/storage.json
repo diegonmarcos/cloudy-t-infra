@@ -152,7 +152,7 @@
     "cost_basis": "2 objects, 606 bytes"
    },
    "declared_in": "c_vps/vps_oci/src/terraform.json",
-   "note": "The ops_backup-media notification names this bucket, but the job writes to cloud-backups-binaries-medias."
+   "note": "The media job writes to cloud-backups-binaries-medias."
   },
   {
    "id": "oci-bucket-backups-non-binaries",
@@ -414,7 +414,7 @@
    "redundancy": "vendor-managed",
    "backup": {
     "target": null,
-    "method": "receives the daily git repository zips (ops_git-drive-backup)"
+    "method": "receives the daily git repository zips (ops_git-drive-backup) and the encrypted mail-store archives (ops_backup-mail)"
    },
    "exposure": "vendor-api",
    "decision": {
@@ -822,8 +822,8 @@
    },
    "redundancy": "none beyond the boot volume of the host",
    "backup": {
-    "target": null,
-    "method": "none: the service declares backup.enabled but no Dagu job reads this volume"
+    "target": "google-drive",
+    "method": "daily encrypted archive of the paused-and-copied volume, newest 7 kept (ops_backup-mail)"
    },
    "exposure": "host-local",
    "decision": {
@@ -833,7 +833,7 @@
     "cost_basis": "included in the boot volume of its host"
    },
    "declared_in": null,
-   "note": "The only mailbox store. Needs a backup job."
+   "note": "The only mailbox store."
   },
   {
    "id": "photoprism-storage",
