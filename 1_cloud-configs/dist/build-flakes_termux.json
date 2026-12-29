@@ -586,7 +586,7 @@
         "send",
         "vaultwarden"
       ],
-      "container_count": 134
+      "container_count": 136
     },
     "gcp-E2-f_0": {
       "ip": "35.226.147.64",
@@ -1087,6 +1087,11 @@
               "label": "Cloud Browser Search add-on (relay use browser_search_ai)",
               "pii": "reversible",
               "media": "block"
+            },
+            "relay-browser-web-agent": {
+              "label": "Cloud Browser WebView agents, page text and one page picture per turn (relay use browser_web_agent)",
+              "pii": "reversible",
+              "media": "allow"
             },
             "relay-calc-jev": {
               "label": "Cloud Calc Jev, camera Vision and SoundFlow (relay use calc_jev)",
@@ -2647,6 +2652,11 @@
         ]
       },
       "tests": {
+        "nonblocking": {
+          "cmd": "node --experimental-strip-types --no-warnings test-nonblocking.mts",
+          "cwd": "src/code",
+          "_doc": "#2427 tools use the async SSH path, one transport per request, a repeated idempotency key acts once."
+        },
         "fleet-maint": {
           "cmd": "node --experimental-strip-types --no-warnings test-fleet-maint.mts",
           "cwd": "src/code"
@@ -4349,7 +4359,7 @@
           "_doc": "#2110 the generated catalogue is fresh; every tool has a full schema and an untruncated description with access and identity; no write tool in a read-only group; the router surface is exactly search_tools/describe_tool/call_tool/list_servers under 2048 B; every router server and -mcp alias has a c3-pvt route (vault excepted); the two example searches top-rank. 12 planted mutants must go red."
         },
         "router-unit": {
-          "cmd": "node --test mcp/router.test.ts mcp/facade.test.ts mcp/errclass.test.ts mcp/mail-switches.test.ts mcp/redact.test.ts",
+          "cmd": "node --test mcp/router.test.ts mcp/facade.test.ts mcp/errclass.test.ts mcp/legs.test.ts mcp/mail-switches.test.ts mcp/redact.test.ts",
           "cwd": "src/code"
         }
       },
@@ -6109,7 +6119,7 @@
       "category": "data",
       "vm": "oci-A1-f_0",
       "folder": "infra-api_motis-api",
-      "description": "#2107 the fleet's own MOTIS 2 timetable service (official image, MIT) on open-licence GTFS / GTFS-RT feeds only: the SuperApp Mobility board's departures (/api/v6/stoptimes). Mesh motis-api.mesh.diegonmarcos.com:8093, public c3-pvt.diegonmarcos.com/motis-api behind the shared gate (fleet bearer). Held until oci-apps has the disk (#1994).",
+      "description": "#2107 the fleet's own MOTIS 2 timetable service (official image, MIT) on open-licence GTFS / GTFS-RT feeds only: the SuperApp Mobility board's departures (/api/v6/stoptimes). Mesh motis-api.mesh.diegonmarcos.com:8093, public c3-pvt.diegonmarcos.com/motis-api behind the shared gate (fleet bearer).",
       "enabled": true,
       "flake": "infra-api_motis-api",
       "port": 8093,
@@ -6194,9 +6204,11 @@
         "disk_gate": {
           "host": "oci-apps",
           "min_free_gb": 15,
+          "measured_free_gb": 16,
+          "measured_on": "2026-12-29",
           "ticket": "#1994",
           "dataset_estimate": "about 1 MB of GTFS and a few tens of MB of MOTIS data for the current feed list; the image is about 60 MB",
-          "_doc": "build.ship_hold stays while oci-apps has less than min_free_gb free."
+          "_doc": "Released 2026-12-29: df on oci-apps showed 16.2 GB free, above min_free_gb plus the image and data estimate."
         }
       },
       "tests": {
@@ -6666,7 +6678,7 @@
       "vm": "oci-A1-f_0",
       "folder": "infra-dat_backup-borg",
       "description": "Media Backups SSH Server (Borg deduplication)",
-      "enabled": false,
+      "enabled": true,
       "flake": "infra-dat_backup-borg",
       "port": 2224,
       "dns": "backup-borg.mesh.diegonmarcos.com",
@@ -6675,7 +6687,7 @@
         "app": {
           "container_name": "borg-server",
           "port": 2224,
-          "protocol": "http"
+          "protocol": "tcp"
         }
       },
       "container_names": [
@@ -6697,6 +6709,7 @@
         "group": "Infra Apps",
         "category": "Ops-Backup"
       },
+      "_enabled_doc": "#2428: declared as running; the daily vault-db-backup on oci-apps writes into borg-server.",
       "upstream_image": "alpine:3.19",
       "api": {
         "has_api": false,
@@ -6711,7 +6724,7 @@
       "vm": "oci-A1-f_0",
       "folder": "infra-dat_backup-bup",
       "description": "Database Backups SSH Server (bup)",
-      "enabled": false,
+      "enabled": true,
       "flake": "infra-dat_backup-bup",
       "port": 2223,
       "dns": "backup-bup.mesh.diegonmarcos.com",
@@ -6720,7 +6733,7 @@
         "app": {
           "container_name": "bup-server",
           "port": 2223,
-          "protocol": "http"
+          "protocol": "tcp"
         }
       },
       "container_names": [
@@ -6742,6 +6755,7 @@
         "group": "Infra Apps",
         "category": "Ops-Backup"
       },
+      "_enabled_doc": "#2428: declared as running; it is the bup target of db-agent and runs on oci-apps.",
       "upstream_image": "alpine:3.20",
       "tests": {
         "init-writable-authkeys": {
@@ -6904,31 +6918,36 @@
           "_doc": "Gitea honours its reverse-proxy user header from ANY peer: REVERSE_PROXY_TRUSTED_PROXIES only feeds the X-Forwarded-For rewrite (gitea v28.0.0 routers/common/middleware.go:33); services/auth/reverseproxy.go never checks the source. With 0.0.0.0:3002 reachable from every wg0/wg-public peer and ~40 host-network containers on oci-apps, enabling reverse-proxy auth on that listener would let any of them become `diego` with one header. So gitea listens only on a unix socket in a tmpfs volume that no other container mounts, and this caddy owns :3002: it forwards `identity.header` (and X-Real-IP) only when the peer is in trusted_proxies AND the Host is this service's domain — the .app catalog routes the hub also serves from 10.0.0.1 carry Host gitea.mesh.diegonmarcos.com, so they cannot mint an identity either. Everything else reaches gitea exactly as before, anonymous."
         },
         "mirrors": {
-          "cloud-me-pvt-data": {
-            "upstream": "https://github.com/diegonmarcos/cloud-me-pvt-data.git",
-            "private": true
+          "cloudy-u-android": {
+            "upstream": "https://github.com/diegonmarcos/cloudy-u-android.git"
           },
           "cloudy-u-containers": {
             "upstream": "https://github.com/diegonmarcos/cloudy-u-containers.git"
           },
-          "cloudy-u-android": {
-            "upstream": "https://github.com/diegonmarcos/cloudy-u-android.git"
-          },
-          "_git-repos-master": {
-            "upstream": "https://github.com/diegonmarcos/_git-repos-master.git"
-          },
-          "cloudy_db_infra-ops-obsv_configs-sync": {
-            "upstream": "https://github.com/diegonmarcos/cloudy_db_infra-ops-obsv_configs-sync.git"
+          "cloudy-t-infra": {
+            "upstream": "https://github.com/diegonmarcos/cloudy-t-infra.git"
           },
           "cloud-me-pvt-tasks": {
             "upstream": "https://github.com/diegonmarcos/cloud-me-pvt-tasks.git",
             "private": true
           },
-          "cloudy-t-infra": {
-            "upstream": "https://github.com/diegonmarcos/cloudy-t-infra.git"
+          "cloud-me-pvt-data": {
+            "upstream": "https://github.com/diegonmarcos/cloud-me-pvt-data.git",
+            "private": true
           },
           "cloudy-h-webapps-mob": {
             "upstream": "https://github.com/diegonmarcos/cloudy-h-webapps-mob.git"
+          },
+          "cloud-me-pvt-configs": {
+            "upstream": "https://github.com/diegonmarcos/cloud-me-pvt-configs.git",
+            "private": true
+          },
+          "_git-repos-master": {
+            "upstream": "https://github.com/diegonmarcos/_git-repos-master.git"
+          },
+          "cloud-me-pvt-cgc": {
+            "upstream": "https://github.com/diegonmarcos/cloud-me-pvt-cgc.git",
+            "private": true
           },
           "Projects-endeavours": {
             "upstream": "https://github.com/diegonmarcos/Projects-endeavours.git"
@@ -6941,14 +6960,6 @@
           },
           "cloud-me-pvt-notes": {
             "upstream": "https://github.com/diegonmarcos/cloud-me-pvt-notes.git",
-            "private": true
-          },
-          "cloud-me-pvt-configs": {
-            "upstream": "https://github.com/diegonmarcos/cloud-me-pvt-configs.git",
-            "private": true
-          },
-          "cloud-me-pvt-cgc": {
-            "upstream": "https://github.com/diegonmarcos/cloud-me-pvt-cgc.git",
             "private": true
           },
           "cloud-me-pvt-my-ai": {
@@ -6984,6 +6995,9 @@
           },
           "cloud-me-___": {
             "upstream": "https://github.com/diegonmarcos/cloud-me-___.git"
+          },
+          "cloudy_db_infra-ops-obsv_configs-sync": {
+            "upstream": "https://github.com/diegonmarcos/cloudy_db_infra-ops-obsv_configs-sync.git"
           },
           "cloudy-h-webapps-desk": {
             "upstream": "https://github.com/diegonmarcos/cloudy-h-webapps-desk.git"
@@ -8128,6 +8142,10 @@
         },
         "ops_git-drive-backup": {
           "cmd": "python3 src/dags/test_ops_git-drive-backup.py"
+        },
+        "ops_backup-mail": {
+          "cmd": "python3 src/dags/test_ops_backup-mail.py",
+          "_doc": "#2235 #2473 mail-store backup to Drive; mutants red."
         },
         "health_ntfy-mattermost-sync": {
           "cmd": "python3 src/dags/test_health_ntfy-mattermost-sync.py"
@@ -9325,6 +9343,11 @@
         "stalwart-endpoint": {
           "cmd": "bash test-stalwart-endpoint.sh",
           "cwd": "src"
+        },
+        "fetch-tarball": {
+          "cmd": "bash test-fetch-tarball.sh",
+          "cwd": "src",
+          "_doc": "#2418 a truncated build download fails at the integrity check, never at tar; mutant red."
         },
         "xray-entrypoint": {
           "cmd": "bash test-xray-entrypoint.sh",
@@ -16271,7 +16294,10 @@
         },
         "admin": {
           "name": "me",
-          "pass_env": "ME_PASSWORD"
+          "pass_env": "ME_PASSWORD",
+          "aliases": [
+            "postmaster"
+          ]
         },
         "noreply": {
           "name": "no-reply",
@@ -16616,7 +16642,10 @@
         },
         "admin": {
           "name": "me",
-          "pass_env": "ME_PASSWORD"
+          "pass_env": "ME_PASSWORD",
+          "aliases": [
+            "postmaster"
+          ]
         },
         "noreply": {
           "name": "no-reply",
@@ -16783,6 +16812,10 @@
         },
         "tls-cert-reload": {
           "cmd": "python3 test-apply-tls-cert.py",
+          "cwd": "src"
+        },
+        "aliases": {
+          "cmd": "python3 test-apply-aliases.py",
           "cwd": "src"
         }
       },
