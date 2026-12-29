@@ -96,6 +96,8 @@ Every other c3-pvt container path and gated host is mesh only.
 | analytics.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | `/umami/script.js` `/umami/api/send` `/matomo/matomo.js` `/matomo/piwik.js` `/matomo/matomo.php` `/matomo/piwik.php` `/matomo/js/*` |
 | authelia-http-9091.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | authelia.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| backup-borg.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| backup-bup.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-am-api.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-am-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | c3-authelia.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -272,6 +274,8 @@ Every other c3-pvt container path and gated host is mesh only.
 | cloud-webmail.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.am-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.authelia.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.backup-borg.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud.backup-bup.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.c3-infra-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.c3-infra-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud.c3-public-api.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
