@@ -64,7 +64,7 @@ on:
     - cron: "23 * * * *"
 
 env:
-  CGC_GHCR_PAT: ${{ secrets.CGC_GHCR_PAT }}
+  CGC_GHCR_PAT: ${{ secrets.GH_TOKEN_REPO }}
   GITHUB_ACTOR: ${{ github.actor }}
   WG_HUB_PUBKEY: ${{ vars.WG_HUB_PUBKEY }}
   OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
@@ -129,7 +129,7 @@ jobs:
           # The private packages: build.json's private_repos under per_repo_publish's prefix.
           # Their versions are read with this repo's CGC_GHCR_PAT (classic, read:packages —
           # the credential the box already pulls them with); the job token cannot see them.
-          [ -n "${CGC_GHCR_PAT:-}" ] || { echo "::error::CGC_GHCR_PAT is empty — cannot read the private packages' versions"; exit 1; }
+          [ -n "${CGC_GHCR_PAT:-}" ] || { echo "::error::GH_TOKEN_REPO is empty — cannot read the private packages' versions"; exit 1; }
           BJ=$(python3 1_cicd/src/scripts/lint/cloud_ci_fetch.py https://raw.githubusercontent.com/diegonmarcos/cloudy-u-containers/main/user-ai_cloud-cgc-pub-mcp/build.json)
           PREFIX=$(printf '%s' "$BJ" | jq -r '.per_repo_publish.image_prefix')
           NEWER=""
@@ -366,7 +366,7 @@ jobs:
           # box that has just gone quiet.
           box_ghcr_login() {
             [ -n "${CGC_GHCR_PAT:-}" ] || {
-              echo "::error::[cgc-db] CGC_GHCR_PAT is empty in this job. The per-repo images are private by design and are linked to their OWN source repos, not to this one, so this job's GITHUB_TOKEN cannot read them either — a cross-repo classic PAT with read:packages is the only credential that works here."
+              echo "::error::[cgc-db] GH_TOKEN_REPO is empty in this job. The per-repo images are private by design and are linked to their OWN source repos, not to this one, so this job's GITHUB_TOKEN cannot read them either — a cross-repo classic PAT with read:packages is the only credential that works here."
               return 1
             }
             trap cleanup_box_ghcr EXIT INT TERM
@@ -393,7 +393,7 @@ jobs:
               # only for things that might clear on their own.
               case "$_lo" in
                 *denied*|*unauthorized*|*"incorrect username or password"*)
-                  echo "::error::[cgc-db] GHCR rejected CGC_GHCR_PAT as '$GITHUB_ACTOR': $_lo"
+                  echo "::error::[cgc-db] GHCR rejected GH_TOKEN_REPO as '$GITHUB_ACTOR': $_lo"
                   echo "::error::[cgc-db] not retried — a rejected credential is not transient. ghcr.io accepts CLASSIC PATs with read:packages; a fine-grained PAT is refused here no matter which repositories or permissions it grants. Verified the same day: a classic token with read:packages reads these exact manifests, so the package side is fine and the token is not."
                   return 1 ;;
               esac
