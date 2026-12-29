@@ -526,9 +526,10 @@ jobs:
       - name: restore-all on oci-apps (box pulls per-repo images from GHCR)
         env:
           CGC_SURFACES: ${{ inputs.surfaces }}
-          CGC_SSH_OPTS: "-i /home/runner/.ssh/cgc_deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=15 -o ServerAliveInterval=15"
         run: |
           set -eu
+          # $HOME, not /home/runner: the key is written under the runner's own HOME, which differs on oci-apps-ship (#2166)
+          export CGC_SSH_OPTS="-i $HOME/.ssh/cgc_deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=15 -o ServerAliveInterval=15"
           BJ="a_solutions/user-ai_cloud-cgc-pub-mcp/build.json"
           HOST=$(jq -r '.db_publish.host' "$BJ")
           # The PUBLIC volume's name, passed to every surface. The private restore

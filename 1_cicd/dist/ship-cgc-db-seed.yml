@@ -59,6 +59,5 @@ jobs:
           printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/cgc_deploy && chmod 600 ~/.ssh/cgc_deploy
 
       - name: Seed GHCR from existing oci-apps DB (all logic in the script)
-        env:
-          CGC_SSH_OPTS: "-i /home/runner/.ssh/cgc_deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
-        run: sh 1_cicd/src/ops/cloud-cgc-db-seed.sh
+        # $HOME, not /home/runner: the key is written under the runner's own HOME, which differs on oci-apps-ship (#2166)
+        run: CGC_SSH_OPTS="-i $HOME/.ssh/cgc_deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" sh 1_cicd/src/ops/cloud-cgc-db-seed.sh
