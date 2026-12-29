@@ -47,6 +47,20 @@ echo 5 > "$t/svc-b/src/c"; g commit -qam "b: src after that render"
 check "it does not cover what came after it" "$(manual 1)" "svc-a svc-b"
 g update-ref refs/courier/announced HEAD
 check "nothing past the watermark, nothing deferred" "$(manual 1)" ""
+# The courier refs point at an orphan commit whose one file `sha` names the commit: same verdicts as a direct ref
+orphan() { local blob tree; blob=$(printf '%s' "$2" | g hash-object -w --stdin); tree=$(printf '100644 blob %s\tsha\n' "$blob" | g mktree); g update-ref "$1" "$(g commit-tree -m w "$tree")"; }
+o0=$(g rev-parse HEAD); echo 6 > "$t/svc-b/src/c"; g commit -qam "b: src under orphan refs"; o1=$(g rev-parse HEAD)
+orphan refs/courier/announced "$o0"
+check "an orphan-commit watermark is read" "$(manual 1)" "svc-b"
+orphan refs/courier/rendered/svc-b "$o1"
+check "an orphan-commit render marker covers" "$(manual 1)" ""
+md=$(mktemp -d); mkdir "$md/scripts"; cp "$(dirname "$u")/../ship-auth-plane.json" "$md/"; sed 's|git -C "$repo" cat-file -p "$1:sha" 2>/dev/null \|\| ||' "$u" > "$md/scripts/u.sh"
+check "the mutant that reads the ref as the commit itself is caught" "$(SHIP_RENDER_PENDING=1 bash "$md/scripts/u.sh" "$t")" ""
+rm -rf "$md"
+orphan refs/courier/rendered/svc-b "$o0"
+check "an orphan-commit render marker older than the src does not cover" "$(manual 1)" "svc-b"
+g update-ref -d refs/courier/rendered/svc-b
+g update-ref refs/courier/announced HEAD
 # #2217: a _shared change defers its consumers too; the consumer list comes from the checkout's courier-decide.sh
 mkdir -p "$t/_shared" "$t/svc-c/src" "$t/svc-c/dist"; echo '{}' > "$t/svc-c/build.json"; echo '#!/bin/sh' > "$t/svc-c/build.sh"; echo 1 > "$t/svc-c/dist/c"
 echo 1 > "$t/_shared/lib.nix"; echo 1 > "$t/_shared/notes.md"

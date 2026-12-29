@@ -30,7 +30,10 @@
 set -euo pipefail
 repo=${1:?containers checkout}
 [ "${SHIP_RENDER_PENDING:-0}" -gt 0 ] 2>/dev/null || exit 0
-wm=$(git -C "$repo" rev-parse -q --verify refs/courier/announced) || exit 0
+# A courier ref points at an orphan commit whose one file `sha` names the commit (GITHUB_TOKEN may not point a ref at a
+# commit whose workflow files differ from main's); a legacy ref still points at the commit itself.
+courier_sha() { git -C "$repo" cat-file -p "$1:sha" 2>/dev/null || git -C "$repo" rev-parse -q --verify "$1" 2>/dev/null; }
+wm=$(courier_sha refs/courier/announced) || exit 0
 git -C "$repo" merge-base --is-ancestor "$wm" HEAD || exit 0
 ap="$(dirname "$0")/../ship-auth-plane.json"
 [ -f "$ap" ] || ap="$(dirname "$0")/../../src/ship-auth-plane.json"   # the generated dist/scripts copy
@@ -56,7 +59,7 @@ for svc in $( { git -C "$repo" diff --no-renames --name-only "$wm" HEAD | awk -F
   if [ -n "$sl" ] && { [ -z "$last" ] || git -C "$repo" merge-base --is-ancestor "$last" "$sl"; }; then last=$sl; fi
   [ -n "$last" ] || continue
   covered=""
-  git -C "$repo" merge-base --is-ancestor "$last" "refs/courier/rendered/$svc" 2>/dev/null && covered=1
+  git -C "$repo" merge-base --is-ancestor "$last" "$(courier_sha "refs/courier/rendered/$svc" || true)" 2>/dev/null && covered=1
   [ -n "$covered" ] || while read -r c subject; do
     from=$(printf '%s' "$subject" | sed -n 's/^ci(render-dist): .* from \([0-9a-f]\{7,40\}\).*/\1/p')
     git -C "$repo" merge-base --is-ancestor "$last" "${from:-$c}" 2>/dev/null && { covered=1; break; }
