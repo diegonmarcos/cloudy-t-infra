@@ -57,6 +57,18 @@ mk c4; printf '%s 10.0.0.1/32\n%s 10.0.0.2/32,fd00::2/128,10.7.7.0/24\n' "$A" "$
 o=$(run c4 report)
 ck "AllowedIPs widening on a declared key is a finding" "$(printf '%s' "$o" | grep -c 'allowed_ips_mismatch=1')" 1
 ck "report.json names the key" "$(grep -c "\"allowed_ips_mismatch\":\[\"$B\"\]" "$W/c4/state/report.json")" 1
+# 4b a failed `allowed-ips` read is not a mismatch: retried, and reported as unreadable when it stays failed
+mk c4b; printf '%s 10.0.0.1/32\n%s 10.0.0.2/32,fd00::2/128\n' "$A" "$B" > "$W/c4b/live"
+cat > "$W/wgflaky" <<F
+#!/bin/sh
+[ "\$1 \$3" = "show allowed-ips" ] && [ ! -e "\$FAKE_STATE.\$FLAKY" ] && { [ "\$FLAKY" = once ] && : > "\$FAKE_STATE.once"; exit 1; }
+exec "$W/wg" "\$@"
+F
+chmod +x "$W/wgflaky"
+o=$(FLAKY=once WG_RETRY=0 FAKE_STATE="$W/c4b/live" WG="$W/wgflaky" DIR="$W/c4b" STATE="$W/c4b/state" VM=testvm NO_ALERT=1 NOW=t sh "$S" wg0 2>&1 || true)
+ck "one failed AllowedIPs read: retried, no alert" "$(printf '%s' "$o" | grep -c '^ALERT')" 0
+o=$(FLAKY=always WG_RETRY=0 FAKE_STATE="$W/c4b/live" WG="$W/wgflaky" DIR="$W/c4b" STATE="$W/c4b/state" VM=testvm NO_ALERT=1 NOW=t sh "$S" wg0 2>&1 || true)
+ck "a read that stays failed: alerted as unreadable, not as a mismatch" "$(printf '%s' "$o" | grep -c 'unreadable for 2')$(printf '%s' "$o" | grep -c 'allowed_ips_mismatch=0')" 11
 # 5 integrity: tampered declared list -> nothing touched even in enforce
 mk c5; printf '%s 10.0.0.1/32\n%s 10.8.8.8/32\n' "$A" "$J1" > "$W/c5/live"; printf '%s 10.8.8.8/32\n' "$J1" >> "$W/c5/wg0.declared"
 o=$(run c5 enforce)
