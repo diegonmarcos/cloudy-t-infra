@@ -170,6 +170,41 @@ def rotate(vault, groups_json):
         f.write(''.join(r + '\n' for r in sorted({r for r, _ in changed})))
 
 
+def copy(vault, groups_json):
+    """#2491 groups_json: [{"source": "file#KEY", "targets": ["file#KEY", ...]}]. Each target takes the source's value
+    (never generated, never printed). A target that already holds it is left untouched. Names only in the log."""
+    changed = []
+    for group in json.loads(groups_json):
+        def leaf(ref):
+            rel, _, key = ref.partition('#')
+            if not rel.startswith('Linux-Containers/') or '..' in rel or not key:
+                sys.exit('::error::a source or target is Linux-Containers/<service>/src/<file>#KEY')
+            doc = decrypt(os.path.join(vault, rel))
+            index = tuple(key.split('.'))
+            current = dict(leaves(doc or {})).get(index)
+            if not current:
+                sys.exit('::error::no such secret: %s' % ref)
+            return rel, index, current
+        _, _, value = leaf(group['source'])
+        print('::add-mask::%s' % value)
+        for target in group['targets']:
+            rel, index, current = leaf(target)
+            if current == value:
+                print('unchanged %s' % target)
+                continue
+            path = os.path.join(vault, rel)
+            sops_set(path, index, value)
+            with open(path, 'rb') as f:
+                if value.encode() in f.read():
+                    sys.exit('::error::plaintext in %s' % rel)
+            if dict(leaves(decrypt(path))).get(index) != value:
+                sys.exit('::error::round trip failed: %s' % target)
+            changed.append(rel)
+            print('copied %s -> %s' % (group['source'], target))
+    with open(os.environ['CHANGED_FILE'], 'w') as f:
+        f.write(''.join(r + '\n' for r in sorted(set(changed))))
+
+
 def hash_matches(value, stored):
     """True when `stored` is an argon2 or bcrypt hash of `value` (a password that survives only as its hash)."""
     try:
@@ -233,10 +268,12 @@ def main():
     vault = os.environ['VAULT_DIR']
     if sys.argv[1] == 'rotate':
         rotate(vault, sys.argv[2])
+    elif sys.argv[1] == 'copy':
+        copy(vault, sys.argv[2])
     elif sys.argv[1] == 'sweep':
         sweep(vault, sys.argv[4:], sys.argv[2], sys.argv[3])
     else:
-        sys.exit('usage: rotate GROUPS_JSON | sweep RECIPIENT OUT REPO@COMMIT...')
+        sys.exit('usage: rotate GROUPS_JSON | copy GROUPS_JSON | sweep RECIPIENT OUT REPO@COMMIT...')
 
 
 if __name__ == '__main__':

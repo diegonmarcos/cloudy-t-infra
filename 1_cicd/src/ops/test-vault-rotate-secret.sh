@@ -32,4 +32,13 @@ B="$(sops -d --extract '["PASS"]' Linux-Containers/b/src/secrets.yaml)"
 grep -v '^::add-mask::' "$T/rotate.log" | grep -qF "$A" && fail "the rotate log carries the new value"
 python3 "$HERE/vault-rotate-secret.py" sweep "$R" "$T/report2.age" "$T/pub@$RED" | grep -q 'matches: 0 ' \
   || fail "the planted value is still in the vault after rotation"
+# #2491 copy: the target takes the source's value, other keys stay, the value is not logged, a second run changes nothing
+SPEC='[{"source":"Linux-Containers/a/src/secrets.yaml#PASS","targets":["Linux-Containers/b/src/secrets.yaml#OTHER"]}]'
+python3 "$HERE/vault-rotate-secret.py" copy "$SPEC" > "$T/copy.log"
+[ "$(sops -d --extract '["OTHER"]' Linux-Containers/b/src/secrets.yaml)" = "$A" ] || fail "copy did not set the target"
+[ "$(sops -d --extract '["PASS"]' Linux-Containers/b/src/secrets.yaml)" = "$B" ] || fail "copy changed another key"
+grep -v '^::add-mask::' "$T/copy.log" | grep -qF "$A" && fail "the copy log carries the value"
+[ "$(cat "$T/changed")" = Linux-Containers/b/src/secrets.yaml ] || fail "copy changed list wrong"
+python3 "$HERE/vault-rotate-secret.py" copy "$SPEC" | grep -q '^unchanged ' || fail "copy is not idempotent"
+[ -s "$T/changed" ] && fail "an unchanged copy was reported as changed"
 echo "vault-rotate-secret: all checks passed"
