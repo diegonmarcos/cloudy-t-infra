@@ -712,10 +712,13 @@ function main() {
   };
 
   // ── 16. GHA config (previously gen-gha-config.ts) ──────────────────────
+  // A standby VM (wg_role, #2124) is out of the deploy path: no mesh address, unreachable. It and its services are
+  // listed apart, so no Ship ever schedules a Build or Deploy leg for them.
   const ghaVms: Record<string, any> = {};
+  const ghaStandbyVms: Record<string, any> = {};
   for (const [vmId, vm] of Object.entries(vms) as [string, any][]) {
     if (!vm.ssh_alias || !vm.gha) continue;
-    ghaVms[vm.ssh_alias] = {
+    (vm.wg_role === "standby" ? ghaStandbyVms : ghaVms)[vm.ssh_alias] = {
       ssh_secret: vm.gha.ssh_secret,
       user: vm.user,
       ...(vm.gha.host_literal ? { host: vm.ip } : {}),
@@ -738,6 +741,7 @@ function main() {
   }
 
   const ghaServices: Record<string, any> = {};
+  const ghaStandbyServices: Record<string, any> = {};
   for (const [name, svc] of Object.entries(services) as [string, any][]) {
     const folder = svc.folder;
     if (!folder) continue;
@@ -748,7 +752,7 @@ function main() {
       const host = bj.deploy?.host;
       if (!host || host === "local" || host === "all") continue;
       if (bj.frozen) continue;
-      ghaServices[name] = { dir: folder, vm: host, has_docker: !!bj.docker };
+      (host in ghaStandbyVms ? ghaStandbyServices : ghaServices)[name] = { dir: folder, vm: host, has_docker: !!bj.docker };
     } catch { continue; }
   }
 
