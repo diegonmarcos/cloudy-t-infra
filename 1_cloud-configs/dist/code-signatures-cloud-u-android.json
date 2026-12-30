@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27227,
+    "files": 27230,
     "by_lang": {
       "js": 612,
       "sh": 1059,
       "py": 423,
-      "kotlin": 15869,
+      "kotlin": 15872,
       "ts": 8448,
       "java": 606,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 158,
       "module": 6524,
       "java": 605,
-      "kotlin": 15865,
+      "kotlin": 15868,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -142648,6 +142648,7 @@
       "symbols": [
         "resolveViewMode(chosen: String?)",
         "resolvePlacement(chosen: String?, view: FleetValue<FleetViewMode>)",
+        "launched(kind: FleetBuildKind)",
         "set(ctx: NavContext, key: String, value: String?)",
         "fleetPref(key: String)",
         "fleetViewMode()",
@@ -142786,12 +142787,18 @@
         "buildPref",
         "incompatibleReason",
         "unavailableReason",
+        "FleetRead",
+        "commitLabel",
+        "versionLabel",
+        "readSources",
+        "launchChoice",
         "publishedBuilds",
         "FleetSourceTags",
         "FleetSourcePage"
       ],
       "imports": [
         "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.foundation.layout.padding",
@@ -142801,6 +142808,7 @@
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
@@ -142816,16 +142824,22 @@
         "buildPref(o: FleetBuildOption, published: FleetPublished)",
         "incompatibleReason(host: FleetHost, o: FleetBuildOption)",
         "unavailableReason(host: FleetHost, o: FleetBuildOption, published: FleetPublished?, webShell: Boolean = false)",
+        "commitLabel(p: FleetPublished, read: FleetRead)",
+        "versionLabel(p: FleetPublished, read: FleetRead)",
+        "readSources( decl: FleetConfigsDecl, found: Map<FleetBuildOption, FleetPublished>, commitOf: suspend (String)",
+        "launchChoice(o: FleetBuildOption, published: FleetPublished?, saved: FleetWebChoice?)",
         "publishedBuilds(releaseJson: String, update: UpdateDecl)",
+        "launch(o: FleetBuildOption)",
         "use(o: FleetBuildOption)",
         "option(o: FleetBuildOption)",
-        "FleetSourcePage(decl: FleetConfigsDecl, c: ThemeColors, host: FleetHost = FleetHost(platformOs()",
+        "FleetSourcePage( decl: FleetConfigsDecl, c: ThemeColors, host: FleetHost = FleetHost(platformOs()",
         "class FleetBuildKind",
         "class FleetArch",
         "class FleetOs",
         "class FleetHost",
         "class FleetBuildOption",
         "class FleetPublished",
+        "class FleetRead",
         "class FleetSourceTags"
       ]
     },
@@ -143984,6 +143998,10 @@
         "org.robolectric.RobolectricTestRunner"
       ],
       "symbols": [
+        "release(names: List<String>)",
+        "rows(names: List<String>, installed: String = \"0000000000\")",
+        "zip(text: String)",
+        "page(c: FleetWebChoice, body: String?)",
         "at(view: String?, place: String?)",
         "zip(vararg names: String)",
         "class FleetSettingsTest"
@@ -145097,7 +145115,6 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "android.content.Context",
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
@@ -145121,7 +145138,8 @@
       ],
       "symbols": [
         "unpack(zip: InputStream, dir: File)",
-        "fetch(ctx: Context, choice: FleetWebChoice)",
+        "download(url: String)",
+        "fetch(home: File, choice: FleetWebChoice, open: (String)",
         "Page(choice: FleetWebChoice)",
         "class FleetWebView"
       ]
@@ -166266,6 +166284,7 @@
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.setValue",
+        "com.diegonmarcos.cloudc3.cloud.C3Clock",
         "com.diegonmarcos.cloudc3.cloud.C3Data",
         "com.diegonmarcos.cloudc3.cloud.C3Doc",
         "kotlinx.serialization.json.Json",
@@ -166283,7 +166302,8 @@
         "problems(c: Catalog)",
         "rows(c: Catalog)",
         "current()",
-        "refresh(src: FleetLive)",
+        "refresh(src: FleetLive, published: (suspend ()",
+        "take(text: String)",
         "class ContainersModel",
         "class Entry",
         "class Category",
@@ -169937,7 +169957,7 @@
         "value(e: kotlinx.serialization.json.JsonElement?)",
         "hidden(sensitivity: String)",
         "sanitize(body: String)",
-        "legs(meshUrl: String?, publicUrl: String?, bearer: String)",
+        "kept(path: String, body: String)",
         "epoch(iso: String)",
         "board(reads: Map<String, StoresBoard.Read>, now: Long)",
         "names(k: String)",
@@ -173698,6 +173718,8 @@
         "StoresStore"
       ],
       "imports": [
+        "com.diegonmarcos.cloudc3.cloud.OpsOutcome",
+        "com.diegonmarcos.cloudc3.cloud.OpsClient",
         "android.content.Context",
         "com.diegonmarcos.cloudc3.Declarations",
         "com.diegonmarcos.cloudc3.cloud.C3Http",
@@ -176471,6 +176493,22 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/MeshCleartext2496Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MeshCleartext2496Test"
+      ],
+      "imports": [
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "class MeshCleartext2496Test"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/NavParity2047Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -176803,6 +176841,28 @@
         "class NetworkRows2167Test",
         "class NetworkFragment",
         "class FleetConfigsPageFragment"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/NotDeclared2496Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NotDeclared2496Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.ContainersSource",
+        "com.diegonmarcos.cloudc3.pages.FleetLive",
+        "kotlinx.coroutines.runBlocking",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "get(path: String)",
+        "thisPhoneStorage()",
+        "class NotDeclared2496Test"
       ]
     },
     {
@@ -177902,6 +177962,58 @@
       "symbols": [
         "bitmap()",
         "class ShotsTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/SourceShots2497Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SourceShots2497Test"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onAllNodesWithTag",
+        "androidx.compose.ui.test.onAllNodesWithText",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetArch",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetBuildKind",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetBuildOption",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigs",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetHost",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetOs",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetSourcePage",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetSourceTags",
+        "com.diegonmarcos.superapp.fleetconfigs.UpdateDecl",
+        "com.diegonmarcos.superapp.themebg.ThemeBackground",
+        "com.diegonmarcos.testshots.Shots",
+        "java.io.File",
+        "java.security.MessageDigest",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode"
+      ],
+      "symbols": [
+        "evaluate()",
+        "class SourceShots2497Test"
       ]
     },
     {
@@ -476207,6 +476319,7 @@
         "com.diegonmarcos.fleet.platform.AppPlatform",
         "com.diegonmarcos.fleet.platform.FleetClock",
         "com.diegonmarcos.fleet.platform.FleetDate",
+        "com.diegonmarcos.fleet.platform.FleetRequest",
         "com.diegonmarcos.fleet.platform.LocalAppPlatform",
         "com.diegonmarcos.fleet.platform.fleetPage",
         "com.diegonmarcos.superapp.bottomnav.NavDecl",
@@ -476715,6 +476828,7 @@
         "HeritageTags",
         "HeritageIncoming",
         "HeritageSource",
+        "heritageFetch",
         "HeritageScreen"
       ],
       "imports": [
@@ -476765,6 +476879,7 @@
         "color()",
         "fill()",
         "hexColor(hex: String)",
+        "heritageFetch(url: String, get: suspend (String)",
         "HeritageScreen( stored: ()",
         "apply(next: HeritageDoc, say: String = \"\")",
         "read(text: ()",
@@ -476798,8 +476913,7 @@
         "rect(r: Float)",
         "JsonView(text: String, onText: (String)",
         "PersonSheet( p: HeritagePerson, onClose: ()",
-        "Labeled(label: String, value: String, hint: String = \"\", onChange: (String)",
-        "class HeritageTags"
+        "Labeled(label: String, value: String, hint: String = \"\", onChange: (String)"
       ]
     },
     {
@@ -479162,11 +479276,12 @@
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.LocalContext",
+        "com.diegonmarcos.fleet.platform.FleetReply",
         "kotlinx.coroutines.Dispatchers",
         "kotlinx.coroutines.withContext"
       ],
       "symbols": [
-        "HeritagePage(url: String, modifier: Modifier = Modifier)"
+        "HeritagePage(url: String, privateCopy: String, modifier: Modifier = Modifier, get: (String)"
       ]
     },
     {
@@ -481038,14 +481153,15 @@
         "com.diegonmarcos.cloudlib.gitui.GitConnect",
         "com.diegonmarcos.cloudlib.gitui.GitConnectRules",
         "com.diegonmarcos.cloudlib.gitui.GitConnectSpec",
-        "com.diegonmarcos.superapp.accountui.AccountUiHost",
-        "com.diegonmarcos.superapp.jsoncanvas.CanvasLabels"
+        "com.diegonmarcos.fleet.platform.FleetReply",
+        "com.diegonmarcos.superapp.accountui.AccountUiHost"
       ],
       "symbols": [
         "chip(id: String)",
         "get(ctx: Context, ref: RepoViews.Ref)",
         "put(ctx: Context, ref: RepoViews.Ref, view: String)",
         "get(url: String, token: String?, accept: String)",
+        "open(url: String)",
         "spec(ref: RepoViews.Ref)",
         "token(ctx: Context, ref: RepoViews.Ref)",
         "fetch(ctx: Context, ref: RepoViews.Ref, file: String)",
@@ -484754,9 +484870,11 @@
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.semantics.SemanticsProperties",
         "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.onAllNodesWithTag",
         "androidx.compose.ui.test.onNodeWithTag",
         "androidx.compose.ui.test.onNodeWithText",
         "androidx.compose.ui.test.performClick",
+        "com.diegonmarcos.fleet.platform.FleetReply",
         "com.diegonmarcos.superapp.ui.KitPageHarness",
         "kotlinx.serialization.json.JsonObject",
         "org.junit.Assert.assertEquals",
