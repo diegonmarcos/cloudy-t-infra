@@ -52,7 +52,23 @@ def run(src):
     return bad
 
 
+def pressure(src):
+    """#2486 -> posts after (cpu, sheds) = ok, over, over again, ok, shed"""
+    with tempfile.TemporaryDirectory() as d:
+        open(f"{d}/curl", "w").write(f'#!/bin/sh\necho "$*" >> {d}/posts\n')
+        os.chmod(f"{d}/curl", 0o755)
+        script = (f'VM=vm; CPU_PSI_MAX=40; PRESSURE_STAMP={d}/p; NTFY_URLS="http://n/health_resources"\n' + func(src, "report_pressure")
+                  + f'for a in "40 0" "41 0" "90 0" "10 0" "10 1"; do report_pressure $a; grep -c . {d}/posts 2>/dev/null || echo 0; done\n'
+                  + f'CPU_PSI_MAX=0; rm -f {d}/p; report_pressure 99 9; grep -c . {d}/posts\n')
+        r = subprocess.run(["bash", "-uc", script], env=dict(os.environ, PATH=f"{d}:{os.environ['PATH']}"), capture_output=True, text=True)
+        return r.stdout.split()
+
+
 fails = run(SRC)
+if pressure(SRC) != ["0", "1", "1", "1", "2", "2"]:
+    fails.append(f"#2486 pressure posts: {pressure(SRC)}")
+if pressure(SRC.replace('[ "$2" -eq 0 ]', 'true')) == ["0", "1", "1", "1", "2", "2"]:
+    fails.append("#2486 mutant that ignores shedder stops survived")
 if re.findall(r"^ +TimeoutStartSec=(\d+)$", SRC, re.M) != ["90"]:
     fails.append("TimeoutStartSec is not the single 90 s hang guard")
 if "healthBudgetSecs = protDefaults.health_agent_budget_secs or 30;" not in SRC:
