@@ -4,7 +4,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-oci-mail/src/pilot/scripts/wg-peer-reconcile.sh
+# ║   Source : b_infra/nixhm-sudo-oci-mail/src/pilot/scripts/wg-peer-reconcile.sh
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -86,7 +86,16 @@ for IF in $IFACES; do
     if [ "$(sha256sum "$DIR/$IF.conf" | cut -d' ' -f1)" = "$want_conf" ]; then chash=ok; else chash=drift; fi
   fi
   LIVE=$($WG show "$IF" peers 2>/dev/null | sort -u)
-  LIVEIPS=$($WG show "$IF" allowed-ips 2>/dev/null)
+  # A failed or partial read lists fewer keys than `peers` did (oci-analytics, mid-deploy: every declared peer read as a
+  # mismatch once). Read again; a list that stays short is reported as unreadable, never as a mismatch.
+  unread=0
+  for try in 1 2 3; do
+    LIVEIPS=$($WG show "$IF" allowed-ips 2>/dev/null)
+    unread=0
+    for k in $LIVE; do printf '%s\n' "$LIVEIPS" | awk -v k="$k" '$1==k{f=1} END{exit !f}' || unread=$((unread+1)); done
+    [ "$unread" -eq 0 ] && break
+    [ "$try" -eq 3 ] || sleep "${WG_RETRY:-5}"
+  done
   und=""; mism=""; missing=""
   live_n=0
   for k in $LIVE; do
@@ -95,7 +104,7 @@ for IF in $IFACES; do
     if [ -z "$dline" ]; then und="$und $k"; continue; fi
     dips=$(printf '%s' "$dline" | cut -d' ' -f2- | sorted_csv)
     lips=$(printf '%s\n' "$LIVEIPS" | awk -v k="$k" '$1==k{$1="";print}' | sorted_csv)
-    [ "$dips" = "$lips" ] || mism="$mism $k"
+    [ "$unread" -gt 0 ] || [ "$dips" = "$lips" ] || mism="$mism $k"
   done
   while read -r dk _; do [ -n "$dk" ] && { printf '%s\n' "$LIVE" | grep -qxF "$dk" || missing="$missing $dk"; }; done < "$DECL"
   n_und=0; for _ in $und; do n_und=$((n_und+1)); done
@@ -110,6 +119,7 @@ for IF in $IFACES; do
   fi
   sections="${sections:+$sections,}\"$IF\":{\"integrity\":\"ok\",\"config_hash\":\"$chash\",\"mode\":\"$MODE\",\"live\":$live_n,\"declared\":$decl_n,\"undeclared\":[$(jlist $und)],\"allowed_ips_mismatch\":[$(jlist $mism)],\"missing\":[$(jlist $missing)],\"removed\":[$(jlist $removed)]}"
   total_und=$((total_und+n_und))
+  if [ "$unread" -gt 0 ]; then findings=$((findings+1)); rc=2; body="$body $IF: AllowedIPs unreadable for $unread peer(s), not compared;"; fi
   if [ "$chash" = drift ]; then findings=$((findings+1)); rc=2; body="$body $IF: config file differs from the last deploy (hand edit?);"; fi
   if [ "$n_und" -gt 0 ] || [ "$n_mm" -gt 0 ]; then
     findings=$((findings+1)); rc=2
