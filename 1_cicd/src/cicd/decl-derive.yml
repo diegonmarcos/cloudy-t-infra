@@ -170,6 +170,11 @@ jobs:
       #     once per parent ship-gen-configs completion, but by that point
       #     origin/main has the fresh dist for its checkout to pull
 
+      # a0_docs/url-exposure.md is checked stale by edge-auth-gate.test.sh: it follows build-caddy*.json and the
+      # committed Caddyfile (caddy-dist-refresh dispatches this workflow again after it re-renders).
+      - name: Regenerate the URL exposure table
+        run: python3 -I 1_cloud-configs/src/derive/url-exposure.py table
+
       - uses: actions/upload-artifact@v4
         with:
           name: decl-derive
