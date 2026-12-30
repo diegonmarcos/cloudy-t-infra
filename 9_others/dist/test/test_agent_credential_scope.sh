@@ -175,6 +175,13 @@ if [ -n "$C" ]; then
     ck "J4 plus_repos holds no excluded repo" "$(jq -r '.repository_access.plus_repos[]' "$POLICY" | grep -cE "/(cloud-me-pvt-vault|cloud-vault)$")" "0"
 fi
 
+h1="$first"
+echo "── K: only the declared key is a credential (#2491)"
+for h in $holders; do mkc "$h" "fake-ok-$h-359"; done
+mkc "$h1" "fake-ok-$h1-359" "OTHER_CREDENTIAL"
+rung K1 STUB_SCOPES="$measured"
+ck "K1 a holder declaring another credential instead is refused -> exit 1" "$rc" "1"
+ck "K1 the error names that holder" "$(printf '%s' "$out" | grep -c "::error::$h1: could not decrypt $var")" "1"
 echo "── L: expiry alert 14 days ahead (#2170)"
 warn="$(jq -r .expiry_warn_days "$POLICY")"
 ck "L0 the window is 14 days, from the policy" "$warn" "14"
