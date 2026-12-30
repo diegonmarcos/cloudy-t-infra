@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27088,
+    "files": 27099,
     "by_lang": {
       "js": 609,
-      "sh": 1058,
+      "sh": 1059,
       "py": 419,
-      "kotlin": 15706,
+      "kotlin": 15716,
       "ts": 8448,
       "java": 638,
       "nix": 36,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2300,
-      "shell": 796,
+      "shell": 797,
       "hook": 196,
       "script": 510,
       "python": 157,
       "module": 6524,
       "java": 637,
-      "kotlin": 15702,
+      "kotlin": 15712,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -141193,6 +141193,8 @@
         "FleetNotificationsSection"
       ],
       "imports": [
+        "androidx.compose.runtime.rememberUpdatedState",
+        "androidx.compose.runtime.DisposableEffect",
         "com.diegonmarcos.superapp.bottomnav.navContext",
         "com.diegonmarcos.superapp.navbartop1.platformTestTagsAsResourceId",
         "com.diegonmarcos.superapp.uiicons.UiIcons",
@@ -141230,9 +141232,7 @@
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.rememberCoroutineScope",
         "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.ExperimentalComposeUiApi"
+        "androidx.compose.runtime.setValue"
       ],
       "symbols": [
         "anchor(id: String)",
@@ -141304,7 +141304,8 @@
         "platformUiPref(ctx: NavContext, key: String)",
         "platformSetUiPref(ctx: NavContext, key: String, value: String?)",
         "platformWebShellAvailable()",
-        "platformWebShell(choice: FleetWebChoice)"
+        "platformWebShell(choice: FleetWebChoice)",
+        "platformBack(onBack: ()"
       ]
     },
     {
@@ -141585,10 +141586,15 @@
       "exports": [
         "FleetSettingsPage",
         "FleetSettingsTags",
-        "FleetSettingsScreen",
-        "FleetSettingsStrip"
+        "FleetSettingsBar",
+        "FleetSettingsBody"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.navbartop1.platformTestTagsAsResourceId",
+        "com.diegonmarcos.superapp.navbartop2.SecondRowTags",
+        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRow",
+        "androidx.compose.ui.graphics.Brush",
         "com.diegonmarcos.superapp.themebg.ThemeBackground",
         "com.diegonmarcos.superapp.navbartop2.navUiModeLabel",
         "com.diegonmarcos.superapp.navbartop2.NAV_UI_SCROLL_HIDE_LABEL",
@@ -141603,42 +141609,58 @@
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.FlowRow",
-        "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.saveable.rememberSaveable",
         "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.Role",
-        "androidx.compose.ui.semantics.selected",
-        "androidx.compose.ui.semantics.semantics",
-        "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
         "com.diegonmarcos.superapp.bottomnav.NavSection",
         "com.diegonmarcos.superapp.themebg.ThemeColors"
       ],
       "symbols": [
-        "stripParent(p: FleetSettingsPage)",
-        "inherit(key: String)",
+        "pageId(p: FleetSettingsPage)",
         "parent(p: FleetSettingsPage)",
-        "FleetSettingsScreen( sections: List<NavSection>, dark: Boolean, onDismiss: ()",
-        "FleetSettingsParents( shown: FleetSettingsPage, c: ThemeColors, tags: String = FleetSettingsTags.PARENTS, tag: (FleetSettingsPage)",
-        "FleetSettingsStrip(shown: FleetSettingsPage, dark: Boolean, onProfile: ()",
+        "inherit(key: String)",
+        "FleetSettingsBar(selected: FleetSettingsPage, dark: Boolean, onPick: (FleetSettingsPage)",
+        "FleetSettingsBody( shown: FleetSettingsPage, inline: FleetInlineConfigs?, sections: List<NavSection>, dark: Boolean, onAppConfigs: ()",
         "FleetInheritedValues(c: ThemeColors, ctx: NavContext)",
         "row(key: String, label: String, value: String, origin: FleetOrigin, fallBack: ()",
         "class FleetSettingsPage",
         "class FleetSettingsTags"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetSettingsRoute.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetInlineConfigs",
+        "FleetSettingsRoute"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableFloatStateOf",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateListOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "com.diegonmarcos.superapp.bottomnav.NavContext"
+      ],
+      "symbols": [
+        "hosts(ctx: NavContext)",
+        "host(ctx: NavContext)",
+        "unhost(ctx: NavContext)",
+        "closeInline()",
+        "close()",
+        "FleetBackHandler(onBack: ()",
+        "class FleetInlineConfigs",
+        "class FleetSettingsRoute"
       ]
     },
     {
@@ -141848,6 +141870,7 @@
         "com.diegonmarcos.superapp.fleetconfigs.fleetPlacement",
         "com.diegonmarcos.superapp.fleetconfigs.FleetViewMode",
         "com.diegonmarcos.superapp.fleetconfigs.FleetNavPlacement",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetSettingsRoute",
         "androidx.compose.runtime.rememberUpdatedState",
         "androidx.compose.runtime.movableContentOf",
         "androidx.compose.foundation.verticalScroll",
@@ -141882,8 +141905,7 @@
         "androidx.compose.runtime.staticCompositionLocalOf",
         "androidx.compose.ui.platform.LocalDensity",
         "androidx.compose.ui.semantics.SemanticsPropertyKey",
-        "androidx.compose.ui.semantics.SemanticsPropertyReceiver",
-        "androidx.compose.ui.unit.IntOffset"
+        "androidx.compose.ui.semantics.SemanticsPropertyReceiver"
       ],
       "symbols": [
         "labelSize(label: String, room: Dp)",
@@ -142054,6 +142076,11 @@
         "BreadcrumbLeaf"
       ],
       "imports": [
+        "androidx.compose.runtime.mutableFloatStateOf",
+        "androidx.compose.ui.input.pointer.pointerInput",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.BoxScope",
+        "androidx.compose.foundation.gestures.detectTapGestures",
         "com.diegonmarcos.superapp.bottomnav.navContext",
         "com.diegonmarcos.superapp.fleetconfigs.FleetReleases",
         "com.diegonmarcos.superapp.fleetconfigs.FleetConfigs",
@@ -142088,12 +142115,7 @@
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.Surface",
-        "androidx.compose.ui.unit.IntOffset"
+        "androidx.compose.foundation.layout.padding"
       ],
       "symbols": [
         "islandMaxWidth(rowWidth: Dp)",
@@ -142110,6 +142132,7 @@
         "PlainIcon(icon: ImageVector, label: String, tag: String, colors: ThemeColors, onClick: ()",
         "NavBarTopFirstRowScaffold( title: String, hierarchy: List<HierarchyEntry>, onNavigate: (HierarchyEntry)",
         "openConfigsPage(p: FleetConfigsPage)",
+        "SettingsLayer(body: @Composable ()",
         "ProfileLeading(colors: ThemeColors)",
         "topChromeUnderlay(dark: Boolean)",
         "BreadcrumbLeaf(text: String?)",
@@ -143234,6 +143257,14 @@
         "HomeSettingsBar2484Test"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsTags",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsPage",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsScreen",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.ui.test.performScrollTo",
         "android.content.ComponentName",
         "androidx.activity.ComponentActivity",
         "androidx.compose.material3.Text",
@@ -143266,6 +143297,7 @@
         "evaluate()",
         "show()",
         "tap(tag: String)",
+        "parent(p: FleetSettingsPage)",
         "class HomeSettingsBar2484Test"
       ]
     },
@@ -145864,19 +145896,48 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/LogStore.kt",
+      "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/MockDocument.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [],
+      "exports": [
+        "MockHolder",
+        "MockDocument"
+      ],
       "imports": [
-        "kotlinx.coroutines.flow.MutableStateFlow",
-        "kotlinx.coroutines.flow.StateFlow",
-        "kotlinx.coroutines.flow.asStateFlow"
+        "kotlin.random.Random"
       ],
       "symbols": [
-        "add(line: String)",
-        "clear()",
-        "class LogStore"
+        "digits(n: Int)",
+        "date(years: IntRange)",
+        "number(kind: String, random: Random)",
+        "fields(kind: String, id: String, holder: MockHolder)",
+        "tagline(kind: String, fields: Map<String, String>)",
+        "f(key: String)",
+        "class MockHolder",
+        "class MockDocument"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/PayDetails.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PayDetails"
+      ],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.State",
+        "androidx.compose.runtime.produceState",
+        "com.diegonmarcos.superapp.fleetdata.FleetData",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "parse(text: String)",
+        "line(card: WalletStore.Card, served: Map<String, Private>?)",
+        "live(ctx: Context)",
+        "class PayDetails",
+        "class Private"
       ]
     },
     {
@@ -145904,6 +145965,26 @@
         "live(ctx: Context)",
         "class QrcodesContact",
         "class QrcodesData"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/Specimens.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Specimens"
+      ],
+      "imports": [
+        "android.content.Context",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "face(kind: String, back: Boolean)",
+        "parse(walletJson: String)",
+        "load(ctx: Context)",
+        "class Specimens",
+        "class Field",
+        "class Face"
       ]
     },
     {
@@ -146001,46 +146082,6 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/WalletCard3dUi.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "androidx.compose.animation.core.Spring",
-        "androidx.compose.animation.core.animateFloatAsState",
-        "androidx.compose.animation.core.spring",
-        "androidx.compose.foundation.gestures.awaitEachGesture",
-        "androidx.compose.foundation.gestures.awaitFirstDown",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableFloatStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.draw.drawBehind",
-        "androidx.compose.ui.draw.drawWithContent",
-        "androidx.compose.ui.geometry.CornerRadius",
-        "androidx.compose.ui.geometry.Offset",
-        "androidx.compose.ui.graphics.Brush",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.drawscope.translate",
-        "androidx.compose.ui.graphics.graphicsLayer",
-        "androidx.compose.ui.input.pointer.PointerEventPass",
-        "androidx.compose.ui.input.pointer.pointerInput",
-        "androidx.compose.ui.unit.Dp",
-        "androidx.compose.ui.unit.dp"
-      ],
-      "symbols": [
-        "card3d( corner: Dp = 20.dp, /** Degrees at the very edge of the card under your finger. */ maxTilt: Float = 20f, /** Lie-back at rest — the card sits on a surface, facing slightly up. */ restTilt: Float = 7f, /** Card stock, in dp. A real credit card is ~0.76mm; this is theatre, not * metrology, and under 6dp the edge stops being visible on a phone. */ thickness: Float = 9f, /** Colour of the extruded edge. Dark by default because every deck here * sits on the same near-black violet ground. */ edge: Color = Color(0xFF150E24)",
-        "liveY()",
-        "liveX()",
-        "aim(at: Offset)",
-        "class with"
-      ]
-    },
-    {
       "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/WalletCardStylesUi.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -146053,6 +146094,7 @@
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.aspectRatio",
         "androidx.compose.foundation.layout.fillMaxHeight",
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.foundation.layout.fillMaxWidth",
@@ -146063,12 +146105,14 @@
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
         "androidx.compose.ui.draw.shadow",
         "androidx.compose.ui.graphics.Brush",
         "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.text.font.FontFamily",
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.unit.dp",
@@ -146077,6 +146121,7 @@
       "symbols": [
         "BankCardView( card: WalletStore.Card, isExpanded: Boolean, modifier: Modifier = Modifier, )",
         "ChipIcon()",
+        "ArtCard(card: WalletStore.Card, modifier: Modifier)",
         "TransitPassView( card: WalletStore.Card, modifier: Modifier = Modifier, )",
         "MembershipCardView( card: WalletStore.Card, modifier: Modifier = Modifier, )"
       ]
@@ -146087,12 +146132,10 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "android.graphics.Bitmap",
         "androidx.compose.animation.core.Spring",
         "androidx.compose.animation.core.animateDpAsState",
         "androidx.compose.animation.core.animateFloatAsState",
         "androidx.compose.animation.core.spring",
-        "androidx.compose.foundation.Image",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.border",
         "androidx.compose.foundation.clickable",
@@ -146125,19 +146168,72 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
         "androidx.compose.ui.draw.shadow",
-        "androidx.compose.ui.graphics.Brush",
-        "androidx.compose.ui.graphics.Color"
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.graphicsLayer",
+        "androidx.compose.ui.platform.LocalDensity",
+        "androidx.compose.ui.text.font.FontFamily"
       ],
       "symbols": [
         "WalletDeck( cards: List<WalletStore.Card>, mode: WalletMode, onModeChange: (WalletMode)",
-        "WalletIdsTab( allIds: List<WalletStore.Card>, onCardTap: (WalletStore.Card)",
+        "WalletDocumentsTab( cards: List<WalletStore.Card>, vcards: Boolean, onCardTap: (WalletStore.Card)",
+        "FilterChip(label: String, active: Boolean, onClick: ()",
         "WalletPassesTab( passes: List<WalletStore.Card>, onCardTap: (WalletStore.Card)",
         "WalletDeckCard( card: WalletStore.Card, isSelected: Boolean, onCardTap: ()",
         "WalletAddTile(onClick: ()",
         "WalletCardView( card: WalletStore.Card, isExpanded: Boolean, modifier: Modifier = Modifier, )",
-        "GenericCardView( card: WalletStore.Card, isExpanded: Boolean, modifier: Modifier = Modifier, )",
-        "VcardQr(card: WalletStore.Card)",
-        "vcardPayload(q: QrcodesContact)"
+        "GenericCardView( card: WalletStore.Card, isExpanded: Boolean, modifier: Modifier = Modifier, )"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/WalletEventImages.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "plainKinds",
+        "plainImageName"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp"
+      ],
+      "symbols": [
+        "plainImageName(kind: String, back: Boolean)",
+        "PlainImage(kind: String, back: Boolean, modifier: Modifier = Modifier)",
+        "EventImages(card: WalletStore.Card)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/WalletFilters.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CountryFilter",
+        "vcardKinds",
+        "idCards",
+        "vcardCards",
+        "LinkVcard"
+      ],
+      "imports": [],
+      "symbols": [
+        "accepts(country: String)",
+        "idCards(cards: List<WalletStore.Card>, filter: CountryFilter)",
+        "vcardCards(cards: List<WalletStore.Card>, filter: CountryFilter)",
+        "card()",
+        "parse(declared: String)",
+        "class CountryFilter",
+        "class LinkVcard"
       ]
     },
     {
@@ -146149,9 +146245,6 @@
         "WalletMode"
       ],
       "imports": [
-        "android.content.ClipData",
-        "android.content.ClipboardManager",
-        "android.content.Context",
         "android.os.Bundle",
         "android.view.LayoutInflater",
         "android.view.View",
@@ -146179,16 +146272,19 @@
         "androidx.compose.material3.Text",
         "androidx.compose.material3.TextField",
         "androidx.compose.material3.TextFieldDefaults",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.text.selection.SelectionContainer",
-        "androidx.compose.foundation.verticalScroll",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.MutableState",
-        "androidx.compose.runtime.collectAsState",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
-        "androidx.compose.ui.input.nestedscroll.nestedScroll"
+        "androidx.compose.ui.input.nestedscroll.nestedScroll",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse",
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip"
       ],
       "symbols": [
         "onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?)",
@@ -146199,7 +146295,6 @@
         "WalletScreen(modeState: MutableState<WalletMode>)",
         "cardOrIdle(id: String)",
         "WalletSystemConfigTab(onImported: ()",
-        "LogcatSection()",
         "StatusBanner(message: String)",
         "MailConnectorSection(onImported: ()",
         "MailField( label: String, value: String, password: Boolean = false, keyboard: KeyboardType = KeyboardType.Text, onChange: (String)",
@@ -146224,79 +146319,69 @@
       "imports": [
         "androidx.compose.runtime.Composable",
         "com.diegonmarcos.superapp.bottomnav.NavDecl",
-        "com.diegonmarcos.superapp.bottomnav.NavPage"
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.bottomnav.NavSection"
       ],
       "symbols": [
         "onOpenVcard()",
         "onCheckForUpdates()",
         "PageStrip(pages: List<NavPage>, selectedId: String?, onSelect: (NavPage)",
         "ConfigExtra()",
+        "HomeGrid(sections: List<NavSection>, onOpen: (section: String, page: String)",
         "class WalletHost"
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/WalletIdCardUi.kt",
+      "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/WalletImages.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [],
+      "exports": [
+        "WalletImages"
+      ],
       "imports": [
-        "androidx.compose.foundation.Canvas",
+        "android.content.Context",
+        "android.graphics.BitmapFactory",
+        "android.util.LruCache",
+        "androidx.compose.foundation.Image",
         "androidx.compose.foundation.background",
-        "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxHeight",
+        "androidx.compose.foundation.layout.BoxWithConstraints",
+        "androidx.compose.foundation.layout.aspectRatio",
         "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.offset",
         "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.shape.CircleShape",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.produceState",
         "androidx.compose.runtime.remember",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.draw.shadow",
-        "androidx.compose.ui.graphics.Brush",
+        "androidx.compose.ui.draw.rotate",
         "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.Path",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "androidx.compose.ui.layout.ContentScale",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.LocalDensity",
         "androidx.compose.ui.text.font.FontFamily",
         "androidx.compose.ui.text.font.FontStyle",
         "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextOverflow",
         "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp"
+        "androidx.compose.ui.unit.sp",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
       ],
       "symbols": [
-        "IdCardView(card: WalletStore.Card, modifier: Modifier = Modifier)",
-        "DocCardView(card: WalletStore.Card, modifier: Modifier = Modifier)",
-        "CardShell(modifier: Modifier, background: Brush, content: @Composable ()",
-        "DocField(label: String, value: String, labelSp: Float = 5f, valueSp: Float = 8.5f, valueColor: Color = InkDark)",
-        "EuBadge(country: String = \"ES\")",
-        "PhotoBox(modifier: Modifier)",
-        "ChipBadge()",
-        "SpanishFlagStrip(height: Int = 8)",
-        "BrazilFlagStrip(height: Int = 3)",
-        "buildPassportMrz1(country: String, holder: String)",
-        "buildPassportMrz2(number: String, country: String, expiry: String)",
-        "PassportEsCard(card: WalletStore.Card, modifier: Modifier)",
-        "PassportBrCard(card: WalletStore.Card, modifier: Modifier)",
-        "DniCard(card: WalletStore.Card, modifier: Modifier)",
-        "NieCard(card: WalletStore.Card, modifier: Modifier)",
-        "CinBrCard(card: WalletStore.Card, modifier: Modifier)",
-        "TsiCard(card: WalletStore.Card, modifier: Modifier)",
-        "GenericIdCard(card: WalletStore.Card, modifier: Modifier)",
-        "BirthCertEsCard(card: WalletStore.Card, modifier: Modifier)",
-        "BirthCertBrCard(card: WalletStore.Card, modifier: Modifier)",
-        "DriveEsCard(card: WalletStore.Card, modifier: Modifier)",
-        "BoatEsCard(card: WalletStore.Card, modifier: Modifier)",
-        "GenericDocCard(card: WalletStore.Card, modifier: Modifier)"
+        "sizeOf(key: String, value: ImageBitmap)",
+        "path(name: String)",
+        "sample(width: Int, target: Int)",
+        "load(ctx: Context, name: String, targetWidth: Int)",
+        "AssetImage(name: String, modifier: Modifier = Modifier, scale: ContentScale = ContentScale.Crop)",
+        "DocumentFace(card: WalletStore.Card, back: Boolean, modifier: Modifier = Modifier)",
+        "PlainFields(card: WalletStore.Card, back: Boolean, values: Map<String, String>)",
+        "parseColor(hex: String)",
+        "class WalletImages"
       ]
     },
     {
@@ -146394,6 +146479,7 @@
         "all(ctx: Context)",
         "loadWalletJson(ctx: Context)",
         "parseWalletJsonText(text: String)",
+        "mocked(card: Card, holder: MockHolder?)",
         "importFromJson(ctx: Context, text: String)",
         "saveAll(ctx: Context, cards: List<Card>)",
         "push(ctx: Context, card: Card)",
@@ -146530,58 +146616,41 @@
       "path": "ab_cloud-libs-shared/libs/wallet/src/main/java/com/diegonmarcos/superapp/wallet/WalletVcardsUi.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "Social",
-        "Socials",
-        "WalletVcardsTab"
-      ],
+      "exports": [],
       "imports": [
         "android.content.Intent",
+        "android.graphics.Bitmap",
         "android.net.Uri",
-        "android.util.Base64",
+        "androidx.compose.foundation.Image",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.PaddingValues",
-        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
         "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.lazy.LazyColumn",
-        "androidx.compose.foundation.lazy.items",
-        "androidx.compose.foundation.shape.CircleShape",
         "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.Card",
-        "androidx.compose.material3.CardDefaults",
-        "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.remember",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
         "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.asImageBitmap",
         "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.unit.sp",
-        "org.json.JSONArray"
+        "com.google.zxing.BarcodeFormat",
+        "com.google.zxing.qrcode.QRCodeWriter"
       ],
       "symbols": [
-        "all()",
-        "parse()",
-        "WalletVcardsTab(socials: List<Social> = remember { Socials.all()",
-        "open(ctx: android.content.Context, url: String)",
-        "VcardCard(s: Social, onTap: ()",
-        "Snapshot(s: Social)",
-        "Bar(width: androidx.compose.ui.unit.Dp)",
-        "class Social",
-        "class Socials"
+        "VcardFace(card: WalletStore.Card, back: Boolean, modifier: Modifier = Modifier)",
+        "qrBitmap(payload: String)",
+        "vcardPayload(q: QrcodesContact)"
       ]
     },
     {
@@ -146719,6 +146788,28 @@
         "contentHeight()",
         "bars()",
         "class WalletChromeHide2099Test"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/wallet/src/test/java/com/diegonmarcos/superapp/wallet/WalletData2489Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WalletData2489Test"
+      ],
+      "imports": [
+        "java.io.File",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "class WalletData2489Test"
       ]
     },
     {
@@ -150898,6 +150989,48 @@
         "class TabletLandShots",
         "class TabletPortShots",
         "class BaselineShots"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/ui-baseline/shots/src/test/kotlin/com/diegonmarcos/uibaseline/SettingsShots.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SettingsShots"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.material3.Text",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.junit4.createComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onRoot",
+        "androidx.compose.ui.test.performClick",
+        "androidx.compose.ui.test.performScrollTo",
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetSettingsPage",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetSettingsTags",
+        "com.diegonmarcos.superapp.navbartop1.NavBarTopFirstRowScaffold",
+        "com.diegonmarcos.superapp.navbartop1.TopFirstRowTags",
+        "com.diegonmarcos.superapp.navbartop1.titleHierarchy",
+        "com.diegonmarcos.testshots.Shots",
+        "com.github.takahirom.roborazzi.captureRoboImage",
+        "org.json.JSONObject",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode",
+        "java.io.File"
+      ],
+      "symbols": [
+        "shots(app: String, name: String)",
+        "cloudMe()",
+        "calc()",
+        "cloudC3()",
+        "class SettingsShots"
       ]
     },
     {
@@ -473108,6 +473241,8 @@
         "addChild(of: String)",
         "delete(id: String)",
         "save(id: String, e: HeritageEdit)",
+        "merge(base: HeritageDoc?, mine: HeritageDoc, theirs: HeritageDoc)",
+        "mergeJson(base: JsonElement?, mine: JsonElement?, theirs: JsonElement?)",
         "blank()",
         "parse(text: String)",
         "isoToFlag(iso: String)",
@@ -473119,9 +473254,7 @@
         "hexToHsl(hex: String)",
         "branchShade(path: String, father: String, mother: String)",
         "treeLayout(doc: HeritageDoc)",
-        "has(id: String?)",
-        "widthUp(id: String, seen: Set<String>)",
-        "placeUp(id: String, cx: Float, y: Float, seen: Set<String>)"
+        "has(id: String?)"
       ]
     },
     {
@@ -473131,6 +473264,7 @@
       "exports": [
         "HeritageTags",
         "HeritageIncoming",
+        "HeritageSource",
         "HeritageScreen"
       ],
       "imports": [
@@ -473183,6 +473317,7 @@
         "hexColor(hex: String)",
         "HeritageScreen( stored: ()",
         "apply(next: HeritageDoc, say: String = \"\")",
+        "read(text: ()",
         "show(next: String)",
         "Center(content: @Composable ()",
         "Chip(label: String, on: Boolean, modifier: Modifier = Modifier, color: Color = Ink, onClick: ()",
@@ -473214,8 +473349,7 @@
         "JsonView(text: String, onText: (String)",
         "PersonSheet( p: HeritagePerson, onClose: ()",
         "Labeled(label: String, value: String, hint: String = \"\", onChange: (String)",
-        "class HeritageTags",
-        "class HeritageIncoming"
+        "class HeritageTags"
       ]
     },
     {
@@ -475577,10 +475711,12 @@
         "androidx.compose.runtime.saveable.rememberSaveable",
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.LocalContext"
+        "androidx.compose.ui.platform.LocalContext",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
       ],
       "symbols": [
-        "HeritagePage(modifier: Modifier = Modifier)"
+        "HeritagePage(url: String, modifier: Modifier = Modifier)"
       ]
     },
     {
@@ -476965,8 +477101,8 @@
       ],
       "symbols": [
         "prefs(ctx: Context, store: String)",
-        "load(ctx: Context, store: String)",
-        "save(ctx: Context, store: String, data: JSONObject)",
+        "load(ctx: Context, store: String, key: String = KEY)",
+        "save(ctx: Context, store: String, data: JSONObject, key: String = KEY)",
         "loadSchema(ctx: Context, id: String)",
         "rememberRecordImport(schema: JSONObject?, store: String, done: (JSONObject?, String)",
         "exportRecord(ctx: Context, doc: ProfileDoc)",
@@ -481166,11 +481302,13 @@
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.semantics.SemanticsProperties",
         "androidx.compose.ui.test.assertIsDisplayed",
         "androidx.compose.ui.test.onNodeWithTag",
         "androidx.compose.ui.test.onNodeWithText",
         "androidx.compose.ui.test.performClick",
         "com.diegonmarcos.superapp.ui.KitPageHarness",
+        "kotlinx.serialization.json.JsonObject",
         "org.junit.Assert.assertEquals",
         "org.junit.Assert.assertNotNull",
         "org.junit.Assert.assertNull",
@@ -481182,7 +481320,10 @@
       ],
       "symbols": [
         "doc()",
-        "class HeritageTest"
+        "drawnFamilies(d: HeritageDoc)",
+        "familyDropped()",
+        "class HeritageTest",
+        "class Served"
       ]
     },
     {
@@ -486773,6 +486914,122 @@
       ]
     },
     {
+      "path": "ac_cloud-myterminal/hub/src/commonMain/kotlin/com/diegonmarcos/ide/ConfigsScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ConfigsState",
+        "ConfigsActions",
+        "ConfigsScreen",
+        "ConnDialog"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.text.KeyboardOptions",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.AlertDialog",
+        "androidx.compose.material3.Button",
+        "androidx.compose.material3.OutlinedTextField",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.text.input.KeyboardType",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.fleet.platform.fleetColor",
+        "com.diegonmarcos.fleet.platform.fleetResources",
+        "com.diegonmarcos.fleet.platform.fleetString",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "ConfigsScreen(s: ConfigsState, on: ConfigsActions)",
+        "terminalSetupBlocks(targets: List<TerminalTarget>)",
+        "fill(pattern: String, vararg args: Any)",
+        "ConnDialog( effective: TerminalTarget, test: (TerminalTarget, (String?)",
+        "class ConfigsState",
+        "class ConfigsActions"
+      ]
+    },
+    {
+      "path": "ac_cloud-myterminal/hub/src/commonMain/kotlin/com/diegonmarcos/ide/HubUi.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Ui"
+      ],
+      "imports": [
+        "androidx.compose.foundation.BorderStroke",
+        "androidx.compose.foundation.ExperimentalFoundationApi",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.combinedClickable",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.systemBarsPadding",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.alpha",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.draw.shadow",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextAlign",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.fleet.platform.fleetColor",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "Theme(content: @Composable ()",
+        "AppCard( glyph: String, titleText: String, statusText: String, enabled: Boolean = true, onLongPress: (()",
+        "Header(titleText: String, subText: String, subColor: Color? = null)",
+        "class Ui"
+      ]
+    },
+    {
+      "path": "ac_cloud-myterminal/hub/src/commonMain/kotlin/com/diegonmarcos/ide/TerminalBackends.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TerminalTarget",
+        "terminalBackends"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.int",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive"
+      ],
+      "symbols": [
+        "terminalBackends(json: String)",
+        "text(name: String)",
+        "class TerminalTarget"
+      ]
+    },
+    {
       "path": "ac_cloud-myterminal/hub/src/commonMain/kotlin/com/diegonmarcos/ide/update/UpdateProgress.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -487044,33 +487301,14 @@
         "android.os.Bundle",
         "android.widget.Toast",
         "androidx.appcompat.app.AppCompatActivity",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.text.KeyboardOptions",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material3.AlertDialog",
-        "androidx.compose.material3.Button",
-        "androidx.compose.material3.OutlinedTextField",
-        "androidx.compose.material3.Text",
-        "androidx.compose.material3.TextButton",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
         "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.res.colorResource",
-        "androidx.compose.ui.text.input.KeyboardType",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
         "com.diegonmarcos.ide.update.UpdateProgress",
-        "com.diegonmarcos.ide.update.Updater",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+        "com.diegonmarcos.ide.update.Updater"
       ],
       "symbols": [
         "onCreate(savedInstanceState: Bundle?)",
@@ -487080,8 +487318,7 @@
         "copySshKey()",
         "startUpdateCheck()",
         "onResume()",
-        "terminalSetupBlocks()",
-        "ConnDialog(backend: String, onClose: ()",
+        "Conn(backend: String, onClose: ()",
         "class ConfigsActivity"
       ]
     },
@@ -487420,18 +487657,18 @@
       "symbols": [
         "ensureKeyPair()",
         "publicKeyOpenSsh()",
-        "session(target: TerminalTargets.Target)",
-        "openShell( target: TerminalTargets.Target, id: String, cols: Int, rows: Int, cwd: String, onData: (String)",
+        "session(target: TerminalTarget)",
+        "openShell( target: TerminalTarget, id: String, cols: Int, rows: Int, cwd: String, onData: (String)",
         "write(id: String, data: String)",
         "resize(id: String, cols: Int, rows: Int)",
         "kill(id: String)",
-        "listDir(target: TerminalTargets.Target, path: String)",
-        "readFile(target: TerminalTargets.Target, path: String)",
-        "writeFile(target: TerminalTargets.Target, path: String, content: String)",
-        "execReadAll(target: TerminalTargets.Target, cmd: String)",
-        "execWithInput(target: TerminalTargets.Target, cmd: String, input: String)",
-        "runScript(target: TerminalTargets.Target, script: String)",
-        "testConnection(target: TerminalTargets.Target)",
+        "listDir(target: TerminalTarget, path: String)",
+        "readFile(target: TerminalTarget, path: String)",
+        "writeFile(target: TerminalTarget, path: String, content: String)",
+        "execReadAll(target: TerminalTarget, cmd: String)",
+        "execWithInput(target: TerminalTarget, cmd: String, input: String)",
+        "runScript(target: TerminalTarget, script: String)",
+        "testConnection(target: TerminalTarget)",
         "disconnectAll()",
         "class SshBackend",
         "class ShellEntry"
@@ -487544,16 +487781,16 @@
         "onNullBinding(name: ComponentName?)",
         "release()",
         "link(ctx: Context, pkg: String)",
-        "connect(ctx: Context, t: TerminalTargets.Target)",
-        "probe(ctx: Context, ssh: SshBackend, t: TerminalTargets.Target)",
+        "connect(ctx: Context, t: TerminalTarget)",
+        "probe(ctx: Context, ssh: SshBackend, t: TerminalTarget)",
         "owns(id: String)",
         "openCount()",
-        "open( ctx: Context, ssh: SshBackend, t: TerminalTargets.Target, id: String, cols: Int, rows: Int, onData: (String)",
+        "open( ctx: Context, ssh: SshBackend, t: TerminalTarget, id: String, cols: Int, rows: Int, onData: (String)",
         "write(id: String, data: String)",
         "resize(id: String, cols: Int, rows: Int)",
         "kill(ctx: Context, id: String)",
-        "exec(ctx: Context, t: TerminalTargets.Target, script: String, timeoutMs: Int = EXEC_TIMEOUT_MS)",
-        "native(ctx: Context, t: TerminalTargets.Target)",
+        "exec(ctx: Context, t: TerminalTarget, script: String, timeoutMs: Int = EXEC_TIMEOUT_MS)",
+        "native(ctx: Context, t: TerminalTarget)",
         "disconnectAll(ctx: Context)",
         "class TerminalSessions",
         "class Unreachable",
@@ -487571,16 +487808,13 @@
       ],
       "imports": [
         "android.content.Context",
-        "android.util.Base64",
-        "org.json.JSONObject"
+        "android.util.Base64"
       ],
       "symbols": [
         "forBackend(key: String)",
-        "target(key: String)",
         "all()",
         "effectiveTarget(ctx: Context, key: String)",
-        "class TerminalTargets",
-        "class Target"
+        "class TerminalTargets"
       ]
     },
     {
@@ -487608,53 +487842,20 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "Ui",
+        "screen",
+        "composeView",
         "setContent"
       ],
       "imports": [
         "android.app.Activity",
-        "androidx.compose.foundation.BorderStroke",
-        "androidx.compose.foundation.ExperimentalFoundationApi",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.combinedClickable",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.systemBarsPadding",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.alpha",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.draw.shadow",
-        "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.platform.ComposeView",
-        "androidx.compose.ui.platform.ViewCompositionStrategy",
-        "androidx.compose.ui.res.colorResource",
-        "androidx.compose.ui.text.font.FontFamily",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextAlign",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
-        "com.diegonmarcos.superapp.uikit.KitPalette",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+        "androidx.compose.ui.platform.ViewCompositionStrategy"
       ],
       "symbols": [
         "screen(a: Activity)",
         "composeView(a: Activity, content: @Composable ()",
-        "Theme(content: @Composable ()",
-        "AppCard( glyph: String, titleText: String, statusText: String, enabled: Boolean = true, onLongPress: (()",
-        "Header(titleText: String, subText: String, subColor: Color? = null)",
-        "setContent(content: @Composable ()",
-        "class Ui"
+        "setContent(content: @Composable ()"
       ]
     },
     {
@@ -487869,6 +488070,42 @@
         "toMib()",
         "newInstance()",
         "class UpdateOverlay"
+      ]
+    },
+    {
+      "path": "ac_cloud-myterminal/hub/src/wasmJsMain/kotlin/com/diegonmarcos/ide/AppRoot.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AppRoot"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.KitUnavailable",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.fleet.platform.fleetColor",
+        "com.diegonmarcos.fleet.platform.fleetString"
+      ],
+      "symbols": [
+        "AppRoot(platform: AppPlatform, start: String?)",
+        "WebConfigs(platform: AppPlatform)"
       ]
     },
     {
@@ -713284,6 +713521,10 @@
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.systemBarsPadding",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
@@ -713291,6 +713532,7 @@
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.res.colorResource",
+        "androidx.compose.ui.unit.dp",
         "androidx.fragment.app.commit",
         "com.diegonmarcos.cloudwallet.profile.BusinessCard",
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
@@ -713299,11 +713541,16 @@
         "com.diegonmarcos.superapp.uikit.KitPalette",
         "com.diegonmarcos.superapp.bottomnav.FleetChrome",
         "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsButtons",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetHomeTags",
+        "com.diegonmarcos.superapp.fleetconfigs.homeSections",
+        "com.diegonmarcos.superapp.homegrid.HomeGridBody",
         "com.diegonmarcos.superapp.bottomnav.NavDecl",
         "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.bottomnav.NavSection",
         "com.diegonmarcos.superapp.bottomnav.PageTabs",
         "com.diegonmarcos.superapp.updater.Updater",
         "com.diegonmarcos.superapp.updater.UpdateProgress",
+        "com.diegonmarcos.superapp.wallet.LinkVcard",
         "com.diegonmarcos.superapp.wallet.WalletFragment",
         "com.diegonmarcos.superapp.wallet.WalletHost"
       ],
@@ -713312,6 +713559,7 @@
         "onDestroy()",
         "onCheckForUpdates()",
         "onOpenVcard()",
+        "HomeGrid(sections: List<NavSection>, onOpen: (section: String, page: String)",
         "ConfigExtra()",
         "PageStrip(pages: List<NavPage>, selectedId: String?, onSelect: (NavPage)",
         "handleUpdateState(state: UpdateProgress.State)",
@@ -713600,6 +713848,24 @@
         "bad()",
         "scratch()",
         "plant()"
+      ]
+    },
+    {
+      "path": "ac_cloud-wallet/test/test-wallet-2489.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "check()",
+        "ok()",
+        "bad()",
+        "mutate()"
+      ],
+      "imports": [],
+      "symbols": [
+        "check()",
+        "ok()",
+        "bad()",
+        "mutate()"
       ]
     },
     {
