@@ -6,28 +6,28 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3458,
+    "files": 3465,
     "by_lang": {
       "sh": 322,
       "js": 197,
-      "nix": 250,
-      "py": 634,
-      "ts": 1610,
+      "nix": 251,
+      "py": 635,
+      "ts": 1615,
       "rust": 445
     },
     "by_role": {
       "shell": 249,
       "file": 434,
       "hook": 99,
-      "nix-module": 20,
-      "python": 568,
-      "module": 1062,
+      "nix-module": 21,
+      "python": 569,
+      "module": 1066,
       "script": 14,
       "flake": 116,
       "compose": 114,
       "rust-module": 441,
       "entrypoint": 73,
-      "mcp-tool": 199,
+      "mcp-tool": 200,
       "workflow-dag": 69
     }
   },
@@ -914,7 +914,9 @@
       "symbols": [
         "load(root = ROOT)",
         "generate(tree, rules, id, category, short)",
-        "check({ tree, rules, services })",
+        "diskErrors(disk, services)",
+        "check({ tree, rules, services, disk })",
+        "applyDisk(text, dir, renames)",
         "apply({ tree, rules }, root, dirs)"
       ]
     },
@@ -1136,6 +1138,18 @@
       ],
       "symbols": [
         "norm(d)"
+      ]
+    },
+    {
+      "path": "_shared/http-healthcheck.nix",
+      "lang": "nix",
+      "role": "nix-module",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "timing",
+        "http",
+        "test"
       ]
     },
     {
@@ -2370,6 +2384,29 @@
       ]
     },
     {
+      "path": "_shared/test/micro-healthcheck-guard.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "seconds(v)",
+        "check_compose(name, doc, min_s)",
+        "check_src(name, text)",
+        "run(root=ROOT)",
+        "self_test()"
+      ],
+      "imports": [
+        "glob",
+        "yaml"
+      ],
+      "symbols": [
+        "seconds(v)",
+        "check_compose(name, doc, min_s)",
+        "check_src(name, text)",
+        "run(root=ROOT)",
+        "self_test()"
+      ]
+    },
+    {
       "path": "_shared/test/no-sops-in-public.sh",
       "lang": "sh",
       "role": "shell",
@@ -3522,7 +3559,9 @@
       "exports": [],
       "imports": [
         "../../_shared/docker.nix",
-        "../_shared/docker.nix"
+        "../../_shared/http-healthcheck.nix).http",
+        "../_shared/docker.nix",
+        "../_shared/http-healthcheck.nix"
       ],
       "symbols": [
         "description",
@@ -3550,11 +3589,6 @@
         "volumes",
         "environment",
         "networks",
-        "healthcheck",
-        "test",
-        "interval",
-        "timeout",
-        "retries",
         "allowPublicPorts",
         "alerts-data",
         "packages",
@@ -10507,7 +10541,7 @@
         "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
         "hostSamples(n: HostNow, memUsedMb: number | null)",
         "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
-        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string, tries = 3)",
         "parsePaths(vm: string, out: string, targets: PathTarget[])"
       ]
     },
@@ -10855,6 +10889,7 @@
         "./service-events.js",
         "./health-match.js",
         "./ship-ingest-live.ts",
+        "./probe-cadence.ts",
         "./host-probe.ts"
       ],
       "symbols": [
@@ -10880,7 +10915,9 @@
         "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
-        "stopPoller()"
+        "stopPoller()",
+        "class is",
+        "class names"
       ]
     },
     {
@@ -10898,6 +10935,22 @@
       ],
       "symbols": [
         "class Pool"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/probe-cadence.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "cadenceFor",
+        "coalescer",
+        "Cadence",
+        "DEFAULT_CADENCE",
+        "due"
+      ],
+      "imports": [],
+      "symbols": [
+        "cadenceFor(declaration: string | undefined, keys: readonly string[], fallback: Cadence = DEFAULT_CADENCE)"
       ]
     },
     {
@@ -13076,7 +13129,10 @@
         "buildJson",
         "container"
       ],
-      "imports": [],
+      "imports": [
+        "../../_shared/http-healthcheck.nix).http",
+        "../_shared/http-healthcheck.nix"
+      ],
       "symbols": [
         "svc",
         "app",
@@ -13095,12 +13151,7 @@
         "NODE_ENV",
         "volumes",
         "tmpfs",
-        "healthcheck",
-        "test",
-        "interval",
-        "timeout",
-        "retries",
-        "start_period"
+        "healthcheck"
       ]
     },
     {
@@ -13241,7 +13292,10 @@
         "buildJson",
         "container"
       ],
-      "imports": [],
+      "imports": [
+        "../../_shared/http-healthcheck.nix).timing",
+        "../_shared/http-healthcheck.nix"
+      ],
       "symbols": [
         "app",
         "bind",
@@ -13259,12 +13313,7 @@
         "TZ",
         "ALLOW_NO_KEYS",
         "tmpfs",
-        "healthcheck",
-        "test",
-        "interval",
-        "timeout",
-        "retries",
-        "start_period"
+        "healthcheck"
       ]
     },
     {
@@ -20763,7 +20812,7 @@
         "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
         "hostSamples(n: HostNow, memUsedMb: number | null)",
         "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
-        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string, tries = 3)",
         "parsePaths(vm: string, out: string, targets: PathTarget[])"
       ]
     },
@@ -21111,6 +21160,7 @@
         "./service-events.js",
         "./health-match.js",
         "./ship-ingest-live.ts",
+        "./probe-cadence.ts",
         "./host-probe.ts"
       ],
       "symbols": [
@@ -21136,7 +21186,9 @@
         "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
-        "stopPoller()"
+        "stopPoller()",
+        "class is",
+        "class names"
       ]
     },
     {
@@ -21154,6 +21206,22 @@
       ],
       "symbols": [
         "class Pool"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/probe-cadence.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "cadenceFor",
+        "coalescer",
+        "Cadence",
+        "DEFAULT_CADENCE",
+        "due"
+      ],
+      "imports": [],
+      "symbols": [
+        "cadenceFor(declaration: string | undefined, keys: readonly string[], fallback: Cadence = DEFAULT_CADENCE)"
       ]
     },
     {
@@ -21905,6 +21973,7 @@
         "CF_API_EMAIL",
         "PATH",
         "REPO_SYNC",
+        "C3_HOST_CLASSES",
         "C3_EXECD_URL",
         "C3_EXECD_TOKEN_FILE",
         "C3_EXECD_SHADOW_STATE",
@@ -21912,8 +21981,7 @@
         "healthcheck",
         "test",
         "interval",
-        "timeout",
-        "retries"
+        "timeout"
       ]
     },
     {
@@ -22415,6 +22483,21 @@
       ]
     },
     {
+      "path": "infra-api_cloudy-c3-api/src/test-probe-cadence.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert",
+        "node:fs",
+        "node:child_process",
+        "./code/shared/libs/probe-cadence.ts",
+        "./code/shared/libs/host-probe.ts",
+        "./code/shared/libs/shell-quote.ts"
+      ],
+      "symbols": []
+    },
+    {
       "path": "infra-api_cloudy-c3-api/src/test-probes.ts",
       "lang": "ts",
       "role": "module",
@@ -22821,7 +22904,10 @@
         "buildJson",
         "container"
       ],
-      "imports": [],
+      "imports": [
+        "../../_shared/http-healthcheck.nix).http",
+        "../_shared/http-healthcheck.nix"
+      ],
       "symbols": [
         "svc",
         "app",
@@ -22839,12 +22925,7 @@
         "PORT",
         "NODE_ENV",
         "volumes",
-        "healthcheck",
-        "test",
-        "interval",
-        "timeout",
-        "retries",
-        "start_period"
+        "healthcheck"
       ]
     },
     {
@@ -23003,7 +23084,10 @@
         "buildJson",
         "container"
       ],
-      "imports": [],
+      "imports": [
+        "../../_shared/http-healthcheck.nix).timing",
+        "../_shared/http-healthcheck.nix"
+      ],
       "symbols": [
         "app",
         "bind",
@@ -23020,12 +23104,7 @@
         "BIND_HOST",
         "TZ",
         "ALLOW_NO_TOKEN",
-        "healthcheck",
-        "test",
-        "interval",
-        "timeout",
-        "retries",
-        "start_period"
+        "healthcheck"
       ]
     },
     {
@@ -41740,7 +41819,7 @@
         "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
         "hostSamples(n: HostNow, memUsedMb: number | null)",
         "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
-        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string, tries = 3)",
         "parsePaths(vm: string, out: string, targets: PathTarget[])"
       ]
     },
@@ -42088,6 +42167,7 @@
         "./service-events.js",
         "./health-match.js",
         "./ship-ingest-live.ts",
+        "./probe-cadence.ts",
         "./host-probe.ts"
       ],
       "symbols": [
@@ -42113,7 +42193,9 @@
         "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
-        "stopPoller()"
+        "stopPoller()",
+        "class is",
+        "class names"
       ]
     },
     {
@@ -42131,6 +42213,22 @@
       ],
       "symbols": [
         "class Pool"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/probe-cadence.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "cadenceFor",
+        "coalescer",
+        "Cadence",
+        "DEFAULT_CADENCE",
+        "due"
+      ],
+      "imports": [],
+      "symbols": [
+        "cadenceFor(declaration: string | undefined, keys: readonly string[], fallback: Cadence = DEFAULT_CADENCE)"
       ]
     },
     {
@@ -44556,7 +44654,7 @@
         "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
         "hostSamples(n: HostNow, memUsedMb: number | null)",
         "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
-        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string, tries = 3)",
         "parsePaths(vm: string, out: string, targets: PathTarget[])"
       ]
     },
@@ -44904,6 +45002,7 @@
         "./service-events.js",
         "./health-match.js",
         "./ship-ingest-live.ts",
+        "./probe-cadence.ts",
         "./host-probe.ts"
       ],
       "symbols": [
@@ -44929,7 +45028,9 @@
         "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
-        "stopPoller()"
+        "stopPoller()",
+        "class is",
+        "class names"
       ]
     },
     {
@@ -44947,6 +45048,22 @@
       ],
       "symbols": [
         "class Pool"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/probe-cadence.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "cadenceFor",
+        "coalescer",
+        "Cadence",
+        "DEFAULT_CADENCE",
+        "due"
+      ],
+      "imports": [],
+      "symbols": [
+        "cadenceFor(declaration: string | undefined, keys: readonly string[], fallback: Cadence = DEFAULT_CADENCE)"
       ]
     },
     {
@@ -63586,15 +63703,11 @@
         "app",
         "rt",
         "services",
-        "hermes-cache-seed",
-        "image",
-        "user",
-        "restart",
-        "volumes",
-        "command",
         "hermes-agent",
+        "image",
         "container_name",
         "network_mode",
+        "command",
         "init",
         "env_file",
         "environment",
@@ -63606,7 +63719,7 @@
         "OPENAI_MODEL",
         "API_SERVER_HOST",
         "API_SERVER_PORT",
-        "depends_on",
+        "volumes",
         "hermes_data",
         "hermes_cache_toolchain",
         "hermes_cache_nixroot"
@@ -63789,6 +63902,7 @@
         "pkgs",
         "default",
         "srcDir",
+        "nativeBuild",
         "templates",
         "text",
         "composeSpec",

@@ -38,6 +38,7 @@ const INPUT_JSON = join(CLOUD_DATA_DIR, "_cloud-data-consolidated.json");
  *  everything else (build-*, _cloud-data-consolidated, manifest) stays at dist/ root. */
 // #2485 a renamed container keeps its old name as the identity of the config graph (build-<id>.json file names, <id>.mesh
 // and <id>-*.db names): container_name is the docker name, containers.<role>.old_name the previous one. Both resolve.
+// Published routes (route `container`, so c3-pvt/<id>, c3-<id> and cloud.<id> hosts) use the identity too: a URL never moves.
 const idOf = (c: any): string => c.old_name ?? c.container_name;
 
 function targetDirFor(fileName: string): string {
@@ -772,7 +773,7 @@ function deriveCaddy(c: any): DerivedFile[] {
     const proxy = svc.proxy?.primary;
     if (!proxy?.streaming || !proxy.parent_domain) continue;
     const upstreamForCaddy = rewriteUpstreamForCaddy(svc.vm, svc.upstream);
-    if (proxy.base_path) mcpContainerOf.set(proxy.base_path, { container: (svc as any).containers?.app?.container_name ?? svcName, upstream: svc.upstream });
+    if (proxy.base_path) mcpContainerOf.set(proxy.base_path, { container: ((svc as any).containers?.app && idOf((svc as any).containers.app)) ?? svcName, upstream: svc.upstream });
     mcpEndpoints.push({
       base_path: proxy.base_path,
       ...(upstreamForCaddy ? { upstream: upstreamForCaddy } : {}),
@@ -809,7 +810,7 @@ function deriveCaddy(c: any): DerivedFile[] {
       const wgIp = vms[svc.vm]?.wg_ip;
       const upstreamRaw = wgIp && c.port ? `${wgIp}:${c.port}` : undefined;
       const upstreamForCaddy = upstreamRaw ? rewriteUpstreamForCaddy(svc.vm, upstreamRaw) : undefined;
-      if (c?.container_name) mcpContainerOf.set(cp.base_path, { container: c.container_name, upstream: upstreamRaw });
+      if (c?.container_name) mcpContainerOf.set(cp.base_path, { container: idOf(c), upstream: upstreamRaw });
       mcpEndpoints.push({
         base_path: cp.base_path,
         ...(upstreamForCaddy ? { upstream: upstreamForCaddy } : {}),
@@ -1118,7 +1119,7 @@ function deriveCaddy(c: any): DerivedFile[] {
         kind: "redirect",
         service: `${idOf(c)}${MESH_SFX}`,
         redirect_to: `https://${redirectTarget}`,
-        container: c.container_name,
+        container: idOf(c),
         container_key: ck,
         svc: svcName,
         vm: svc.vm,
@@ -1127,7 +1128,7 @@ function deriveCaddy(c: any): DerivedFile[] {
         allAppUrls.push({
           kind: "portless",
           service: `${idOf(c)}-null.mesh.diegonmarcos.com`,
-          container: c.container_name,
+          container: idOf(c),
           container_key: ck,
           svc: svcName,
           vm: svc.vm,
@@ -1150,7 +1151,7 @@ function deriveCaddy(c: any): DerivedFile[] {
           allAppUrls.push({
             kind: "canonical",
             service: `${idOf(c)}-${protocol}-${port}.mesh.diegonmarcos.com`,
-            container: c.container_name,
+            container: idOf(c),
             container_key: ck,
             svc: svcName,
             vm: svc.vm,
@@ -1331,7 +1332,7 @@ function deriveCaddy(c: any): DerivedFile[] {
     for (const [ck, c] of Object.entries(svc.containers ?? {}) as [string, any][]) {
       if (!c.container_name) continue;
       if (c.public === false) continue;
-      const common = { container: c.container_name, container_key: ck, svc: svcName, vm: svc.vm };
+      const common = { container: idOf(c), container_key: ck, svc: svcName, vm: svc.vm };
 
       // A) Declared DB container
       if (c.db_engine) {
@@ -3247,7 +3248,9 @@ function computeRssChannels(c: any): any[] {
   for (const svc of Object.values(services)) {
     if (svc.enabled === false) continue;
     const alias = vmIdToAlias[svc.vm] ?? svc.vm;
-    for (const cn of (svc.container_names ?? [])) {
+    // #2485 a renamed container keeps the channel (and feed URL) of its old name: its history is under it
+    const oldNames = Object.values((svc.containers ?? {}) as Record<string, any>).map((x: any) => x.old_name).filter(Boolean);
+    for (const cn of [...(svc.container_names ?? []), ...oldNames]) {
       const topic = `logs_${cn}`;
       push({
         id: topic, topic,

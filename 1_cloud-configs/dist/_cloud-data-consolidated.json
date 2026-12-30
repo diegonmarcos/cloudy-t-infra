@@ -5875,6 +5875,11 @@
           "cwd": "src",
           "_doc": "#2248 edge status codes from the Caddy log, the declared devices the hub probes, DAG and runner events."
         },
+        "probe-cadence": {
+          "cmd": "node test-probe-cadence.ts",
+          "cwd": "src",
+          "_doc": "#2486 micro hosts are probed less often (declared in _shared/host-classes.json), a probe of a host never overlaps itself, one shell on the remote."
+        },
         "host-probe": {
           "cmd": "node test-host-probe.ts",
           "cwd": "src",
@@ -15127,7 +15132,7 @@
       "category": "agi",
       "vm": "oci-A1-f_0",
       "folder": "user-ai_openclaw",
-      "description": "OpenClaw (MIT, github.com/openclaw/openclaw) on oci-apps — the open-source personal agent gateway, as a fourth fleet agent next to hermes, goose and claude. Upstream's own image, unmodified. Its gateway listens on 127.0.0.1 only (host network, auth mode none, the documented trusted-loopback setup) with the OpenAI-compatible /v1/chat/completions enabled; the fleet reaches it ONLY through the agent gateway my-ai-api (X-Agent-Mode: openclaw). Its model calls go back through that same gateway's OpenRouter face, which holds the key, so this service has no secret at all. Never public, never on the mesh directly.",
+      "description": "OpenClaw (MIT, github.com/openclaw/openclaw) on oci-apps — the open-source personal agent gateway, as a fourth fleet agent next to hermes, goose and claude. Upstream's image with the unreachable packages, qa and docs pruned (src/Dockerfile). Its gateway listens on 127.0.0.1 only (host network, auth mode none, the documented trusted-loopback setup) with the OpenAI-compatible /v1/chat/completions enabled; the fleet reaches it ONLY through the agent gateway my-ai-api (X-Agent-Mode: openclaw). Its model calls go back through that same gateway's OpenRouter face, which holds the key, so this service has no secret at all. Never public, never on the mesh directly.",
       "enabled": true,
       "flake": "user-ai_openclaw",
       "port": 18789,
@@ -15136,8 +15141,8 @@
       "containers": {
         "app": {
           "container_name": "cloud-agi-openclaw",
-          "image": "ghcr.io/openclaw/openclaw:2026.9.9",
-          "_image_comment": "Upstream's public GHCR image, pinned (2026.9.9 = latest on 2026-10-10, arm64 digest sha256:f75083cde787fcb90cdfa91cb17ca0ea135b5f4ee989fc08ca2c2e12abe22e84). Public, so the oci-apps pull needs no GHCR login. 3.4 GB on disk.",
+          "image": "ghcr.io/diegonmarcos/openclaw:latest",
+          "_image_comment": "Derived from upstream_image (version and digest pinned, public) by src/Dockerfile; compose runs ghcr.io/diegonmarcos/openclaw-binaries, the ship engine's published name. docker.size_budget_mb fails the ship when the image grows past it (#2483).",
           "port": 18789,
           "port_env": "OPENCLAW_GATEWAY_PORT",
           "dns": "openclaw.mesh.diegonmarcos.com",
@@ -15181,8 +15186,9 @@
         "group": "Cloud Apps",
         "category": "AGI"
       },
+      "upstream_image": "ghcr.io/openclaw/openclaw:2026.9.9@sha256:7f10d5cc975a90b65192eaa099454fe33ce8ce2390806c61c65cd868e9ef730d",
       "agent": {
-        "_comment": "Explicit opt-OUT, required by 9_others/test/test_agent_git_tree_declared.sh in cloud-infra. openclaw is upstream's stock image, unmodified, reached only through the agent gateway on loopback; it is not wired to read or commit the fleet repositories, and a writable shared tree would widen its blast radius for nothing. Flip to true (with git_tree_writable true) only together with a decision that this agent works in the checkout.",
+        "_comment": "Explicit opt-OUT, required by 9_others/test/test_agent_git_tree_declared.sh in cloud-infra. openclaw is upstream's image (pruned, nothing added), reached only through the agent gateway on loopback; it is not wired to read or commit the fleet repositories, and a writable shared tree would widen its blast radius for nothing. Flip to true (with git_tree_writable true) only together with a decision that this agent works in the checkout.",
         "git_tree": false
       },
       "runtime": {
@@ -23509,6 +23515,8 @@
           "host_literal": true
         },
         "protection": {
+          "c3_store_command_poll_s": 60,
+          "cpu_psi_avg300_max": 40,
           "_doc": "Per-VM overrides for the protection stack; merged over native.protection defaults (config.json). Mail stack: maddy+mail-puller are tier-1 (survive graduated shed until last resort).",
           "tier1_services": [
             "maddy",
@@ -23583,6 +23591,8 @@
           "host_literal": true
         },
         "protection": {
+          "c3_store_command_poll_s": 60,
+          "cpu_psi_avg300_max": 40,
           "_doc": "Per-VM overrides for the protection stack; merged over native.protection defaults (config.json). THE FLEET'S ONLY PUBLIC EDGE — tier-1 is the edge data path itself: caddy-public terminates TLS, unbound-dns64 resolves for it, and c3-public-api (which took over inbound off-mesh traffic when cf-worker-http-to-wg-public-bridge was retired 2026-06-23; its container was removed 2026-10-17) plus git-proxy-api are the public APIs served off-mesh from this VM. Analytics (umami, umami-db) is the sheddable demand. Empty tier1 here made shed_non_tier1() return 1 and escalate straight to `systemctl stop docker` — that amputated the public edge twice in 24h (2026-09-05 ~70min, 2026-09-06 seven hours).",
           "tier1_services": [
             "caddy-public",
@@ -24627,7 +24637,7 @@
       "openclaw": {
         "dir": "user-ai_openclaw",
         "vm": "oci-apps",
-        "has_docker": false
+        "has_docker": true
       },
       "chat-mattermost": {
         "dir": "user-comm_chat-mattermost",

@@ -92,8 +92,8 @@ ship_disk_headroom_guard() {
 SHIP_DISK_REPORT_REMOTE='
 set -u
 echo "root: $(df -Ph / | awk "NR==2{print \$3\" used, \"\$4\" free (\"\$5\")\"}")"
-docker system df 2>/dev/null | sed "s/^/docker: /"
-docker system df -v 2>/dev/null | awk "/^VOLUME NAME/{f=1;next} /^\$/{if(f)exit} f{print \$NF\" \"\$1}" | sort -h -r | head -15 | sed "s/^/volume: /"
+timeout 30 docker system df 2>/dev/null | sed "s/^/docker: /"
+timeout 30 docker system df -v 2>/dev/null | awk "/^VOLUME NAME/{f=1;next} /^\$/{if(f)exit} f{print \$NF\" \"\$1}" | sort -h -r | head -15 | sed "s/^/volume: /"
 echo "journal: $(journalctl --disk-usage 2>/dev/null | grep -oE "[0-9]+(\\.[0-9]+)?[KMGT]?B?" | head -1)"
 echo "var-log: $(du -sh /var/log 2>/dev/null | cut -f1)"
 '

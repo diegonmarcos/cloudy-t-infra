@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : cloudy-t-infra/b_infra/nixhm-sudo-oci-mail/src/pilot/agents/c3-store.nix
+# ║   Source : an1-cloudy-t-infra/b_infra/nixhm-sudo-oci-mail/src/pilot/agents/c3-store.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -19,7 +19,7 @@
 # Declared once, every VM gets it. The catalog is rendered from the same consolidated data the rest of the
 # module reads (_home_manager.vms.<vm>.containers -> services.<name>.containers.*.image). Per-VM overrides live
 # in the VM's build.json "protection" block, like vm_pilotd_shadow:
-#   c3_store_enabled (bool, default true), c3_store_poll_interval_s (default 600), c3_store_predownload (default false),
+#   c3_store_enabled (bool, default true), c3_store_poll_interval_s (default 600), c3_store_command_poll_s (default 15), c3_store_predownload (default false),
 #   c3_store_install_policy (manual | auto-when-gates-pass, default manual), c3_store_max_download_mb (default 300), c3_store_min_free_gb (default: the VM's gha.min_free_gb, else 5).
 #
 # Resource budget (oci-mail/oci-analytics are 1 GB): user systemd unit with MemoryMax 24M, CPUQuota 10%, Nice 15,
@@ -67,7 +67,8 @@ let
     host = vmName;
     inherit arch;
     poll_interval_s = cfg "c3_store_poll_interval_s" 600;
-    command_poll_s = 15;
+    # #2486 each command poll is a new curl process: a micro host polls less often (build.json protection.c3_store_command_poll_s).
+    command_poll_s = cfg "c3_store_command_poll_s" 15;
     api_bases = [ "http://${apiUpstream}" "http://10.1.0.4:8081" ];
     docker_socket = "/var/run/docker.sock";
     docker_config = "${home}/.docker/config.json";

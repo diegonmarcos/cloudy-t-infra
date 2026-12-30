@@ -2,7 +2,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : b_infra/nixhm-sudo-oci-apps/src/pilot/agents/health-agent.nix
+# ║   Source : an1-cloudy-t-infra/b_infra/nixhm-sudo-oci-apps/src/pilot/agents/health-agent.nix
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -36,6 +36,9 @@ let
   # TimeoutStartSec=90 is only the hang guard: the script's own alert paths can take 2 curls x 5 s plus a 20 s
   # logind restart, and 30 s killed a healthy run on a loaded 1 OCPU box.
   healthBudgetSecs = protDefaults.health_agent_budget_secs or 30;
+  # #2486 the post-deploy check of a micro host: CPU pressure some avg300 stays at or under this percent and the load
+  # shedder stops nothing in 24 h. 0 = not checked (declared per VM: build.json protection.cpu_psi_avg300_max).
+  cpuPsiMax = prot "cpu_psi_avg300_max" 0;
   ntfyBase   = consolidated.native.monitoring.ntfy_base or "https://rss.diegonmarcos.com";
   ntfyTopic  = prot "ntfy_topic"    "health_resources";
 in
@@ -70,6 +73,22 @@ in
             -H "Tags: $VM,health-agent,from-health_resources" \
             -d "$_slow" \
             >/dev/null 2>&1 && { : > "$SLOW_STAMP"; break; } || true
+        done
+      }
+
+      # #2486 report_pressure <cpu some avg300> <shedder stops in 24 h>: one post per episode, re-armed when both are back.
+      CPU_PSI_MAX=${toString cpuPsiMax}
+      PRESSURE_STAMP=/run/health-agent.pressure
+      report_pressure() {
+        [ "$CPU_PSI_MAX" -gt 0 ] || return 0
+        if [ "$1" -le "$CPU_PSI_MAX" ] && [ "$2" -eq 0 ]; then rm -f "$PRESSURE_STAMP"; return 0; fi
+        [ -f "$PRESSURE_STAMP" ] && return 0
+        for _ntfy in $NTFY_URLS; do
+          curl -sf --max-time 5 -X POST "$_ntfy" \
+            -H "Title: [$VM] micro host under pressure" -H "Priority: 3" \
+            -H "Tags: warning,$VM,pressure" \
+            -d "source=health-agent severity=warn host=$VM service=host | CPU pressure some avg300 $1% (limit $CPU_PSI_MAX%), load shedder stops in 24 h: $2 (limit 0)" \
+            >/dev/null 2>&1 && { : > "$PRESSURE_STAMP"; break; } || true
         done
       }
 
@@ -115,6 +134,9 @@ in
       # ran with load-shedder inactive while thrashing to 85% memPSI (2026-07-03),
       # invisible because the health report never checked either.
       MEM_PSI=$(awk -F'avg10=' '/^some/{split($2,a," ");printf "%d",a[1];exit}' /proc/pressure/memory 2>/dev/null || echo 0)
+      CPU_PSI=$(awk -F'avg300=' '/^some/{printf "%d",$2;exit}' /proc/pressure/cpu 2>/dev/null || echo 0)
+      SHED_24H=$(journalctl -t load-shedder --since -24h --no-pager -q 2>/dev/null | grep -c SHED-STOP || true)
+      report_pressure "''${CPU_PSI:-0}" "''${SHED_24H:-0}"
       SHED=$(systemctl is-active load-shedder.service 2>/dev/null || echo "unknown")
       SHED_FAILED=$([ -f /run/load-shedder.deploy-failed ] && echo "true" || echo "false")
 
@@ -237,6 +259,8 @@ in
         "wg_up": $WG_UP,
         "wg_peers": $WG_PEERS_JSON,
         "mem_psi": $MEM_PSI,
+        "cpu_psi_avg300": ''${CPU_PSI:-0},
+        "shed_24h": ''${SHED_24H:-0},
         "fd": $FD_JSON,
         "logind": {"sessions": ''${SESS_TOTAL:-0}, "dead_sessions": ''${SESS_DEAD:-0}, "healed": $LOGIND_HEALED},
         "protection": {"load_shedder": "$SHED", "deploy_failed": $SHED_FAILED},
