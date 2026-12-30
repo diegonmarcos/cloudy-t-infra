@@ -181,6 +181,52 @@ record_run_image() { # <ref> <arch>: tag the image at <ref> for this run (best e
         || log_warn "could not record $1 as $t"
 }
 
+# ── Slim images (#2483) ──
+# A Dockerfile whose last stage is `slim` and ends with `# @FLATTEN-FINAL-STAGE@` is completed here: one layer holding
+# the slim filesystem (a delete in a later layer frees nothing) plus the UPSTREAM image's own config, read from the
+# registry so it never drifts from what is wrapped. Fails when that config cannot be read.
+flatten_config_lines() { # <arch>; stdin: `buildx imagetools inspect --format '{{json .Image}}'`
+    jq -er --arg a "$1" '
+        def q: @json | gsub("\\$"; "\\$");
+        def secs: "\(. / 1000000000 | floor)s";
+        [.. | objects | select(has("config"))] as $c
+        | (([$c[] | select(.architecture == $a)] + $c)[0].config) as $k
+        | "FROM scratch", "COPY --from=slim / /",
+          ($k.Env // [] | .[] | (index("=")) as $i | "ENV \(.[0:$i])=\(.[$i+1:] | q)"),
+          ($k.Labels // {} | to_entries[] | "LABEL \(.key | q)=\(.value | q)"),
+          "LABEL org.opencontainers.image.source=\"https://github.com/diegonmarcos/cloudy-t-infra\"",
+          ($k.ExposedPorts // {} | keys[] | "EXPOSE \(.)"),
+          (($k.Volumes // {} | keys) | if length > 0 then "VOLUME \(@json)" else empty end),
+          (if ($k.WorkingDir // "") != "" then "WORKDIR \($k.WorkingDir)" else empty end),
+          (if ($k.User // "") != "" then "USER \($k.User)" else empty end),
+          (if $k.StopSignal then "STOPSIGNAL \($k.StopSignal)" else empty end),
+          ($k.Healthcheck // empty
+            | "HEALTHCHECK"
+              + (if .Interval then " --interval=\(.Interval | secs)" else "" end)
+              + (if .Timeout then " --timeout=\(.Timeout | secs)" else "" end)
+              + (if .StartPeriod then " --start-period=\(.StartPeriod | secs)" else "" end)
+              + (if .Retries then " --retries=\(.Retries)" else "" end)
+              + (if .Test[0] == "CMD" then " CMD \(.Test[1:] | @json)" elif .Test[0] == "CMD-SHELL" then " CMD \(.Test[1])" else " NONE" end)),
+          (if $k.Shell then "SHELL \($k.Shell | @json)" else empty end),
+          (if $k.Entrypoint then "ENTRYPOINT \($k.Entrypoint | @json)" else empty end),
+          (if $k.Cmd then "CMD \($k.Cmd | @json)" else empty end)'
+}
+
+render_flatten_dockerfile() { # <dockerfile> <upstream ref> <arch> -> writes <dockerfile>.flat
+    local _df="$1" _blob _tail
+    _blob="$(docker buildx imagetools inspect --format '{{json .Image}}' "$2")" || return 1
+    _tail="$(printf '%s' "$_blob" | flatten_config_lines "$3")" || return 1
+    { grep -v '^# @FLATTEN-FINAL-STAGE@$' "$_df"; printf '%s\n' "$_tail"; } > "$_df.flat"
+}
+
+# image_within_budget <image ref> <MB of 10^6 bytes> — #2483: an image that grew past its declared size fails the ship.
+image_within_budget() {
+    local _bytes
+    _bytes="$(docker image inspect --format '{{.Size}}' "$1")" || return 1
+    echo "[size] $1 is $((_bytes / 1000000)) MB (budget $2 MB)"
+    [ "$_bytes" -le $(($2 * 1000000)) ]
+}
+
 # step_src_fresh — does the REGISTRY image already carry this source? (#2105)
 # The Build job has no route to the VM (no WireGuard, by design), so it cannot read the deployed-sha markers
 # the Deploy job uses to retry a failed deploy. It must decide what to build from the same truth the post-deploy
@@ -796,6 +842,8 @@ NEOF
         fi
     fi
     DOCKERFILE_PATH="$BUILD_CONTEXT/$DOCKERFILE"
+    SIZE_BUDGET_MB="$(get_config docker.size_budget_mb)"
+    case "$SIZE_BUDGET_MB" in *[!0-9]*) SIZE_BUDGET_MB="" ;; esac
 
     # Data-driven skip: services using compose `dockerfile_inline` (mkGhcrBuild)
     # produce the Dockerfile as a string inside dist/docker-compose.yml, not as
@@ -852,6 +900,14 @@ NEOF
     elif command -v gh >/dev/null 2>&1; then
         gh auth token 2>/dev/null | docker login ghcr.io -u "$(gh api user --jq .login 2>/dev/null)" --password-stdin 2>&1 \
             | grep -vE '(^WARNING|credential helper|password will be stored)' || true
+    fi
+
+    if grep -q '^# @FLATTEN-FINAL-STAGE@$' "$DOCKERFILE_PATH" 2>/dev/null; then
+        render_flatten_dockerfile "$DOCKERFILE_PATH" "$UPSTREAM_DECL" "${ARCH%%,*}" \
+            || { log_error "could not read the config of $UPSTREAM_DECL to flatten $DOCKERFILE_PATH"; return 1; }
+        DOCKERFILE="$DOCKERFILE.flat"
+        DOCKERFILE_PATH="$BUILD_CONTEXT/$DOCKERFILE"
+        log "Flattened image: final stage carries the config of $UPSTREAM_DECL"
     fi
 
     # ── Resolve runner from build-workflows.json (data-driven) ────────────
@@ -1063,6 +1119,10 @@ NEOF
                 then
                     _PUSHED_DIGEST="$(jq -r '."containerimage.digest" // empty' "$_META" 2>/dev/null || true)"
                     log "buildx registry-cache build+push OK${_PUSHED_DIGEST:+ (digest: $_PUSHED_DIGEST)}"
+                    if [ -n "$SIZE_BUDGET_MB" ]; then
+                        docker pull -q --platform "$PLATFORM" "$FULL_IMAGE:$_ptag" >/dev/null && image_within_budget "$FULL_IMAGE:$_ptag" "$SIZE_BUDGET_MB" \
+                            || { log_error "$FULL_IMAGE is over its size budget"; rm -f "$_META"; return 1; }
+                    fi
                 else
                     log_warn "buildx build failed — degrading to classic docker build (no registry cache)"
                     _local_buildx_ok=0
@@ -1098,6 +1158,9 @@ NEOF
                     "$BUILD_CONTEXT/" 2>&1 | while IFS= read -r line; do printf "[docker] %s\n" "$line"; done
                 _build_rc=${PIPESTATUS[0]}
                 [ "$_build_rc" -ne 0 ] && return 1
+                if [ -n "$SIZE_BUDGET_MB" ]; then
+                    image_within_budget "$FULL_IMAGE:$_ptag" "$SIZE_BUDGET_MB" || { log_error "$FULL_IMAGE is over its size budget: not pushed"; return 1; }
+                fi
                 docker tag "$FULL_IMAGE:$_ptag" "$BINARIES_IMAGE:$_btag"
                 [ -n "$GIT_SHA12" ] && { docker tag "$FULL_IMAGE:$_ptag" "$FULL_IMAGE:$GIT_SHA12"; docker tag "$FULL_IMAGE:$_ptag" "$BINARIES_IMAGE:$GIT_SHA12"; }
                 _PUSHLOG="$(mktemp)"
@@ -1368,6 +1431,12 @@ REMOTE_REPAIR
                 _REMOTE_SHA_PUSH_CMD="docker push $FULL_IMAGE:$GIT_SHA12 && docker push $BINARIES_IMAGE:$GIT_SHA12 && \\"
             fi
 
+            # #2483 size budget: in the && chain before any push
+            _REMOTE_BUDGET_CMD="true && \\"
+            if [ -n "$SIZE_BUDGET_MB" ]; then
+                _REMOTE_BUDGET_CMD="_bytes=\$(docker image inspect --format \"{{.Size}}\" $FULL_IMAGE:$_ptag) && echo \"[size] $FULL_IMAGE is \$((_bytes / 1000000)) MB (budget $SIZE_BUDGET_MB MB)\" && [ \$_bytes -le $((SIZE_BUDGET_MB * 1000000)) ] && \\"
+            fi
+
             _RT="$(run_tag "$ARCH")" || _RT=""
             for _st in "$FULL_IMAGE:src-$LOCAL_HASH" "$BINARIES_IMAGE:src-$LOCAL_HASH" ${_RT:+"$FULL_IMAGE:$_RT" "$BINARIES_IMAGE:$_RT"}; do
                 _REMOTE_SHA_PUSH_CMD="docker tag $FULL_IMAGE:$_ptag $_st && docker push $_st && $_REMOTE_SHA_PUSH_CMD"
@@ -1415,6 +1484,7 @@ docker run --rm \
         (docker pull $FULL_IMAGE:latest 2>/dev/null || true) && \
         (docker pull $BINARIES_IMAGE:latest 2>/dev/null || true) && \
         DOCKER_BUILDKIT=1 docker build --platform $PLATFORM --pull --cache-from $FULL_IMAGE:latest --cache-from $BINARIES_IMAGE:latest --progress=plain -t $FULL_IMAGE:$_ptag -f $DOCKERFILE $BUILD_ARGS_STR $LABEL_ARGS_STR . && \
+        $_REMOTE_BUDGET_CMD
         docker tag $FULL_IMAGE:$_ptag $BINARIES_IMAGE:$_btag && \
         $_REMOTE_SHA_TAG_CMD
         docker push $FULL_IMAGE:$_ptag && \
