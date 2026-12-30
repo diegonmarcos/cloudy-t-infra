@@ -103,10 +103,20 @@ check "step succeeds" "$out" "rc=0"
 teardown
 
 echo "== package names =="
+pushed() {  # $1 = build.json content; prints the ref step_configs_push pushed
+  setup; printf '%s' "$1" > "$SERVICE_DIR/build.json"
+  cat > "$WORK/bin/docker" <<STUB
+#!/bin/sh
+[ "\$1" = push ] && echo "\$2" > "$WORK/ref"
+exit 0
+STUB
+  chmod +x "$WORK/bin/docker"
+  run_step >/dev/null; cat "$WORK/ref" 2>/dev/null; teardown
+}
+check "declared configs_image is pushed" "$(pushed '{"configs_image":"other-cfg"}')" "ghcr.io/example/other-cfg:latest"
+check "undeclared keeps <svc>-configs" "$(pushed '{}')" "ghcr.io/example/testsvc-configs:latest"
 VM="$ROOT/b_infra/_shared/vm-pilot/src/modules/container/container-control-init.sh"
-list() { grep -E '^ *[a-z0-9|-]+\) _cfg' "$1" | sed 's/^ *//; s/).*//'; }
-check "push and VM pull-up use the same -cfg list" "$(list "$VM")" "$(list "$STEP")"
-[ -n "$(list "$STEP")" ] && ok "-cfg list is not empty" || nope "-cfg list is empty"
+grep -q "images.configs.repo" "$VM" && ok "VM pull-up reads the deployed manifest" || nope "VM pull-up does not read manifest.json"
 
 echo
 if [ "$fail" -eq 0 ]; then echo "PASS ($pass assertions)"; exit 0; fi

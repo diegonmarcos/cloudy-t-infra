@@ -157,11 +157,9 @@ _service_up() {
   log "  [$_svc] mem=$(mem_free)MB"
 
   # Pull configs image if available
-  # Same -cfg list as step_configs_push (cloud-ship-container-step-build-configs.sh).
-  case "$_svc" in
-    hickory-dns|tools-maddy|mail-puller|wireguard-mesh-ws-tunnel) _cfg="${REGISTRY}/${_svc}-cfg:latest" ;;
-    *) _cfg="${REGISTRY}/${_svc}-configs:latest" ;;
-  esac
+  # The name the ship pushed is in the deployed manifest.json (images.configs.repo).
+  _cfg=$(jq -r '.images.configs.repo // empty' "$_dir/manifest.json" 2>/dev/null || true)
+  _cfg="${_cfg:-${REGISTRY}/${_svc}-configs}:latest"
   _old_id=$(docker inspect --format '{{.Id}}' "$_cfg" 2>/dev/null || echo "none")
   if docker pull "$_cfg" >/dev/null 2>&1; then
     _new_id=$(docker inspect --format '{{.Id}}' "$_cfg" 2>/dev/null || echo "none")

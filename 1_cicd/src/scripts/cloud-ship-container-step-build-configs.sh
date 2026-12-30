@@ -12,14 +12,11 @@ step_configs_push() {
     [ ! -d "$DIST_DIR" ] && { log "No dist/ — skipping configs push"; return 0; }
     [ ! -f "$COMPOSE_FILE" ] && { log "No compose file ($COMPOSE_FILE) — skipping configs push"; return 0; }
 
-    # These <svc>-configs packages do not grant this repo write (write_package /
-    # 403), and a grant exists only in the web UI. They publish as <svc>-cfg,
-    # created by this repo's first push. Same list in vm-pilot _service_up.
-    case "$SERVICE_NAME" in
-        hickory-dns|tools-maddy|mail-puller|wireguard-mesh-ws-tunnel) _cfg_suffix=cfg ;;
-        *) _cfg_suffix=configs ;;
-    esac
-    CONFIGS_IMAGE="${DOCKER_REGISTRY:-ghcr.io/diegonmarcos}/${SERVICE_NAME}-${_cfg_suffix}:latest"
+    # build.json `configs_image` declares a non-default name (_shared/engine.nix
+    # writes it to manifest.json, which the VM pull-up reads). Needed where
+    # <svc>-configs refuses this repo, or the VM directory differs from the folder.
+    _cfg_name="$(jq -r '.configs_image // empty' "$SERVICE_DIR/build.json" 2>/dev/null)"
+    CONFIGS_IMAGE="${DOCKER_REGISTRY:-ghcr.io/diegonmarcos}/${_cfg_name:-${SERVICE_NAME}-configs}:latest"
 
     # Skip if dist/ unchanged AND arch unchanged. Without DOCKER_ARCH in
     # the hash, a service whose docker.arch was added later (e.g. arm64
