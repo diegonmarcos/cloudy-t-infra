@@ -278,7 +278,7 @@ collect_traces() {
   log "Pushing traces to cloud-data..."
 
   # Git over HTTPS with the one token (#2491); the helper reads it from the environment
-  git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
+  git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
 
   _tmp=$(mktemp -d)
   git clone --depth 1 https://github.com/diegonmarcos/cloud-data.git "$_tmp/cloud-data"

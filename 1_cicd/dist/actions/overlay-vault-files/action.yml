@@ -46,7 +46,7 @@ runs:
         [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO is not available; the containers' sops files live only in the private vault"; exit 1; }
         umask 077
         mkdir -p ~/.ssh && chmod 700 ~/.ssh
-        git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
+        git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
         ssh-keyscan github.com 2>/dev/null >> ~/.ssh/known_hosts
         V="${RUNNER_TEMP:-/tmp}/pvt-vault"
         rm -rf "$V"

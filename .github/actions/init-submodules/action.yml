@@ -69,9 +69,9 @@ runs:
         set -eu
 
         if [ -n "$GH_TOKEN_REPO" ]; then
-          # global, so it serves later steps too (a 0600 file on the job runner, as the deploy key was before)
-          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
-          (umask 077; printf '%s' "$GH_TOKEN_REPO" > ~/.gh-token-repo)
+          # global, so it serves later steps too (a 0600 file in RUNNER_TEMP, which the runner empties when the job ends)
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
+          (umask 077; printf '%s' "$GH_TOKEN_REPO" > "$RUNNER_TEMP/.gh-token-repo")
         fi
 
         # Public submodules cloud (I_cloud) and cloud-u-containers (a_solutions)

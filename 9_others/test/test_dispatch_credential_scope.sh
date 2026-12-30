@@ -160,7 +160,7 @@ for f in "${DISPATCH_FILES[@]}"; do
                 _b_hits=$((_b_hits + 1)) ;;
             *"$APPROVED"*":-"*)
                 case "$line" in
-                    *"$APPROVED:-}"*|*"$APPROVED:-\$(cat ~/.gh-token-repo"*) ;;
+                    *"$APPROVED:-}"*|*"$APPROVED:-\$(cat \"\$RUNNER_TEMP/.gh-token-repo"*) ;;
                     *) fail "${f#"$REPO_ROOT"/}: $APPROVED carries a ':-' shell fallback"
                        _b_hits=$((_b_hits + 1)) ;;
                 esac ;;

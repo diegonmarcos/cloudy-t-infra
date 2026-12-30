@@ -60,7 +60,7 @@ calm_gate() {  # load1 < 3, MemAvailable > 200 MB, caddy + authelia healthy, aut
 vault_clone() {
   [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO is not set"; exit 1; }
   mkdir -p ~/.ssh && chmod 700 ~/.ssh
-  git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
+  git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
   ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
   git clone -q --depth 1 https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
 }

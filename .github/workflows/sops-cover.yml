@@ -61,7 +61,7 @@ jobs:
           set -eu
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           umask 077
-          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
           ssh-keyscan github.com 2>/dev/null >> ~/.ssh/known_hosts
           git clone --depth 1 --filter=blob:none --sparse https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$RUNNER_TEMP/vault"
           git -C "$RUNNER_TEMP/vault" sparse-checkout set Linux-Containers

@@ -38,7 +38,7 @@ jobs:
         run: |
           set -eu
           umask 077
-          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
           git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/diegonmarcos/cloud-me-pvt-vault.git vault
           git -C vault sparse-checkout set --no-cone Shared/others/gcp-vm-project/secrets.yaml
           git -C vault checkout -q

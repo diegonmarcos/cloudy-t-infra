@@ -91,7 +91,7 @@ jobs:
           if grep -q 'PRIVATE KEY' vault-mtls.sops.json; then echo "::error::plaintext key leaked into the sops file"; exit 1; fi
           # ── private repo: encrypted bundle ──
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
           mkdir -p "$W/pvt/Identity/vault-mtls" && cp vault-mtls.sops.json "$W/pvt/Identity/vault-mtls/vault-mtls.sops.json"
           printf 'Fleet client CA + per-device .p12 for the vault mTLS leg (#1117). sops-encrypted to the fleet age key; decrypt with `sops -d`.\nOwner steps: decrypt, pull devices.<id>.p12_b64 (base64) and p12_password, import the .p12 on the device (Android: Settings > Security > Install a certificate > VPN & app user cert), then in the vault app pick it under Client certificate (mTLS) > Choose system. Server URL: https://vault.diegonmarcos.com\n' > "$W/pvt/Identity/vault-mtls/README.txt"

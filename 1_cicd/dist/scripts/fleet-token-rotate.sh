@@ -74,7 +74,7 @@ mint)
 
   [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO is not set"; exit 1; }
   mkdir -p ~/.ssh && chmod 700 ~/.ssh
-  git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
+  git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
   ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
   REL="Linux-Containers/$SVC/src/secrets.yaml"
   printf '%s: %s\n_credentials:\n  %s:\n    type: token\n    token: %s\n    note: "fleet token %s (engine id %s, audience %s, scopes %s, expires %s); minted by fleet-token-rotate run %s"\n' \

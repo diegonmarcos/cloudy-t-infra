@@ -131,7 +131,7 @@ jobs:
           GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
         run: |
           mkdir -p ~/.ssh
-          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
           # per-run clone dir: self-hosted runners are reused, and a fixed /tmp/cd left by an earlier run made the clone fail
           CD="${RUNNER_TEMP:-/tmp}/cloud-data-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-1}"; rm -rf "$CD"
