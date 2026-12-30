@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27015,
+    "files": 27025,
     "by_lang": {
       "js": 607,
       "sh": 1054,
-      "py": 413,
-      "kotlin": 15635,
+      "py": 414,
+      "kotlin": 15644,
       "ts": 8448,
       "java": 648,
       "nix": 36,
@@ -22,10 +22,10 @@
       "shell": 796,
       "hook": 196,
       "script": 502,
-      "python": 155,
+      "python": 156,
       "module": 6524,
       "java": 647,
-      "kotlin": 15631,
+      "kotlin": 15640,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -161777,9 +161777,7 @@
         "com.diegonmarcos.cloudc3.pages.DeployActionsHost",
         "com.diegonmarcos.cloudc3.pages.DeployWebapps",
         "com.diegonmarcos.cloudc3.pages.DeployWebappsHost",
-        "com.diegonmarcos.cloudc3.pages.DeploysHost",
         "com.diegonmarcos.fleet.platform.FleetRequest",
-        "com.diegonmarcos.cloudc3.pages.DeploysModel",
         "com.diegonmarcos.cloudc3.pages.DeploysPage",
         "com.diegonmarcos.cloudc3.pages.DeploysPlatform",
         "com.diegonmarcos.cloudc3.pages.FleetLive",
@@ -161790,7 +161788,9 @@
         "com.diegonmarcos.cloudc3.pages.LinkPageScreen",
         "com.diegonmarcos.cloudc3.pages.MailStackPage",
         "com.diegonmarcos.cloudc3.pages.NavViews",
-        "com.diegonmarcos.cloudc3.pages.NetDeclPage"
+        "com.diegonmarcos.cloudc3.pages.NetDeclPage",
+        "com.diegonmarcos.cloudc3.pages.NetTlsScreen",
+        "com.diegonmarcos.cloudc3.pages.OpsLogsPage"
       ],
       "symbols": [
         "AppRoot(platform: AppPlatform, start: String?)",
@@ -161805,7 +161805,8 @@
         "load()",
         "save(state: RoutesTableModel.State)",
         "SinglePage(pageId: String, platform: AppPlatform, live: FleetLive, onOpen: (String)",
-        "Deploys(page: DeploysModel.Page?, platform: AppPlatform, live: FleetLive)",
+        "Deploys(page: String, platform: AppPlatform, live: FleetLive)",
+        "webRead(key: String, live: FleetLive, force: Boolean)",
         "deploysPlatform(platform: AppPlatform, live: FleetLive)",
         "releaseRuns(src: TopologyModel.ReleaseSource?)",
         "InfraPage(pageId: String, source: FleetLive)",
@@ -162777,6 +162778,39 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/CategoryTree.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CategoryTree"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.cloud.C3Data",
+        "com.diegonmarcos.cloudc3.cloud.C3Doc",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull"
+      ],
+      "symbols": [
+        "labels(id: String?)",
+        "path(name: String, category: String)",
+        "undeclared(name: String, host: Set<String>, image: String)",
+        "categoriesUnder(label: String)",
+        "parse(text: String)",
+        "parse(o: JsonObject?)",
+        "obj(v: Any?)",
+        "s(k: String)",
+        "list(k: String)",
+        "rules(k: String)",
+        "map(k: String)",
+        "class CategoryTree",
+        "class Node",
+        "class Rule"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/ContainerHosts.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -163153,6 +163187,9 @@
         "repos(engines: List<Engine>)",
         "sources(engines: List<Engine>)",
         "result(status: String, conclusion: String)",
+        "tone(result: String)",
+        "sorted(rows: List<Row>, sort: String, now: Long)",
+        "summary(rows: List<Row>, running: List<Running>, now: Long)",
         "runs(engines: List<Engine>, reads: Map<String, StoresBoard.Read>)",
         "rows(engines: List<Engine>, reads: Map<String, StoresBoard.Read>, now: Long)",
         "nextRun(cron: String, nowS: Long)",
@@ -163207,6 +163244,7 @@
         "androidx.compose.runtime.rememberCoroutineScope",
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.input.nestedscroll.nestedScroll",
         "androidx.compose.ui.graphics.SolidColor",
         "androidx.compose.ui.platform.LocalClipboardManager",
         "androidx.compose.ui.platform.testTag",
@@ -163241,6 +163279,172 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/DeployBins.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DeployBins",
+        "DeployBinsHost"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "com.diegonmarcos.cloudc3.cloud.C3Clock",
+        "com.diegonmarcos.cloudc3.pages.DeploysModel.Cell",
+        "com.diegonmarcos.cloudc3.pages.DeploysModel.Col",
+        "com.diegonmarcos.cloudc3.pages.DeploysModel.Item",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Fact",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Line",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Section",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Tone",
+        "com.diegonmarcos.superapp.updater.report.PhoneStoreReport",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.launch"
+      ],
+      "symbols": [
+        "columns(kind: Kind)",
+        "chips(kind: Kind)",
+        "picks(kind: Kind, reads: Map<String, StoresBoard.Read>)",
+        "sidecars(picks: List<Pick>)",
+        "primary(v: List<Pick>)",
+        "keys(kind: Kind, reads: Map<String, StoresBoard.Read>)",
+        "image(name: String)",
+        "plain(s: String)",
+        "na(why: String)",
+        "items(kind: Kind, reads: Map<String, StoresBoard.Read>, now: Long)",
+        "summary(kind: Kind, items: List<Item>, now: Long)",
+        "DeployBinsHost(kind: DeployBins.Kind, reads: Map<String, StoresBoard.Read>, busy: Boolean, visible: Boolean, platform: DeploysPlatform, refresh: suspend (keys: List<String>, force: Boolean)",
+        "class DeployBins",
+        "class Kind",
+        "class Pick"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/DeployConsole.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DeployConsole",
+        "toneColor",
+        "StateChip",
+        "Sparkline",
+        "SummaryStrip",
+        "rememberPullRefresh",
+        "DeployTheme",
+        "SortHead"
+      ],
+      "imports": [
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.geometry.Size",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.Path",
+        "androidx.compose.ui.graphics.drawscope.Stroke",
+        "androidx.compose.ui.input.nestedscroll.NestedScrollConnection",
+        "androidx.compose.ui.input.nestedscroll.NestedScrollSource",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.Velocity",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Tone",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.superapp.uikit.KitStoreRow",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "ageOk(age: String, nowS: Long, lastS: Long?)",
+        "next(current: String, values: List<String>)",
+        "stateWord(tone: Tone, flags: Set<String>)",
+        "stateTone(tone: Tone, flags: Set<String>)",
+        "severity(t: Tone)",
+        "tagTheme()",
+        "tagCard(label: String)",
+        "toneColor(t: Tone)",
+        "StateChip(tone: Tone, label: String, tag: String = \"\")",
+        "Sparkline(history: List<Pair<Long, Tone>>, modifier: Modifier = Modifier)",
+        "SummaryStrip(cards: List<Pair<String, String>>)",
+        "rememberPullRefresh(onRefresh: ()",
+        "onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource)",
+        "onPreFling(available: Velocity)",
+        "DeployTheme(platform: DeploysPlatform, content: @Composable ()",
+        "SortHead(sort: String, col: String, label: String, tag: String, modifier: Modifier = Modifier, onSort: (String)",
+        "class DeployConsole"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/DeployContainers.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DeployContainers",
+        "DeployContainersHost",
+        "DeployOverview"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.input.nestedscroll.nestedScroll",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "com.diegonmarcos.superapp.uikit.KitStoreRow",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "subOf(path: String?)",
+        "request(path: String?)",
+        "tag(s: Sub)",
+        "hostRow(host: String)",
+        "hosts(items: List<DeploysModel.Item>)",
+        "DeployContainersHost( reads: Map<String, StoresBoard.Read>, busy: Boolean, visible: Boolean, platform: DeploysPlatform, refresh: suspend (keys: List<String>, force: Boolean)",
+        "DeployOverview(ui: DeploysUi, onRefresh: ()",
+        "class DeployContainers",
+        "class Sub"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/DeployMapModel.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -163264,7 +163468,8 @@
         "walk(root: Node, zoom: List<String>)",
         "share(value: Double, whole: Double)",
         "valueText(metric: Metric, page: Page, v: Double)",
-        "legend(shown: Node)",
+        "legend(shown: Node, levels: Int = ALL)",
+        "under(n: Node, path: List<String>)",
         "grid(metric: Metric, page: Page, path: List<Node>)",
         "markdown(metric: Metric, page: Page, path: List<Node>, asOf: String)",
         "csv(metric: Metric, page: Page, path: List<Node>, asOf: String)",
@@ -163308,10 +163513,12 @@
         "statusSpan(status: String)",
         "span(s: Long?)",
         "short(sha: String)",
-        "cats(project: String, group: String, category: String)",
+        "cats(tree: CategoryTree, name: String, project: String, group: String, category: String)",
         "path(vararg p: String)",
         "items(page: Page, i: Input)",
         "item( key: String, name: String, kind: Kind, host: String, runClass: String, path: List<String>, cells: Map<String, Cell>, flags: Set<String>, facts: List<Fact>, sections: List<Section> = emptyList()",
+        "eventRows(host: String, names: Set<String>?)",
+        "historyOf(host: String, names: Set<String>?)",
         "eventsOf(host: String, names: Set<String>?)",
         "fact(e: ContainersModel.Entry, k: String)",
         "lastDeploy(i: Input, h: StoresPipeline.Host?, service: String, name: String, old: StoresBoard.Row?)",
@@ -163326,14 +163533,32 @@
         "hostNote(installed: Map<String, StoresHostApi.Installed>, hosts: List<StoresPipeline.Host>, label: String)",
         "byRepo(items: List<Item>)",
         "lines(items: List<Item>, view: String, note: (String)",
+        "compareColumns(urls: Int = 1)",
+        "compareChips()",
+        "compare(declared: List<Item>, deployed: List<Item>)",
         "summary(page: Page, items: List<Item>, i: Input)",
         "sum(l: List<Long>)",
-        "diskTotal(containers: List<Item>)",
-        "grid(page: Page, items: List<Item>)",
-        "ordered(lines: List<Line2>)",
-        "markdown(page: Page, items: List<Item>, asOf: String, commit: String)",
-        "csv(page: Page, items: List<Item>, asOf: String, commit: String)",
-        "json(page: Page, items: List<Item>, asOf: String, commit: String)"
+        "diskTotal(containers: List<Item>)"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/DeploySort.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DeploySort"
+      ],
+      "imports": [],
+      "symbols": [
+        "toggle(current: String, col: String)",
+        "arrow(sort: String, col: String)",
+        "value(text: String)",
+        "missing(text: String)",
+        "natural(a: String, b: String)",
+        "cells(a: String, b: String)",
+        "byText(rows: List<T>, descending: Boolean, text: (T)",
+        "sorted(items: List<DeploysModel.Item>, sort: String)",
+        "class DeploySort"
       ]
     },
     {
@@ -163379,6 +163604,8 @@
         "phones(src: FleetLive)",
         "input(reads: Map<String, StoresBoard.Read>, hosts: List<StoresPipeline.Host>, catalog: ContainersModel.Catalog, now: Long)",
         "ui(page: DeploysModel.Page, i: DeploysModel.Input, reads: Map<String, StoresBoard.Read>, busy: Boolean)",
+        "health(i: DeploysModel.Input, items: List<DeploysModel.Item>)",
+        "compareUi(i: DeploysModel.Input, reads: Map<String, StoresBoard.Read>, busy: Boolean)",
         "DeploysHost( page: DeploysModel.Page, reads: Map<String, StoresBoard.Read>, busy: Boolean, visible: Boolean, platform: DeploysPlatform, refresh: suspend (keys: List<String>, force: Boolean)",
         "DeployWebappsHost(shelf: DeployWebapps.Shelf, visible: Boolean, platform: DeploysPlatform)",
         "check()",
@@ -163415,7 +163642,6 @@
         "androidx.compose.foundation.lazy.LazyColumn",
         "androidx.compose.foundation.lazy.items",
         "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.CircleShape",
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.foundation.text.BasicTextField",
         "androidx.compose.material3.Text",
@@ -163426,6 +163652,7 @@
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.input.nestedscroll.nestedScroll",
         "androidx.compose.ui.draw.clip",
         "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.graphics.SolidColor",
@@ -163440,6 +163667,11 @@
         "com.diegonmarcos.superapp.uikit.LocalKitPalette"
       ],
       "symbols": [
+        "sort(col: String)",
+        "expand(key: String)",
+        "panel(key: String)",
+        "state(key: String)",
+        "link(key: String, i: Int)",
         "view(id: String)",
         "chip(id: String)",
         "host(id: String)",
@@ -163450,13 +163682,15 @@
         "mode(id: String)",
         "present(id: String)",
         "metric(id: String)",
+        "depth(levels: Int)",
         "crumb(i: Int)",
         "block(path: String)",
         "legend(path: String)",
         "ink(t: StoresBoard.Tone)",
         "DeployChip(label: String, on: Boolean, tag: String, onClick: ()",
-        "TableRow(item: DeploysModel.Item, cols: List<DeploysModel.Col>, side: ScrollState, onClick: ()",
+        "TableRow(item: DeploysModel.Item, cols: List<DeploysModel.Col>, side: ScrollState, expanded: Boolean, onExpand: ()",
         "DeploysScreen( ui: DeploysUi, view: String, onView: (String)",
+        "Panel(item: DeploysModel.Item, onLine: (String)",
         "class DeploysTags",
         "class DeploysExport",
         "class DeploysUi"
@@ -163510,6 +163744,7 @@
         "act(node: DeployMapModel.Node, rel: List<String>)",
         "open(node: DeployMapModel.Node)",
         "block(n: DeployMapModel.Node, r: MapRect, depth: Int, rel: List<String>)",
+        "nest(of: DeployMapModel.Node, area: MapRect, rel: List<String>)",
         "DeployTreemapLegend(l: DeployMapModel.Legend, root: DeployMapModel.Node, value: String, onTap: ()"
       ]
     },
@@ -166067,7 +166302,6 @@
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.layout.size",
         "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.layout.widthIn",
         "androidx.compose.foundation.lazy.LazyColumn",
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.text.BasicTextField",
@@ -166093,7 +166327,8 @@
         "androidx.compose.ui.semantics.semantics",
         "androidx.compose.ui.text.TextStyle",
         "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextOverflow"
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp"
       ],
       "symbols": [
         "filter(state: String?)",
@@ -166173,21 +166408,21 @@
         "parseShard(body: String?)",
         "parseText(body: String?)",
         "stateOf(status: String)",
-        "groupOf(status: String, stage: String = \"\", issueKind: String = \"\")",
-        "phoneBadge(t: Ticket)",
+        "phase(file: String)",
+        "of(t: Ticket)",
+        "newestOf(repo: String, file: String)",
+        "runs(reads: Map<String, Read>)",
+        "verdict(r: StoresBoard.GhRun)",
+        "derive(t: Ticket, ci: Runs, nowS: Long)",
         "inPage(page: String, t: Ticket)",
-        "flags(t: Ticket)",
+        "flags(t: Ticket, d: Derived)",
         "tone(t: Ticket)",
         "scopeLabel(t: Ticket)",
         "ordinal(list: List<String>, v: String)",
-        "row(t: Ticket, text: String = \"\")",
+        "row(t: Ticket, text: String = \"\", d: Derived = derive(t, Runs(emptyList()",
         "searchText(t: Ticket)",
         "timeline(progress: List<String>)",
-        "commits(texts: List<String>, repos: List<String>)",
-        "assets(body: String?)",
-        "isImage(name: String)",
-        "isHtml(name: String)",
-        "word(v: JsonElement)"
+        "commits(texts: List<String>, repos: List<String>)"
       ]
     },
     {
@@ -168376,7 +168611,6 @@
         "Content()",
         "httpProbe(url: String)",
         "share(e: DeploysExport)",
-        "newInstance(page: DeploysModel.Page)",
         "of(id: String)",
         "class DeploysFragment"
       ]
@@ -171113,6 +171347,36 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/Category2482Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Category2482Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.CategoryTree",
+        "com.diegonmarcos.cloudc3.pages.ContainerProjects",
+        "com.diegonmarcos.cloudc3.pages.ContainersModel",
+        "com.diegonmarcos.cloudc3.pages.DeployMapModel",
+        "com.diegonmarcos.cloudc3.pages.DeployMapModel.Metric",
+        "com.diegonmarcos.cloudc3.pages.DeploysModel",
+        "java.io.File",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "data(name: String)",
+        "lost(t: CategoryTree)",
+        "item(name: String, path: List<String>, disk: Double)",
+        "leaves(levels: Int)",
+        "class Category2482Test"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/ContainerProjectsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -171519,6 +171783,125 @@
         "next(c: String)",
         "appDir()",
         "class Deploys2464Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/Deploys2481Fixture.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Deploys2481Fixture"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.cloud.FleetDown",
+        "com.diegonmarcos.cloudc3.pages.ContainersModel",
+        "com.diegonmarcos.cloudc3.pages.DeploysModel",
+        "com.diegonmarcos.cloudc3.pages.FleetModel",
+        "com.diegonmarcos.cloudc3.pages.ShipProgress",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard",
+        "com.diegonmarcos.cloudc3.pages.StoresHostApi",
+        "com.diegonmarcos.cloudc3.pages.StoresPipeline"
+      ],
+      "symbols": [
+        "entry(name: String, vararg extra: Pair<String, String>)",
+        "containerReads()",
+        "input()",
+        "asset(name: String, size: Long)",
+        "release(tag: String, assets: List<String>)",
+        "phone(installedCode: Int)",
+        "binReads(installedCode: Int = 19)",
+        "class Deploys2481Fixture"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/Deploys2481Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Deploys2481Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.C3Nav.Target",
+        "com.diegonmarcos.cloudc3.pages.DeployActions",
+        "com.diegonmarcos.cloudc3.pages.DeployBins",
+        "com.diegonmarcos.cloudc3.pages.DeployContainers",
+        "com.diegonmarcos.cloudc3.pages.DeploySort",
+        "com.diegonmarcos.cloudc3.pages.DeploysModel",
+        "com.diegonmarcos.cloudc3.pages.DeploysModel.Page",
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "tabs()",
+        "wrongOrder(got: List<String>)",
+        "lost(a: Declarations.Aliases)",
+        "missing(before: List<String>, now: List<String>)",
+        "rank(vararg v: String, down: Boolean = false)",
+        "sorts(f: (List<String>)",
+        "class Deploys2481Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/DeployShots2481Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DeployShots2481Test"
+      ],
+      "imports": [
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "com.diegonmarcos.cloudc3.pages.DeployActions",
+        "com.diegonmarcos.cloudc3.pages.DeployActionsScreen",
+        "com.diegonmarcos.cloudc3.pages.DeployBins",
+        "com.diegonmarcos.cloudc3.pages.DeployOverview",
+        "com.diegonmarcos.cloudc3.pages.DeployWebapps",
+        "com.diegonmarcos.cloudc3.pages.DeploysModel",
+        "com.diegonmarcos.cloudc3.pages.DeploysPage",
+        "com.diegonmarcos.cloudc3.pages.DeploysScreen",
+        "com.diegonmarcos.cloudc3.pages.DeploysTags",
+        "com.diegonmarcos.cloudc3.pages.DeploysUi",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard",
+        "com.diegonmarcos.cloudc3.pages.c3KitPalette",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.testshots.Shots",
+        "java.io.File",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.RuntimeEnvironment",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode"
+      ],
+      "symbols": [
+        "evaluate()",
+        "shoot(name: String, content: @Composable ()",
+        "Table(ui: DeploysUi)",
+        "ui(page: DeploysModel.Page)",
+        "actions()",
+        "webapps(shelf: DeployWebapps.Shelf)",
+        "bins(kind: DeployBins.Kind)",
+        "class DeployShots2481Test"
       ]
     },
     {
@@ -174010,8 +174393,11 @@
         "contents(text: String)",
         "at(status: String)",
         "ids(page: String)",
-        "groupingFaults(b: StoresBoard.Board, expected: Map<String, String>)",
-        "class StoresFeedsTest"
+        "run(id: Int, file: String, title: String, sha: String, status: String, conclusion: String, at: String = \"2027-01-14T10:00:00Z\")",
+        "grouped()",
+        "groupingFaults(b: StoresBoard.Board)",
+        "class StoresFeedsTest",
+        "class Case"
       ]
     },
     {
@@ -175448,6 +175834,22 @@
         "class BuildRoutes",
         "class ShippedSlice",
         "class Declaration"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/test/test_category_tree.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "errors(app, tree, source_text=None)",
+        "main()"
+      ],
+      "imports": [
+        "json"
+      ],
+      "symbols": [
+        "errors(app, tree, source_text=None)",
+        "main()"
       ]
     },
     {
@@ -181388,12 +181790,16 @@
       "imports": [
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.material3.MaterialTheme",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
         "androidx.compose.ui.Modifier",
         "com.diegonmarcos.cloudcalc.ui.probed",
         "com.diegonmarcos.fleet.platform.DeviceFeature",
         "com.diegonmarcos.fleet.platform.KitUnavailable",
-        "com.diegonmarcos.fleet.platform.UnavailableTags"
+        "com.diegonmarcos.fleet.platform.UnavailableTags",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
       ],
       "symbols": [
         "reason(kind: String)",

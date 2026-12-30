@@ -122,6 +122,7 @@
         "borg-server",
         "bup-server",
         "gitea",
+        "gitea-gate",
         "postlite-authelia",
         "redis",
         "cloudflared",
@@ -178,6 +179,7 @@
         "cloud-cgc-pvt-mcp",
         "cloud-me-cgc-pvt-graph-api",
         "cloud-agi-goose",
+        "cloud-agi-bots",
         "cloud-agi-claude",
         "cloudy-ai-memory-api",
         "cloudy-cgc-pub-graph-api",
@@ -3584,10 +3586,16 @@
               "path": "/data/gitea/gitea.db"
             }
           ]
+        },
+        "gate": {
+          "container_name": "gitea-gate",
+          "public": false,
+          "protocol": "http"
         }
       },
       "container_names": [
-        "gitea"
+        "gitea",
+        "gitea-gate"
       ],
       "all_ports": [
         "3002"
@@ -6692,10 +6700,18 @@
           "resources": null,
           "read_only": false,
           "protocol": "http"
+        },
+        "bots": {
+          "container_name": "cloud-agi-bots",
+          "image": "ghcr.io/diegonmarcos/cloudy-ai-agents-api:latest",
+          "public": false,
+          "env_file": true,
+          "protocol": "none"
         }
       },
       "container_names": [
-        "cloud-agi-goose"
+        "cloud-agi-goose",
+        "cloud-agi-bots"
       ],
       "all_ports": [
         "3217"
