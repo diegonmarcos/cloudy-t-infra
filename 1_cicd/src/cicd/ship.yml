@@ -1524,14 +1524,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: trace-*
-          merge-multiple: true
+          # No merge-multiple: the build and deploy artifacts both hold <vm>.json, and merging writes them into one file at once (run 52819488551).
           path: traces/
 
       - name: Push traces
         env:
           GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
         run: |
-          ls traces/*.json 2>/dev/null || { echo "No traces"; exit 0; }
+          # One directory per artifact (flat when there is only one); digests/ are not traces. Sorted: build before deploy.
+          TRACES=$(find traces -name '*.json' ! -path '*/digests/*' 2>/dev/null | sort)
+          [ -n "$TRACES" ] || { echo "No traces"; exit 0; }
+          echo "$TRACES"
           mkdir -p ~/.ssh
           git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
@@ -1540,8 +1543,8 @@ jobs:
           git config user.name  "Claude"
           git config user.email "noreply@anthropic.com"
           mkdir -p reports/traces-gha
-          for f in "$GITHUB_WORKSPACE/traces/"*.json; do
-            [ -f "$f" ] || continue
+          for f in $TRACES; do
+            f="$GITHUB_WORKSPACE/$f"
             VM=$(jq -r '.vm' "$f"); T="reports/traces-gha/${VM}.json"
             if [ -f "$T" ]; then
               jq --slurpfile n "$f" '. + $n | .[-200:]' "$T" > "${T}.tmp" && mv "${T}.tmp" "$T"
