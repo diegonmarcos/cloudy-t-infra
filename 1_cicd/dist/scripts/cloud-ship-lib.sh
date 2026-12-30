@@ -13,7 +13,7 @@
 # cloud-ship-lib.sh — Shared library for cloud-ship scripts
 # Sourced, not executed directly. No shebang.
 
-CLOUD_ROOT="${CLOUD_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/../../.." && pwd)}"
+CLOUD_ROOT="${CLOUD_ROOT:-$(cd "$(dirname "${BASH_SOURCE:-$0}")/../../.." && pwd)}"
 
 # =============================================================================
 # Configuration
@@ -154,7 +154,9 @@ log_error() { printf "[%s] ERROR: %s\n" "$(date '+%H:%M:%S')" "$1" >&2; }
 cmd_exists() { command -v "$1" >/dev/null 2>&1; }
 
 # fleet_token: the one GitHub credential, in its own file so the container engine loads the same definition
-. "$(dirname "${BASH_SOURCE[0]:-$0}")/cloud-ship-fleet-token.sh"
+# POSIX sh (dash) has no BASH_SOURCE and $0 is the caller there: fall back to the repo layout.
+if [ -n "${BASH_SOURCE:-}" ]; then _cs_lib_dir="$(dirname "$BASH_SOURCE")"; else _cs_lib_dir="$CLOUD_ROOT/1_cicd/src/scripts"; fi
+. "$_cs_lib_dir/cloud-ship-fleet-token.sh"
 
 # GHCR login — tries vault PAT → GHA $GITHUB_TOKEN → gh CLI, falling through on
 # FAILURE (not merely on a missing file). The prior inline blocks did
