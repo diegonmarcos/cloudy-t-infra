@@ -41,6 +41,7 @@ POLICY="${SHIP_AUTH_PLANE_POLICY:-$REPO_ROOT/1_cicd/src/ship-auth-plane.json}"
 [ -f "$POLICY" ] || { echo "::error::auth-plane policy $POLICY not found -- refusing to select without it" >&2; exit 1; }
 AUTH=" $(jq -r '.services[]' "$POLICY" | tr '\n' ' ') "
 MAX=$(jq -r '.fanout_max' "$POLICY")
+EXPLICIT=" $(jq -r '(.explicit_only // [])[]' "$POLICY" | tr '\n' ' ') "
 
 CANDS=$(printf '%s\n' ${SHIP_CANDIDATES:-} | grep -v '^$' | sort -u | tr '\n' ' ')
 DIRECT=" ${SHIP_DIRECT:-} "
@@ -58,6 +59,9 @@ for d in $CANDS; do
       if [ "$MODE" = explicit ]; then
         KEPT="$KEPT $d"; echo "auth-plane: $d kept (named explicitly)" >&2
       else
+        case "$EXPLICIT" in
+          *" $d "*) HELD="$HELD $d"; echo "auth-plane: $d HELD (explicit_only: ships only when named)" >&2; continue ;;
+        esac
         case "$DIRECT" in
           *" $d "*)
             if [ "$N" -le "$MAX" ]; then

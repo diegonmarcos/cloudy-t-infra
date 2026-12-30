@@ -29,7 +29,7 @@ POLICY="$REPO_ROOT/1_cicd/src/ship-auth-plane.json"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 
 # The policy must name every auth-plane dir the incident took down.
-for d in infra-sec_authelia infra-sec_introspect-proxy infra-sec_mcp-oauth infra-sec_caddy; do
+for d in infra-sec_authelia infra-sec_introspect-proxy infra-sec_mcp-oauth infra-sec_caddy infra-sec_auth-broker; do
   jq -e --arg d "$d" '.services | index($d)' "$POLICY" >/dev/null \
     || { echo "::error::$POLICY does not list $d"; exit 1; }
 done
@@ -65,6 +65,14 @@ run_suite() {
     "$(run "$G" auto "$FLEET" "infra-sec_authelia")"
   check "named explicitly (workflow_dispatch services=) ships" \
     "infra-sec_authelia infra-sec_caddy" "$(run "$G" explicit "infra-sec_authelia infra-sec_caddy" "")"
+  # The sign-in broker is explicit_only: even a push that touches nothing else must not ship it.
+  check "push touching only the broker is held" \
+    "" "$(run "$G" auto "infra-sec_auth-broker" "infra-sec_auth-broker")"
+  check "held list names the broker" "infra-sec_auth-broker" "$(cat "$WORK/held")"
+  check "broker in a small push is held, the other service ships" \
+    "infra-db_postlite" "$(run "$G" auto "infra-db_postlite infra-sec_auth-broker" "infra-db_postlite infra-sec_auth-broker")"
+  check "broker named explicitly ships" \
+    "infra-sec_auth-broker" "$(run "$G" explicit "infra-sec_auth-broker" "")"
   check "non-auth services are never touched" \
     "infra-db_postlite user-comm_tools-stalwart" "$(run "$G" auto "infra-db_postlite user-comm_tools-stalwart" "")"
   check "only auth plane selected by fan-out -> empty (verdict=held upstream)" \
@@ -108,6 +116,7 @@ echo "== mutations"
 mutate fanout-keeps-auth   's/HELD="\$HELD \$d"; echo "auth-plane: \$d HELD \(selected by fan-out/KEPT="$KEPT $d"; echo "x (/'
 mutate no-size-limit       's/if \[ "\$N" -le "\$MAX" \]; then/if true; then/'
 mutate explicit-holds      's/if \[ "\$MODE" = explicit \]; then/if false; then/'
+mutate explicit-only-off   's/^EXPLICIT=.*$/EXPLICIT=" "/'
 mutate empty-policy        's/^AUTH=.*$/AUTH=" "/'
 
 echo "PASS: the auth plane ships only when named or when its own directory changed in a small push"
