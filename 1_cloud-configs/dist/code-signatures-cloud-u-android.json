@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27276,
+    "files": 27283,
     "by_lang": {
       "js": 613,
       "sh": 1060,
       "py": 423,
-      "kotlin": 15916,
+      "kotlin": 15923,
       "ts": 8448,
       "java": 606,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 158,
       "module": 6524,
       "java": 605,
-      "kotlin": 15912,
+      "kotlin": 15919,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -268153,6 +268153,12 @@
         "androidx.compose.foundation.layout.statusBarsPadding",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "org.fossify.phone.configs.DialerConfigsScreen",
+        "androidx.compose.ui.input.pointer.pointerInput",
+        "androidx.compose.material3.lightColorScheme",
+        "androidx.compose.material3.darkColorScheme",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.foundation.gestures.detectTapGestures",
         "androidx.compose.runtime.SideEffect",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.foundation.background",
@@ -268164,13 +268170,7 @@
         "androidx.core.view.ViewCompat",
         "androidx.core.view.WindowInsetsCompat",
         "androidx.core.view.isVisible",
-        "androidx.viewpager.widget.ViewPager",
-        "com.diegonmarcos.superapp.devtools.PageLink",
-        "org.fossify.phone.fleet.DialerUnreadReport",
-        "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse",
-        "com.diegonmarcos.superapp.bottomnav.navEntry",
-        "com.diegonmarcos.superapp.bottomnav.FleetChrome",
-        "com.diegonmarcos.superapp.bottomnav.LocalNavChromeCollapse"
+        "androidx.viewpager.widget.ViewPager"
       ],
       "symbols": [
         "dispatchTouchEvent(ev: android.view.MotionEvent)",
@@ -268199,6 +268199,7 @@
         "onTabSelected(position: Int)",
         "DialerShell()",
         "openConfigs(page: String? = null)",
+        "openLinkedConfigs(intent: Intent?)",
         "selectSection(sectionId: String)",
         "setupTabs()",
         "refreshItems()",
@@ -268211,8 +268212,7 @@
         "getCurrentFragment()",
         "getHomeFragment()",
         "getContactsFragment()",
-        "getFavoritesFragment()",
-        "getRecentsFragment()"
+        "getFavoritesFragment()"
       ]
     },
     {
@@ -268778,15 +268778,14 @@
       "role": "kotlin",
       "exports": [
         "DialerConfigsActivity",
-        "DialerConfigsPages"
+        "DialerConfigsPages",
+        "DialerConfigsScreen"
       ],
       "imports": [
         "android.content.Context",
         "android.content.Intent",
-        "android.content.res.Configuration",
         "android.os.Bundle",
         "androidx.activity.ComponentActivity",
-        "androidx.activity.compose.setContent",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.layout.Box",
@@ -268795,20 +268794,15 @@
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.navigationBarsPadding",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.statusBarsPadding",
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.shape.CircleShape",
         "androidx.compose.foundation.verticalScroll",
         "androidx.compose.material.icons.Icons",
         "androidx.compose.material.icons.automirrored.filled.ArrowBack",
         "androidx.compose.material3.Icon",
-        "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
-        "androidx.compose.material3.darkColorScheme",
-        "androidx.compose.material3.lightColorScheme",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
@@ -268820,7 +268814,14 @@
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.ExperimentalComposeUiApi",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip"
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.Brush",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.heading",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.semantics.testTagsAsResourceId"
       ],
       "symbols": [
         "onCreate(savedInstanceState: Bundle?)",
@@ -465434,6 +465435,79 @@
       ]
     },
     {
+      "path": "ac_cloud-matrix/libraries/pushproviders/unifiedpush/src/main/kotlin/io/element/android/libraries/pushproviders/unifiedpush/FleetNtfy.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetNtfy"
+      ],
+      "imports": [
+        "android.content.Context",
+        "io.element.android.libraries.core.extensions.runCatchingExceptions",
+        "io.element.android.libraries.pushproviders.api.Distributor",
+        "org.json.JSONObject",
+        "java.security.SecureRandom",
+        "java.util.Base64"
+      ],
+      "symbols": [
+        "prefs(context: Context)",
+        "topicFor(context: Context, clientSecret: String)",
+        "subscriptions(context: Context)",
+        "forget(context: Context, clientSecret: String)",
+        "endpoint(topic: String)",
+        "streamUrl(topics: Collection<String>, since: String)",
+        "parse(line: String)",
+        "class FleetNtfy",
+        "class Message"
+      ]
+    },
+    {
+      "path": "ac_cloud-matrix/libraries/pushproviders/unifiedpush/src/main/kotlin/io/element/android/libraries/pushproviders/unifiedpush/FleetNtfyService.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetNtfyService",
+        "FleetNtfyBootReceiver"
+      ],
+      "imports": [
+        "android.app.Notification",
+        "android.app.NotificationChannel",
+        "android.app.NotificationManager",
+        "android.app.Service",
+        "android.content.BroadcastReceiver",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.content.pm.ServiceInfo",
+        "android.os.Build",
+        "android.os.IBinder",
+        "dev.zacsweers.metro.Inject",
+        "io.element.android.libraries.architecture.bindings",
+        "io.element.android.libraries.core.extensions.runCatchingExceptions",
+        "io.element.android.libraries.di.annotations.AppCoroutineScope",
+        "io.element.android.libraries.push.api.push.FetchPushForegroundServiceManager",
+        "io.element.android.libraries.pushproviders.api.PushHandler",
+        "kotlinx.coroutines.CoroutineScope",
+        "kotlinx.coroutines.launch",
+        "timber.log.Timber",
+        "java.io.IOException",
+        "java.net.HttpURLConnection",
+        "java.net.URL"
+      ],
+      "symbols": [
+        "onCreate()",
+        "onBind(intent: Intent?)",
+        "onStartCommand(intent: Intent?, flags: Int, startId: Int)",
+        "onDestroy()",
+        "listen(mine: Int, subscriptions: Map<String, String>)",
+        "deliver(content: ByteArray, clientSecret: String)",
+        "notification()",
+        "start(context: Context)",
+        "onReceive(context: Context, intent: Intent)",
+        "class FleetNtfyService",
+        "class FleetNtfyBootReceiver"
+      ]
+    },
+    {
       "path": "ac_cloud-matrix/libraries/pushproviders/unifiedpush/src/main/kotlin/io/element/android/libraries/pushproviders/unifiedpush/GuardServiceStarter.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -465562,6 +465636,7 @@
       ],
       "symbols": [
         "execute(distributor: Distributor, clientSecret: String)",
+        "registerEmbedded(clientSecret: String)",
         "class RegisterUnifiedPushUseCase",
         "class DefaultRegisterUnifiedPushUseCase"
       ]
@@ -466006,6 +466081,7 @@
       ],
       "symbols": [
         "inject(receiver: VectorUnifiedPushMessagingReceiver)",
+        "inject(service: FleetNtfyService)",
         "class VectorUnifiedPushMessagingReceiverBindings"
       ]
     },
@@ -466036,7 +466112,7 @@
       ],
       "symbols": [
         "setup()",
-        "createDefaultRegisterUnifiedPushUseCase( endpointRegistrationHandler: EndpointRegistrationHandler )",
+        "createDefaultRegisterUnifiedPushUseCase( endpointRegistrationHandler: EndpointRegistrationHandler, newGatewayHandler: UnifiedPushNewGatewayHandler = FakeUnifiedPushNewGatewayHandler()",
         "class DefaultRegisterUnifiedPushUseCaseTest"
       ]
     },
@@ -466333,6 +466409,24 @@
         "unregister( matrixClient: MatrixClient, clientSecret: String, unregisterUnifiedPush: Boolean, )",
         "cleanup( clientSecret: String, unregisterUnifiedPush: Boolean, )",
         "class FakeUnregisterUnifiedPushUseCase"
+      ]
+    },
+    {
+      "path": "ac_cloud-matrix/libraries/pushproviders/unifiedpush/src/test/kotlin/io/element/android/libraries/pushproviders/unifiedpush/FleetNtfyTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetNtfyTest"
+      ],
+      "imports": [
+        "androidx.test.platform.app.InstrumentationRegistry",
+        "com.google.common.truth.Truth.assertThat",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner"
+      ],
+      "symbols": [
+        "class FleetNtfyTest"
       ]
     },
     {
@@ -476944,9 +477038,9 @@
         "com.diegonmarcos.superapp.bottomnav.SecondRowMode",
         "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRow",
         "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRows",
-        "kotlinx.serialization.json.JsonArray",
-        "kotlinx.serialization.json.JsonObject",
-        "kotlinx.serialization.json.buildJsonArray"
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "kotlinx.serialization.json.JsonArray"
       ],
       "symbols": [
         "webSavePng(matrix: Array<BooleanArray>, name: String)",
@@ -476954,6 +477048,7 @@
         "PageBody(platform: AppPlatform, path: String, title: String)",
         "embedRules(lnktreeCache: String)",
         "Blocks(platform: AppPlatform, blocks: List<JsonObject>, title: String)",
+        "webLedgers(platform: AppPlatform)",
         "WebQrLinks(platform: AppPlatform, block: JsonObject)",
         "WebHeritage(platform: AppPlatform)",
         "WebGym(platform: AppPlatform)",
@@ -477067,6 +477162,73 @@
       ]
     },
     {
+      "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/ExperiencesView.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ExpTags"
+      ],
+      "imports": [
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+        "androidx.compose.foundation.layout.FlowRow",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.geometry.Size",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.StrokeCap",
+        "androidx.compose.ui.graphics.drawscope.Stroke",
+        "androidx.compose.ui.platform.LocalUriHandler",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextDecoration",
+        "androidx.compose.ui.text.style.TextOverflow"
+      ],
+      "symbols": [
+        "chip(c: String)",
+        "group(c: String)",
+        "item(collection: String, id: String)",
+        "done(collection: String, id: String)",
+        "ExperiencesView(o: JsonObject, host: LedgerHost)",
+        "commit(d: LedgerData)",
+        "Gap(dp: Int = 12)",
+        "ItemCard(item: ExpItem, icon: String, onDone: ()",
+        "MilestoneCard(ms: List<Milestone>, current: Int, note: String)",
+        "Stat(value: String, caption: String, modifier: Modifier)",
+        "Chip(label: String, on: Boolean, tag: String, onClick: ()",
+        "Bar(share: Float, modifier: Modifier = Modifier)",
+        "ProgressRing(share: Float, color: Color = LocalKitPalette.current.ok)",
+        "class ExpTags",
+        "class LedgerHost"
+      ]
+    },
+    {
       "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/FolderTree.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -477138,6 +477300,27 @@
         "row(path: String)",
         "FolderTreeScreen(text: String, modifier: Modifier = Modifier, missing: (@Composable (Modifier)",
         "class FolderTreeTags"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/GeoStats.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "GeoSummary",
+        "GeoStats"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonObject"
+      ],
+      "symbols": [
+        "compute(g: JsonObject, defs: List<LedgerDef>, d: LedgerData)",
+        "int(o: JsonObject, key: String, fallback: Int)",
+        "k(s: String?)",
+        "summarize(visited: List<Rec>, wishlist: Int, worldCountries: Int, worldContinents: Int, declared: String? = null)",
+        "class GeoSummary",
+        "class names",
+        "class GeoStats"
       ]
     },
     {
@@ -477683,6 +477866,65 @@
         "class LedgerField",
         "class LedgerDef",
         "class LedgerData"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/LedgerForm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.text.KeyboardOptions",
+        "androidx.compose.material3.OutlinedTextField",
+        "androidx.compose.material3.OutlinedTextFieldDefaults",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.input.KeyboardType",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.cloudme.health.Pill"
+      ],
+      "symbols": [
+        "LedgerForm( def: LedgerDef, initial: Rec, onCancel: ()"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/LedgerJson.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "parse",
+        "toJson",
+        "fromJson",
+        "LedgerRules"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "parse(o: JsonObject)",
+        "recs(a: List<JsonObject>)",
+        "toJson()",
+        "fromJson(text: String?)",
+        "isNumber(s: String?)",
+        "isDate(s: String?)",
+        "validate(def: LedgerDef, values: Rec)",
+        "clean(def: LedgerDef, values: Rec)",
+        "class LedgerRules"
       ]
     },
     {
@@ -479021,66 +479263,16 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "ExpTags",
         "ExperiencesBlock"
       ],
       "imports": [
-        "androidx.compose.foundation.Canvas",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.horizontalScroll",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
-        "androidx.compose.foundation.layout.FlowRow",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.CircleShape",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.saveable.rememberSaveable",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.geometry.Offset",
-        "androidx.compose.ui.geometry.Size",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.StrokeCap",
-        "androidx.compose.ui.graphics.drawscope.Stroke",
         "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.LocalUriHandler",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextDecoration"
+        "org.json.JSONObject"
       ],
       "symbols": [
-        "chip(c: String)",
-        "group(c: String)",
-        "item(collection: String, id: String)",
-        "done(collection: String, id: String)",
-        "ExperiencesBlock(o: JSONObject)",
-        "commit(d: LedgerData)",
-        "Gap(dp: Int = 12)",
-        "ItemCard(item: ExpItem, icon: String, onDone: ()",
-        "MilestoneCard(ms: List<Milestone>, current: Int, note: String)",
-        "Stat(value: String, caption: String, modifier: Modifier)",
-        "Chip(label: String, on: Boolean, tag: String, onClick: ()",
-        "Bar(share: Float, modifier: Modifier = Modifier)",
-        "ProgressRing(share: Float, color: Color = LocalKitPalette.current.ok)",
-        "class ExpTags"
+        "ExperiencesBlock(o: JSONObject)"
       ]
     },
     {
@@ -479232,21 +479424,13 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "GeoSummary",
-        "GeoStats"
+        "compute"
       ],
       "imports": [
-        "org.json.JSONObject",
-        "java.math.BigDecimal",
-        "java.math.RoundingMode"
+        "org.json.JSONObject"
       ],
       "symbols": [
-        "compute(g: JSONObject, defs: List<LedgerDef>, d: LedgerData)",
-        "k(s: String?)",
-        "summarize(visited: List<Rec>, wishlist: Int, worldCountries: Int, worldContinents: Int, declared: String? = null)",
-        "class GeoSummary",
-        "class names",
-        "class GeoStats"
+        "compute(g: JSONObject, defs: List<LedgerDef>, d: LedgerData)"
       ]
     },
     {
@@ -480181,21 +480365,15 @@
       "role": "kotlin",
       "exports": [
         "parse",
-        "toJson",
-        "fromJson",
         "LedgerModel"
       ],
       "imports": [
-        "org.json.JSONArray",
         "org.json.JSONObject",
         "java.math.BigDecimal",
         "java.math.RoundingMode"
       ],
       "symbols": [
         "parse(o: JSONObject)",
-        "recs(a: JSONArray?)",
-        "toJson()",
-        "fromJson(text: String?)",
         "money(s: String?)",
         "isDate(s: String?)",
         "validate(def: LedgerDef, values: Rec)",
@@ -480249,9 +480427,6 @@
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.text.KeyboardOptions",
-        "androidx.compose.material3.OutlinedTextField",
-        "androidx.compose.material3.OutlinedTextFieldDefaults",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
@@ -480262,13 +480437,10 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.colorResource",
         "androidx.compose.ui.res.stringResource",
         "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.input.KeyboardType",
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.unit.sp",
-        "com.diegonmarcos.cloudme.health.Choice",
         "com.diegonmarcos.cloudme.health.HCard",
         "com.diegonmarcos.cloudme.health.HHead",
         "com.diegonmarcos.cloudme.health.HRow",
@@ -495172,7 +495344,6 @@
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.unit.dp",
         "com.diegonmarcos.cloudnav.NavConfig",
-        "com.diegonmarcos.cloudnav.PoiField",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette"
       ],
       "symbols": [
@@ -668480,7 +668651,15 @@
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.ui.unit.dp",
         "com.x8bit.bitwarden.fleet.SyncSignInNeeded",
+        "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.WindowInsets",
+        "androidx.compose.foundation.layout.displayCutout",
+        "androidx.compose.foundation.layout.statusBars",
+        "androidx.compose.foundation.layout.union",
+        "androidx.compose.foundation.layout.windowInsetsPadding",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.luminance",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
@@ -668494,12 +668673,18 @@
         "com.bitwarden.ui.platform.components.scaffold.model.ScaffoldNavigationData",
         "com.diegonmarcos.superapp.bottomnav.BottomNavEntry",
         "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "com.diegonmarcos.superapp.bottomnav.NavSection",
+        "com.diegonmarcos.superapp.bottomnav.rememberAccountLauncher",
+        "com.diegonmarcos.superapp.navbartop1.NavBarTopFirstRowScaffold",
+        "com.diegonmarcos.superapp.navbartop1.titleHierarchy",
         "com.diegonmarcos.superapp.navbarbottom.NavBarBottomHost",
         "com.x8bit.bitwarden.BuildConfig",
         "com.x8bit.bitwarden.ui.platform.feature.vaultunlockednavbar.model.VaultUnlockedNavBarTab"
       ],
       "symbols": [
         "FleetNavScaffold( navigationData: ScaffoldNavigationData, contentWindowInsets: WindowInsets, content: @Composable ()",
+        "open(id: String)",
+        "pageId()",
         "fleetId()",
         "SyncSignInDialog(failed: Boolean, onDismiss: ()"
       ]
