@@ -80,3 +80,19 @@ jobs:
           jq -r 'to_entries[] | "\(.key): \(.value|length) running"' running.json
           python3 containers/_shared/test/service-liveness-guard.py --self-test
           python3 containers/_shared/test/service-liveness-guard.py --declared containers --running running.json --channels channels.json
+
+      # #2483: only Gitea holds repositories. Every running container of every VM is scanned (its own filesystem and
+      # its mounts, read-only) and judged by cloudy-u-containers _shared/test/git-repo-guard.py.
+      - name: No repository checkout inside a container
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python3 containers/_shared/test/git-repo-guard.py --self-test
+          red=0
+          for pair in oci-apps:10.0.0.6 oci-analytics:10.0.0.4 oci-mail:10.0.0.3; do
+            echo "== ${pair%%:*}"
+            ssh -i ~/.ssh/id_c3 -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=15 "ubuntu@${pair##*:}" "sudo bash -s" \
+              < containers/_shared/test/git-repo-scan.sh > scan.tsv
+            python3 containers/_shared/test/git-repo-guard.py < scan.tsv || red=1
+          done
+          exit "$red"
