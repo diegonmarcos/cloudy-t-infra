@@ -85,6 +85,7 @@ Dockerfile.configs
 DEOF
     cat > "$DIST_DIR/Dockerfile.configs" <<'DEOF'
 FROM busybox:latest
+LABEL org.opencontainers.image.source="https://github.com/diegonmarcos/cloudy-t-infra"
 COPY . /configs/
 CMD ["sh", "-c", "cp -r /configs/. /out/ && echo '[configs] extracted to /out'"]
 DEOF
