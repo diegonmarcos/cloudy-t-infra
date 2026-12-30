@@ -63,7 +63,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-pvt.diegonmarcos.com/cloudy-apps-drive-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
 | c3-pvt.diegonmarcos.com/google-personal-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
 | c3-pvt.diegonmarcos.com/google-workspace-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
-| 31 APK web hosts on GitHub Pages | public source, gate unchanged |
+| 28 APK web hosts on GitHub Pages | public source, gate unchanged |
 | c3-pvt MCP aliases | same consumers as the MCP servers |
 
 Every other c3-pvt container path and gated host is mesh only.
@@ -622,4 +622,10 @@ A tier-b host's gate runs before any of these; the inner column is the *addition
 |---|---|
 | imap.diegonmarcos.com (raw TLS via caddy-l4 on :443) | Stalwart mail login (IMAPS / SMTPS) |
 | smtps.diegonmarcos.com (raw TLS via caddy-l4 on :443) | Stalwart mail login (IMAPS / SMTPS) |
+
+## GUARD FAILURES at generation time
+
+- [essential] cloud-c3-morpheus.diegonmarcos.com: public (tier b) host outside the essential ceiling
+- [essential] cloud-c3-watchdog.diegonmarcos.com: public (tier b) host outside the essential ceiling
+- [essential] cloud-c3-watchtower.diegonmarcos.com: public (tier b) host outside the essential ceiling
 
