@@ -1641,6 +1641,12 @@ jobs:
             echo "deploy not required — detect proved nothing to ship (verdict=nothing-to-ship); skipped Build/Deploy is correct, run is green BY declaration not by omission"
             exit 0
           fi
+          # 2b. Only auth-plane services changed and all were held (#1886): nothing to
+          #     deploy automatically. A green no-op, announced by the warning above.
+          if [ "$VERDICT" = "held" ] && [ -n "$HELD" ] && [ "$BUILD_RESULT" = "skipped" ] && [ "$DEPLOY_RESULT" = "skipped" ]; then
+            echo "nothing shipped automatically — held: $HELD (ships by an approved workflow_dispatch: services=$(printf '%s' "$HELD" | tr ' ' ','))"
+            exit 0
+          fi
           # 3. No verdict at all AND nothing ran = the workflow_run path-relevance
           #    gate skipped the matrix step (an upstream gen-configs commit with
           #    no dist/build-* change). Also a declared no-op -> green.
@@ -1657,9 +1663,6 @@ jobs:
             echo "::error::detect required a ship (verdict='$VERDICT', has_vms='$HAS_VMS') but Build ended '$BUILD_RESULT' and Deploy ended '$DEPLOY_RESULT'. The run is NOT green. Services in scope:"
             printf '%s' "$MATRIX" 2>/dev/null \
               | jq -r '(.include // [])[] | "  \(.vm): \(.changed_dirs)"' 2>/dev/null || true
-            if [ "$VERDICT" = "held" ]; then
-              echo "::error::verdict='held': every changed service is auth plane ($HELD) and was held out of the automatic Ship (#1886). Nothing was deployed. Ship it with an approved workflow_dispatch: services=$(printf '%s' "$HELD" | tr ' ' ',')."
-            fi
             if [ "$VERDICT" = "empty" ]; then
               echo "::error::verdict='empty': the containers-push diff resolved to no deployable service. Either the change is genuinely not a container service, or detection missed it — investigate before assuming success."
             fi

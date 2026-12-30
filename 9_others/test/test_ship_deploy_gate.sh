@@ -129,11 +129,15 @@ ck "gate explains what verdict=empty means" \
    "$(grep -c "the containers-push diff resolved to no deployable service" "$GATE.out" || true)" "1"
 
 # #1886: every changed service was auth plane and the fan-out hold kept it out.
-# Nothing deployed, so the run is red, and it must name the approved dispatch.
+# Nothing to deploy automatically: a green no-op that still names the approved dispatch.
 run_gate success held false skipped skipped infra-sec_caddy && rc=0 || rc=$?
-ck "gate FAILS on verdict=held" "$rc" "1"
+ck "a held-only run is a green no-op" "$rc" "0"
 ck "gate names the explicit dispatch for a held auth plane" \
    "$(grep -c "services=infra-sec_caddy" "$GATE.out" || true)" "2"
+run_gate success held false failure skipped infra-sec_caddy && rc=0 || rc=$?
+ck "held never hides a failed build" "$rc" "1"
+run_gate success held false skipped skipped && rc=0 || rc=$?
+ck "verdict=held naming nothing is not a proven hold" "$rc" "1"
 # A shipped run that also held something stays green, with the hold as a warning.
 run_gate success ship true success success infra-sec_authelia && rc=0 || rc=$?
 ck "a run that shipped and held the auth plane is green" "$rc" "0"
