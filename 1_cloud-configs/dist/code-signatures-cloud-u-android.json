@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27455,
+    "files": 27466,
     "by_lang": {
-      "js": 617,
+      "js": 604,
       "sh": 1061,
-      "py": 429,
-      "kotlin": 16083,
+      "py": 428,
+      "kotlin": 16108,
       "ts": 8448,
       "java": 606,
       "nix": 35,
@@ -22,10 +22,10 @@
       "shell": 799,
       "hook": 196,
       "script": 511,
-      "python": 166,
-      "module": 6527,
+      "python": 165,
+      "module": 6514,
       "java": 605,
-      "kotlin": 16079,
+      "kotlin": 16104,
       "flake": 31,
       "rust-module": 176,
       "nix-module": 4,
@@ -77296,7 +77296,9 @@
       "exports": [
         "imageFromArgb",
         "release",
-        "encodePng"
+        "encodePng",
+        "decodeImage",
+        "jpeg"
       ],
       "imports": [
         "android.graphics.Bitmap",
@@ -77307,7 +77309,344 @@
       "symbols": [
         "imageFromArgb(argb: IntArray, width: Int, height: Int)",
         "release()",
-        "encodePng(width: Int, height: Int, argb: IntArray)"
+        "encodePng(width: Int, height: Int, argb: IntArray)",
+        "decodeImage(bytes: ByteArray)",
+        "jpeg(quality: Int)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/board/BoardDoc.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Record",
+        "Props",
+        "Shape",
+        "Asset",
+        "BoardCodec",
+        "Diff",
+        "BoardDocument"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudcanvas.json.jsonObjectOf",
+        "com.diegonmarcos.cloudcanvas.json.obj",
+        "kotlin.math.abs",
+        "kotlin.random.Random",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonElement",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "number(k: String)",
+        "string(k: String)",
+        "flag(k: String)",
+        "rest(o: JsonObject, known: Set<String>, parsed: Set<String>)",
+        "record(o: JsonObject)",
+        "take(k: String, v: T?)",
+        "num(v: Double)",
+        "json(r: Record)",
+        "s(k: String, v: String?)",
+        "n(k: String, v: Double?)",
+        "b(k: String, v: Boolean?)",
+        "records(snapshot: String)",
+        "snapshot(records: Collection<Record>)",
+        "invert()",
+        "compose(b: Diff)",
+        "get(id: String)",
+        "shape(id: String)",
+        "asset(id: String)",
+        "has(id: String)",
+        "ids()",
+        "all()",
+        "shapes()",
+        "transact(user: Boolean = true, block: ()",
+        "push(d: Diff)",
+        "put(rec: Record, user: Boolean = true)",
+        "update(id: String, change: (Shape)",
+        "remove(ids: Collection<String>, user: Boolean = true)",
+        "apply(diff: Diff)",
+        "beginBatch()",
+        "endBatch()",
+        "undo()",
+        "redo()",
+        "snapshot()",
+        "load(snapshot: String?)",
+        "clear()",
+        "maxZ()",
+        "minZ()",
+        "newId(prefix: String = \"shape\")",
+        "class Record",
+        "class Props"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/board/BoardEditor.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PointerKind",
+        "Pointer",
+        "Camera",
+        "Styles",
+        "Editing",
+        "Scribble",
+        "Handle",
+        "Session",
+        "BoardEditor"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudcanvas.json.jsonObjectOf",
+        "com.diegonmarcos.cloudcanvas.json.obj",
+        "kotlin.math.abs",
+        "kotlin.math.atan2",
+        "kotlin.math.ceil",
+        "kotlin.math.cos",
+        "kotlin.math.exp",
+        "kotlin.math.hypot",
+        "kotlin.math.max",
+        "kotlin.math.min",
+        "kotlin.math.sign",
+        "kotlin.math.sin",
+        "kotlin.time.TimeSource",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "now()",
+        "setViewSize(w: Double, h: Double)",
+        "screenToPage(sx: Double, sy: Double)",
+        "pageToScreen(px: Double, py: Double)",
+        "moveCamera(c: Camera)",
+        "pan(dx: Double, dy: Double)",
+        "zoomAt(sx: Double, sy: Double, mult: Double)",
+        "contentBounds()",
+        "fitContent(margin: Double = 0.08, maxZoom: Double = 1.0)",
+        "setTool(t: String)",
+        "setGeoKind(kind: String)",
+        "selectedGeoKinds()",
+        "setSelectedGeoKind(kind: String)",
+        "setTheme(id: String)",
+        "setGrid(id: String)",
+        "setStyle(key: String, value: String)",
+        "currentStyles()",
+        "shared(pen: String?, of: (Props)",
+        "select(ids: Collection<String>)",
+        "pruneSelection()",
+        "selectionBounds()",
+        "deleteSelection()",
+        "clearBoard()",
+        "selectAll()",
+        "duplicateSelection(offset: Double = 16.0)",
+        "bringToFront()",
+        "sendToBack()",
+        "sorted()",
+        "hitTest(px: Double, py: Double)",
+        "pinchPoints()",
+        "down(e: Pointer)",
+        "move(e: Pointer)",
+        "up(e: Pointer, cancelled: Boolean = false)",
+        "endPointer(e: Pointer)",
+        "toggled(id: String)",
+        "abortGesture()",
+        "cancelSession()",
+        "beginDraw(e: Pointer, p: Pt)",
+        "pressureOf(e: Pointer)",
+        "extendDraw(ss: Session.Drawing, e: Pointer, p: Pt)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/board/BoardGeometry.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Pt",
+        "Bounds",
+        "Geometry"
+      ],
+      "imports": [
+        "kotlin.math.PI",
+        "kotlin.math.abs",
+        "kotlin.math.atan2",
+        "kotlin.math.ceil",
+        "kotlin.math.cos",
+        "kotlin.math.floor",
+        "kotlin.math.hypot",
+        "kotlin.math.max",
+        "kotlin.math.min",
+        "kotlin.math.sin",
+        "kotlin.math.sqrt"
+      ],
+      "symbols": [
+        "union(b: Bounds?)",
+        "expand(m: Double)",
+        "contains(px: Double, py: Double)",
+        "intersects(b: Bounds)",
+        "ptsBounds(pts: List<Double>, stride: Int = 2)",
+        "rotate(px: Double, py: Double, cx: Double, cy: Double, angle: Double)",
+        "distToSegSq(px: Double, py: Double, ax: Double, ay: Double, bx: Double, by: Double)",
+        "distToPolyline(px: Double, py: Double, pts: List<Double>, stride: Int = 2, closed: Boolean = false)",
+        "pointInPolygon(px: Double, py: Double, pts: List<Double>)",
+        "pointInEllipse(px: Double, py: Double, cx: Double, cy: Double, rx: Double, ry: Double)",
+        "segIntersects(ax: Double, ay: Double, bx: Double, by: Double, r: Bounds)",
+        "seededRand(str: String)",
+        "jsRound(v: Double)",
+        "wobblePolyline(pts: List<Double>, seed: String, step: Double = 24.0, amp: Double = 1.6, closed: Boolean = true)",
+        "bowPolygon(pts: List<Double>, seed: String, bow: Double = 0.006, maxBow: Double = 1.3, jitter: Double = 0.45, step: Double = 10.0)",
+        "geoPolygon(geo: String?, w: Double, h: Double)",
+        "ellipsePolygon(w: Double, h: Double, n: Int = 32)",
+        "cloudPolygon(w: Double, h: Double, steps: Int = 12)",
+        "strokeOutline(pts: List<Double>, size: Double = 4.0, simulate: Boolean = true, thinning: Double = 0.55, streamline: Double = 0.32)",
+        "ease(from: Int, step: Int)",
+        "cap(out: MutableList<Double>, cx: Double, cy: Double, ax: Double, ay: Double, bx: Double, by: Double)",
+        "dotOutline(x: Double, y: Double, r: Double)",
+        "finite(v: Double, fallback: Double)",
+        "angleSnap(a: Double)",
+        "nearlyZero(v: Double)",
+        "class Pt",
+        "class Bounds",
+        "class Geometry"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/board/BoardPalette.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Swatch",
+        "BoardTheme",
+        "BoardPalette"
+      ],
+      "imports": [],
+      "symbols": [
+        "swatch(color: String?)",
+        "size(id: String?)",
+        "inkSize(id: String?)",
+        "fontSize(id: String?)",
+        "noteFontSize(id: String?)",
+        "colors(vararg v: LongArray)",
+        "s(stroke: Long, fill: Long, note: Long)",
+        "theme(id: String)",
+        "class Swatch",
+        "class BoardTheme",
+        "class BoardPalette"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/board/BoardRender.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "boardFont",
+        "dataUrlImage",
+        "BoardRenderer"
+      ],
+      "imports": [
+        "androidx.compose.ui.geometry.CornerRadius",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.geometry.Rect",
+        "androidx.compose.ui.geometry.RoundRect",
+        "androidx.compose.ui.geometry.Size",
+        "androidx.compose.ui.graphics.BlendMode",
+        "androidx.compose.ui.graphics.Canvas",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.Path",
+        "androidx.compose.ui.graphics.PathEffect",
+        "androidx.compose.ui.graphics.StrokeCap",
+        "androidx.compose.ui.graphics.StrokeJoin",
+        "androidx.compose.ui.graphics.drawscope.CanvasDrawScope",
+        "androidx.compose.ui.graphics.drawscope.DrawScope",
+        "androidx.compose.ui.graphics.drawscope.Stroke",
+        "androidx.compose.ui.graphics.drawscope.clipPath",
+        "androidx.compose.ui.graphics.drawscope.withTransform",
+        "androidx.compose.ui.text.TextMeasurer",
+        "androidx.compose.ui.text.TextStyle",
+        "androidx.compose.ui.text.drawText",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.Density",
+        "androidx.compose.ui.unit.LayoutDirection",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.cloudcanvas.draw.decodeImage",
+        "com.diegonmarcos.cloudcanvas.draw.encodePng",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "kotlin.math.PI",
+        "kotlin.math.atan2",
+        "kotlin.math.ceil",
+        "kotlin.math.cos",
+        "kotlin.math.floor",
+        "kotlin.math.hypot",
+        "kotlin.math.max",
+        "kotlin.math.min",
+        "kotlin.math.roundToInt",
+        "kotlin.math.sin"
+      ],
+      "symbols": [
+        "boardFont(font: String)",
+        "dataUrlImage(src: String)",
+        "style(fontSize: Double, font: String)",
+        "width(text: String, fontSize: Double, font: String)",
+        "line(text: String, layout: TextLayout, color: Color, x: Double, top: Double, align: Int)",
+        "smooth(path: Path, pts: List<Double>, closed: Boolean)",
+        "f(i: Int)",
+        "polygon(path: Path, pts: List<Double>)",
+        "stroke(dash: String?, w: Double)",
+        "geoPath(shapes: BoardShapes, s: Shape)",
+        "fillGeo(path: Path, s: Shape, theme: BoardTheme)",
+        "shape(shapes: BoardShapes, doc: BoardDocument, s: Shape, theme: BoardTheme, ghost: Boolean, hideText: Editing?)",
+        "scene(editor: BoardEditor, cam: Camera, density: Float, background: Boolean = true, ids: Set<String>? = null, editing: Editing? = null)",
+        "grid(grid: String, theme: BoardTheme, cam: Camera, density: Double)",
+        "axis(first: Int, offset: Double, end: Double)",
+        "lineKind(i: Int)",
+        "pointKind(n: Int, m: Int)",
+        "ink(kind: Int)",
+        "crisp(v: Double)",
+        "hline(y: Double, c: Color)",
+        "export(editor: BoardEditor, background: Boolean, ids: Set<String>? = null, scale: Double = 2.0, margin: Double = 48.0)",
+        "class BoardRenderer"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/board/BoardShapes.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "TextWidth",
+        "TextLayout",
+        "Outline",
+        "BoardShapes"
+      ],
+      "imports": [
+        "kotlin.math.abs",
+        "kotlin.math.hypot",
+        "kotlin.math.max",
+        "kotlin.math.min",
+        "kotlin.math.sqrt"
+      ],
+      "symbols": [
+        "width(text: String, fontSize: Double, font: String)",
+        "resetLayouts()",
+        "wrap(text: String, font: String, fontSize: Double, maxW: Double)",
+        "textLayout(s: Shape)",
+        "noteLayout(s: Shape)",
+        "labelLayout(s: Shape)",
+        "localBounds(s: Shape)",
+        "pageBounds(s: Shape)",
+        "corners(s: Shape, lb: Bounds = localBounds(s)",
+        "toLocal(s: Shape, px: Double, py: Double)",
+        "geoOutline(s: Shape)",
+        "hit(s: Shape, px: Double, py: Double, tol: Double)",
+        "marqueeHits(s: Shape, rect: Bounds)",
+        "linePts(p: Props)",
+        "scale(s: Shape, sx: Double, sy: Double)",
+        "class TextWidth",
+        "class TextLayout",
+        "class Outline",
+        "class BoardShapes"
       ]
     },
     {
@@ -77359,7 +77698,9 @@
       "exports": [
         "imageFromArgb",
         "release",
-        "encodePng"
+        "encodePng",
+        "decodeImage",
+        "jpeg"
       ],
       "imports": [
         "androidx.compose.ui.graphics.ImageBitmap"
@@ -77367,7 +77708,9 @@
       "symbols": [
         "imageFromArgb(argb: IntArray, width: Int, height: Int)",
         "release()",
-        "encodePng(width: Int, height: Int, argb: IntArray)"
+        "encodePng(width: Int, height: Int, argb: IntArray)",
+        "decodeImage(bytes: ByteArray)",
+        "jpeg(quality: Int)"
       ]
     },
     {
@@ -77523,6 +77866,136 @@
         "near(c: Int)",
         "class Pixels",
         "class LayerPixels"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/ui/BoardController.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BoardController"
+      ],
+      "imports": [
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.Canvas",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.drawscope.CanvasDrawScope",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.geometry.Size",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.unit.Density",
+        "androidx.compose.ui.unit.LayoutDirection",
+        "com.diegonmarcos.cloudcanvas.board.BoardEditor",
+        "com.diegonmarcos.cloudcanvas.board.BoardMeta",
+        "com.diegonmarcos.cloudcanvas.board.BoardRenderer",
+        "com.diegonmarcos.cloudcanvas.board.BoardShapes",
+        "com.diegonmarcos.cloudcanvas.board.BoardStore",
+        "com.diegonmarcos.cloudcanvas.draw.decodeImage",
+        "com.diegonmarcos.cloudcanvas.draw.encodePng",
+        "com.diegonmarcos.cloudcanvas.draw.jpeg",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "kotlin.math.min",
+        "kotlin.math.roundToInt"
+      ],
+      "symbols": [
+        "open()",
+        "save()",
+        "flush()",
+        "switchTo(id: String)",
+        "create(name: String)",
+        "rename(name: String)",
+        "deleteCurrent()",
+        "importImage(bytes: ByteArray, mime: String)",
+        "scaled(full: ImageBitmap, w: Int, h: Int)",
+        "class BoardController"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/ui/BoardHost.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BoardHost",
+        "rememberBoardHost"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable"
+      ],
+      "symbols": [
+        "rememberBoardHost(ctl: BoardController)",
+        "class BoardHost"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/ui/BoardScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BoardScreen"
+      ],
+      "imports": [
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.focusable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.offset",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.text.BasicTextField",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.automirrored.filled.Redo",
+        "androidx.compose.material.icons.automirrored.filled.Undo",
+        "androidx.compose.material.icons.filled.AutoFixNormal",
+        "androidx.compose.material.icons.filled.BorderColor",
+        "androidx.compose.material.icons.filled.Category",
+        "androidx.compose.material.icons.filled.ContentCopy",
+        "androidx.compose.material.icons.filled.Delete",
+        "androidx.compose.material.icons.filled.Edit",
+        "androidx.compose.material.icons.filled.Flare",
+        "androidx.compose.material.icons.filled.HorizontalRule",
+        "androidx.compose.material.icons.filled.Image",
+        "androidx.compose.material.icons.filled.MoreVert",
+        "androidx.compose.material.icons.filled.NearMe",
+        "androidx.compose.material.icons.filled.NorthEast",
+        "androidx.compose.material.icons.filled.PanTool",
+        "androidx.compose.material.icons.filled.Palette",
+        "androidx.compose.material.icons.filled.StickyNote2"
+      ],
+      "symbols": [
+        "BoardScreen(ctl: BoardController, modifier: Modifier = Modifier)",
+        "handleKey(ctl: BoardController, host: BoardHost, e: KeyEvent, onHelp: ()",
+        "BoardSurface(ctl: BoardController, host: BoardHost, onHelp: ()",
+        "overlay(editor: BoardEditor)",
+        "handle(at: Offset, round: Boolean)",
+        "screen(x: Double, y: Double)",
+        "trail(points: List<Offset>)",
+        "TextEditor(ctl: BoardController, density: Float)",
+        "ToolButton(icon: ImageVector, label: String, selected: Boolean = false, enabled: Boolean = true, onClick: ()",
+        "Pill(content: @Composable ()",
+        "BoardDock(ctl: BoardController, host: BoardHost, modifier: Modifier)",
+        "Styles(editor: BoardEditor)",
+        "BoardMenu(ctl: BoardController, host: BoardHost, open: Boolean, close: ()",
+        "export(background: Boolean, ids: Set<String>?)",
+        "item(label: String, action: ()"
       ]
     },
     {
@@ -77700,72 +78173,31 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/main/java/com/diegonmarcos/cloudcanvas/ui/BoardScreen.kt",
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/main/java/com/diegonmarcos/cloudcanvas/ui/BoardAndroid.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "BoardController",
-        "BOARD_URL",
-        "BoardScreen"
+        "rememberBoardHost"
       ],
       "imports": [
-        "android.annotation.SuppressLint",
+        "android.content.ClipData",
+        "android.content.ClipboardManager",
         "android.content.Context",
         "android.content.Intent",
         "android.net.Uri",
-        "android.webkit.WebResourceRequest",
-        "android.webkit.WebResourceResponse",
-        "android.webkit.WebView",
-        "androidx.compose.foundation.horizontalScroll",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.material3.AlertDialog",
-        "androidx.compose.material3.AssistChip",
-        "androidx.compose.material3.FilterChip",
-        "androidx.compose.material3.OutlinedTextField",
-        "androidx.compose.material3.Text",
-        "androidx.compose.material3.TextButton",
+        "androidx.activity.compose.rememberLauncherForActivityResult",
+        "androidx.activity.result.contract.ActivityResultContracts",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.DisposableEffect",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.colorResource",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "androidx.compose.ui.viewinterop.AndroidView",
-        "androidx.webkit.JavaScriptReplyProxy",
-        "androidx.webkit.WebMessageCompat",
-        "androidx.webkit.WebViewAssetLoader",
-        "androidx.webkit.WebViewCompat",
-        "androidx.webkit.WebViewFeature"
+        "androidx.compose.ui.platform.LocalContext"
       ],
       "symbols": [
-        "onMessage(data: String, proxy: JavaScriptReplyProxy)",
-        "sendLoad()",
-        "flush()",
-        "switchTo(id: String)",
-        "create(name: String)",
-        "rename(name: String)",
-        "deleteCurrent()",
-        "shouldInterceptRequest(view: WebView, request: WebResourceRequest)",
-        "shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest)",
-        "onRecovered(dead: WebView, fresh: WebView?)",
-        "BoardScreen(ctl: BoardController, modifier: Modifier = Modifier)",
-        "boardWebView(c: Context, ctl: BoardController)",
-        "bridge(wv: WebView)",
-        "class BoardController",
-        "class BoardWebClient"
+        "importUri(ctx: Context, uri: Uri)",
+        "rememberBoardHost(ctl: BoardController)",
+        "write(tree: Uri, name: String, png: ByteArray)"
       ]
     },
     {
@@ -77804,7 +78236,9 @@
       "exports": [
         "imageFromArgb",
         "release",
-        "encodePng"
+        "encodePng",
+        "decodeImage",
+        "jpeg"
       ],
       "imports": [
         "androidx.compose.ui.graphics.ImageBitmap",
@@ -77820,7 +78254,36 @@
         "skiaImage(argb: IntArray, width: Int, height: Int)",
         "imageFromArgb(argb: IntArray, width: Int, height: Int)",
         "release()",
-        "encodePng(width: Int, height: Int, argb: IntArray)"
+        "encodePng(width: Int, height: Int, argb: IntArray)",
+        "decodeImage(bytes: ByteArray)",
+        "jpeg(quality: Int)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-draw/src/wasmJsMain/kotlin/com/diegonmarcos/cloudcanvas/ui/BoardHost.wasmJs.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "rememberBoardHost"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.DisposableEffect",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.fleet.platform.PickedFile",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "kotlinx.coroutines.launch"
+      ],
+      "symbols": [
+        "importDataUrl(url: String)",
+        "rememberBoardHost(ctl: BoardController)",
+        "pickImages(give: (String)",
+        "watchDrops(give: (String)",
+        "copyImage(b64: String, fail: ()",
+        "copyText(text: String)",
+        "readClipboard(image: (String)"
       ]
     },
     {
@@ -77853,6 +78316,83 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/canvas-painter/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/painter/PainterGrid.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Cell",
+        "Vec",
+        "SpherePoint",
+        "FrameInfo",
+        "PainterState",
+        "Stroke",
+        "Adjacency",
+        "PainterGrid"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudcanvas.json.jsonObjectOf",
+        "com.diegonmarcos.cloudcanvas.json.num",
+        "com.diegonmarcos.cloudcanvas.json.obj",
+        "com.diegonmarcos.cloudcanvas.json.str",
+        "kotlin.math.PI",
+        "kotlin.math.abs",
+        "kotlin.math.atan2",
+        "kotlin.math.ceil",
+        "kotlin.math.cos",
+        "kotlin.math.floor",
+        "kotlin.math.hypot",
+        "kotlin.math.max",
+        "kotlin.math.min",
+        "kotlin.math.sin",
+        "kotlin.math.sqrt",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.put",
+        "kotlinx.serialization.json.putJsonObject"
+      ],
+      "symbols": [
+        "touch(key: String?)",
+        "template(geom: String)",
+        "regular(n: Int, r: Double, a0: Double)",
+        "moved(poly: List<Vec>, dx: Double, dy: Double)",
+        "centroid(poly: List<Vec>)",
+        "hexGrid(r: Int)",
+        "squareGrid(r: Int)",
+        "triangleGrid(r: Int)",
+        "octagonGrid(r: Int)",
+        "latticeTiling(def: Tiling, w: Double)",
+        "rhombilleDef(l: Double)",
+        "trihexDef(l: Double)",
+        "elongatedDef(l: Double)",
+        "snubFaces(l: Double)",
+        "dist(a: Vec, b: Vec)",
+        "snubDef(l: Double)",
+        "cairoDef(l: Double)",
+        "generate(shape: String, r: Int? = null)",
+        "shapeOfKey(key: String)",
+        "sphere(cell: Cell, scale: Int, lift: Double = 0.0)",
+        "camera3dDistance(scale: Int)",
+        "polygon(cell: Cell)",
+        "jsRound(v: Double)",
+        "vkey(p: Vec)",
+        "ekey(a: Vec, b: Vec)",
+        "adjacency(cells: List<Cell>)",
+        "frameInfo(frames: String, painted: Boolean, nbrPainted: BooleanArray)",
+        "frameOfCell(state: PainterState, cells: List<Cell>, adj: Adjacency, i: Int)",
+        "clampScale(s: Double)",
+        "isColor(c: String)",
+        "paint(state: PainterState, key: String, color: String = state.color)",
+        "erase(state: PainterState, key: String)",
+        "clear(state: PainterState, shape: String = state.shape)",
+        "activeCount(state: PainterState, shape: String = state.shape)",
+        "colorOf(state: PainterState, key: String)",
+        "startStroke(state: PainterState)",
+        "encode(state: PainterState)",
+        "decode(text: String?)",
+        "applyOverrides(state: PainterState, q: Map<String, String>)",
+        "class Cell"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/canvas-painter/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/painter/PainterStore.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -77877,6 +78417,113 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/canvas-painter/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/ui/PainterController.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PainterController"
+      ],
+      "imports": [
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.setValue",
+        "com.diegonmarcos.cloudcanvas.painter.Adjacency",
+        "com.diegonmarcos.cloudcanvas.painter.Cell",
+        "com.diegonmarcos.cloudcanvas.painter.PainterGrid",
+        "com.diegonmarcos.cloudcanvas.painter.PainterState",
+        "com.diegonmarcos.cloudcanvas.painter.PainterStore",
+        "com.diegonmarcos.cloudcanvas.painter.Stroke",
+        "kotlin.math.PI",
+        "kotlin.math.cos",
+        "kotlin.math.sin"
+      ],
+      "symbols": [
+        "changed()",
+        "setShape(shape: String)",
+        "setMode(mode: String)",
+        "setFrames(frames: String)",
+        "setColor(color: String)",
+        "setLayout(layout: String)",
+        "setScale(scale: Double)",
+        "clear()",
+        "center()",
+        "strokeStart()",
+        "strokeTouch(key: String?)",
+        "strokeEnd()",
+        "gesture(factor: Float, dx: Float, dy: Float, viewHeight: Float)",
+        "eye()",
+        "save()",
+        "class PainterController"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/canvas-painter/src/commonMain/kotlin/com/diegonmarcos/cloudcanvas/ui/PainterScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "painterColor",
+        "PainterView",
+        "PainterScreen"
+      ],
+      "imports": [
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.gestures.awaitEachGesture",
+        "androidx.compose.foundation.gestures.awaitFirstDown",
+        "androidx.compose.foundation.gestures.calculateCentroidSize",
+        "androidx.compose.foundation.gestures.calculatePan",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+        "androidx.compose.foundation.layout.FlowRow",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.widthIn",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.material3.AssistChip",
+        "androidx.compose.material3.FilterChip",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Slider",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.DisposableEffect",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.draw.clipToBounds",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.Path",
+        "androidx.compose.ui.graphics.drawscope.DrawScope",
+        "androidx.compose.ui.input.pointer.PointerEventType",
+        "androidx.compose.ui.input.pointer.pointerInput",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp"
+      ],
+      "symbols": [
+        "painterColor(hex: String)",
+        "flatPoint(wx: Double, wy: Double)",
+        "project(x: Double, y: Double, z: Double)",
+        "front(cell: Cell)",
+        "corners(cell: Cell, shrink: Double, lift: Double)",
+        "hit(at: Offset)",
+        "inside(at: Offset, poly: List<Offset>)",
+        "polygon(points: List<Offset>)",
+        "drawGrid(ctl: PainterController)",
+        "painterInput(ctl: PainterController)",
+        "PainterScreen(ctl: PainterController, modifier: Modifier = Modifier)",
+        "class PainterView"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/canvas-painter/src/main/java/com/diegonmarcos/cloudcanvas/painter/PainterDir.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -77889,73 +78536,6 @@
       ],
       "symbols": [
         "PainterStore(dir: File)"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/canvas-painter/src/main/java/com/diegonmarcos/cloudcanvas/ui/PainterScreen.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "PainterController",
-        "PAINTER_URL",
-        "painterUrl",
-        "PainterScreen"
-      ],
-      "imports": [
-        "android.annotation.SuppressLint",
-        "android.content.Context",
-        "android.content.Intent",
-        "android.net.Uri",
-        "android.webkit.WebResourceRequest",
-        "android.webkit.WebResourceResponse",
-        "android.webkit.WebView",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.DisposableEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.colorResource",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "androidx.compose.ui.viewinterop.AndroidView",
-        "androidx.webkit.JavaScriptReplyProxy",
-        "androidx.webkit.WebMessageCompat",
-        "androidx.webkit.WebViewAssetLoader",
-        "androidx.webkit.WebViewCompat",
-        "androidx.webkit.WebViewFeature",
-        "com.diegonmarcos.cloudlib.canvas.core.R",
-        "com.diegonmarcos.cloudcanvas.painter.PainterStore",
-        "com.diegonmarcos.cloudlib.web.CloudWeb",
-        "com.diegonmarcos.cloudlib.web.CloudWebClient",
-        "com.diegonmarcos.cloudlib.web.WebProfile",
-        "java.io.File",
-        "com.diegonmarcos.cloudcanvas.json.jsonObjectOf",
-        "com.diegonmarcos.cloudcanvas.json.str",
-        "com.diegonmarcos.cloudcanvas.json.text",
-        "kotlinx.serialization.json.buildJsonObject",
-        "kotlinx.serialization.json.put"
-      ],
-      "symbols": [
-        "onMessage(data: String, proxy: JavaScriptReplyProxy)",
-        "flush()",
-        "url()",
-        "shouldInterceptRequest(view: WebView, request: WebResourceRequest)",
-        "shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest)",
-        "onRecovered(dead: WebView, fresh: WebView?)",
-        "painterUrl(query: Map<String, String>)",
-        "PainterScreen(ctl: PainterController, modifier: Modifier = Modifier)",
-        "painterWebView(c: Context, ctl: PainterController)",
-        "bridge(wv: WebView)",
-        "class PainterController",
-        "class PainterWebClient"
       ]
     },
     {
@@ -80296,7 +80876,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/AlarmAlert.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/AlarmAlert.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80323,7 +80903,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/AlarmMode.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/AlarmMode.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80352,7 +80932,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/ClockCalendar.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/ClockCalendar.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80361,8 +80941,8 @@
         "ClockCalendar"
       ],
       "imports": [
-        "java.time.DayOfWeek",
-        "java.time.ZoneId"
+        "kotlinx.datetime.DayOfWeek",
+        "kotlinx.datetime.TimeZone"
       ],
       "symbols": [
         "insert(e: CalendarEvent)",
@@ -80370,8 +80950,8 @@
         "delete(id: Long)",
         "rrule(days: Int)",
         "wanted(a: Alarm)",
-        "event(a: Alarm, now: Long, zone: ZoneId)",
-        "sync(a: Alarm, sink: CalendarSink, now: Long, zone: ZoneId)",
+        "event(a: Alarm, now: Long, zone: TimeZone)",
+        "sync(a: Alarm, sink: CalendarSink, now: Long, zone: TimeZone)",
         "remove(a: Alarm, sink: CalendarSink)",
         "class CalendarEvent",
         "class CalendarSink",
@@ -80379,16 +80959,13 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/ClockConfig.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/ClockConfig.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "ClockConfig"
       ],
-      "imports": [
-        "org.json.JSONArray",
-        "org.json.JSONObject"
-      ],
+      "imports": [],
       "symbols": [
         "parse(byKind: Map<String, String?>)",
         "of(kind: String)",
@@ -80398,7 +80975,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/ClockDesign.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/ClockDesign.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80434,25 +81011,26 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/ClockLogic.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/ClockLogic.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "ClockLogic"
       ],
       "imports": [
-        "java.time.DayOfWeek",
-        "java.time.Instant",
-        "java.time.LocalTime",
-        "java.time.ZoneId",
-        "java.time.ZonedDateTime",
-        "kotlin.math.abs"
+        "kotlin.math.abs",
+        "kotlinx.datetime.DateTimeUnit",
+        "kotlinx.datetime.DayOfWeek",
+        "kotlinx.datetime.LocalDate",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.isoDayNumber",
+        "kotlinx.datetime.plus"
       ],
       "symbols": [
         "dayBit(d: DayOfWeek)",
-        "nextOccurrence(a: Alarm, now: Long, zone: ZoneId)",
-        "alarmAt(a: Alarm, now: Long, zone: ZoneId)",
-        "nextAlarm(d: ClockData, now: Long, zone: ZoneId)",
+        "nextOccurrence(a: Alarm, now: Long, zone: TimeZone)",
+        "alarmAt(a: Alarm, now: Long, zone: TimeZone)",
+        "nextAlarm(d: ClockData, now: Long, zone: TimeZone)",
         "remaining(t: Timer, now: Long)",
         "start(t: Timer, now: Long)",
         "pause(t: Timer, now: Long)",
@@ -80467,8 +81045,8 @@
         "phaseAt(i: Interval, now: Long)",
         "alarmKey(id: Long)",
         "timerKey(id: Long)",
-        "plan(d: ClockData, now: Long, zone: ZoneId, ringMs: Long)",
-        "fire(d: ClockData, key: String, now: Long, zone: ZoneId, ringMs: Long)",
+        "plan(d: ClockData, now: Long, zone: TimeZone, ringMs: Long)",
+        "fire(d: ClockData, key: String, now: Long, zone: TimeZone, ringMs: Long)",
         "dismiss(d: ClockData, key: String)",
         "canSnooze(a: Alarm)",
         "snooze(d: ClockData, key: String, now: Long)",
@@ -80481,18 +81059,18 @@
         "daysText(days: Int, first: DayOfWeek, short: (DayOfWeek)",
         "week(first: DayOfWeek)",
         "city(zoneId: String)",
-        "offsetText(zone: ZoneId, here: ZoneId, now: Long)",
-        "utcText(zone: ZoneId, now: Long)",
-        "isDay(zone: ZoneId, now: Long)",
-        "dayShift(zone: ZoneId, here: ZoneId, now: Long)",
-        "sleepWindow(d: ClockData, now: Long, zone: ZoneId)",
+        "offsetText(zone: TimeZone, here: TimeZone, now: Long)",
+        "utcText(zone: TimeZone, now: Long)",
+        "isDay(zone: TimeZone, now: Long)",
+        "dayShift(zone: TimeZone, here: TimeZone, now: Long)",
+        "sleepWindow(d: ClockData, now: Long, zone: TimeZone)",
         "parseTime(text: String)",
         "timeText(minuteOfDay: Int)",
         "class ClockLogic"
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/ClockLook.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/ClockLook.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80515,7 +81093,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/ClockModel.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/ClockModel.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80528,10 +81106,7 @@
         "ClockData",
         "ClockCodec"
       ],
-      "imports": [
-        "org.json.JSONArray",
-        "org.json.JSONObject"
-      ],
+      "imports": [],
       "symbols": [
         "encode(d: ClockData)",
         "decode(json: String?)",
@@ -80546,7 +81121,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/ClockSubpages.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/ClockSubpages.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80560,7 +81135,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/Dnd.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/Dnd.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80580,7 +81155,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/DndRange.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/DndRange.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80588,14 +81163,13 @@
         "AlarmTitle"
       ],
       "imports": [
-        "java.time.Instant",
-        "java.time.ZoneId"
+        "kotlinx.datetime.TimeZone"
       ],
       "symbols": [
         "key(id: Long)",
         "isRange(a: Alarm)",
         "minutes(start: Int, end: Int)",
-        "endAt(a: Alarm, startAt: Long, zone: ZoneId)",
+        "endAt(a: Alarm, startAt: Long, zone: TimeZone)",
         "migrate(alarms: List<Alarm>)",
         "default(prefix: String, minuteOfDay: Int)",
         "of(a: Alarm, prefix: String)",
@@ -80606,7 +81180,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/EarthSun.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/EarthSun.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80654,30 +81228,73 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/NextCard.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/Json.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonElement",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "put(key: String, value: Any?)",
+        "isNull(key: String)",
+        "need(key: String)",
+        "getString(key: String)",
+        "optString(key: String, fallback: String = \"\")",
+        "getLong(key: String)",
+        "optLong(key: String, fallback: Long = 0L)",
+        "getInt(key: String)",
+        "optInt(key: String, fallback: Int = 0)",
+        "optBoolean(key: String, fallback: Boolean = false)",
+        "getJSONObject(key: String)",
+        "optJSONObject(key: String)",
+        "getJSONArray(key: String)",
+        "optJSONArray(key: String)",
+        "json()",
+        "toString()",
+        "of(e: JsonElement)",
+        "element(value: Any)",
+        "text(e: JsonElement)",
+        "long(e: JsonElement)",
+        "put(value: Any)",
+        "length()",
+        "getString(i: Int)",
+        "getLong(i: Int)",
+        "getInt(i: Int)",
+        "getJSONObject(i: Int)",
+        "class JSONObject",
+        "class JSONArray"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/NextCard.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "NextCard"
       ],
       "imports": [
-        "java.time.Instant",
-        "java.time.ZoneId"
+        "kotlinx.datetime.TimeZone"
       ],
       "symbols": [
         "of(id: String)",
-        "restores(d: ClockData, now: Long, zone: ZoneId)",
+        "restores(d: ClockData, now: Long, zone: TimeZone)",
         "after(r: Restore, now: Long)",
         "encode()",
         "decode(s: String?)",
         "counts(a: Alarm)",
         "shown(d: ClockData)",
         "kind(a: Alarm)",
-        "moment(a: Alarm, now: Long, zone: ZoneId)",
+        "moment(a: Alarm, now: Long, zone: TimeZone)",
         "kindAt(a: Alarm, at: Long)",
-        "of(d: ClockData, now: Long, zone: ZoneId)",
-        "dayOffset(n: Next, now: Long, zone: ZoneId)",
-        "skip(d: ClockData, id: Long, now: Long, zone: ZoneId)",
+        "of(d: ClockData, now: Long, zone: TimeZone)",
+        "dayOffset(n: Next, now: Long, zone: TimeZone)",
+        "skip(d: ClockData, id: Long, now: Long, zone: TimeZone)",
         "class NextCard",
         "class Restore",
         "class Guard",
@@ -80685,7 +81302,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/Pomodoro.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/Pomodoro.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80693,9 +81310,7 @@
         "Pomodoro",
         "PomodoroLogic"
       ],
-      "imports": [
-        "org.json.JSONObject"
-      ],
+      "imports": [],
       "symbols": [
         "durationMs(p: Pomodoro, phase: PomodoroPhase = p.phase)",
         "remaining(p: Pomodoro, now: Long)",
@@ -80718,16 +81333,13 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/RingReport.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/RingReport.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "RingReport"
       ],
-      "imports": [
-        "org.json.JSONArray",
-        "org.json.JSONObject"
-      ],
+      "imports": [],
       "symbols": [
         "step()",
         "shows()",
@@ -80747,20 +81359,21 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/Sun.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/Sun.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "Sun"
       ],
       "imports": [
-        "java.time.LocalDate",
         "kotlin.math.PI",
         "kotlin.math.acos",
         "kotlin.math.asin",
         "kotlin.math.cos",
+        "kotlin.math.floor",
         "kotlin.math.roundToLong",
-        "kotlin.math.sin"
+        "kotlin.math.sin",
+        "kotlinx.datetime.LocalDate"
       ],
       "symbols": [
         "rad(d: Double)",
@@ -80775,34 +81388,69 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/main/kotlin/com/diegonmarcos/clocktools/WorldTable.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/Time.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "localAt",
+        "dateAt",
+        "epochMs",
+        "startOfDayMs",
+        "offsetSeconds",
+        "plusWallMinutes"
+      ],
+      "imports": [
+        "kotlin.time.Instant",
+        "kotlinx.datetime.DateTimeUnit",
+        "kotlinx.datetime.LocalDate",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.LocalTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.atStartOfDayIn",
+        "kotlinx.datetime.offsetAt",
+        "kotlinx.datetime.plus",
+        "kotlinx.datetime.toInstant",
+        "kotlinx.datetime.toLocalDateTime"
+      ],
+      "symbols": [
+        "localAt(ms: Long, zone: TimeZone)",
+        "dateAt(ms: Long, zone: TimeZone)",
+        "epochMs(date: LocalDate, minuteOfDay: Int, zone: TimeZone)",
+        "startOfDayMs(date: LocalDate, zone: TimeZone)",
+        "offsetSeconds(zone: TimeZone, ms: Long)",
+        "plusWallMinutes(ms: Long, minutes: Int, zone: TimeZone)",
+        "two(n: Int)",
+        "two(n: Long)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonMain/kotlin/com/diegonmarcos/clocktools/WorldTable.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "WorldTable"
       ],
       "imports": [
-        "java.time.Instant",
-        "java.time.LocalDate",
-        "java.time.LocalDateTime",
-        "java.time.LocalTime",
-        "java.time.ZoneId",
-        "java.time.ZonedDateTime",
-        "kotlin.math.abs"
+        "kotlin.math.abs",
+        "kotlinx.datetime.DateTimeUnit",
+        "kotlinx.datetime.LocalDate",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.minus",
+        "kotlinx.datetime.plus"
       ],
       "symbols": [
-        "window(home: ZoneId, ref: Long)",
-        "reference(home: ZoneId, date: LocalDate, minuteOfDay: Int)",
+        "window(home: TimeZone, ref: Long)",
+        "reference(home: TimeZone, date: LocalDate, minuteOfDay: Int)",
         "rows(home: String, zones: List<String>, ref: Long, coords: (String)",
         "coords(zone: String, host: (String)",
         "zoneOrNull(id: String?)",
-        "bar(zone: ZoneId, from: Long, to: Long, ref: Long, at: LatLon?)",
+        "bar(zone: TimeZone, from: Long, to: Long, ref: Long, at: LatLon?)",
         "frac(t: Long)",
-        "local(zone: ZoneId, t: Long)",
-        "minuteOf(zone: ZoneId, t: Long)",
+        "local(zone: TimeZone, t: Long)",
+        "minuteOf(zone: TimeZone, t: Long)",
         "merge(xs: List<Pair<Long, Long>>)",
-        "marks(zone: ZoneId, from: Long, to: Long)",
-        "shiftText(zone: ZoneId, home: ZoneId, ref: Long)",
+        "marks(zone: TimeZone, from: Long, to: Long)",
+        "shiftText(zone: TimeZone, home: TimeZone, ref: Long)",
         "hhmm(minute: Int)",
         "class WorldTable",
         "class LatLon",
@@ -80814,7 +81462,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/AlarmAlertTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/AlarmAlertTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80822,11 +81470,12 @@
       ],
       "imports": [
         "com.diegonmarcos.clocktools.ClockLogic.MINUTE_MS",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue",
+        "kotlinx.datetime.TimeZone"
       ],
       "symbols": [
         "card(key: String, snoozable: Boolean)",
@@ -80835,19 +81484,18 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/AlarmModeTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/AlarmModeTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "AlarmModeTest"
       ],
       "imports": [
-        "org.json.JSONObject",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue"
       ],
       "symbols": [
         "alarm(mode: AlarmMode, vibrate: Boolean = true, sound: String = \"\", volume: Int = 100)",
@@ -80855,7 +81503,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/Clock2056Test.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/Clock2056Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80864,14 +81512,14 @@
       "imports": [
         "com.diegonmarcos.clocktools.ClockLogic.Effect",
         "com.diegonmarcos.clocktools.ClockLogic.MINUTE_MS",
-        "org.json.JSONObject",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test",
-        "java.time.LocalDateTime",
-        "java.time.ZoneId"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.toInstant"
       ],
       "symbols": [
         "at(d: Int, h: Int, mi: Int)",
@@ -80880,20 +81528,21 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/Clock2060Test.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/Clock2060Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "Clock2060Test"
       ],
       "imports": [
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test",
-        "java.time.LocalDateTime",
-        "java.time.ZoneId"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.toInstant"
       ],
       "symbols": [
         "on(id: Long, minute: Int)",
@@ -80901,19 +81550,21 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/ClockCalendarTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/ClockCalendarTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "ClockCalendarTest"
       ],
       "imports": [
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test",
-        "java.time.LocalDateTime",
-        "java.time.ZoneId"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertTrue",
+        "kotlinx.datetime.LocalDate",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.toInstant"
       ],
       "symbols": [
         "insert(e: CalendarEvent)",
@@ -80925,42 +81576,44 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/ClockLogicTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/ClockLogicTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "ClockLogicTest"
       ],
       "imports": [
+        "DayOfWeek",
         "com.diegonmarcos.clocktools.ClockLogic.Effect",
         "com.diegonmarcos.clocktools.ClockLogic.MINUTE_MS",
         "com.diegonmarcos.clocktools.ClockLogic.PhaseKind",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test",
-        "java.time.DayOfWeek",
-        "java.time.LocalDateTime",
-        "java.time.ZoneId"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue",
+        "kotlinx.datetime.DayOfWeek",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.toInstant"
       ],
       "symbols": [
-        "at(zone: ZoneId, y: Int, mo: Int, d: Int, h: Int, mi: Int, s: Int = 0)",
+        "at(zone: TimeZone, y: Int, mo: Int, d: Int, h: Int, mi: Int, s: Int = 0)",
         "class ClockLogicTest"
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/ClockLookTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/ClockLookTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "ClockLookTest"
       ],
       "imports": [
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertTrue"
       ],
       "symbols": [
         "rgb(c: Long)",
@@ -80969,7 +81622,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/DndEntryTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/DndEntryTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -80978,14 +81631,15 @@
       "imports": [
         "com.diegonmarcos.clocktools.ClockLogic.Effect",
         "com.diegonmarcos.clocktools.ClockLogic.MINUTE_MS",
-        "org.json.JSONObject",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test",
-        "java.time.LocalDateTime",
-        "java.time.ZoneId"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue",
+        "kotlinx.datetime.DayOfWeek",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.toInstant"
       ],
       "symbols": [
         "at(d: Int, h: Int, mi: Int)",
@@ -80994,7 +81648,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/EarthSunTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/EarthSunTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -81003,14 +81657,15 @@
       "imports": [
         "com.diegonmarcos.clocktools.EarthSun.City",
         "com.diegonmarcos.clocktools.EarthSun.Pick",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test",
-        "java.time.LocalDateTime",
-        "java.time.ZoneOffset",
-        "kotlin.math.abs"
+        "kotlin.math.abs",
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.toInstant"
       ],
       "symbols": [
         "utc(y: Int, mo: Int, d: Int, h: Int, mi: Int)",
@@ -81019,7 +81674,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/NextCardTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/NextCardTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -81028,16 +81683,16 @@
       "imports": [
         "com.diegonmarcos.clocktools.ClockLogic.Effect",
         "com.diegonmarcos.clocktools.ClockLogic.MINUTE_MS",
-        "org.json.JSONObject",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNotEquals",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test",
-        "java.time.LocalDate",
-        "java.time.LocalDateTime",
-        "java.time.ZoneId"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNotEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue",
+        "kotlinx.datetime.LocalDate",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.toInstant"
       ],
       "symbols": [
         "at(d: Int, h: Int, mi: Int)",
@@ -81046,7 +81701,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/PomodoroTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/PomodoroTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -81054,54 +81709,71 @@
       ],
       "imports": [
         "com.diegonmarcos.clocktools.ClockLogic.MINUTE_MS",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test",
-        "java.time.ZoneId"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue",
+        "kotlinx.datetime.TimeZone"
       ],
       "symbols": [
         "class PomodoroTest"
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/RingReportTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/RingReportTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "RingReportTest"
       ],
       "imports": [
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue"
       ],
       "symbols": [
         "class RingReportTest"
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/WheelPresetsTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/StoredJsonParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoredJsonParityTest"
+      ],
+      "imports": [
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue"
+      ],
+      "symbols": [
+        "class StoredJsonParityTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/WheelPresetsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "WheelPresetsTest"
       ],
       "imports": [
-        "org.junit.Assert.assertArrayEquals",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertNull",
-        "org.junit.Test"
+        "kotlin.test.Test",
+        "kotlin.test.assertContentEquals",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull"
       ],
       "symbols": [
         "class WheelPresetsTest"
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/test/kotlin/com/diegonmarcos/clocktools/WorldClockTest.kt",
+      "path": "ab_cloud-libs-shared/libs/clock-tools/core/src/commonTest/kotlin/com/diegonmarcos/clocktools/WorldClockTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -81109,20 +81781,262 @@
       ],
       "imports": [
         "com.diegonmarcos.clocktools.WorldTable.LatLon",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
-        "org.junit.Assert.assertNotNull",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test",
-        "java.time.LocalDate",
-        "java.time.LocalDateTime",
-        "java.time.ZoneId"
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertFalse",
+        "kotlin.test.assertNotNull",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue",
+        "kotlinx.datetime.LocalDate",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.toInstant"
       ],
       "symbols": [
-        "at(zone: ZoneId, y: Int, mo: Int, d: Int, h: Int, mi: Int)",
+        "at(zone: TimeZone, y: Int, mo: Int, d: Int, h: Int, mi: Int)",
         "near(expected: Int, actual: Int?, tol: Int = 4)",
         "class WorldClockTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/src/commonMain/kotlin/com/diegonmarcos/clocktools/ClockCatalogue.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ClockPlace",
+        "ClockCatalogue"
+      ],
+      "imports": [],
+      "symbols": [
+        "at(zone: String)",
+        "search(query: String)",
+        "searchZones(query: String)",
+        "pin(zone: String, ps: List<ClockPlace>)",
+        "fold(s: String)",
+        "class ClockPlace",
+        "class ClockCatalogue"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/src/commonMain/kotlin/com/diegonmarcos/clocktools/ClockStore.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ClockStore"
+      ],
+      "imports": [],
+      "symbols": [
+        "load()",
+        "setZones(zones: List<String>)",
+        "setHome(zone: String?)",
+        "update(f: (ClockData)",
+        "home(d: ClockData, deviceZone: String)",
+        "class ClockStore"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/src/commonMain/kotlin/com/diegonmarcos/clocktools/ui/ClockShared.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ClockTags",
+        "AnalogDial"
+      ],
+      "imports": [
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.layout.aspectRatio",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.StrokeCap",
+        "androidx.compose.ui.unit.Dp",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.clocktools.ClockLogic",
+        "com.diegonmarcos.clocktools.localAt",
+        "kotlin.math.PI",
+        "kotlin.math.cos",
+        "kotlin.math.min",
+        "kotlin.math.sin",
+        "kotlinx.coroutines.delay",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone"
+      ],
+      "symbols": [
+        "modeRow(id: String)",
+        "alarmTitle(id: Long)",
+        "alarmTime(id: Long)",
+        "dndDay(name: String)",
+        "mode(id: String)",
+        "dnd(id: String)",
+        "alarmRow(id: Long)",
+        "alarmDetail(id: Long)",
+        "day(name: String)",
+        "background(id: String)",
+        "group(name: String)",
+        "preset(i: Int)",
+        "row(zone: String)",
+        "bar(zone: String)",
+        "setDefault(zone: String)",
+        "tab(id: String)",
+        "rememberLoaded(key: Any, load: suspend ()",
+        "hhmmText(t: LocalDateTime)",
+        "hhmmssText(t: LocalDateTime)",
+        "dayText(t: LocalDateTime)",
+        "short(name: String)",
+        "AnalogDial(now: Long, zone: TimeZone, modifier: Modifier = Modifier)",
+        "hand(turns: Double, len: Float, w: Float, col: Color)",
+        "class ClockMetrics",
+        "class ClockTags"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/src/commonMain/kotlin/com/diegonmarcos/clocktools/ui/WorldEarthView.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "EarthTags",
+        "GlobeBrush",
+        "EarthSource",
+        "parseZoneTable"
+      ],
+      "imports": [
+        "androidx.compose.animation.core.Animatable",
+        "androidx.compose.animation.core.exponentialDecay",
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.gestures.detectDragGestures",
+        "androidx.compose.foundation.gestures.detectTapGestures",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.aspectRatio",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.FilterChip",
+        "androidx.compose.material3.HorizontalDivider",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.rememberUpdatedState",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.runtime.withFrameNanos",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.geometry.CornerRadius",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.geometry.Rect",
+        "androidx.compose.ui.geometry.Size",
+        "androidx.compose.ui.graphics.BlendMode",
+        "androidx.compose.ui.graphics.Brush",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.FilterQuality",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.Paint",
+        "androidx.compose.ui.graphics.ShaderBrush"
+      ],
+      "symbols": [
+        "brush(c: Offset, r: Float, yawDeg: Float, pitchDeg: Float, sun: DoubleArray)",
+        "zones()",
+        "day()",
+        "night()",
+        "pixels(texture: ImageBitmap, w: Int, h: Int)",
+        "image(argb: IntArray, w: Int, h: Int)",
+        "globe(day: ImageBitmap, night: ImageBitmap)",
+        "parseZoneTable(lines: Sequence<String>)",
+        "earthCatalogue(cat: ClockCatalogue?, zoneTable: Map<String, WorldTable.LatLon>)",
+        "earthPin(zone: String, cat: ClockCatalogue?, zoneTable: Map<String, WorldTable.LatLon>)",
+        "WorldEarth(zones: List<String>, home: String, ref: Long, cat: ClockCatalogue?, text: WorldText, source: EarthSource, onZones: (List<String>)",
+        "pinLabel(c: EarthSun.City, ref: Long)",
+        "pin(m: TextMeasurer, at: Offset, label: String, style: TextStyle)",
+        "DayNightMap(source: EarthSource, day: ImageBitmap?, night: ImageBitmap?, sun: EarthSun.Point, ref: Long, pins: List<EarthSun.City>, cities: Int, modifier: Modifier, onTap: (x: Double, y: Double, w: Double, h: Double, radius: Double)",
+        "EarthGlobe(source: EarthSource, text: WorldText, day: ImageBitmap?, night: ImageBitmap?, sun: EarthSun.Point, ref: Long, pins: List<EarthSun.City>, startYaw: Double, startPitch: Double, modifier: Modifier)",
+        "class EarthTags",
+        "class GlobeBrush",
+        "class EarthSource"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/src/commonMain/kotlin/com/diegonmarcos/clocktools/ui/WorldPage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WorldText",
+        "WorldHost",
+        "WorldClockPage",
+        "DayBar",
+        "CITY_LIST_TAG"
+      ],
+      "imports": [
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.PaddingValues",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.material3.AlertDialog",
+        "androidx.compose.material3.AssistChip",
+        "androidx.compose.material3.DatePicker",
+        "androidx.compose.material3.DatePickerDialog",
+        "androidx.compose.material3.HorizontalDivider",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.OutlinedButton",
+        "androidx.compose.material3.OutlinedTextField",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
+        "androidx.compose.material3.TimeInput",
+        "androidx.compose.material3.rememberDatePickerState",
+        "androidx.compose.material3.rememberTimePickerState",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.geometry.Size",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.contentDescription"
+      ],
+      "symbols": [
+        "of(s: (String)",
+        "data()",
+        "now()",
+        "deviceZone()",
+        "setZones(zones: List<String>)",
+        "setHome(zone: String)",
+        "catalogue()",
+        "WorldClockPage(host: WorldHost, modifier: Modifier = Modifier)",
+        "setZones(z: List<String>)",
+        "barCaption(text: WorldText, b: WorldTable.Bar)",
+        "DayBar(bar: WorldTable.Bar, modifier: Modifier = Modifier)",
+        "ZonePicker(cat: ClockCatalogue?, title: String, cancel: String, searchHint: String, onDismiss: ()",
+        "class WorldText",
+        "class WorldHost"
       ]
     },
     {
@@ -81280,7 +82194,7 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "ClockPlace",
+        "clockFold",
         "ClockPlaces",
         "ClockHost",
         "ClockTools"
@@ -81298,11 +82212,7 @@
         "java.time.ZoneId"
       ],
       "symbols": [
-        "at(zone: String)",
-        "search(query: String)",
-        "searchZones(query: String)",
-        "pin(zone: String, ps: List<ClockPlace>)",
-        "fold(s: String)",
+        "clockFold(s: String)",
         "load(ctx: Context)",
         "config(ctx: Context)",
         "modeId(kind: String)",
@@ -81312,9 +82222,7 @@
         "WorldMap(zones: List<String>, now: Long, onToggle: (String)",
         "host(ctx: Context)",
         "install(h: ClockHost?)",
-        "class ClockPlace",
         "class ClockPlaces",
-        "class Catalogue",
         "class Zones",
         "class in",
         "class ClockHost",
@@ -81644,7 +82552,6 @@
         "IntervalScreen",
         "BedtimeScreen",
         "PomodoroScreen",
-        "ClockTags",
         "rememberStopwatch"
       ],
       "imports": [
@@ -81725,11 +82632,7 @@
         "BedtimeScreen(modifier: Modifier = Modifier)",
         "PomodoroScreen(modifier: Modifier = Modifier)",
         "set(w: Int = p.workMin, s: Int = p.shortMin, l: Int = p.longMin, e: Int = p.longEvery, a: Boolean = p.autoAdvance)",
-        "modeRow(id: String)",
-        "alarmTitle(id: Long)",
-        "alarmTime(id: Long)",
-        "dndDay(name: String)",
-        "mode(id: String)"
+        "rememberStopwatch()"
       ]
     },
     {
@@ -81743,7 +82646,6 @@
         "RoundButton",
         "StopwatchDial",
         "ProgressRing",
-        "AnalogDial",
         "PagerDots",
         "CalendarGlyph",
         "ringBackground"
@@ -81797,8 +82699,6 @@
         "RoundButton(text: String, onClick: ()",
         "StopwatchDial(elapsedMs: Long, modifier: Modifier = Modifier, content: @Composable BoxScope.()",
         "ProgressRing(progress: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, content: @Composable BoxScope.()",
-        "AnalogDial(now: Long, zone: ZoneId, modifier: Modifier = Modifier)",
-        "hand(turns: Double, len: Float, w: Float, col: Color)",
         "PagerDots(count: Int, current: Int, modifier: Modifier = Modifier)",
         "CalendarGlyph(modifier: Modifier = Modifier)",
         "ringBackground(id: String, s: ColorScheme)"
@@ -81810,60 +82710,48 @@
       "role": "kotlin",
       "exports": [
         "WorldClockScreen",
-        "DayBar",
-        "CITY_LIST_TAG",
         "FullClock"
       ],
       "imports": [
-        "androidx.compose.foundation.Canvas",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Arrangement",
+        "android.content.Context",
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.PaddingValues",
-        "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.lazy.LazyColumn",
-        "androidx.compose.foundation.lazy.items",
-        "androidx.compose.foundation.horizontalScroll",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.material3.AlertDialog",
-        "androidx.compose.material3.AssistChip",
-        "androidx.compose.material3.DatePicker",
-        "androidx.compose.material3.DatePickerDialog",
-        "androidx.compose.material3.HorizontalDivider",
-        "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.OutlinedButton",
-        "androidx.compose.material3.OutlinedTextField",
-        "androidx.compose.material3.FilterChip",
-        "androidx.compose.material3.Text",
-        "androidx.compose.material3.TextButton",
-        "androidx.compose.material3.TimeInput",
-        "androidx.compose.material3.rememberDatePickerState",
-        "androidx.compose.material3.rememberTimePickerState",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableIntStateOf",
-        "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.saveable.rememberSaveable",
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier"
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.clocktools.ClockCatalogue",
+        "com.diegonmarcos.clocktools.ClockData",
+        "com.diegonmarcos.clocktools.ClockEngine",
+        "com.diegonmarcos.clocktools.ClockLogic",
+        "com.diegonmarcos.clocktools.ClockTools",
+        "com.diegonmarcos.clocktools.R",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
       ],
       "symbols": [
-        "rememberLoaded(key: Any, load: ()",
         "WorldClockScreen(modifier: Modifier = Modifier)",
-        "setZones(z: List<String>)",
-        "barCaption(b: WorldTable.Bar)",
-        "DayBar(bar: WorldTable.Bar, modifier: Modifier = Modifier)",
-        "ZonePicker(cat: ClockPlaces.Catalogue?, title: String, onDismiss: ()",
-        "FullClock(modifier: Modifier = Modifier, initialTab: Int = 0, page: String? = null)"
+        "data()",
+        "now()",
+        "deviceZone()",
+        "setZones(zones: List<String>)",
+        "setHome(zone: String)",
+        "catalogue()",
+        "FullClock(modifier: Modifier = Modifier, initialTab: Int = 0, page: String? = null)",
+        "class AndroidWorldHost"
       ]
     },
     {
@@ -81871,7 +82759,6 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "EarthTags",
         "EarthAssets",
         "EarthGlobeGpu"
       ],
@@ -81884,38 +82771,14 @@
         "android.graphics.Shader",
         "android.os.Build",
         "androidx.annotation.RequiresApi",
-        "androidx.compose.animation.core.Animatable",
-        "androidx.compose.animation.core.exponentialDecay",
-        "androidx.compose.foundation.Canvas",
-        "androidx.compose.foundation.gestures.detectDragGestures",
-        "androidx.compose.foundation.gestures.detectTapGestures",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.aspectRatio",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.FilterChip",
-        "androidx.compose.material3.HorizontalDivider",
-        "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.rememberCoroutineScope",
-        "androidx.compose.runtime.rememberUpdatedState",
-        "androidx.compose.runtime.saveable.rememberSaveable",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.runtime.withFrameNanos",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.geometry.CornerRadius",
         "androidx.compose.ui.geometry.Offset",
-        "androidx.compose.ui.geometry.Rect"
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.ShaderBrush",
+        "androidx.compose.ui.graphics.asAndroidBitmap",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "com.diegonmarcos.clocktools.WorldTable",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
       ],
       "symbols": [
         "bitmap(ctx: Context, name: String)",
@@ -81923,18 +82786,56 @@
         "night(ctx: Context)",
         "zones(ctx: Context)",
         "pixels(b: Bitmap, w: Int, h: Int)",
-        "earthCatalogue(cat: ClockPlaces.Catalogue?, zoneTable: Map<String, WorldTable.LatLon>)",
-        "earthPin(zone: String, cat: ClockPlaces.Catalogue?, zoneTable: Map<String, WorldTable.LatLon>)",
-        "WorldEarth(zones: List<String>, home: String, ref: Long, cat: ClockPlaces.Catalogue?, onZones: (List<String>)",
-        "pinLabel(c: EarthSun.City, ref: Long)",
-        "pin(m: TextMeasurer, at: Offset, label: String, style: TextStyle)",
-        "DayNightMap(day: Bitmap?, night: Bitmap?, sun: EarthSun.Point, ref: Long, pins: List<EarthSun.City>, cities: Int, modifier: Modifier, onTap: (x: Double, y: Double, w: Double, h: Double, radius: Double)",
+        "zones()",
+        "day()",
+        "night()",
+        "pixels(texture: ImageBitmap, w: Int, h: Int)",
+        "image(argb: IntArray, w: Int, h: Int)",
+        "globe(day: ImageBitmap, night: ImageBitmap)",
         "brush(c: Offset, r: Float, yawDeg: Float, pitchDeg: Float, sun: DoubleArray)",
-        "EarthGlobe(day: Bitmap?, night: Bitmap?, sun: EarthSun.Point, ref: Long, pins: List<EarthSun.City>, startYaw: Double, startPitch: Double, modifier: Modifier)",
-        "class EarthTags",
         "class EarthAssets",
         "class EarthGlobeGpu",
+        "class AndroidEarth",
         "class GlobeShader"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/clock-tools/src/main/java/com/diegonmarcos/clocktools/ZoneIdRules.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "plan",
+        "fire",
+        "nextAlarm",
+        "sleepWindow",
+        "dayBit",
+        "week",
+        "daysText",
+        "restores",
+        "of",
+        "dayOffset",
+        "skip",
+        "sync"
+      ],
+      "imports": [
+        "java.time.DayOfWeek",
+        "java.time.ZoneId",
+        "kotlinx.datetime.toKotlinTimeZone"
+      ],
+      "symbols": [
+        "common()",
+        "plan(d: ClockData, now: Long, zone: ZoneId, ringMs: Long)",
+        "fire(d: ClockData, key: String, now: Long, zone: ZoneId, ringMs: Long)",
+        "nextAlarm(d: ClockData, now: Long, zone: ZoneId)",
+        "sleepWindow(d: ClockData, now: Long, zone: ZoneId)",
+        "dayBit(d: DayOfWeek)",
+        "week(first: DayOfWeek)",
+        "daysText(days: Int, first: DayOfWeek, short: (DayOfWeek)",
+        "restores(d: ClockData, now: Long, zone: ZoneId)",
+        "of(d: ClockData, now: Long, zone: ZoneId)",
+        "dayOffset(n: NextCard.Next, now: Long, zone: ZoneId)",
+        "skip(d: ClockData, id: Long, now: Long, zone: ZoneId)",
+        "sync(a: Alarm, sink: CalendarSink, now: Long, zone: ZoneId)"
       ]
     },
     {
@@ -183543,6 +184444,52 @@
       ]
     },
     {
+      "path": "ac_cloud-calc/app/src/commonMain/kotlin/com/diegonmarcos/cloudcalc/ui/WorldMapCanvas.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WORLD_MAP_TAG",
+        "MapBand",
+        "MapPin",
+        "WorldMapCanvas"
+      ],
+      "imports": [
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.gestures.detectTapGestures",
+        "androidx.compose.foundation.layout.aspectRatio",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.geometry.Size",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.Path",
+        "androidx.compose.ui.graphics.drawscope.DrawScope",
+        "androidx.compose.ui.graphics.drawscope.Stroke",
+        "androidx.compose.ui.input.pointer.pointerInput",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.TextMeasurer",
+        "androidx.compose.ui.text.TextStyle",
+        "androidx.compose.ui.text.drawText",
+        "androidx.compose.ui.text.rememberTextMeasurer",
+        "androidx.compose.ui.unit.sp"
+      ],
+      "symbols": [
+        "mapX(lon: Double, w: Double)",
+        "mapY(lat: Double, h: Double)",
+        "WorldMapCanvas( land: List<DoubleArray>, night: DoubleArray, bands: List<MapBand>, pins: List<MapPin>, data: List<Any?>, onTap: (lat: Double, lon: Double)",
+        "pt(lon: Double, lat: Double)",
+        "poly(p: DoubleArray)",
+        "label(s: String, x: Float, y: Float, color: Color, sp: Float, center: Boolean = false)",
+        "mapText(measurer: TextMeasurer, s: String, x: Float, y: Float, style: TextStyle, center: Boolean)",
+        "class MapBand",
+        "class MapPin"
+      ]
+    },
+    {
       "path": "ac_cloud-calc/app/src/commonMain/kotlin/com/diegonmarcos/cloudcalc/WorkingDays.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -183760,10 +184707,12 @@
         "android.content.Context",
         "android.content.Intent",
         "androidx.compose.runtime.Composable",
+        "com.diegonmarcos.clocktools.ClockCatalogue",
         "com.diegonmarcos.clocktools.ClockConfig",
         "com.diegonmarcos.clocktools.ClockHost",
         "com.diegonmarcos.clocktools.ClockPlace",
         "com.diegonmarcos.clocktools.ClockPlaces",
+        "com.diegonmarcos.clocktools.clockFold",
         "com.diegonmarcos.cloudcalc.ui.CalcTheme",
         "com.diegonmarcos.cloudcalc.ui.WorldAssets",
         "com.diegonmarcos.cloudcalc.ui.WorldMap"
@@ -184103,16 +185052,18 @@
       "imports": [
         "android.app.AlarmManager",
         "android.content.Context",
-        "com.diegonmarcos.cloudcalc.BuildConfig",
         "com.diegonmarcos.clocktools.Alarm",
-        "com.diegonmarcos.clocktools.ClockTools",
         "com.diegonmarcos.clocktools.ClockEngine",
         "com.diegonmarcos.clocktools.ClockLogic",
         "com.diegonmarcos.clocktools.ClockService",
+        "com.diegonmarcos.clocktools.ClockTools",
+        "com.diegonmarcos.clocktools.daysText",
+        "com.diegonmarcos.clocktools.plan",
+        "com.diegonmarcos.cloudcalc.BuildConfig",
         "com.diegonmarcos.superapp.devtools.AppDebugServer",
+        "java.time.Instant",
         "org.json.JSONArray",
-        "org.json.JSONObject",
-        "java.time.Instant"
+        "org.json.JSONObject"
       ],
       "symbols": [
         "register(ctx: Context)",
@@ -185825,16 +186776,10 @@
       "exports": [
         "WorldAssets",
         "rememberServed",
-        "WORLD_MAP_TAG",
         "WorldMap"
       ],
       "imports": [
         "android.content.Context",
-        "androidx.compose.foundation.Canvas",
-        "androidx.compose.foundation.gestures.detectTapGestures",
-        "androidx.compose.foundation.layout.aspectRatio",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.material3.MaterialTheme",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
@@ -185846,19 +186791,7 @@
         "kotlinx.coroutines.delay",
         "kotlinx.coroutines.withContext",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.geometry.Offset",
-        "androidx.compose.ui.geometry.Size",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.Path",
-        "androidx.compose.ui.graphics.drawscope.DrawScope",
-        "androidx.compose.ui.graphics.drawscope.Stroke",
-        "androidx.compose.ui.graphics.nativeCanvas",
-        "androidx.compose.ui.graphics.toArgb",
-        "androidx.compose.ui.input.pointer.pointerInput",
         "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.semantics.contentDescription",
-        "androidx.compose.ui.semantics.semantics",
         "com.diegonmarcos.cloudcalc.tools.WorldClockData"
       ],
       "symbols": [
@@ -185867,10 +186800,6 @@
         "land(ctx: Context)",
         "rememberServed(key: Any, load: ()",
         "WorldMap(zones: List<String>, now: Long, onToggle: (String)",
-        "pt(lon: Double, lat: Double)",
-        "poly(p: DoubleArray)",
-        "label(bands: List<W.Band>, w: Double, color: Color)",
-        "drawText(s: String, x: Float, y: Float, color: Color, sp: Float, center: Boolean = false)",
         "class WorldAssets"
       ]
     },
@@ -187666,8 +188595,77 @@
       "symbols": [
         "reason(kind: String)",
         "WebUnavailable(mode: Declarations.Mode)",
-        "WebToolView(view: String)",
         "Unavailable(label: String, why: String)"
+      ]
+    },
+    {
+      "path": "ac_cloud-calc/app/src/wasmJsMain/kotlin/com/diegonmarcos/cloudcalc/WebWorldClock.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WebWorldClock"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableLongStateOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.asComposeImageBitmap",
+        "androidx.compose.ui.graphics.toComposeImageBitmap",
+        "com.diegonmarcos.clocktools.ClockCatalogue",
+        "com.diegonmarcos.clocktools.ClockConfig",
+        "com.diegonmarcos.clocktools.ClockData",
+        "com.diegonmarcos.clocktools.ClockPlace",
+        "com.diegonmarcos.clocktools.ClockStore",
+        "com.diegonmarcos.clocktools.WorldTable",
+        "com.diegonmarcos.clocktools.ui.EarthSource",
+        "com.diegonmarcos.clocktools.ui.WorldClockPage",
+        "com.diegonmarcos.clocktools.ui.WorldHost",
+        "com.diegonmarcos.clocktools.ui.WorldText",
+        "com.diegonmarcos.clocktools.ui.parseZoneTable",
+        "com.diegonmarcos.cloudcalc.tools.WorldClockData",
+        "com.diegonmarcos.cloudcalc.tools.nfd",
+        "com.diegonmarcos.cloudcalc.ui.MapBand",
+        "com.diegonmarcos.cloudcalc.ui.MapPin",
+        "com.diegonmarcos.cloudcalc.ui.WorldMapCanvas",
+        "com.diegonmarcos.cloudcalc.ui.probed",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.FleetCalendar",
+        "com.diegonmarcos.fleet.platform.FleetClock",
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "com.diegonmarcos.fleet.platform.FleetRequest",
+        "kotlin.coroutines.resume",
+        "kotlin.coroutines.suspendCoroutine",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "kotlinx.coroutines.delay"
+      ],
+      "symbols": [
+        "jsFetch(url: String, done: (String?)",
+        "served(path: String)",
+        "zones()",
+        "texture(name: String)",
+        "day()",
+        "night()",
+        "pixels(texture: ImageBitmap, w: Int, h: Int)",
+        "image(argb: IntArray, w: Int, h: Int)",
+        "data()",
+        "now()",
+        "deviceZone()",
+        "setZones(zones: List<String>)",
+        "setHome(zone: String)",
+        "dataset(key: String)",
+        "catalogue()",
+        "WebWorldClock()",
+        "class WebEarth",
+        "class WebWorldHost"
       ]
     },
     {
@@ -194736,372 +195734,6 @@
       ]
     },
     {
-      "path": "ac_cloud-canvas/app/src/main/assets/board/quickdraw/cloud-board-bridge.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [],
-      "imports": [],
-      "symbols": [
-        "send(o)",
-        "save()",
-        "load(m)",
-        "attach()"
-      ]
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/board/quickdraw/src/editor.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [
-        "TOOLS",
-        "Editor"
-      ],
-      "imports": [
-        "./store.js",
-        "./palette.js",
-        "./shapes.js",
-        "./geometry.js"
-      ],
-      "symbols": [
-        "readImage(blob)",
-        "class Editor"
-      ]
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/board/quickdraw/src/freehand.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [
-        "strokeOutline"
-      ],
-      "imports": [],
-      "symbols": [
-        "strokeOutline(pts, { size = 4, thinning = 0.55, streamline = 0.32, simulate = true, taper = true } = {})",
-        "capInto(out, cx, cy, ax, ay, bx, by)",
-        "dotOutline(x, y, r)"
-      ]
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/board/quickdraw/src/geometry.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [
-        "clamp",
-        "lerp",
-        "boundsUnion",
-        "boundsExpand",
-        "boundsContain",
-        "boundsIntersect",
-        "ptsBounds",
-        "rotWith",
-        "distToSegSq",
-        "distToPolyline",
-        "pointInPolygon",
-        "pointInEllipse",
-        "segIntersectsBounds",
-        "seededRand",
-        "wobblePolyline",
-        "bowPolygon",
-        "geoPolygon",
-        "ellipsePolygon",
-        "CLOUD_START",
-        "CLOUD_CURVES",
-        "cloudPolygon",
-        "traceSmooth"
-      ],
-      "imports": [],
-      "symbols": []
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/board/quickdraw/src/index.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [
-        "buildWatermark",
-        "createQuickdraw",
-        "Editor",
-        "TOOLS",
-        "Store",
-        "newId",
-        "isDiffEmpty",
-        "invertDiff",
-        "composeDiff",
-        "buildUI",
-        "themeOf",
-        "THEMES",
-        "COLOR_IDS",
-        "SIZE_IDS",
-        "DASH_IDS",
-        "FILL_IDS",
-        "GEO_IDS",
-        "GRID_IDS",
-        "SIZES",
-        "FONT_SIZES",
-        "FONTS",
-        "pageBounds",
-        "localBounds",
-        "drawShape",
-        "hitShape",
-        "strokeOutline"
-      ],
-      "imports": [
-        "./editor.js",
-        "./ui.js"
-      ],
-      "symbols": [
-        "buildWatermark(editor)",
-        "createQuickdraw(opts)"
-      ]
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/board/quickdraw/src/palette.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [
-        "COLOR_IDS",
-        "THEMES",
-        "GRID_IDS",
-        "GRID_STEP",
-        "GRID_BAND",
-        "GRID_MAJOR",
-        "themeOf",
-        "SIZES",
-        "INK_SIZES",
-        "SIZE_IDS",
-        "FONT_SIZES",
-        "NOTE_FONT_SIZES",
-        "DASH_IDS",
-        "FILL_IDS",
-        "FONTS",
-        "GEO_IDS",
-        "HIGHLIGHT_ALPHA",
-        "HIGHLIGHT_SCALE"
-      ],
-      "imports": [],
-      "symbols": []
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/board/quickdraw/src/shapes.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [
-        "localBounds",
-        "pageBounds",
-        "toLocal",
-        "lineBaseline",
-        "resetTextLayouts",
-        "textLayout",
-        "noteLayout",
-        "assetImage",
-        "geoOutline",
-        "drawShape",
-        "hitShape",
-        "marqueeHits",
-        "scaleShape",
-        "NOTE_W",
-        "sampleLinePts"
-      ],
-      "imports": [
-        "./palette.js",
-        "./geometry.js",
-        "./freehand.js"
-      ],
-      "symbols": [
-        "localBounds(shape)",
-        "pageBounds(shape)",
-        "toLocal(shape, px, py)",
-        "lineBaseline(font, fontSize, lh)",
-        "resetTextLayouts()",
-        "wrapLines(text, font, fontSize, maxW)",
-        "textLayout(shape)",
-        "noteLayout(shape)",
-        "geoLabelLayout(shape)",
-        "assetImage(store, assetId, onReady)",
-        "strokeStyled(ctx, dash, w)",
-        "geoOutline(shape)",
-        "geoPath(shape)",
-        "hatchPattern(ctx, colorHex, themeId)",
-        "fillPath(ctx, path, p, theme)",
-        "drawLabel(ctx, layout, color, w, h)",
-        "drawPath(shape)",
-        "drawShape(ctx, shape, opts)",
-        "hitShape(shape, px, py, tol, store)",
-        "marqueeHits(shape, rect)",
-        "scaleShape(shape, sx, sy)"
-      ]
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/board/quickdraw/src/store.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [
-        "newId",
-        "isDiffEmpty",
-        "invertDiff",
-        "composeDiff",
-        "Store"
-      ],
-      "imports": [],
-      "symbols": [
-        "class Store"
-      ]
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/board/quickdraw/src/ui.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [
-        "buildUI"
-      ],
-      "imports": [
-        "./palette.js"
-      ],
-      "symbols": [
-        "buildUI(editor, { hidden = false, onSave, themeToggle = true, gridControl = true } = {})",
-        "buildGrid(p, names)",
-        "buildStyles(p)",
-        "restyle()",
-        "buildMenu(p)",
-        "saveImage(background, ids)",
-        "refresh()"
-      ]
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/painter/grid.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [],
-      "imports": [],
-      "symbols": [
-        "hexGrid(r)",
-        "squareGrid(r)",
-        "triangleGrid(r)",
-        "octagonGrid(r)",
-        "centroid(poly)",
-        "latticeTiling(def, W)",
-        "regular(n, r, a0)",
-        "moved(poly, dx, dy)",
-        "rhombilleDef(L)",
-        "trihexDef(L)",
-        "elongatedDef(L)",
-        "snubFaces(L)",
-        "snubDef(L)",
-        "cairoDef(L)",
-        "generate(shape, r)",
-        "shapeOfKey(key)",
-        "world2d(cell, scale)",
-        "sphere(cell, scale, lift)",
-        "camera3dDistance(scale)",
-        "polygon(cell)",
-        "vkey(p)",
-        "ekey(a, b)",
-        "adjacency(cells)",
-        "frameInfo(frames, painted, nbrPainted)",
-        "frameOfCell(state, cells, adj, i)",
-        "emptyPainted()",
-        "defaults()",
-        "clampScale(s)",
-        "isColor(c)",
-        "paint(state, key, color)",
-        "erase(state, key)",
-        "clear(state, shape)",
-        "activeCount(state, shape)",
-        "colorOf(state, key)",
-        "Stroke(state)",
-        "startStroke(state)",
-        "encode(state)",
-        "decode(text)",
-        "applyOverrides(state, q)"
-      ]
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/painter/painter.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [],
-      "imports": [],
-      "symbols": [
-        "aspect()",
-        "geometries()",
-        "geometryOf(name)",
-        "disposeGrid()",
-        "buildGrid()",
-        "buildRing()",
-        "layoutRing()",
-        "frameCell(i)",
-        "framesDone()",
-        "refreshFrames(i)",
-        "refreshAllFrames()",
-        "place(cell, lift, k)",
-        "layoutGrid()",
-        "paintAll()",
-        "paintOne(mesh, index)",
-        "applyControls()",
-        "useCamera()",
-        "center()",
-        "onResize()",
-        "hitKey(ev)",
-        "strokeAt(ev)",
-        "endStroke()",
-        "updateCount()",
-        "syncUi()",
-        "send(o)",
-        "save()",
-        "scheduleSave()",
-        "apply(text)",
-        "loop()"
-      ]
-    },
-    {
-      "path": "ac_cloud-canvas/app/src/main/assets/painter/vendor/three/OrbitControls.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [],
-      "imports": [],
-      "symbols": [
-        "update()",
-        "getAutoRotationAngle()",
-        "getZoomScale()",
-        "rotateLeft( angle )",
-        "rotateUp( angle )",
-        "panLeft( distance, objectMatrix )",
-        "panUp( distance, objectMatrix )",
-        "pan( deltaX, deltaY )",
-        "dollyOut( dollyScale )",
-        "dollyIn( dollyScale )",
-        "handleMouseDownRotate( event )",
-        "handleMouseDownDolly( event )",
-        "handleMouseDownPan( event )",
-        "handleMouseMoveRotate( event )",
-        "handleMouseMoveDolly( event )",
-        "handleMouseMovePan( event )",
-        "handleMouseUp( )",
-        "handleMouseWheel( event )",
-        "handleKeyDown( event )",
-        "handleTouchStartRotate( event )",
-        "handleTouchStartPan( event )",
-        "handleTouchStartDolly( event )",
-        "handleTouchStartDollyPan( event )",
-        "handleTouchStartDollyRotate( event )",
-        "handleTouchMoveRotate( event )",
-        "handleTouchMovePan( event )",
-        "handleTouchMoveDolly( event )",
-        "handleTouchMoveDollyPan( event )",
-        "handleTouchMoveDollyRotate( event )",
-        "handleTouchEnd( )",
-        "onPointerDown( event )",
-        "onPointerMove( event )",
-        "onPointerUp( event )",
-        "onMouseDown( event )",
-        "onMouseMove( event )",
-        "onMouseUp( event )",
-        "onMouseWheel( event )",
-        "onKeyDown( event )",
-        "onTouchStart( event )",
-        "onTouchMove( event )"
-      ]
-    },
-    {
       "path": "ac_cloud-canvas/app/src/main/java/com/diegonmarcos/cloudcanvas/configs/AndroidEnhanceHost.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -195330,6 +195962,10 @@
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.rememberCoroutineScope",
         "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.LocalFontFamilyResolver",
+        "com.diegonmarcos.cloudcanvas.board.BoardStore",
+        "com.diegonmarcos.cloudcanvas.painter.PainterStore",
+        "java.io.File",
         "com.diegonmarcos.cloudcanvas.BuildConfig",
         "com.diegonmarcos.cloudcanvas.CanvasStart",
         "com.diegonmarcos.cloudcanvas.Decl",
@@ -195340,6 +195976,58 @@
       ],
       "symbols": [
         "AndroidCanvas(start: CanvasStart)"
+      ]
+    },
+    {
+      "path": "ac_cloud-canvas/app/src/test/java/com/diegonmarcos/cloudcanvas/BoardEngineTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BoardEngineTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudcanvas.board.Bounds",
+        "com.diegonmarcos.cloudcanvas.board.BoardCodec",
+        "com.diegonmarcos.cloudcanvas.board.BoardDocument",
+        "com.diegonmarcos.cloudcanvas.board.BoardEditor",
+        "com.diegonmarcos.cloudcanvas.board.BoardPalette",
+        "com.diegonmarcos.cloudcanvas.board.BoardShapes",
+        "com.diegonmarcos.cloudcanvas.board.Geometry",
+        "com.diegonmarcos.cloudcanvas.board.Pointer",
+        "com.diegonmarcos.cloudcanvas.board.PointerKind",
+        "com.diegonmarcos.cloudcanvas.board.Shape",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "doubles()",
+        "near(want: JSONArray, got: List<Double>, what: String)",
+        "same(a: Any?, b: Any?, at: String)",
+        "loaded()",
+        "everyFieldOfASavedBoardSurvivesTheRoundTrip()",
+        "inkWobbleAndPolygonsMatchTheEngine()",
+        "boundsHitsMarqueeAndScalingMatchTheEngine()",
+        "list()",
+        "undoAndRedoStepThroughGesturesAsTheEngineDid()",
+        "snap()",
+        "check(i: Int)",
+        "editor()",
+        "drag(vararg at: Pair<Double, Double>, kind: PointerKind = PointerKind.Touch, id: Long = 1)",
+        "only()",
+        "everyToolMakesItsShape()",
+        "selectMoveDuplicateEraseStyleAndClear()",
+        "twoFingersZoomAndTakeTheStrokeBack()",
+        "aStylusArmsPenModeAndThePaperIgnoresThePalm()",
+        "copyPasteAndPicturesKeepTheirAssets()",
+        "theLaserFadesAndIsNeverStored()",
+        "everyToolGridAndStyleOfThePageIsStillOffered()",
+        "class BoardEngineTest"
       ]
     },
     {
@@ -195612,6 +196300,59 @@
       ]
     },
     {
+      "path": "ac_cloud-canvas/app/src/test/java/com/diegonmarcos/cloudcanvas/PainterGridTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PainterGridTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudcanvas.painter.Cell",
+        "com.diegonmarcos.cloudcanvas.painter.PainterGrid",
+        "com.diegonmarcos.cloudcanvas.painter.PainterState",
+        "com.diegonmarcos.cloudcanvas.painter.PainterStore",
+        "com.diegonmarcos.cloudcanvas.painter.Vec",
+        "kotlin.math.PI",
+        "kotlin.math.abs",
+        "kotlin.math.asin",
+        "kotlin.math.cos",
+        "kotlin.math.hypot",
+        "kotlin.math.max",
+        "kotlin.math.sin",
+        "kotlin.math.sqrt",
+        "org.json.JSONArray",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "strings()",
+        "near(a: Double, b: Double, msg: String, eps: Double = 1e-9)",
+        "listsMatchThePage()",
+        "everyTilingMatchesThePageCellByCell()",
+        "theCodecWritesWhatThePageWrote()",
+        "thePrototypeGridsKeepTheirCountsKeysAndPositions()",
+        "theSphereFacesOutwardAndClampsItsLatitude()",
+        "paintEraseClearAndTheStrokeRule()",
+        "theStateRoundTripsAndGarbageLoadsAsTheDefaults()",
+        "launchOverridesApplyOverTheLoadedState()",
+        "area(p: List<Vec>)",
+        "theTilingCellShapes()",
+        "sides(s: String)",
+        "d(a: Int, b: Int)",
+        "adjacencyOfEveryTiling()",
+        "degree(shape: String, geom: String)",
+        "hideFramesPerModeOnEveryTiling()",
+        "inner(i: Int)",
+        "merged(i: Int)",
+        "class PainterGridTest"
+      ]
+    },
+    {
       "path": "ac_cloud-canvas/app/src/test/java/com/diegonmarcos/cloudcanvas/PainterTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -195865,13 +196606,21 @@
         "androidx.compose.runtime.CompositionLocalProvider",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.produceState",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.rememberCoroutineScope",
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.platform.LocalFontFamilyResolver",
+        "com.diegonmarcos.cloudcanvas.board.BoardStore",
+        "com.diegonmarcos.cloudcanvas.painter.PainterStore",
+        "com.diegonmarcos.cloudcanvas.store.IdbFiles",
         "com.diegonmarcos.cloudcanvas.ui.AiConfigsPage",
+        "com.diegonmarcos.cloudcanvas.ui.BoardController",
+        "com.diegonmarcos.cloudcanvas.ui.BoardScreen",
+        "com.diegonmarcos.cloudcanvas.ui.PainterController",
+        "com.diegonmarcos.cloudcanvas.ui.PainterScreen",
         "com.diegonmarcos.cloudcanvas.ui.CanvasHost",
         "com.diegonmarcos.cloudcanvas.ui.CanvasShell",
         "com.diegonmarcos.cloudcanvas.ui.DrawController",
@@ -195881,14 +196630,12 @@
         "com.diegonmarcos.cloudcanvas.ui.PlayScreen",
         "com.diegonmarcos.cloudcanvas.ui.rememberPlayController",
         "com.diegonmarcos.fleet.platform.AppPlatform",
-        "com.diegonmarcos.fleet.platform.KitUnavailable",
         "com.diegonmarcos.fleet.platform.LocalAppPlatform",
         "com.diegonmarcos.superapp.bottomnav.NavDecl",
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
         "com.diegonmarcos.superapp.uikit.KitPalette",
         "kotlinx.serialization.json.Json",
-        "kotlinx.serialization.json.jsonObject",
-        "kotlinx.serialization.json.jsonPrimitive"
+        "kotlinx.serialization.json.jsonObject"
       ],
       "symbols": [
         "AppRoot(platform: AppPlatform, start: String?)",
@@ -196164,18 +196911,6 @@
       ]
     },
     {
-      "path": "ac_cloud-canvas/test/painter/grid.test.js",
-      "lang": "js",
-      "role": "module",
-      "exports": [],
-      "imports": [
-        "node:test",
-        "node:assert/strict",
-        "node:path"
-      ],
-      "symbols": []
-    },
-    {
       "path": "ac_cloud-canvas/test/test-canvas-app.sh",
       "lang": "sh",
       "role": "shell",
@@ -196312,45 +197047,19 @@
         "get(url)",
         "dirs(app)",
         "writer(out, files)",
-        "fetch_quickdraw(out)",
         "fetch_tldraw(out)",
         "check_one(out)"
       ],
       "imports": [
-        "base64"
+        "hashlib"
       ],
       "symbols": [
         "sha(b)",
         "get(url)",
         "dirs(app)",
         "writer(out, files)",
-        "fetch_quickdraw(out)",
         "fetch_tldraw(out)",
         "check_one(out)"
-      ]
-    },
-    {
-      "path": "ac_cloud-canvas/tools/vendor-painter.py",
-      "lang": "py",
-      "role": "python",
-      "exports": [
-        "sha(b)",
-        "get(url)",
-        "tarball(pkg, version, want_licence)",
-        "out_dir(app)",
-        "fetch(out)",
-        "check(out)"
-      ],
-      "imports": [
-        "base64"
-      ],
-      "symbols": [
-        "sha(b)",
-        "get(url)",
-        "tarball(pkg, version, want_licence)",
-        "out_dir(app)",
-        "fetch(out)",
-        "check(out)"
       ]
     },
     {
