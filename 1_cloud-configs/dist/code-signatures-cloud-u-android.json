@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27294,
+    "files": 27298,
     "by_lang": {
       "js": 613,
       "sh": 1060,
       "py": 423,
-      "kotlin": 15934,
+      "kotlin": 15938,
       "ts": 8448,
       "java": 606,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 158,
       "module": 6524,
       "java": 605,
-      "kotlin": 15930,
+      "kotlin": 15934,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -57355,6 +57355,7 @@
         "AiTaskCatalogue"
       ],
       "imports": [
+        "kotlin.concurrent.Volatile",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.border",
         "androidx.compose.foundation.clickable",
@@ -57548,7 +57549,9 @@
       "exports": [
         "AiConfig"
       ],
-      "imports": [],
+      "imports": [
+        "kotlin.concurrent.Volatile"
+      ],
       "symbols": [
         "parse(text: String)",
         "loadOrNull(ctx: AiCtx)",
@@ -57599,6 +57602,7 @@
         "AiExport"
       ],
       "imports": [
+        "kotlin.concurrent.Volatile",
         "kotlinx.coroutines.flow.Flow",
         "kotlinx.serialization.json.JsonObject"
       ],
@@ -57648,6 +57652,7 @@
         "AiFleetChatPanel"
       ],
       "imports": [
+        "kotlin.concurrent.Volatile",
         "androidx.compose.foundation.layout.imePadding",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.remember",
@@ -57795,6 +57800,7 @@
         "AiStandardHost"
       ],
       "imports": [
+        "kotlin.concurrent.Volatile",
         "com.diegonmarcos.superapp.modelcatalogue.AgentCatalogue",
         "kotlinx.serialization.json.JsonArray",
         "kotlinx.serialization.json.JsonObject",
@@ -58207,6 +58213,68 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/ai/src/commonMain/kotlin/com/diegonmarcos/superapp/ai/AiPlatform.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AiCtx",
+        "AiFile",
+        "AiZone",
+        "AiDay",
+        "AiUrlHttp",
+        "AiServed"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.State",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "com.diegonmarcos.superapp.modelcatalogue.CatalogueStore",
+        "kotlinx.coroutines.flow.Flow"
+      ],
+      "symbols": [
+        "complete(v: T)",
+        "get()",
+        "set(v: T?)",
+        "aiNow()",
+        "aiLocked(lock: Any, block: ()",
+        "aiAppContext(ctx: AiCtx)",
+        "aiFile(path: String)",
+        "aiFileIn(dir: AiFile, name: String)",
+        "aiFileName(file: AiFile)",
+        "aiFilePath(file: AiFile)",
+        "aiMakeDirs(file: AiFile)",
+        "aiMakeParentDirs(file: AiFile)",
+        "aiReadText(file: AiFile)",
+        "aiWriteText(file: AiFile, text: String)",
+        "aiReadBytes(file: AiFile)",
+        "aiWriteBytes(file: AiFile, bytes: ByteArray)",
+        "aiSystemZone()",
+        "aiDay(atMs: Long, zone: AiZone)",
+        "aiEpochDay(day: AiDay)",
+        "aiDayMinus(day: AiDay, days: Long)",
+        "aiMonthDay(day: AiDay)",
+        "aiClock(atMs: Long, zone: AiZone)",
+        "aiSharedMap()",
+        "aiSharedList()",
+        "aiIo(block: ()",
+        "aiBase64(bytes: ByteArray)",
+        "aiMimeDecode(text: String)",
+        "aiDownload(url: String)",
+        "aiPublicGet(url: String)",
+        "aiCatalogueStore(ctx: AiCtx)",
+        "aiMlRoutingUrl()",
+        "aiAsset(ctx: AiCtx, name: String)",
+        "aiServedConfig(ctx: AiCtx)",
+        "aiObserveComposer(ctx: AiCtx)",
+        "aiFilesFile(ctx: AiCtx, name: String)",
+        "aiContext()",
+        "AiBackHandler(onBack: ()",
+        "aiToast(ctx: AiCtx, text: String)",
+        "aiBarBoolean(ctx: AiCtx, key: String, default: Boolean)",
+        "aiPutBarBoolean(ctx: AiCtx, key: String, value: Boolean)"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/ai/src/commonMain/kotlin/com/diegonmarcos/superapp/ai/AiProtocol.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -58516,9 +58584,26 @@
         "java.util.concurrent.CopyOnWriteArrayList"
       ],
       "symbols": [
+        "complete(v: T)",
+        "get()",
+        "set(v: T?)",
+        "aiNow()",
+        "aiLocked(lock: Any, block: ()",
+        "aiAppContext(ctx: AiCtx)",
+        "aiFile(path: String)",
+        "aiFileIn(dir: AiFile, name: String)",
+        "aiFileName(file: AiFile)",
+        "aiFilePath(file: AiFile)",
+        "aiMakeDirs(file: AiFile)",
+        "aiMakeParentDirs(file: AiFile)",
+        "aiReadText(file: AiFile)",
+        "aiWriteText(file: AiFile, text: String)",
+        "aiReadBytes(file: AiFile)",
+        "aiWriteBytes(file: AiFile, bytes: ByteArray)",
         "aiSystemZone()",
         "aiDay(atMs: Long, zone: AiZone)",
         "aiEpochDay(day: AiDay)",
+        "aiDayMinus(day: AiDay, days: Long)",
         "aiMonthDay(day: AiDay)",
         "aiClock(atMs: Long, zone: AiZone)",
         "aiSharedMap()",
@@ -58538,13 +58623,7 @@
         "AiBackHandler(onBack: ()",
         "aiToast(ctx: AiCtx, text: String)",
         "barPrefs(ctx: AiCtx)",
-        "groupPrefs(ctx: AiCtx)",
-        "aiBarBoolean(ctx: AiCtx, key: String, default: Boolean)",
-        "aiPutBarBoolean(ctx: AiCtx, key: String, value: Boolean)",
-        "aiGroupsString(ctx: AiCtx, key: String)",
-        "aiPutGroupsString(ctx: AiCtx, key: String, value: String)",
-        "aiUuid()",
-        "aiFormat(pattern: String, vararg args: Any?)"
+        "groupPrefs(ctx: AiCtx)"
       ]
     },
     {
@@ -58976,31 +59055,6 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/ai/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/ai/AiJvmNames.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "com.diegonmarcos.fleet.platform.FleetClock",
-        "com.diegonmarcos.fleet.platform.FleetFmt",
-        "kotlin.reflect.KClass"
-      ],
-      "symbols": [
-        "currentTimeMillis()",
-        "round(v: Double)",
-        "get()",
-        "set(v: T?)",
-        "synchronized(@Suppress(\"UNUSED_PARAMETER\")",
-        "format(vararg args: Any?)",
-        "class System",
-        "class Math",
-        "class ThreadLocal",
-        "class Volatile",
-        "class Synchronized",
-        "class internal"
-      ]
-    },
-    {
       "path": "ab_cloud-libs-shared/libs/ai/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/ai/AiPlatformWasm.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -59025,6 +59079,8 @@
         "kotlinx.coroutines.flow.flowOf"
       ],
       "symbols": [
+        "bearer()",
+        "saveBearer(value: String)",
         "aiContext()",
         "AiBackHandler(@Suppress(\"UNUSED_PARAMETER\")",
         "aiToast(@Suppress(\"UNUSED_PARAMETER\")",
@@ -59061,6 +59117,7 @@
       "exports": [
         "AiFile",
         "AiZone",
+        "aiWebZone",
         "AiDay"
       ],
       "imports": [
@@ -59080,20 +59137,66 @@
         "writeText(text: String)",
         "readBytes()",
         "writeBytes(bytes: ByteArray)",
+        "aiWebZone(offsetMs: (Long)",
+        "complete(v: T)",
+        "get()",
+        "set(v: T?)",
+        "aiNow()",
+        "aiLocked(lock: Any, block: ()",
+        "aiAppContext(ctx: AiCtx)",
+        "aiFile(path: String)",
+        "aiFileIn(dir: AiFile, name: String)",
+        "aiFileName(file: AiFile)",
+        "aiFilePath(file: AiFile)",
+        "aiMakeDirs(file: AiFile)",
+        "aiMakeParentDirs(file: AiFile)",
+        "aiReadText(file: AiFile)",
+        "aiWriteText(file: AiFile, text: String)",
+        "aiReadBytes(file: AiFile)",
+        "aiWriteBytes(file: AiFile, bytes: ByteArray)",
         "aiSystemZone()",
         "aiDay(atMs: Long, zone: AiZone)",
         "aiEpochDay(day: AiDay)",
+        "aiDayMinus(day: AiDay, days: Long)",
         "aiMonthDay(day: AiDay)",
         "aiClock(atMs: Long, zone: AiZone)",
-        "complete(v: T)",
-        "get()",
         "aiSharedMap()",
         "aiSharedList()",
         "aiBase64(bytes: ByteArray)",
         "aiMimeDecode(text: String)",
         "class AiFile",
         "class AiZone",
-        "class AiFuture"
+        "class AiFuture",
+        "class AiThreadLocal"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ai/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/ai/AiWebAccess.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AiWebAccess"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.OutlinedTextField",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.text.input.PasswordVisualTransformation",
+        "androidx.compose.ui.unit.dp"
+      ],
+      "symbols": [
+        "AiWebAccess(modifier: Modifier = Modifier)"
       ]
     },
     {
@@ -59107,13 +59210,20 @@
         "com.diegonmarcos.fleet.platform.FleetHttpEngine",
         "com.diegonmarcos.fleet.platform.FleetPlatform",
         "com.diegonmarcos.fleet.platform.FleetReply",
-        "com.diegonmarcos.fleet.platform.FleetRequest"
+        "com.diegonmarcos.fleet.platform.FleetRequest",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.put",
+        "kotlinx.serialization.json.putJsonObject"
       ],
       "symbols": [
         "aiAsk(request: FleetRequest)",
         "aiIo(http: FleetHttpEngine, block: ()",
         "aiIo(block: ()",
         "send(request: FleetRequest)",
+        "jsSameOrigin(url: String)",
+        "isGateway(url: String)",
+        "gatewayRequest(request: FleetRequest)",
+        "aiGatewayAnswer(reply: FleetReply)",
         "get(url: String, headers: Map<String, String>, timeoutMs: Int)",
         "post(url: String, headers: Map<String, String>, body: String, timeoutMs: Int, onChunk: ((String)",
         "aiPublicGet(url: String)",
@@ -59141,7 +59251,8 @@
         "com.diegonmarcos.superapp.ai.AiMsg",
         "com.diegonmarcos.superapp.ai.AiRequest",
         "com.diegonmarcos.superapp.ai.AiUrlHttp",
-        "com.diegonmarcos.superapp.ai.AiZone",
+        "com.diegonmarcos.superapp.ai.AiWeb",
+        "com.diegonmarcos.superapp.ai.aiWebZone",
         "com.diegonmarcos.superapp.ai.aiIo",
         "com.diegonmarcos.superapp.decisions.Decisions",
         "com.diegonmarcos.superapp.decisions.postWeb",
@@ -59163,6 +59274,7 @@
         "chat(backend: AiC3mlBackend)",
         "aBlockingChatGoesThroughTheFetchSeam()",
         "anUnreachableGatewayIsATransportError()",
+        "theFleetGatewaysSignInPageIsNotItsAnswer()",
         "theThreadsDayPillsAndClock()",
         "pricesPrintAsOnThePhone()",
         "theTextToolsSayTheyAreNotOnTheWeb()",
@@ -166644,6 +166756,137 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/AgiContext.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AgiCatalog",
+        "AgiContextTags",
+        "AgiContextScreen"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.LazyListScope",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.text.BasicTextField",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.SolidColor",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.TextStyle",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.uikit.KitStoreRow",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull"
+      ],
+      "symbols": [
+        "s(k: String)",
+        "o(k: String)",
+        "w(k: String)",
+        "parse(text: String?)",
+        "items(catalog: JsonObject?, kind: String)",
+        "inProfile(profile: String, tab: String)",
+        "matches(row: JsonObject, query: String)",
+        "filter(rows: List<JsonObject>, tab: String, query: String)",
+        "counts(rows: List<JsonObject>, query: String)",
+        "hookGroups(catalog: JsonObject?, rows: List<JsonObject>)",
+        "syncLine(catalog: JsonObject?)",
+        "liveLine(sessions: List<StoresAgents.Session>?, key: String, nowS: Long)",
+        "tab(id: String)",
+        "row(id: String)",
+        "group(id: String)",
+        "Card(key: String, title: String, badge: String, lines: List<String>, mono: String = \"\", alarm: Boolean = false, onClick: (()",
+        "empty(what: String)",
+        "ItemCard(i: JsonObject, open: Set<String>, toggle: (String)",
+        "AgiContextScreen(id: String, page: JsonObject, catalog: JsonObject?, mcp: List<C3Mcp.Server>, sessions: List<StoresAgents.Session>?, nowS: Long, onOpen: (String)",
+        "toggle(key: String)",
+        "LinkRow(label: String, target: String, onOpen: (String)",
+        "class AgiCatalog",
+        "class AgiContextTags"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/AgiScreens.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AgiMlRow",
+        "AgiMl",
+        "platformAgiMl",
+        "AgiTags",
+        "AgiSources",
+        "AgiScreen"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.LazyListScope",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cloudc3.Declarations",
+        "com.diegonmarcos.superapp.uikit.KitStoreRow",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull"
+      ],
+      "symbols": [
+        "platformAgiMl(text: String)",
+        "page(id: String)",
+        "row(key: String)",
+        "link(target: String)",
+        "str(k: String)",
+        "objs(k: String)",
+        "strs(k: String)",
+        "AgiCard(key: String, title: String, lines: List<String>)",
+        "missing(what: String)",
+        "mlRows(catalog: AgiMl, tier: String)",
+        "AgiScreen(id: String, page: JsonObject, sources: AgiSources, onOpen: (String)",
+        "agiData()",
+        "agiKind(page: JsonObject)",
+        "class AgiMlRow",
+        "class AgiMl",
+        "class AgiTags",
+        "class AgiSources"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/Alerts.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -171484,6 +171727,46 @@
       ]
     },
     {
+      "path": "ac_cloud-c3/app/src/commonMain/kotlin/com/diegonmarcos/cloudc3/WebPages.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "com.diegonmarcos.cloudc3.cloud.C3Clock",
+        "com.diegonmarcos.cloudc3.pages.AgiCatalog",
+        "com.diegonmarcos.cloudc3.pages.AgiMl",
+        "com.diegonmarcos.cloudc3.pages.platformAgiMl",
+        "com.diegonmarcos.cloudc3.pages.AgiScreen",
+        "com.diegonmarcos.cloudc3.pages.AgiSources",
+        "com.diegonmarcos.cloudc3.pages.ContainersSource",
+        "com.diegonmarcos.cloudc3.pages.FleetLive",
+        "com.diegonmarcos.cloudc3.pages.ProjectsNav",
+        "com.diegonmarcos.cloudc3.pages.StoresAgents",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard",
+        "com.diegonmarcos.cloudc3.pages.StoresBoardScreen",
+        "com.diegonmarcos.cloudc3.pages.StoresMemory",
+        "com.diegonmarcos.cloudc3.pages.StoresUi",
+        "com.diegonmarcos.cloudc3.pages.agiData",
+        "com.diegonmarcos.cloudc3.pages.agiKind",
+        "com.diegonmarcos.fleet.platform.ActionResult",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.FleetRequest",
+        "kotlinx.serialization.json.JsonObject"
+      ],
+      "symbols": [
+        "boardRead(key: String, platform: AppPlatform, live: FleetLive)",
+        "WebBoard(page: String, platform: AppPlatform, live: FleetLive)",
+        "dataset(platform: AppPlatform, name: String)",
+        "WebAgi(id: String, platform: AppPlatform, live: FleetLive, onOpen: (String)"
+      ]
+    },
+    {
       "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/cloud/C3Bearer.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -172338,76 +172621,18 @@
       ]
     },
     {
-      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/AgiContext.kt",
+      "path": "ac_cloud-c3/app/src/main/java/com/diegonmarcos/cloudc3/pages/AgiMlAdapter.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "AgiCatalog",
-        "AgiContextTags",
-        "AgiContextScreen"
-      ],
+      "exports": [],
       "imports": [
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.horizontalScroll",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.lazy.LazyColumn",
-        "androidx.compose.foundation.lazy.LazyListScope",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.foundation.text.BasicTextField",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.saveable.rememberSaveable",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.SolidColor",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.TextStyle",
-        "androidx.compose.ui.text.font.FontFamily",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.superapp.uikit.KitStoreRow",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
-        "kotlinx.serialization.json.Json",
-        "kotlinx.serialization.json.JsonArray",
-        "kotlinx.serialization.json.JsonObject",
-        "kotlinx.serialization.json.JsonPrimitive",
-        "kotlinx.serialization.json.contentOrNull"
+        "com.diegonmarcos.superapp.fleetdata.MlCatalog",
+        "com.diegonmarcos.superapp.fleetdata.MlRow"
       ],
       "symbols": [
-        "s(k: String)",
-        "o(k: String)",
-        "w(k: String)",
-        "parse(text: String?)",
-        "items(catalog: JsonObject?, kind: String)",
-        "inProfile(profile: String, tab: String)",
-        "matches(row: JsonObject, query: String)",
-        "filter(rows: List<JsonObject>, tab: String, query: String)",
-        "counts(rows: List<JsonObject>, query: String)",
-        "hookGroups(catalog: JsonObject?, rows: List<JsonObject>)",
-        "syncLine(catalog: JsonObject?)",
-        "liveLine(sessions: List<StoresAgents.Session>?, key: String, nowS: Long)",
-        "tab(id: String)",
-        "row(id: String)",
-        "group(id: String)",
-        "Card(key: String, title: String, badge: String, lines: List<String>, mono: String = \"\", alarm: Boolean = false, onClick: (()",
-        "empty(what: String)",
-        "ItemCard(i: JsonObject, open: Set<String>, toggle: (String)",
-        "AgiContextScreen(id: String, page: JsonObject, catalog: JsonObject?, mcp: List<C3Mcp.Server>, sessions: List<StoresAgents.Session>?, nowS: Long, onOpen: (String)",
-        "toggle(key: String)",
-        "LinkRow(label: String, target: String, onOpen: (String)",
-        "class AgiCatalog",
-        "class AgiContextTags"
+        "mlState(r: MlRow)",
+        "toAgi()",
+        "agiMl(text: String)"
       ]
     },
     {
@@ -172415,75 +172640,37 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "AgiTags",
-        "AgiSources",
-        "AgiScreen",
         "AgiPageFragment",
         "AgiFragment"
       ],
       "imports": [
         "android.os.Bundle",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.lazy.LazyColumn",
-        "androidx.compose.foundation.lazy.LazyListScope",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.collectAsState",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.produceState",
         "androidx.compose.runtime.remember",
-        "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.unit.dp",
         "com.diegonmarcos.cloudc3.Declarations",
         "com.diegonmarcos.cloudc3.cloud.C3StackFragment",
         "com.diegonmarcos.superapp.bottomnav.NavPage",
         "com.diegonmarcos.superapp.uikit.KitComposeFragment",
         "com.diegonmarcos.superapp.uikit.KitPalette",
-        "com.diegonmarcos.superapp.uikit.KitStoreRow",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
         "kotlinx.coroutines.flow.emptyFlow",
-        "kotlinx.serialization.json.JsonArray",
         "kotlinx.serialization.json.JsonObject",
-        "kotlinx.serialization.json.JsonPrimitive",
-        "kotlinx.serialization.json.contentOrNull",
         "com.diegonmarcos.superapp.fleetdata.FleetData",
         "com.diegonmarcos.superapp.fleetdata.MlCatalog",
-        "com.diegonmarcos.superapp.fleetdata.MlRow",
-        "kotlinx.coroutines.Dispatchers"
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
       ],
       "symbols": [
-        "page(id: String)",
-        "row(key: String)",
-        "link(target: String)",
-        "str(k: String)",
-        "objs(k: String)",
-        "strs(k: String)",
-        "AgiCard(key: String, title: String, lines: List<String>)",
-        "missing(what: String)",
-        "mlState(r: MlRow)",
-        "mlRows(catalog: MlCatalog, tier: String)",
-        "AgiScreen(id: String, page: JsonObject, sources: AgiSources, onOpen: (String)",
         "palette()",
         "Content()",
         "newInstance(id: String)",
-        "agiData()",
         "pages()",
         "section()",
         "pageFragment(pageId: String)",
-        "class AgiTags",
-        "class AgiSources",
         "class AgiPageFragment",
         "class AgiFragment"
       ]
@@ -172850,7 +173037,8 @@
       "role": "kotlin",
       "exports": [
         "platformConfigsPage",
-        "platformAiPanel"
+        "platformAiPanel",
+        "platformAgiMl"
       ],
       "imports": [
         "androidx.compose.runtime.Composable",
@@ -172858,7 +173046,8 @@
       ],
       "symbols": [
         "platformConfigsPage(id: String, onAppConfigs: ()",
-        "platformAiPanel()"
+        "platformAiPanel()",
+        "platformAgiMl(text: String)"
       ]
     },
     {
@@ -174929,6 +175118,7 @@
         "com.diegonmarcos.cloudc3.pages.AgiScreen",
         "com.diegonmarcos.superapp.fleetdata.MlCatalog",
         "com.diegonmarcos.cloudc3.pages.AgiSources",
+        "com.diegonmarcos.cloudc3.pages.agiMl",
         "com.diegonmarcos.cloudc3.pages.AgiTags",
         "com.diegonmarcos.cloudc3.pages.ContainersModel",
         "com.diegonmarcos.cloudc3.pages.HealingTags",
@@ -174954,8 +175144,7 @@
         "org.junit.runners.model.Statement",
         "org.robolectric.RobolectricTestRunner",
         "org.robolectric.RuntimeEnvironment",
-        "org.robolectric.Shadows.shadowOf",
-        "org.robolectric.annotation.Config"
+        "org.robolectric.Shadows.shadowOf"
       ],
       "symbols": [
         "evaluate()",
@@ -179641,7 +179830,8 @@
       "role": "kotlin",
       "exports": [
         "platformConfigsPage",
-        "platformAiPanel"
+        "platformAiPanel",
+        "platformAgiMl"
       ],
       "imports": [
         "androidx.compose.foundation.layout.padding",
@@ -179653,7 +179843,8 @@
       ],
       "symbols": [
         "platformConfigsPage(id: String, onAppConfigs: ()",
-        "platformAiPanel()"
+        "platformAiPanel()",
+        "platformAgiMl(text: String)"
       ]
     },
     {
@@ -325900,13 +326091,13 @@
         "com.diegonmarcos.superapp.ai.AiAgents",
         "com.diegonmarcos.superapp.ai.AiChatState",
         "com.diegonmarcos.superapp.ai.AiConfig",
-        "com.diegonmarcos.superapp.ai.AiCtx",
         "com.diegonmarcos.superapp.ai.AiDesign",
         "com.diegonmarcos.superapp.ai.AiFile",
         "com.diegonmarcos.superapp.ai.AiFileSessions",
         "com.diegonmarcos.superapp.ai.AiGatewayBackend",
         "com.diegonmarcos.superapp.ai.AiHttp",
-        "com.diegonmarcos.superapp.ai.AiMemoryPrefs"
+        "com.diegonmarcos.superapp.ai.AiMemoryPrefs",
+        "com.diegonmarcos.superapp.ai.AiStandardHost"
       ],
       "symbols": [
         "jsSecure()",
@@ -465730,7 +465921,9 @@
         "extension.setupDependencyInjection",
         "extension.testCommonDependencies"
       ],
-      "symbols": []
+      "symbols": [
+        "service(key: String)"
+      ]
     },
     {
       "path": "ac_cloud-matrix/libraries/pushproviders/unifiedpush/src/main/kotlin/io/element/android/libraries/pushproviders/unifiedpush/DefaultPushGatewayHttpUrlProvider.kt",
@@ -643353,6 +643546,8 @@
         "main"
       ],
       "imports": [
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.CompositionLocalProvider",
@@ -643362,18 +643557,32 @@
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.ExperimentalComposeUiApi",
+        "androidx.compose.ui.Modifier",
         "androidx.compose.ui.window.ComposeViewport",
         "com.diegonmarcos.cloudtoolssmallllms.data.AppDef",
         "com.diegonmarcos.cloudtoolssmallllms.data.AppRun",
         "com.diegonmarcos.cloudtoolssmallllms.data.AppsState",
         "com.diegonmarcos.cloudtoolssmallllms.data.ModelsData",
         "com.diegonmarcos.cloudtoolssmallllms.data.StepRun",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
         "com.diegonmarcos.fleet.platform.FleetPlatform",
         "com.diegonmarcos.fleet.platform.KitUnavailable",
         "com.diegonmarcos.fleet.platform.LocalAppPlatform",
         "com.diegonmarcos.fleet.platform.MapDocs",
         "com.diegonmarcos.fleet.platform.WasmAppPlatform",
         "com.diegonmarcos.fleet.platform.WasmFleetResources",
+        "com.diegonmarcos.superapp.ai.AiChatPage",
+        "com.diegonmarcos.superapp.ai.AiChatState",
+        "com.diegonmarcos.superapp.ai.AiConfig",
+        "com.diegonmarcos.superapp.ai.AiDesign",
+        "com.diegonmarcos.superapp.ai.AiFile",
+        "com.diegonmarcos.superapp.ai.AiFileSessions",
+        "com.diegonmarcos.superapp.ai.AiGatewayBackend",
+        "com.diegonmarcos.superapp.ai.AiMemoryPrefs",
+        "com.diegonmarcos.superapp.ai.AiStandardHost",
+        "com.diegonmarcos.superapp.ai.AiWeb",
+        "com.diegonmarcos.superapp.ai.AiWebAccess",
+        "com.diegonmarcos.superapp.ai.materialAiTheme",
         "com.diegonmarcos.superapp.bottomnav.NavDecl",
         "com.diegonmarcos.superapp.uikit.KitPalette",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette"
@@ -643387,6 +643596,8 @@
         "closeApp()",
         "runApp(a: AppDef, input: String)",
         "tryInAi(model: String)",
+        "webChat(platform: AppPlatform)",
+        "WebAi(chat: AiChatState)",
         "main()",
         "class WebApps"
       ]
