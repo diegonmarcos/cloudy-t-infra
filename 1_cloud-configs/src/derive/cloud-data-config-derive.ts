@@ -2346,6 +2346,9 @@ function deriveGhaConfig(c: any): DerivedFile {
       _source: "_cloud-data-consolidated.json via cloud-data-config-derive.ts/gha-config",
       vms,
       services: ghaData.services ?? {},
+      // declared but never deployed to (wg_role standby)
+      standby_vms: ghaData.standby_vms ?? {},
+      standby_services: ghaData.standby_services ?? {},
     },
   };
 }

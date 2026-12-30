@@ -837,6 +837,8 @@ function main() {
     _gha: {
       vms: ghaVms,
       services: ghaServices,
+      standby_vms: ghaStandbyVms,
+      standby_services: ghaStandbyServices,
     },
   };
 
