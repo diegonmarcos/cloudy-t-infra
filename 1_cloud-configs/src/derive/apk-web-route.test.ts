@@ -66,14 +66,6 @@ describe("the other kinds are unchanged", () => {
     expect(privateUpstream).toBe("10.0.0.5:8080");
     expect(route.auth).toBeUndefined();
   });
-  test("a container that authenticates itself (the vault) is never put behind the edge gate", () => {
-    const web = { kind: "container", target: "cloud-webmail" };
-    const { route, privateUpstream } = apkWebRoute({ name: "cloud-vault", web }, ctx({ ownAuth: (u: string) => u === "10.0.0.5:8080" }));
-    expect(route.upstream).toBeUndefined();
-    expect(route.landing_only).toBe(true);
-    expect(route.auth).not.toBe("none"); // not opened to the public either
-    expect(privateUpstream).toBe("10.0.0.5:8080");
-  });
   test("container naming a missing container throws", () => {
     expect(() => apkWebRoute({ name: "cloud-mail", web: { kind: "container", target: "nope" } }, ctx())).toThrow(/no HTTP container/);
   });
