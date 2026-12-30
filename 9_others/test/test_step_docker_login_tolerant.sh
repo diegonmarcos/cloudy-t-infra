@@ -56,6 +56,14 @@ else
     FAIL=1
 fi
 
+# 4) The GHA login is retried: one network EOF must not leave the push anonymous.
+if grep -qE '_login_out=.*docker login ghcr\.io.*&& break' "$SCRIPT"; then
+    printf "  OK  GHA docker login is retried\n"
+else
+    printf "  FAIL GHA docker login is not retried\n"
+    FAIL=1
+fi
+
 if [ "$FAIL" -eq 1 ]; then
     echo
     echo "::error::step_docker GHCR login tolerance regression"

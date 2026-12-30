@@ -837,7 +837,14 @@ NEOF
     VAULT_GHCR_TOKEN_PATH="${VAULT_GHCR_TOKEN_PATH:-${HOME}/git/cloud-vault/Shared/Providers/B_SERVICES-CLOUD/b0-github/api-key_opaque/token}"
     GHCR_USER="${GHCR_USER:-diegonmarcos}"
     if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${GITHUB_ACTOR:-}" ]; then
-        echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin 2>&1 \
+        # Retry: one "Get https://ghcr.io/v2/: EOF" left the job without a
+        # credential, and the push then read as a package denial ("failed to
+        # fetch anonymous token" 403, Ship 52680758693).
+        for _try in 1 2 3; do
+            _login_out=$(echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin 2>&1) && break
+            [ "$_try" = 3 ] || sleep $((_try * 5))
+        done
+        printf '%s\n' "$_login_out" \
             | grep -vE '(^WARNING|credential helper|password will be stored)' || true
     elif [ -f "$VAULT_GHCR_TOKEN_PATH" ]; then
         cat "$VAULT_GHCR_TOKEN_PATH" | docker login ghcr.io -u "$GHCR_USER" --password-stdin 2>&1 \

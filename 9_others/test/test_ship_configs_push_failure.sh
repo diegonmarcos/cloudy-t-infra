@@ -102,6 +102,12 @@ check "dist/.dockerignore restored after successful push" \
 check "step succeeds" "$out" "rc=0"
 teardown
 
+echo "== package names =="
+VM="$ROOT/b_infra/_shared/vm-pilot/src/modules/container/container-control-init.sh"
+list() { grep -E '^ *[a-z0-9|-]+\) _cfg' "$1" | sed 's/^ *//; s/).*//'; }
+check "push and VM pull-up use the same -cfg list" "$(list "$VM")" "$(list "$STEP")"
+[ -n "$(list "$STEP")" ] && ok "-cfg list is not empty" || nope "-cfg list is empty"
+
 echo
 if [ "$fail" -eq 0 ]; then echo "PASS ($pass assertions)"; exit 0; fi
 echo "FAIL ($fail of $((pass+fail)))"
