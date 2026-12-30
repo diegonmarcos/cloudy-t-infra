@@ -241,7 +241,7 @@ step_src_fresh() {
     local _arch="${DOCKER_ARCH:-amd64}" _want _full _ref _out _err _blob _label _created _why _seen=0 _bad=""
     _want="$(docker_src_hash "$_arch")"
     _full="${DOCKER_REGISTRY:+$DOCKER_REGISTRY/}$DOCKER_IMAGE"
-    for _ref in "${_full}:latest" "${_full}-binaries:latest"; do
+    for _ref in "${_full}:latest" "${_full%-binaries}-binaries:latest"; do
         _err="$(mktemp)"
         if ! _blob="$(docker buildx imagetools inspect --format '{{json .Image}}' "$_ref" 2>"$_err")"; then
             if grep -qiE 'not found|404|manifest unknown|no such manifest|name unknown' "$_err"; then
@@ -264,7 +264,7 @@ step_src_fresh() {
     done
     if [ -n "$_bad" ]; then echo "$_bad"; return 1; fi
     [ "$_seen" = 1 ] || { echo "no registry image found"; return 1; }
-    for _ref in "${_full}:latest" "${_full}-binaries:latest"; do
+    for _ref in "${_full}:latest" "${_full%-binaries}-binaries:latest"; do
         docker buildx imagetools inspect "$_ref" >/dev/null 2>&1 && record_run_image "$_ref" "$_arch"
     done
     echo "registry image carries the source ($_want)"
@@ -400,8 +400,8 @@ step_docker() {
             #     queries, so engine + test stay in lockstep.
             #   - Falls back to `docker manifest inspect` when gh is
             #     unavailable / unauthenticated (e.g. CI runners without gh).
-            BINARIES_IMG="${DOCKER_REGISTRY:+$DOCKER_REGISTRY/}${DOCKER_IMAGE}-binaries:latest"
-            BINARIES_PKG="${DOCKER_IMAGE}-binaries"
+            BINARIES_IMG="${DOCKER_REGISTRY:+$DOCKER_REGISTRY/}${DOCKER_IMAGE%-binaries}-binaries:latest"
+            BINARIES_PKG="${DOCKER_IMAGE%-binaries}-binaries"
             # Existence is not enough — must also verify the manifest covers
             # the target $ARCH. Without the arch check, a service that's been
             # built only amd64 in the past skips rebuild forever, and the
@@ -933,7 +933,7 @@ NEOF
 
     # Binaries tag (referenced by every dist/compose) — set once, used by the
     # per-arch helper AND the multi-arch manifest stitch below.
-    BINARIES_IMAGE="${FULL_IMAGE}-binaries"
+    BINARIES_IMAGE="${FULL_IMAGE%-binaries}-binaries"
 
     # ── Reproducible tag: git-sha12, pushed alongside :latest ─────────────
     # GHCR-as-artifact-store (PLAN-ghcr-artifacts.md item 1): every build also
@@ -1046,7 +1046,7 @@ NEOF
     # (referenced by every dist/compose/docker-compose.yml). Without the
     # second push, first-ever ship of any v2 service hits "denied: denied"
     # on the VM at `docker compose pull` time.
-    BINARIES_IMAGE="${FULL_IMAGE}-binaries"
+    BINARIES_IMAGE="${FULL_IMAGE%-binaries}-binaries"
 
     # ══════════════════════════════════════════════════════════════════════
     # RUNNER DESIGN (data-driven from build-workflows.json .runners[$ARCH])

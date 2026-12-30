@@ -81,7 +81,7 @@ while IFS= read -r build_json; do
     fi
 
     primary_vis=$(_pkg_visibility "$image" || echo "")
-    binaries_vis=$(_pkg_visibility "${image}-binaries" || echo "")
+    binaries_vis=$(_pkg_visibility "${image%-binaries}-binaries" || echo "")
 
     case "$primary_vis" in
         public)

@@ -83,6 +83,16 @@ else
 fi
 
 echo ""
+echo "── E: an image already named <x>-binaries is not suffixed again ──"
+
+_doubled=$(grep -nE '\$\{(_full|full|_RCI_FULL|FULL_IMAGE|DOCKER_IMAGE)\}-binaries' "$REPO_ROOT"/1_cicd/src/scripts/cloud-ship-container-*.sh || true)
+if [ -z "$_doubled" ]; then
+    pass "every -binaries name strips an existing suffix first"
+else
+    fail "suffix appended without stripping: $_doubled"
+fi
+
+echo ""
 if [ "$FAIL" -eq 0 ]; then
     echo "══════════════════════════════════════════════"
     echo "test_binaries_tag_pushable: PASS"
