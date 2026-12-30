@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27286,
+    "files": 27288,
     "by_lang": {
       "js": 613,
       "sh": 1060,
       "py": 423,
-      "kotlin": 15926,
+      "kotlin": 15928,
       "ts": 8448,
       "java": 606,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 158,
       "module": 6524,
       "java": 605,
-      "kotlin": 15922,
+      "kotlin": 15924,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -3494,6 +3494,7 @@
         "check_store_pages(root, spec, bad)",
         "check_tab_free(root, spec, bad)",
         "check_first_row(root, spec, bad)",
+        "check_home(root, spec, bad)",
         "main(argv)"
       ]
     },
@@ -8293,6 +8294,7 @@
         "check_store_pages(root, spec, bad)",
         "check_tab_free(root, spec, bad)",
         "check_first_row(root, spec, bad)",
+        "check_home(root, spec, bad)",
         "main(argv)"
       ]
     },
@@ -12168,7 +12170,8 @@
         "sp_mutate()",
         "tf_stage()",
         "tf_run()",
-        "fr_run()"
+        "fr_run()",
+        "hg_run()"
       ],
       "imports": [],
       "symbols": [
@@ -12189,7 +12192,8 @@
         "sp_mutate()",
         "tf_stage()",
         "tf_run()",
-        "fr_run()"
+        "fr_run()",
+        "hg_run()"
       ]
     },
     {
@@ -153033,6 +153037,8 @@
         "node:url"
       ],
       "symbols": [
+        "flatShare(png, top, bottom)",
+        "controlsDrawn(page, [top, bottom])",
         "scene(page)"
       ]
     },
@@ -325705,8 +325711,8 @@
         "com.diegonmarcos.superapp.ai.AiFile",
         "com.diegonmarcos.superapp.ai.AiFileSessions",
         "com.diegonmarcos.superapp.ai.AiGatewayBackend",
-        "com.diegonmarcos.superapp.ai.AiMemoryPrefs",
-        "com.diegonmarcos.superapp.ai.AiStandardHost"
+        "com.diegonmarcos.superapp.ai.AiHttp",
+        "com.diegonmarcos.superapp.ai.AiMemoryPrefs"
       ],
       "symbols": [
         "jsSecure()",
@@ -325727,8 +325733,11 @@
         "create(context: Any)",
         "phoneApps()",
         "phoneDetail(pkg: String)",
+        "get(url: String, headers: Map<String, String>, timeoutMs: Int)",
+        "post(url: String, headers: Map<String, String>, body: String, timeoutMs: Int, onChunk: ((String)",
         "AppRoot(platform: AppPlatform, start: String?)",
-        "class KgHostWasm"
+        "class KgHostWasm",
+        "class NoGateway"
       ]
     },
     {
@@ -477125,6 +477134,7 @@
         "androidx.compose.foundation.verticalScroll",
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
         "androidx.compose.material3.darkColorScheme",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.CompositionLocalProvider",
@@ -477153,12 +477163,14 @@
         "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRow",
         "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRows",
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
-        "com.diegonmarcos.superapp.uikit.KitPalette",
-        "kotlinx.serialization.json.JsonArray"
+        "com.diegonmarcos.superapp.uikit.KitPalette"
       ],
       "symbols": [
         "webSavePng(matrix: Array<BooleanArray>, name: String)",
         "AppRoot(platform: AppPlatform, start: String?)",
+        "repoTree(platform: AppPlatform)",
+        "Fetched(platform: AppPlatform, file: String, content: @Composable (String)",
+        "WebRepoTree(platform: AppPlatform, area: String?)",
         "PageBody(platform: AppPlatform, path: String, title: String)",
         "embedRules(lnktreeCache: String)",
         "Blocks(platform: AppPlatform, blocks: List<JsonObject>, title: String)",
@@ -478248,6 +478260,98 @@
       ],
       "imports": [],
       "symbols": []
+    },
+    {
+      "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/RepoTreeModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RepoLeaf",
+        "RepoNode",
+        "RepoOutline",
+        "RepoTreeConfig",
+        "RepoTarget",
+        "RepoRow",
+        "RepoTreeModel"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonObject"
+      ],
+      "symbols": [
+        "containerCodes()",
+        "leaves()",
+        "parse(text: String)",
+        "node(o: JsonObject)",
+        "areaCodeFor(pageId: String)",
+        "shown(outline: List<RepoNode>)",
+        "area(outline: List<RepoNode>, code: String)",
+        "target(leaf: RepoLeaf)",
+        "parse(o: JsonObject)",
+        "isOpen(code: String)",
+        "toggle(code: String)",
+        "expandAll(roots: List<RepoNode>)",
+        "collapseAll(roots: List<RepoNode>)",
+        "rows(roots: List<RepoNode>)",
+        "walk(n: RepoNode, depth: Int)",
+        "class RepoLeaf",
+        "class RepoNode",
+        "class RepoOutline",
+        "class RepoTreeConfig",
+        "class RepoTarget",
+        "class App",
+        "class Url",
+        "class RepoRow",
+        "class RepoTreeModel"
+      ]
+    },
+    {
+      "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/RepoTreeView.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RepoTreeTags"
+      ],
+      "imports": [
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.PaddingValues",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.LazyListState",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.foundation.lazy.rememberLazyListState",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.fleet.platform.fleetString",
+        "com.diegonmarcos.superapp.uiicons.UiIcons",
+        "com.diegonmarcos.superapp.uikit.KitTonalButton"
+      ],
+      "symbols": [
+        "row(code: String)",
+        "RepoTreeView( roots: List<RepoNode>, load: ()",
+        "RepoTreeRow(row: RepoRow, onClick: ()",
+        "class RepoTreeTags"
+      ]
     },
     {
       "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/RepoViews.kt",
@@ -482083,13 +482187,8 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "RepoLeaf",
-        "RepoNode",
-        "RepoOutline",
+        "parse",
         "RepoTreeConfig",
-        "RepoTarget",
-        "RepoRow",
-        "RepoTreeModel",
         "RepoTreeStore"
       ],
       "imports": [
@@ -482099,32 +482198,9 @@
         "org.json.JSONObject"
       ],
       "symbols": [
-        "containerCodes()",
-        "leaves()",
-        "parse(text: String)",
-        "node(o: JSONObject)",
-        "areaCodeFor(pageId: String)",
-        "shown(outline: List<RepoNode>)",
-        "area(outline: List<RepoNode>, code: String)",
-        "target(leaf: RepoLeaf)",
         "parse(o: JSONObject)",
-        "isOpen(code: String)",
-        "toggle(code: String)",
-        "expandAll(roots: List<RepoNode>)",
-        "collapseAll(roots: List<RepoNode>)",
-        "rows(roots: List<RepoNode>)",
-        "walk(n: RepoNode, depth: Int)",
         "load()",
         "save(expanded: Set<String>)",
-        "class RepoLeaf",
-        "class RepoNode",
-        "class RepoOutline",
-        "class RepoTreeConfig",
-        "class RepoTarget",
-        "class App",
-        "class Url",
-        "class RepoRow",
-        "class RepoTreeModel",
         "class RepoTreeStore"
       ]
     },
@@ -482133,7 +482209,6 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "RepoTreeTags",
         "RepoTreeScreen",
         "RepoTreeFullDialog"
       ],
@@ -482143,50 +482218,33 @@
         "android.content.Intent",
         "android.net.Uri",
         "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.PaddingValues",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.lazy.LazyColumn",
-        "androidx.compose.foundation.lazy.items",
-        "androidx.compose.material3.Icon",
+        "androidx.compose.foundation.lazy.rememberLazyListState",
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.res.stringResource",
         "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextOverflow",
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.unit.sp",
         "androidx.compose.ui.window.Dialog",
         "androidx.compose.ui.window.DialogProperties",
-        "com.diegonmarcos.superapp.uiicons.UiIcons",
-        "com.diegonmarcos.superapp.uikit.KitTextButton",
-        "com.diegonmarcos.superapp.uikit.KitTonalButton"
+        "com.diegonmarcos.superapp.uikit.KitTextButton"
       ],
       "symbols": [
-        "row(code: String)",
         "get(ctx: Context, asset: String)",
         "RepoTreeScreen(areaCode: String?, modifier: Modifier = Modifier, config: RepoTreeConfig = RepoTreeConfig.baked)",
-        "RepoTreeRow(row: RepoRow, onClick: ()",
         "RepoTreeFullDialog(onDismiss: ()",
         "openRepo(ctx: Context, target: RepoTarget)",
-        "class RepoTreeTags",
         "class RepoOutlineAsset"
       ]
     },
