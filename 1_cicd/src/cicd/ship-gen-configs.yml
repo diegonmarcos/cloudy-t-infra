@@ -209,6 +209,7 @@ jobs:
       - name: Commit regenerated dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CADDY_DISPATCH_TOKEN: ${{ secrets.GH_TOKEN_REPO }}
         run: |
           set -eu
           # Stage every path the engine writes to.
@@ -251,9 +252,19 @@ jobs:
           # message inside a YAML run-block scalar requires every line to be
           # indented at the block's base indent; lines at column 1 silently
           # break the YAML and the whole workflow fails to validate.
+          # the Caddy dist in cloudy-u-containers is rendered from these two: a change dispatches its refresh below
+          CADDY_CHANGED=0
+          git diff --cached --quiet -- 1_cloud-configs/dist/build-caddy.json 1_cloud-configs/dist/build-caddy-edge.json || CADDY_CHANGED=1
           git \
             -c user.name="Claude" \
             -c user.email="noreply@anthropic.com" \
             commit -m "ci(gen-configs): refresh dist/ from trigger ${GITHUB_SHA::8} via run ${GITHUB_RUN_ID} [skip ci]"
           # main can move while this run generates: fetch, merge, push again.
           bash 1_cicd/src/scripts/cloud-ship-gen-configs-push.sh "ci(gen-configs): merge main for run ${GITHUB_RUN_ID}"
+          # Re-render now, not on the 30-minute cron: until then every containers tester run is red on a stale
+          # Caddyfile. The pushed sha is passed because raw .../main is cached for minutes.
+          if [ "$CADDY_CHANGED" = 1 ]; then
+            GH_TOKEN="$CADDY_DISPATCH_TOKEN" gh api -X POST repos/diegonmarcos/cloudy-u-containers/actions/workflows/caddy-dist-refresh.yml/dispatches \
+              -f ref=main -f "inputs[declarations_ref]=$(git rev-parse HEAD)" \
+              || echo "::warning::could not dispatch caddy-dist-refresh; its cron is the backstop"
+          fi
