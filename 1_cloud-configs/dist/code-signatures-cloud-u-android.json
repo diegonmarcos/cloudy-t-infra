@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27429,
+    "files": 27432,
     "by_lang": {
       "js": 617,
       "sh": 1061,
       "py": 429,
-      "kotlin": 16057,
+      "kotlin": 16060,
       "ts": 8448,
       "java": 606,
       "nix": 35,
@@ -25,7 +25,7 @@
       "python": 166,
       "module": 6527,
       "java": 605,
-      "kotlin": 16053,
+      "kotlin": 16056,
       "flake": 31,
       "rust-module": 176,
       "nix-module": 4,
@@ -323864,6 +323864,58 @@
       ]
     },
     {
+      "path": "ac_cloud-inbox/app/src/androidMain/kotlin/com/diegonmarcos/cloudinbox/FleetPush.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetPush",
+        "PushService",
+        "PushBootReceiver"
+      ],
+      "imports": [
+        "android.app.Notification",
+        "android.app.PendingIntent",
+        "android.app.Service",
+        "android.content.BroadcastReceiver",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.content.pm.ServiceInfo",
+        "android.os.Build",
+        "android.os.IBinder",
+        "android.util.Log",
+        "androidx.core.app.NotificationChannelCompat",
+        "androidx.core.app.NotificationCompat",
+        "androidx.core.app.NotificationManagerCompat",
+        "androidx.core.content.ContextCompat",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "com.diegonmarcos.superapp.core.BackgroundNetHttp",
+        "com.diegonmarcos.superapp.crash.SafeEncryptedPrefs",
+        "java.io.IOException",
+        "java.net.HttpURLConnection",
+        "java.net.URL",
+        "java.security.SecureRandom",
+        "kotlinx.coroutines.runBlocking"
+      ],
+      "symbols": [
+        "prefs(context: Context)",
+        "pushTopic(context: Context)",
+        "listen(on: Boolean)",
+        "onBind(intent: Intent?)",
+        "onStartCommand(intent: Intent?, flags: Int, startId: Int)",
+        "onDestroy()",
+        "listen()",
+        "show(note: PushNote)",
+        "matrixEvent(note: PushNote)",
+        "open()",
+        "connected()",
+        "start(context: Context)",
+        "onReceive(context: Context, intent: Intent)",
+        "class FleetPush",
+        "class PushService",
+        "class PushBootReceiver"
+      ]
+    },
+    {
       "path": "ac_cloud-inbox/app/src/androidMain/kotlin/com/diegonmarcos/cloudinbox/ImageAndroid.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -323973,8 +324025,8 @@
       ],
       "symbols": [
         "go(to: String)",
-        "AppRoot(platform: AppPlatform, start: String?)",
-        "Shell(platform: AppPlatform, start: String?)",
+        "AppRoot(platform: AppPlatform, start: String?, push: PushDoor? = null)",
+        "Shell(platform: AppPlatform, start: String?, push: PushDoor?)",
         "BottomBar(decl: NavDecl, model: Inbox, screen: Screen, onSettings: ()",
         "DropUp(open: Boolean, onClose: ()",
         "Entry(label: String, tag: String, checked: Boolean = false, onClick: ()",
@@ -324012,6 +324064,10 @@
         "publish()",
         "run(block: suspend ()",
         "refresh()",
+        "registerPush()",
+        "fleetMatrix()",
+        "fleetMattermost()",
+        "once(key: String, register: suspend ()",
         "connectMatrix(server: String, user: String, password: String)",
         "connectMattermost(server: String, user: String, secret: String)",
         "disconnect(account: String)",
@@ -324090,6 +324146,7 @@
         "send(roomId: String, text: String)",
         "markRead(roomId: String, eventId: String)",
         "archive(roomId: String, on: Boolean)",
+        "pusher(pushKey: String, gateway: String, on: Boolean)",
         "bridgeLogin(n: Network)",
         "createSpace(name: String)",
         "login(http: FleetHttpEngine, server: String, user: String, password: String)",
@@ -324133,6 +324190,7 @@
         "react(post: String, emoji: String, on: Boolean)",
         "edit(post: String, text: String)",
         "delete(post: String)",
+        "registerDevice(deviceId: String)",
         "search(team: String, words: String)",
         "markRead(channel: String)",
         "login(http: FleetHttpEngine, server: String, user: String, secret: String)",
@@ -324218,6 +324276,29 @@
         "status(n: Network, linked: Set<String>)",
         "class Network",
         "class NetworkStatus"
+      ]
+    },
+    {
+      "path": "ac_cloud-inbox/app/src/commonMain/kotlin/com/diegonmarcos/cloudinbox/Push.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PushDoor",
+        "PUSH_PLATFORM",
+        "PushNote",
+        "pushNote",
+        "ntfyMessage"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonElement"
+      ],
+      "symbols": [
+        "listen(on: Boolean)",
+        "readable(text: String)",
+        "pushNote(content: String)",
+        "ntfyMessage(line: String)",
+        "class PushDoor",
+        "class PushNote"
       ]
     },
     {
@@ -324379,6 +324460,29 @@
       "symbols": [
         "sent()",
         "class MattermostActionsTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-inbox/app/src/test/java/com/diegonmarcos/cloudinbox/PushTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PushTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.FixtureAppPlatform",
+        "com.diegonmarcos.fleet.platform.FleetReply",
+        "kotlinx.coroutines.runBlocking",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "listen(on: Boolean)",
+        "model(server: String, door: Door, platform: FixtureAppPlatform)",
+        "class PushTest",
+        "class Door"
       ]
     },
     {
@@ -724900,9 +725004,9 @@
         "wrap(e: JsonElement)",
         "element(v: Any?)",
         "bool(v: Any?)",
+        "parsed(text: String)",
         "double(v: Any?)",
         "long(v: Any?)",
-        "text(v: Any?)",
         "parse(source: String)",
         "missing(key: Any)",
         "toString()",
@@ -729309,9 +729413,12 @@
         "org.junit.Test"
       ],
       "symbols": [
+        "androidDouble(text: String)",
         "same(path: String, old: Any?, new: Any?)",
         "everyDataFileReadsTheSame()",
         "writesAndRemovesAsOrgJson()",
+        "anExplicitNullReadsAsTheTextNull()",
+        "textsReadAsNumbersAsOnThePhone()",
         "class OrgJsonParityTest"
       ]
     },
