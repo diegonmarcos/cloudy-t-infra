@@ -6,13 +6,13 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3459,
+    "files": 3465,
     "by_lang": {
       "sh": 322,
       "js": 197,
       "nix": 251,
-      "py": 634,
-      "ts": 1610,
+      "py": 635,
+      "ts": 1615,
       "rust": 445
     },
     "by_role": {
@@ -20,14 +20,14 @@
       "file": 434,
       "hook": 99,
       "nix-module": 21,
-      "python": 568,
-      "module": 1062,
+      "python": 569,
+      "module": 1066,
       "script": 14,
       "flake": 116,
       "compose": 114,
       "rust-module": 441,
       "entrypoint": 73,
-      "mcp-tool": 199,
+      "mcp-tool": 200,
       "workflow-dag": 69
     }
   },
@@ -2380,6 +2380,29 @@
         "mib(v)",
         "load(root)",
         "check(decl, projects)",
+        "self_test()"
+      ]
+    },
+    {
+      "path": "_shared/test/micro-healthcheck-guard.py",
+      "lang": "py",
+      "role": "python",
+      "exports": [
+        "seconds(v)",
+        "check_compose(name, doc, min_s)",
+        "check_src(name, text)",
+        "run(root=ROOT)",
+        "self_test()"
+      ],
+      "imports": [
+        "glob",
+        "yaml"
+      ],
+      "symbols": [
+        "seconds(v)",
+        "check_compose(name, doc, min_s)",
+        "check_src(name, text)",
+        "run(root=ROOT)",
         "self_test()"
       ]
     },
@@ -10518,7 +10541,7 @@
         "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
         "hostSamples(n: HostNow, memUsedMb: number | null)",
         "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
-        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string, tries = 3)",
         "parsePaths(vm: string, out: string, targets: PathTarget[])"
       ]
     },
@@ -10866,6 +10889,7 @@
         "./service-events.js",
         "./health-match.js",
         "./ship-ingest-live.ts",
+        "./probe-cadence.ts",
         "./host-probe.ts"
       ],
       "symbols": [
@@ -10891,7 +10915,9 @@
         "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
-        "stopPoller()"
+        "stopPoller()",
+        "class is",
+        "class names"
       ]
     },
     {
@@ -10909,6 +10935,22 @@
       ],
       "symbols": [
         "class Pool"
+      ]
+    },
+    {
+      "path": "infra-api_cloud-infra-mcp/src/code/shared/libs/probe-cadence.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "cadenceFor",
+        "coalescer",
+        "Cadence",
+        "DEFAULT_CADENCE",
+        "due"
+      ],
+      "imports": [],
+      "symbols": [
+        "cadenceFor(declaration: string | undefined, keys: readonly string[], fallback: Cadence = DEFAULT_CADENCE)"
       ]
     },
     {
@@ -20770,7 +20812,7 @@
         "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
         "hostSamples(n: HostNow, memUsedMb: number | null)",
         "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
-        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string, tries = 3)",
         "parsePaths(vm: string, out: string, targets: PathTarget[])"
       ]
     },
@@ -21118,6 +21160,7 @@
         "./service-events.js",
         "./health-match.js",
         "./ship-ingest-live.ts",
+        "./probe-cadence.ts",
         "./host-probe.ts"
       ],
       "symbols": [
@@ -21143,7 +21186,9 @@
         "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
-        "stopPoller()"
+        "stopPoller()",
+        "class is",
+        "class names"
       ]
     },
     {
@@ -21161,6 +21206,22 @@
       ],
       "symbols": [
         "class Pool"
+      ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/code/shared/libs/probe-cadence.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "cadenceFor",
+        "coalescer",
+        "Cadence",
+        "DEFAULT_CADENCE",
+        "due"
+      ],
+      "imports": [],
+      "symbols": [
+        "cadenceFor(declaration: string | undefined, keys: readonly string[], fallback: Cadence = DEFAULT_CADENCE)"
       ]
     },
     {
@@ -21912,6 +21973,7 @@
         "CF_API_EMAIL",
         "PATH",
         "REPO_SYNC",
+        "C3_HOST_CLASSES",
         "C3_EXECD_URL",
         "C3_EXECD_TOKEN_FILE",
         "C3_EXECD_SHADOW_STATE",
@@ -21919,8 +21981,7 @@
         "healthcheck",
         "test",
         "interval",
-        "timeout",
-        "retries"
+        "timeout"
       ]
     },
     {
@@ -22420,6 +22481,21 @@
       "symbols": [
         "mutant(name: string, mutate: (src: string)"
       ]
+    },
+    {
+      "path": "infra-api_cloudy-c3-api/src/test-probe-cadence.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [],
+      "imports": [
+        "node:assert",
+        "node:fs",
+        "node:child_process",
+        "./code/shared/libs/probe-cadence.ts",
+        "./code/shared/libs/host-probe.ts",
+        "./code/shared/libs/shell-quote.ts"
+      ],
+      "symbols": []
     },
     {
       "path": "infra-api_cloudy-c3-api/src/test-probes.ts",
@@ -41743,7 +41819,7 @@
         "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
         "hostSamples(n: HostNow, memUsedMb: number | null)",
         "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
-        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string, tries = 3)",
         "parsePaths(vm: string, out: string, targets: PathTarget[])"
       ]
     },
@@ -42091,6 +42167,7 @@
         "./service-events.js",
         "./health-match.js",
         "./ship-ingest-live.ts",
+        "./probe-cadence.ts",
         "./host-probe.ts"
       ],
       "symbols": [
@@ -42116,7 +42193,9 @@
         "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
-        "stopPoller()"
+        "stopPoller()",
+        "class is",
+        "class names"
       ]
     },
     {
@@ -42134,6 +42213,22 @@
       ],
       "symbols": [
         "class Pool"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/shared/libs/probe-cadence.ts",
+      "lang": "ts",
+      "role": "module",
+      "exports": [
+        "cadenceFor",
+        "coalescer",
+        "Cadence",
+        "DEFAULT_CADENCE",
+        "due"
+      ],
+      "imports": [],
+      "symbols": [
+        "cadenceFor(declaration: string | undefined, keys: readonly string[], fallback: Cadence = DEFAULT_CADENCE)"
       ]
     },
     {
@@ -44559,7 +44654,7 @@
         "hostNow(cur: HostRaw, prev: HostNow | undefined, at: string)",
         "hostSamples(n: HostNow, memUsedMb: number | null)",
         "downsample(points: { ts: string; value: number }[], from: number, to: number, buckets = 96)",
-        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string)",
+        "pathCmd(targets: PathTarget[], publicUrl: string, dnsServer: string, dnsName: string, v6Prefix: string, tries = 3)",
         "parsePaths(vm: string, out: string, targets: PathTarget[])"
       ]
     },
@@ -44907,6 +45002,7 @@
         "./service-events.js",
         "./health-match.js",
         "./ship-ingest-live.ts",
+        "./probe-cadence.ts",
         "./host-probe.ts"
       ],
       "symbols": [
@@ -44932,7 +45028,9 @@
         "safeIncidents(obs: Observation[])",
         "runTick()",
         "startPoller()",
-        "stopPoller()"
+        "stopPoller()",
+        "class is",
+        "class names"
       ]
     },
     {
@@ -44950,6 +45048,22 @@
       ],
       "symbols": [
         "class Pool"
+      ]
+    },
+    {
+      "path": "user-ai_cloud-cgc-pub-mcp/src/code/tools/shared/libs/probe-cadence.ts",
+      "lang": "ts",
+      "role": "mcp-tool",
+      "exports": [
+        "cadenceFor",
+        "coalescer",
+        "Cadence",
+        "DEFAULT_CADENCE",
+        "due"
+      ],
+      "imports": [],
+      "symbols": [
+        "cadenceFor(declaration: string | undefined, keys: readonly string[], fallback: Cadence = DEFAULT_CADENCE)"
       ]
     },
     {
