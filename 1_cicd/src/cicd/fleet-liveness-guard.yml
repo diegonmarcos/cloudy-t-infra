@@ -1,6 +1,6 @@
 name: Fleet liveness guard (#2178)
 
-# Fails when a declared, ACTIVE service has no running container or no reachable mesh endpoint. Live inputs over the declared mesh
+# Fails when a declared, ACTIVE service has no running container or no reachable mesh endpoint, or a running container has no declaration (#2496). Live inputs over the declared mesh
 # transport (config.json native.ci_transport): the c3 API's /alerts/channels answer (oci-apps 10.0.0.6:8081, the mesh health probe's
 # own verdict) and `docker ps` of every VM that runs services. The judge is cloudy-u-containers _shared/test/service-liveness-guard.py
 # (held, disabled, on-demand and local services are exempt there; a "down" is never excused). Read-only: nothing is started or changed.
@@ -79,7 +79,7 @@ jobs:
           done
           jq -r 'to_entries[] | "\(.key): \(.value|length) running"' running.json
           python3 containers/_shared/test/service-liveness-guard.py --self-test
-          python3 containers/_shared/test/service-liveness-guard.py --declared containers --running running.json --channels channels.json
+          python3 containers/_shared/test/service-liveness-guard.py --declared containers --running running.json --channels channels.json --catalog out.json
 
       # #2483: only Gitea holds repositories. Every running container of every VM is scanned (its own filesystem and
       # its mounts, read-only) and judged by cloudy-u-containers _shared/test/git-repo-guard.py.
