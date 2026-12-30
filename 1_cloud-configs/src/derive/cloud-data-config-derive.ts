@@ -4018,7 +4018,6 @@ const SERVICE_SUBGROUP_OVERRIDE: Record<string, { group: "infra-apps" | "user-ap
   "code-server":            { group: "user-apps",  subgroup: "Productivity" },
   "revealmd":               { group: "user-apps",  subgroup: "Productivity" },
   "send":                   { group: "user-apps",  subgroup: "Productivity" },
-  "paca":                   { group: "user-apps",  subgroup: "Productivity" },
   "capital-stack-finterminal-api":               { group: "user-apps",  subgroup: "Finance" },
 };
 
