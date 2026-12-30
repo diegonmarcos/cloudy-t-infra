@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 26995,
+    "files": 27002,
     "by_lang": {
       "js": 606,
       "sh": 1054,
       "py": 413,
-      "kotlin": 15616,
+      "kotlin": 15623,
       "ts": 8448,
       "java": 648,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 155,
       "module": 6524,
       "java": 647,
-      "kotlin": 15612,
+      "kotlin": 15619,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -1507,6 +1507,7 @@
         "deps(text, patch=False)",
         "walk(top, exts)",
         "scripts(top)",
+        "apk_edges(root)",
         "closure(seed, edges, allowed=None)",
         "lib_edges(root)",
         "shared_libs(root)",
@@ -1527,6 +1528,7 @@
         "deps(text, patch=False)",
         "walk(top, exts)",
         "scripts(top)",
+        "apk_edges(root)",
         "closure(seed, edges, allowed=None)",
         "lib_edges(root)",
         "shared_libs(root)",
@@ -4790,7 +4792,8 @@
       "exports": [
         "git(root, *a)",
         "trigger_paths(text)",
-        "module_paths(root, text, triggers)",
+        "test_sets(root, app, paths)",
+        "module_paths(root, app, text, triggers)",
         "ship_runs(wf, runs_dir)",
         "first_publish(root, build_json, asset, wf, runs_dir, grace)",
         "main()"
@@ -4801,7 +4804,8 @@
       "symbols": [
         "git(root, *a)",
         "trigger_paths(text)",
-        "module_paths(root, text, triggers)",
+        "test_sets(root, app, paths)",
+        "module_paths(root, app, text, triggers)",
         "ship_runs(wf, runs_dir)",
         "first_publish(root, build_json, asset, wf, runs_dir, grace)",
         "main()"
@@ -6223,6 +6227,7 @@
         "deps(text, patch=False)",
         "walk(top, exts)",
         "scripts(top)",
+        "apk_edges(root)",
         "closure(seed, edges, allowed=None)",
         "lib_edges(root)",
         "shared_libs(root)",
@@ -6243,6 +6248,7 @@
         "deps(text, patch=False)",
         "walk(top, exts)",
         "scripts(top)",
+        "apk_edges(root)",
         "closure(seed, edges, allowed=None)",
         "lib_edges(root)",
         "shared_libs(root)",
@@ -9506,7 +9512,8 @@
       "exports": [
         "git(root, *a)",
         "trigger_paths(text)",
-        "module_paths(root, text, triggers)",
+        "test_sets(root, app, paths)",
+        "module_paths(root, app, text, triggers)",
         "ship_runs(wf, runs_dir)",
         "first_publish(root, build_json, asset, wf, runs_dir, grace)",
         "main()"
@@ -9517,7 +9524,8 @@
       "symbols": [
         "git(root, *a)",
         "trigger_paths(text)",
-        "module_paths(root, text, triggers)",
+        "test_sets(root, app, paths)",
+        "module_paths(root, app, text, triggers)",
         "ship_runs(wf, runs_dir)",
         "first_publish(root, build_json, asset, wf, runs_dir, grace)",
         "main()"
@@ -13171,7 +13179,8 @@
         "want()",
         "mutant()",
         "mrun()",
-        "change()"
+        "change()",
+        "stamp()"
       ],
       "imports": [],
       "symbols": [
@@ -13185,7 +13194,8 @@
         "want()",
         "mutant()",
         "mrun()",
-        "change()"
+        "change()",
+        "stamp()"
       ]
     },
     {
@@ -150924,6 +150934,55 @@
       ]
     },
     {
+      "path": "ac_c3-morpheus/app/src/androidMain/kotlin/com/diegonmarcos/morpheus/MainActivity.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MainActivity"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudlib.web.CloudWeb",
+        "com.diegonmarcos.cloudlib.web.CloudWebClient",
+        "com.diegonmarcos.cloudlib.web.WebProfile",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.os.Bundle",
+        "android.view.View",
+        "android.webkit.WebResourceError",
+        "android.webkit.WebResourceRequest",
+        "android.webkit.WebView",
+        "android.webkit.WebViewClient",
+        "androidx.activity.compose.setContent",
+        "androidx.appcompat.app.AppCompatActivity",
+        "com.diegonmarcos.fleet.platform.AndroidAppPlatform",
+        "com.diegonmarcos.fleet.platform.AndroidStores",
+        "com.diegonmarcos.fleet.platform.FleetContext",
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "com.diegonmarcos.fleet.platform.MapDocs",
+        "com.diegonmarcos.fleet.platform.MemoryKvStore",
+        "com.diegonmarcos.fleet.platform.WebHost",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse",
+        "com.diegonmarcos.superapp.bottomnav.ChromeWebScroll"
+      ],
+      "symbols": [
+        "onCreate(savedInstanceState: Bundle?)",
+        "probeRegistry()",
+        "fleetPanel()",
+        "onBackPressed()",
+        "platformSurfaces()",
+        "platformProbeRegistry(ctx: FleetContext)",
+        "platformOpenFleetPanel(ctx: FleetContext)",
+        "platformMorpheusHost(ctx: FleetContext, state: MorpheusState, collapse: BottomNavCollapse, surfaceArgb: Int)",
+        "create(context: Any)",
+        "onPageFinished(view: WebView?, url: String?)",
+        "onRecovered(dead: WebView, fresh: WebView?)",
+        "onReceivedError( view: WebView?, req: WebResourceRequest?, err: WebResourceError? )",
+        "update(view: Any)",
+        "class MainActivity",
+        "class must"
+      ]
+    },
+    {
       "path": "ac_c3-morpheus/app/src/commonMain/kotlin/com/diegonmarcos/morpheus/AppRoot.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -150934,15 +150993,33 @@
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.CompositionLocalProvider",
         "androidx.compose.ui.graphics.toArgb",
-        "androidx.compose.ui.res.colorResource",
         "com.diegonmarcos.fleet.platform.AppPlatform",
         "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.fleet.platform.fleetColor",
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
         "com.diegonmarcos.superapp.uikit.KitPalette"
       ],
       "symbols": [
         "AppRoot(platform: AppPlatform, start: String?)",
-        "c(id: Int)"
+        "c(name: String)"
+      ]
+    },
+    {
+      "path": "ac_c3-morpheus/app/src/commonMain/kotlin/com/diegonmarcos/morpheus/MorpheusPlatform.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.FleetContext",
+        "com.diegonmarcos.fleet.platform.WebHost",
+        "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse"
+      ],
+      "symbols": [
+        "platformSurfaces()",
+        "platformProbeRegistry(ctx: FleetContext)",
+        "platformOpenFleetPanel(ctx: FleetContext)",
+        "platformMorpheusHost(ctx: FleetContext, state: MorpheusState, collapse: BottomNavCollapse, surfaceArgb: Int)",
+        "class Surfaces"
       ]
     },
     {
@@ -150973,19 +151050,24 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.graphics.RectangleShape",
         "androidx.compose.ui.graphics.toArgb",
-        "androidx.compose.ui.platform.LocalContext",
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.unit.sp",
         "com.diegonmarcos.fleet.platform.HostedWebView",
         "com.diegonmarcos.fleet.platform.LocalAppPlatform",
         "com.diegonmarcos.fleet.platform.PlatformTarget",
+        "com.diegonmarcos.fleet.platform.fleetContext",
         "com.diegonmarcos.fleet.platform.fleetPage",
         "com.diegonmarcos.superapp.bottomnav.ChromeBarVisibility",
         "com.diegonmarcos.superapp.bottomnav.NavChromeScroll",
         "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsMenu",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette",
-        "org.json.JSONObject"
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.jsonObject"
       ],
       "symbols": [
         "choose(t: Tab)",
@@ -150996,6 +151078,9 @@
         "MorpheusScreen(start: String?)",
         "select(t: Tab)",
         "showHealthRegistry(state: MorpheusState, raw: String?, browser: Boolean)",
+        "registryHtml(raw: String)",
+        "objects(key: String)",
+        "str(key: String)",
         "showFleet(state: MorpheusState, browser: Boolean, open: ()",
         "esc(s: String)",
         "class Tab",
@@ -151004,50 +151089,25 @@
       ]
     },
     {
-      "path": "ac_c3-morpheus/app/src/main/java/com/diegonmarcos/morpheus/MainActivity.kt",
+      "path": "ac_c3-morpheus/app/src/test/java/com/diegonmarcos/morpheus/KmpParityTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "MainActivity"
+        "KmpParityTest"
       ],
       "imports": [
-        "com.diegonmarcos.cloudlib.web.CloudWeb",
-        "com.diegonmarcos.cloudlib.web.CloudWebClient",
-        "com.diegonmarcos.cloudlib.web.WebProfile",
-        "android.content.Context",
-        "android.content.Intent",
-        "android.os.Bundle",
-        "android.view.View",
-        "android.webkit.WebResourceError",
-        "android.webkit.WebResourceRequest",
-        "android.webkit.WebView",
-        "android.webkit.WebViewClient",
-        "androidx.activity.compose.setContent",
-        "androidx.appcompat.app.AppCompatActivity",
-        "com.diegonmarcos.fleet.platform.AndroidAppPlatform",
-        "com.diegonmarcos.fleet.platform.AndroidStores",
-        "com.diegonmarcos.fleet.platform.FleetPlatform",
-        "com.diegonmarcos.fleet.platform.MapDocs",
-        "com.diegonmarcos.fleet.platform.MemoryKvStore",
-        "com.diegonmarcos.fleet.platform.WebHost",
-        "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse",
-        "com.diegonmarcos.superapp.bottomnav.ChromeWebScroll"
+        "java.io.File",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertThrows",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
       ],
       "symbols": [
-        "onCreate(savedInstanceState: Bundle?)",
-        "probeRegistry()",
-        "fleetPanel()",
-        "onBackPressed()",
-        "platformProbeRegistry(ctx: Context)",
-        "platformOpenFleetPanel(ctx: Context)",
-        "platformMorpheusHost(ctx: Context, state: MorpheusState, collapse: BottomNavCollapse, surfaceArgb: Int)",
-        "create(context: Any)",
-        "onPageFinished(view: WebView?, url: String?)",
-        "onRecovered(dead: WebView, fresh: WebView?)",
-        "onReceivedError( view: WebView?, req: WebResourceRequest?, err: WebResourceError? )",
-        "update(view: Any)",
-        "class MainActivity",
-        "class must"
+        "theTabsAreTheDeclaredPages()",
+        "theAddressesAreTheDeclaredOnes()",
+        "everyFieldOfTheProbeRegistryIsDrawn()",
+        "class KmpParityTest"
       ]
     },
     {
@@ -151099,14 +151159,16 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "android.content.Context",
+        "com.diegonmarcos.fleet.platform.FleetContext",
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
         "com.diegonmarcos.fleet.platform.WebHost",
         "com.diegonmarcos.superapp.bottomnav.BottomNavCollapse"
       ],
       "symbols": [
-        "platformProbeRegistry(ctx: Context)",
-        "platformOpenFleetPanel(ctx: Context)",
-        "platformMorpheusHost(ctx: Context, state: MorpheusState, collapse: BottomNavCollapse, surfaceArgb: Int)",
+        "platformSurfaces()",
+        "platformProbeRegistry(ctx: FleetContext)",
+        "platformOpenFleetPanel(ctx: FleetContext)",
+        "platformMorpheusHost(ctx: FleetContext, state: MorpheusState, collapse: BottomNavCollapse, surfaceArgb: Int)",
         "create(context: Any)"
       ]
     },
@@ -720854,6 +720916,89 @@
       ]
     },
     {
+      "path": "ad_Hardtech-BioMed/app/src/androidMain/kotlin/com/diegonmarcos/hardtechbiomed/BakedAndroid.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "platformBaked()"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-BioMed/app/src/androidMain/kotlin/com/diegonmarcos/hardtechbiomed/MainActivity.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MainActivity"
+      ],
+      "imports": [
+        "android.os.Bundle",
+        "androidx.activity.ComponentActivity",
+        "androidx.activity.compose.setContent",
+        "com.diegonmarcos.fleet.platform.AndroidAppPlatform",
+        "com.diegonmarcos.fleet.platform.AndroidStores",
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "com.diegonmarcos.fleet.platform.MapDocs",
+        "com.diegonmarcos.fleet.platform.MemoryKvStore",
+        "com.diegonmarcos.fleet.platform.SharedPreferencesStore",
+        "com.diegonmarcos.superapp.bottomnav.FleetChrome"
+      ],
+      "symbols": [
+        "onCreate(savedInstanceState: Bundle?)",
+        "class MainActivity"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-BioMed/app/src/androidMain/kotlin/com/diegonmarcos/hardtechbiomed/ui/BioViewerAndroid.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.annotation.SuppressLint",
+        "android.app.Activity",
+        "android.content.Context",
+        "android.content.ContextWrapper",
+        "android.graphics.Bitmap",
+        "android.graphics.BitmapFactory",
+        "android.graphics.Rect",
+        "android.os.Handler",
+        "android.os.Looper",
+        "android.view.PixelCopy",
+        "android.webkit.JavascriptInterface",
+        "android.webkit.WebView",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "androidx.webkit.WebViewAssetLoader",
+        "com.diegonmarcos.cloudlib.web.CloudWeb",
+        "com.diegonmarcos.cloudlib.web.CloudWebClient",
+        "com.diegonmarcos.cloudlib.web.WebProfile",
+        "com.diegonmarcos.hardtechbiomed.ViewerHealth",
+        "com.diegonmarcos.superapp.cad.ModelCache",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.suspendCancellableCoroutine",
+        "kotlinx.coroutines.withContext",
+        "java.io.File",
+        "kotlin.coroutines.resume"
+      ],
+      "symbols": [
+        "platformDataUrl(base: String)",
+        "platformBioEngine()",
+        "activityOf(c: Context)",
+        "post(json: String)",
+        "dir(c: Context)",
+        "create(context: Any)",
+        "onRecovered(dead: WebView, fresh: WebView?)",
+        "evaluate(js: String, done: ((String?)",
+        "fetchModel(base: String, path: String, sha256: String)",
+        "screenPct()",
+        "writeSnapshot(name: String, dataUrl: String)",
+        "decodeFrame(bytes: ByteArray)",
+        "dispose()",
+        "class AndroidBioEngine"
+      ]
+    },
+    {
       "path": "ad_Hardtech-BioMed/app/src/commonMain/kotlin/com/diegonmarcos/hardtechbiomed/AppRoot.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -720873,6 +721018,17 @@
       ]
     },
     {
+      "path": "ad_Hardtech-BioMed/app/src/commonMain/kotlin/com/diegonmarcos/hardtechbiomed/Baked.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "platformBaked()",
+        "class Baked"
+      ]
+    },
+    {
       "path": "ad_Hardtech-BioMed/app/src/commonMain/kotlin/com/diegonmarcos/hardtechbiomed/BioContent.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -720889,12 +721045,12 @@
       "imports": [
         "com.diegonmarcos.fleet.platform.AppPlatform",
         "com.diegonmarcos.fleet.platform.FleetRequest",
-        "org.json.JSONArray",
-        "org.json.JSONObject"
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonPrimitive"
       ],
       "symbols": [
-        "strings(a: JSONArray?)",
         "parse(json: String)",
+        "array(spec: List<String>)",
         "highlightJs(spec: List<String>, isolate: Boolean)",
         "focusJs(spec: List<String>)",
         "showJs(spec: List<String>, on: Boolean)",
@@ -720936,8 +721092,11 @@
         "Holdings"
       ],
       "imports": [
-        "org.json.JSONArray",
-        "org.json.JSONObject"
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.buildJsonArray",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.put"
       ],
       "symbols": [
         "parse(json: String)",
@@ -720950,6 +721109,31 @@
       ]
     },
     {
+      "path": "ad_Hardtech-BioMed/app/src/commonMain/kotlin/com/diegonmarcos/hardtechbiomed/JsonRead.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonElement",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.contentOrNull"
+      ],
+      "symbols": [
+        "parseElement(text: String)",
+        "parseObject(text: String)",
+        "obj(key: String)",
+        "str(key: String)",
+        "bool(key: String)",
+        "number(key: String, default: Double)",
+        "long(key: String, default: Long = 0L)",
+        "objects(key: String)",
+        "strings(key: String)"
+      ]
+    },
+    {
       "path": "ad_Hardtech-BioMed/app/src/commonMain/kotlin/com/diegonmarcos/hardtechbiomed/Pages.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -720957,9 +721141,7 @@
         "Entry",
         "Pages"
       ],
-      "imports": [
-        "org.json.JSONObject"
-      ],
+      "imports": [],
       "symbols": [
         "entries(stacks: String, sectionId: String)",
         "resolve(e: Entry, targets: String)",
@@ -720993,16 +721175,15 @@
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.stringResource",
         "com.diegonmarcos.hardtechbiomed.Decl",
-        "com.diegonmarcos.hardtechbiomed.R",
         "com.diegonmarcos.superapp.bottomnav.islandEntries",
         "com.diegonmarcos.superapp.bottomnav.rememberAccountLauncher",
         "com.diegonmarcos.fleet.platform.fleetPage",
         "com.diegonmarcos.superapp.navbarbottom.NavBarBottomHost",
         "com.diegonmarcos.superapp.navbartop1.NavBarTopFirstRowScaffold",
         "com.diegonmarcos.superapp.navbartop1.titleHierarchy",
-        "com.diegonmarcos.superapp.themebg.themeBackground"
+        "com.diegonmarcos.superapp.themebg.themeBackground",
+        "com.diegonmarcos.fleet.platform.fleetString"
       ],
       "symbols": [
         "entry(title: String)",
@@ -721019,10 +721200,9 @@
       ],
       "imports": [
         "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.res.colorResource",
-        "com.diegonmarcos.hardtechbiomed.R",
         "com.diegonmarcos.superapp.uikit.CloudKitTheme",
-        "com.diegonmarcos.superapp.uikit.KitPalette"
+        "com.diegonmarcos.superapp.uikit.KitPalette",
+        "com.diegonmarcos.fleet.platform.fleetColor"
       ],
       "symbols": [
         "AppTheme(content: @Composable ()"
@@ -721099,6 +721279,8 @@
         "pollStage()",
         "decodeJs(v: String?)",
         "BioRenderLine(controller: BioViewerController)",
+        "platformDataUrl(base: String)",
+        "platformBioEngine()",
         "class Paint",
         "class Picked",
         "class BioViewerController",
@@ -721134,19 +721316,19 @@
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.stringResource",
         "androidx.compose.ui.text.input.KeyboardType",
         "androidx.compose.ui.unit.dp",
         "com.diegonmarcos.fleet.platform.FleetFmt",
         "com.diegonmarcos.fleet.platform.LocalAppPlatform",
         "com.diegonmarcos.hardtechbiomed.Holding",
         "com.diegonmarcos.hardtechbiomed.Holdings",
-        "com.diegonmarcos.hardtechbiomed.R",
         "com.diegonmarcos.superapp.uikit.KitButton",
         "com.diegonmarcos.superapp.uikit.KitCard",
         "com.diegonmarcos.superapp.uikit.KitSectionHeader",
         "com.diegonmarcos.superapp.uikit.KitSettingsRow",
-        "com.diegonmarcos.superapp.uikit.KitTextButton"
+        "com.diegonmarcos.superapp.uikit.KitTextButton",
+        "com.diegonmarcos.fleet.platform.fleetFormat",
+        "com.diegonmarcos.fleet.platform.fleetString"
       ],
       "symbols": [
         "HoldingsPanel()",
@@ -721193,14 +721375,14 @@
         "com.diegonmarcos.hardtechbiomed.BioContent",
         "com.diegonmarcos.hardtechbiomed.BioParse",
         "com.diegonmarcos.hardtechbiomed.BioStore",
-        "com.diegonmarcos.hardtechbiomed.BuildConfig",
         "com.diegonmarcos.hardtechbiomed.Entry",
         "com.diegonmarcos.hardtechbiomed.SceneTab",
         "com.diegonmarcos.hardtechbiomed.Topic",
         "com.diegonmarcos.superapp.uikit.GroupTitle",
         "com.diegonmarcos.superapp.uikit.KitCard",
         "com.diegonmarcos.superapp.uikit.KitDensity",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "com.diegonmarcos.hardtechbiomed.platformBaked"
       ],
       "symbols": [
         "SceneScreen(entry: Entry)",
@@ -721234,19 +721416,19 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.alpha",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.stringResource",
         "androidx.compose.ui.unit.dp",
         "com.diegonmarcos.fleet.platform.LocalAppPlatform",
-        "com.diegonmarcos.hardtechbiomed.BuildConfig",
         "com.diegonmarcos.hardtechbiomed.Decl",
         "com.diegonmarcos.hardtechbiomed.Entry",
         "com.diegonmarcos.hardtechbiomed.Pages",
-        "com.diegonmarcos.hardtechbiomed.R",
         "com.diegonmarcos.superapp.uikit.GroupTitle",
         "com.diegonmarcos.superapp.uikit.KitCard",
         "com.diegonmarcos.superapp.uikit.KitSectionHeader",
         "com.diegonmarcos.superapp.uikit.KitSettingsRow",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "com.diegonmarcos.fleet.platform.fleetFormat",
+        "com.diegonmarcos.fleet.platform.fleetString",
+        "com.diegonmarcos.hardtechbiomed.platformBaked"
       ],
       "symbols": [
         "SectionPage(sectionId: String)",
@@ -721280,79 +721462,6 @@
       ]
     },
     {
-      "path": "ad_Hardtech-BioMed/app/src/main/java/com/diegonmarcos/hardtechbiomed/MainActivity.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "MainActivity"
-      ],
-      "imports": [
-        "android.os.Bundle",
-        "androidx.activity.ComponentActivity",
-        "androidx.activity.compose.setContent",
-        "com.diegonmarcos.fleet.platform.AndroidAppPlatform",
-        "com.diegonmarcos.fleet.platform.AndroidStores",
-        "com.diegonmarcos.fleet.platform.FleetPlatform",
-        "com.diegonmarcos.fleet.platform.MapDocs",
-        "com.diegonmarcos.fleet.platform.MemoryKvStore",
-        "com.diegonmarcos.fleet.platform.SharedPreferencesStore",
-        "com.diegonmarcos.superapp.bottomnav.FleetChrome"
-      ],
-      "symbols": [
-        "onCreate(savedInstanceState: Bundle?)",
-        "class MainActivity"
-      ]
-    },
-    {
-      "path": "ad_Hardtech-BioMed/app/src/main/java/com/diegonmarcos/hardtechbiomed/ui/BioViewerAndroid.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "android.annotation.SuppressLint",
-        "android.app.Activity",
-        "android.content.Context",
-        "android.content.ContextWrapper",
-        "android.graphics.Bitmap",
-        "android.graphics.BitmapFactory",
-        "android.graphics.Rect",
-        "android.os.Handler",
-        "android.os.Looper",
-        "android.view.PixelCopy",
-        "android.webkit.JavascriptInterface",
-        "android.webkit.WebView",
-        "androidx.compose.ui.graphics.ImageBitmap",
-        "androidx.compose.ui.graphics.asImageBitmap",
-        "androidx.webkit.WebViewAssetLoader",
-        "com.diegonmarcos.cloudlib.web.CloudWeb",
-        "com.diegonmarcos.cloudlib.web.CloudWebClient",
-        "com.diegonmarcos.cloudlib.web.WebProfile",
-        "com.diegonmarcos.hardtechbiomed.ViewerHealth",
-        "com.diegonmarcos.superapp.cad.ModelCache",
-        "kotlinx.coroutines.Dispatchers",
-        "kotlinx.coroutines.suspendCancellableCoroutine",
-        "kotlinx.coroutines.withContext",
-        "java.io.File",
-        "kotlin.coroutines.resume"
-      ],
-      "symbols": [
-        "platformDataUrl(base: String)",
-        "platformBioEngine()",
-        "activityOf(c: Context)",
-        "post(json: String)",
-        "dir(c: Context)",
-        "create(context: Any)",
-        "onRecovered(dead: WebView, fresh: WebView?)",
-        "evaluate(js: String, done: ((String?)",
-        "fetchModel(base: String, path: String, sha256: String)",
-        "screenPct()",
-        "writeSnapshot(name: String, dataUrl: String)",
-        "decodeFrame(bytes: ByteArray)",
-        "dispose()",
-        "class AndroidBioEngine"
-      ]
-    },
-    {
       "path": "ad_Hardtech-BioMed/app/src/test/java/com/diegonmarcos/hardtechbiomed/BioContentTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -721376,6 +721485,9 @@
         "parsesModelsTabsGroupsTopicsAndLayers()",
         "anotherSchemaOrBrokenJsonIsNull()",
         "pageCallsCarryTheSpecAndTheMode()",
+        "everyFieldOfTheRealContentIsRead()",
+        "list(a: org.json.JSONArray?)",
+        "objects(a: org.json.JSONArray?)",
         "dataDir()",
         "sha256(f: File)",
         "nodes(f: File)",
@@ -721400,8 +721512,29 @@
       "symbols": [
         "addValidatesAndUppercases()",
         "roundTripsThroughJson()",
+        "aListStoredBeforeThePortIsStillRead()",
         "removeAndCostBasis()",
         "class HoldingsTest"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-BioMed/app/src/test/java/com/diegonmarcos/hardtechbiomed/KmpParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "KmpParityTest"
+      ],
+      "imports": [
+        "java.io.File",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "theBakedNavigationIsTheDeclaredOne()",
+        "everyFieldOfEveryDeclaredEntryIsDrawn()",
+        "class KmpParityTest"
       ]
     },
     {
@@ -721446,6 +721579,21 @@
         "gesturesBecomePageCalls()",
         "class Hardtech",
         "class ViewerHealthTest"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-BioMed/app/src/wasmJsMain/kotlin/com/diegonmarcos/hardtechbiomed/BakedWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi"
+      ],
+      "symbols": [
+        "platformBaked()",
+        "b64(name: String)"
       ]
     },
     {
