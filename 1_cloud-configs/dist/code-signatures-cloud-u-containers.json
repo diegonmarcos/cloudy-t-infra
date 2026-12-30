@@ -6,11 +6,11 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3458,
+    "files": 3459,
     "by_lang": {
       "sh": 322,
       "js": 197,
-      "nix": 250,
+      "nix": 251,
       "py": 634,
       "ts": 1610,
       "rust": 445
@@ -19,7 +19,7 @@
       "shell": 249,
       "file": 434,
       "hook": 99,
-      "nix-module": 20,
+      "nix-module": 21,
       "python": 568,
       "module": 1062,
       "script": 14,
@@ -914,7 +914,9 @@
       "symbols": [
         "load(root = ROOT)",
         "generate(tree, rules, id, category, short)",
-        "check({ tree, rules, services })",
+        "diskErrors(disk, services)",
+        "check({ tree, rules, services, disk })",
+        "applyDisk(text, dir, renames)",
         "apply({ tree, rules }, root, dirs)"
       ]
     },
@@ -1136,6 +1138,18 @@
       ],
       "symbols": [
         "norm(d)"
+      ]
+    },
+    {
+      "path": "_shared/http-healthcheck.nix",
+      "lang": "nix",
+      "role": "nix-module",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "timing",
+        "http",
+        "test"
       ]
     },
     {
@@ -3522,7 +3536,9 @@
       "exports": [],
       "imports": [
         "../../_shared/docker.nix",
-        "../_shared/docker.nix"
+        "../../_shared/http-healthcheck.nix).http",
+        "../_shared/docker.nix",
+        "../_shared/http-healthcheck.nix"
       ],
       "symbols": [
         "description",
@@ -3550,11 +3566,6 @@
         "volumes",
         "environment",
         "networks",
-        "healthcheck",
-        "test",
-        "interval",
-        "timeout",
-        "retries",
         "allowPublicPorts",
         "alerts-data",
         "packages",
@@ -13076,7 +13087,10 @@
         "buildJson",
         "container"
       ],
-      "imports": [],
+      "imports": [
+        "../../_shared/http-healthcheck.nix).http",
+        "../_shared/http-healthcheck.nix"
+      ],
       "symbols": [
         "svc",
         "app",
@@ -13095,12 +13109,7 @@
         "NODE_ENV",
         "volumes",
         "tmpfs",
-        "healthcheck",
-        "test",
-        "interval",
-        "timeout",
-        "retries",
-        "start_period"
+        "healthcheck"
       ]
     },
     {
@@ -13241,7 +13250,10 @@
         "buildJson",
         "container"
       ],
-      "imports": [],
+      "imports": [
+        "../../_shared/http-healthcheck.nix).timing",
+        "../_shared/http-healthcheck.nix"
+      ],
       "symbols": [
         "app",
         "bind",
@@ -13259,12 +13271,7 @@
         "TZ",
         "ALLOW_NO_KEYS",
         "tmpfs",
-        "healthcheck",
-        "test",
-        "interval",
-        "timeout",
-        "retries",
-        "start_period"
+        "healthcheck"
       ]
     },
     {
@@ -22821,7 +22828,10 @@
         "buildJson",
         "container"
       ],
-      "imports": [],
+      "imports": [
+        "../../_shared/http-healthcheck.nix).http",
+        "../_shared/http-healthcheck.nix"
+      ],
       "symbols": [
         "svc",
         "app",
@@ -22839,12 +22849,7 @@
         "PORT",
         "NODE_ENV",
         "volumes",
-        "healthcheck",
-        "test",
-        "interval",
-        "timeout",
-        "retries",
-        "start_period"
+        "healthcheck"
       ]
     },
     {
@@ -23003,7 +23008,10 @@
         "buildJson",
         "container"
       ],
-      "imports": [],
+      "imports": [
+        "../../_shared/http-healthcheck.nix).timing",
+        "../_shared/http-healthcheck.nix"
+      ],
       "symbols": [
         "app",
         "bind",
@@ -23020,12 +23028,7 @@
         "BIND_HOST",
         "TZ",
         "ALLOW_NO_TOKEN",
-        "healthcheck",
-        "test",
-        "interval",
-        "timeout",
-        "retries",
-        "start_period"
+        "healthcheck"
       ]
     },
     {
@@ -63586,15 +63589,11 @@
         "app",
         "rt",
         "services",
-        "hermes-cache-seed",
-        "image",
-        "user",
-        "restart",
-        "volumes",
-        "command",
         "hermes-agent",
+        "image",
         "container_name",
         "network_mode",
+        "command",
         "init",
         "env_file",
         "environment",
@@ -63606,7 +63605,7 @@
         "OPENAI_MODEL",
         "API_SERVER_HOST",
         "API_SERVER_PORT",
-        "depends_on",
+        "volumes",
         "hermes_data",
         "hermes_cache_toolchain",
         "hermes_cache_nixroot"
@@ -63789,6 +63788,7 @@
         "pkgs",
         "default",
         "srcDir",
+        "nativeBuild",
         "templates",
         "text",
         "composeSpec",
