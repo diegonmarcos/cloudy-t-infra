@@ -63,7 +63,7 @@ Owner rule (2026-10-16): **PUBLIC URL = fleet Bearer OR Authelia session cookie.
 | c3-pvt.diegonmarcos.com/cloudy-apps-drive-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
 | c3-pvt.diegonmarcos.com/google-personal-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
 | c3-pvt.diegonmarcos.com/google-workspace-mcp | claude.ai connectors and Claude cloud sessions (MCP over streamable HTTP with the fleet bearer) |
-| 30 APK web hosts on GitHub Pages | public source, gate unchanged |
+| 31 APK web hosts on GitHub Pages | public source, gate unchanged |
 | c3-pvt MCP aliases | same consumers as the MCP servers |
 
 Every other c3-pvt container path and gated host is mesh only.
