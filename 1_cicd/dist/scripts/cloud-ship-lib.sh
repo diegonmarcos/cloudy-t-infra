@@ -153,6 +153,15 @@ log() { printf "[%s] %s\n" "$(date '+%H:%M:%S')" "$1"; }
 log_error() { printf "[%s] ERROR: %s\n" "$(date '+%H:%M:%S')" "$1" >&2; }
 cmd_exists() { command -v "$1" >/dev/null 2>&1; }
 
+# #2491 the one GitHub credential, on stdout for a pipe (never an argument): the job's GH_TOKEN_REPO, else the
+# declared vault entry decrypted with the fleet age key. Empty and non-zero when neither is available.
+fleet_token() {
+    if [ -n "${GH_TOKEN_REPO:-}" ]; then printf '%s' "$GH_TOKEN_REPO"; return 0; fi
+    _ft_src="${HOME}/git/cloud-vault/Linux-Containers/infra-obs_dagu/src/secrets.yaml"
+    [ -f "$_ft_src" ] && command -v sops >/dev/null 2>&1 || return 1
+    sops -d --extract '["GITHUB_TOKEN"]' "$_ft_src" 2>/dev/null
+}
+
 # GHCR login — tries vault PAT → GHA $GITHUB_TOKEN → gh CLI, falling through on
 # FAILURE (not merely on a missing file). The prior inline blocks did
 # `if [ -f vault ]; then login || warn; elif [ TOKEN ]; then ...`, so a vault PAT
@@ -160,9 +169,9 @@ cmd_exists() { command -v "$1" >/dev/null 2>&1; }
 # unauthenticated and the push died "denied: write_package" (ship.yml, 2026-06-22).
 # Returns 0 on the first method that succeeds, 1 if all fail.
 ghcr_login() {
-    _gl_vault="${VAULT_GHCR_TOKEN_PATH:-${HOME}/git/cloud-vault/Shared/Providers/B_SERVICES-CLOUD/b0-github/api-key_opaque/token}"
     _gl_user="${GHCR_USER:-diegonmarcos}"
-    if [ -f "$_gl_vault" ] && docker login ghcr.io -u "$_gl_user" --password-stdin < "$_gl_vault" >/dev/null 2>&1; then
+    if _gl_tok="$(fleet_token)" && [ -n "$_gl_tok" ] && \
+       printf '%s' "$_gl_tok" | docker login ghcr.io -u "$_gl_user" --password-stdin >/dev/null 2>&1; then
         log "GHCR login OK (vault)"; return 0
     fi
     if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${GITHUB_ACTOR:-}" ] && \

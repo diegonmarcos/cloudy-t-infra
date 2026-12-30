@@ -32,7 +32,7 @@ description: |
   as a pathspec would make git error instead of no-op.
 
   vault is never needed here: jobs that want it use the fetch-vault action
-  with its own VAULT_DEPLOY_KEY.
+  with the one fleet token.
 
 inputs:
   include:
@@ -43,12 +43,10 @@ inputs:
     description: "Recurse into nested submodules of the included ones ('true'/'false')."
     required: false
     default: "false"
-  cloud_data_deploy_key:
+  github_token:
     description: |
-      SSH private key with read access to diegonmarcos/cloud-data. When set,
-      an insteadOf rewrite sends the HTTPS cloud-data URL over SSH — applied
-      globally (not as submodule.<name>.url) so it also covers the NESTED
-      occurrence at II_Unix/I_cloud-data.
+      The one fleet token (#2491). When set, a git credential helper that reads
+      it from the environment serves every github.com HTTPS clone of the job.
     required: false
     default: ""
 
@@ -66,26 +64,14 @@ runs:
       env:
         INCLUDE: ${{ inputs.include }}
         RECURSIVE: ${{ inputs.recursive }}
-        CLOUD_DATA_DEPLOY_KEY: ${{ inputs.cloud_data_deploy_key }}
+        GH_TOKEN_REPO: ${{ inputs.github_token }}
       run: |
         set -eu
 
-        if [ -n "$CLOUD_DATA_DEPLOY_KEY" ]; then
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$CLOUD_DATA_DEPLOY_KEY" > ~/.ssh/cloud_data_key
-          chmod 600 ~/.ssh/cloud_data_key
-          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          # Persist BOTH halves in ~/.gitconfig, not just this step's env.
-          # The insteadOf rewrite is global and outlives the step, so a later
-          # step's `git submodule update --remote` resolves cloud-data to its
-          # SSH URL — and then fails "Permission denied (publickey)" if the
-          # key only ever lived in this step's exported GIT_SSH_COMMAND.
-          # core.sshCommand keeps the two in sync for the whole job.
-          git config --global core.sshCommand \
-            "ssh -i $HOME/.ssh/cloud_data_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-          git config --global \
-            url."git@github.com:diegonmarcos/cloud-data.git".insteadOf \
-            "https://github.com/diegonmarcos/cloud-data.git"
+        if [ -n "$GH_TOKEN_REPO" ]; then
+          # global, so it serves later steps too (a 0600 file on the job runner, as the deploy key was before)
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
+          (umask 077; printf '%s' "$GH_TOKEN_REPO" > ~/.gh-token-repo)
         fi
 
         # Public submodules cloud (I_cloud) and cloud-u-containers (a_solutions)
@@ -93,9 +79,8 @@ runs:
         # cannot clone — no SSH key, so `git submodule update` dies with
         # "git@github.com: Permission denied (publickey)" and takes the whole
         # step (and every downstream job) with it. Both repos are PUBLIC, so
-        # route just those two exact URLs over anonymous HTTPS via a global
-        # insteadOf. Scoped to the exact URLs so the cloud-data HTTPS→SSH
-        # key rewrite above is left intact, and no private submodule is touched.
+        # route just those two exact URLs over HTTPS via a global
+        # insteadOf. Scoped to the exact URLs and no private submodule is touched.
         for pub in cloud cloud-u-containers; do
           git config --global \
             url."https://github.com/diegonmarcos/$pub.git".insteadOf \

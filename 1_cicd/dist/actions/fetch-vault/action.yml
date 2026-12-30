@@ -12,16 +12,16 @@
 
 name: "Fetch Vault Secrets"
 description: |
-  Clones diegonmarcos/cloud-me-pvt-vault via VAULT_DEPLOY_KEY (read-only SSH deploy key)
+  Clones diegonmarcos/cloud-me-pvt-vault via GH_TOKEN_REPO (HTTPS, the one fleet token)
   and runs vault/build.sh env to generate ~/git/cloud-vault/C_A0-env/dist/vault-keys-bash.env. All
   infrastructure secrets (SSH keys, SOPS age, WG privatekey, GHCR token)
   land in that one file, which cloud-builder's compose.yaml mounts via
   env_file. After this action, the only GHA-provided secret needed for
-  downstream steps is GITHUB_TOKEN (built-in) + VAULT_DEPLOY_KEY (this one).
+  downstream steps is GITHUB_TOKEN (built-in) + GH_TOKEN_REPO (this one).
 
 inputs:
-  vault_deploy_key:
-    description: "SSH private key with read access to diegonmarcos/cloud-me-pvt-vault"
+  github_token:
+    description: "The one fleet token (#2491), for diegonmarcos/cloud-me-pvt-vault"
     required: true
   vault_ref:
     description: "Branch/tag/SHA in vault repo to check out"
@@ -36,19 +36,17 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - name: Clone vault (read-only deploy key)
+    - name: Clone vault (HTTPS, fleet token)
       shell: bash
       env:
-        VAULT_DEPLOY_KEY: ${{ inputs.vault_deploy_key }}
+        GH_TOKEN_REPO: ${{ inputs.github_token }}
       run: |
         set -eu
         mkdir -p ~/.ssh && chmod 700 ~/.ssh
-        printf '%s\n' "$VAULT_DEPLOY_KEY" > ~/.ssh/vault_deploy
-        chmod 600 ~/.ssh/vault_deploy
+        git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
         ssh-keyscan github.com 2>/dev/null >> ~/.ssh/known_hosts
-        GIT_SSH_COMMAND="ssh -i ~/.ssh/vault_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-          git clone --depth 1 --branch "${{ inputs.vault_ref }}" \
-            git@github.com:diegonmarcos/cloud-me-pvt-vault.git \
+        git clone --depth 1 --branch "${{ inputs.vault_ref }}" \
+            https://github.com/diegonmarcos/cloud-me-pvt-vault.git \
             "$HOME/git/cloud-vault"
         echo "Vault cloned at $HOME/git/cloud-vault @ $(git -C "$HOME/git/cloud-vault" rev-parse --short HEAD)"
 

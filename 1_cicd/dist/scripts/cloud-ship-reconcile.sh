@@ -249,9 +249,9 @@ probe_vm_real() {
 # #358: the credential moved, and the logic moved with it into
 # cloud-ship-registry-digest.sh so that `status` answers this question the same
 # way instead of a second time. The old ladder here was
-# CGC_GHCR_PAT -> GH_TOKEN -> anonymous, and it never once read a private
+# a second classic PAT secret (retired, #2491) -> GH_TOKEN -> anonymous, and it never once read a private
 # package, for the plain reason that ship-reconcile.yml does not set
-# CGC_GHCR_PAT in this job — it only sets GH_TOKEN (see its `Reconcile` step).
+# a second classic PAT secret (retired, #2491) in this job — it only sets GH_TOKEN (see its `Reconcile` step).
 # So the PAT branch was dead code that nonetheless documented reaching for a
 # classic admin token, and the live effect was three fleet packages
 # permanently `undecidable`. It is not reinstated: #359 removed that same

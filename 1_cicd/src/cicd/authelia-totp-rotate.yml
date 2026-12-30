@@ -7,7 +7,7 @@ name: Authelia TOTP rotate (phone first)
 #   phase=ship     needs reenrolled=yes: job gate (calm gate), job dispatch (Ship infra-sec_authelia to gcp-proxy,
 #                  waited for WITHOUT holding the WireGuard runner key, so it cannot deadlock the Ship), job probe
 #                  (2-minute probe + log check).
-# Without VAULT_WRITE_DEPLOY_KEY, mint/promote hand the ciphertext back as artifact vault-out for an operator commit.
+# Without GH_TOKEN_REPO, mint/promote hand the ciphertext back as artifact vault-out for an operator commit.
 on:
   workflow_dispatch:
     inputs:
@@ -52,8 +52,7 @@ jobs:
         env:
           PHASE: mint
           FORCE: ${{ inputs.force }}
-          VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
-          VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
         run: bash 1_cicd/src/ops/authelia-totp-rotate.sh
       - name: Hand back encrypted vault files (only when no write key exists)
         if: ${{ success() && hashFiles('vault-out/**') != '' }}
@@ -97,8 +96,7 @@ jobs:
         env:
           PHASE: promote
           REENROLLED: ${{ inputs.reenrolled }}
-          VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
-          VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
         run: bash 1_cicd/src/ops/authelia-totp-rotate.sh
       - name: Hand back encrypted vault files (only when no write key exists)

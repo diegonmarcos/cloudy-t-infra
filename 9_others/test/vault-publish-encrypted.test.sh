@@ -2,7 +2,7 @@
 # #994: 1_cicd/src/scripts/vault-publish-encrypted.sh (used by sso-oidc-issue / sso-oidc-deliver).
 #   - a changed file sops does not report as encrypted (or carrying a PEM key / pbkdf2 digest) is refused,
 #     nothing is pushed and nothing is handed back;
-#   - with VAULT_WRITE_DEPLOY_KEY set the commit is pushed to the vault remote;
+#   - with GH_TOKEN_REPO set the commit is pushed to the vault remote;
 #   - without it nothing is pushed and ONLY the changed ciphertext files land in $GITHUB_WORKSPACE/vault-out.
 # sops is stubbed: `sops filestatus F` reports encrypted iff F holds the marker ENC[ (the real sops answers
 # from the file's sops metadata the same way). A local bare repo stands in for cloud-me-pvt-vault.
@@ -31,7 +31,7 @@ remote_head() { git --git-dir="$T/remote.git" rev-parse main; }
 # 1. plaintext refused
 setup; before="$(remote_head)"
 echo '{"secret": "plain"}' > "$T/pvt/Identity/sso-oidc/b.sops.json"
-GITHUB_WORKSPACE="$T/ws" VAULT_WRITE_DEPLOY_KEY=k bash "$H" "$T/pvt" msg Identity/sso-oidc >/dev/null 2>&1 \
+GITHUB_WORKSPACE="$T/ws" GH_TOKEN_REPO=k bash "$H" "$T/pvt" msg Identity/sso-oidc >/dev/null 2>&1 \
   && bad "plaintext file accepted" || { [ "$(remote_head)" = "$before" ] && [ ! -e "$T/ws/vault-out" ] && ok "plaintext file refused, nothing pushed or handed back" || bad "plaintext refused but side effects"; }
 
 # 2. encrypted file carrying a PEM key refused
@@ -42,13 +42,13 @@ GITHUB_WORKSPACE="$T/ws" bash "$H" "$T/pvt" msg Identity/sso-oidc >/dev/null 2>&
 # 3. write key -> pushed
 setup; before="$(remote_head)"
 echo 'new: ENC[y]' > "$T/pvt/Identity/sso-oidc/b.sops.json"; echo 'readme' > "$T/pvt/Identity/sso-oidc/README.txt"
-GITHUB_WORKSPACE="$T/ws" VAULT_WRITE_DEPLOY_KEY=k bash "$H" "$T/pvt" msg Identity/sso-oidc >/dev/null 2>&1 \
+GITHUB_WORKSPACE="$T/ws" GH_TOKEN_REPO=k bash "$H" "$T/pvt" msg Identity/sso-oidc >/dev/null 2>&1 \
   && [ "$(remote_head)" != "$before" ] && [ ! -e "$T/ws/vault-out" ] && ok "write key: pushed, no hand-back" || bad "write key path"
 
 # 4. no write key -> hand-back of changed ciphertext only, nothing pushed
 setup; before="$(remote_head)"
 echo 'new: ENC[z]' > "$T/pvt/Identity/sso-oidc/b.sops.json"
-GITHUB_WORKSPACE="$T/ws" VAULT_WRITE_DEPLOY_KEY= bash "$H" "$T/pvt" "the msg" Identity/sso-oidc Other >/dev/null 2>&1; rc=$?
+GITHUB_WORKSPACE="$T/ws" GH_TOKEN_REPO= bash "$H" "$T/pvt" "the msg" Identity/sso-oidc Other >/dev/null 2>&1; rc=$?
 files="$(cd "$T/ws/vault-out" 2>/dev/null && find . -type f ! -name '.*' | sort | tr '\n' ' ')"
 [ "$rc" -eq 0 ] && [ "$(remote_head)" = "$before" ] && [ "$files" = "./Identity/sso-oidc/b.sops.json " ] \
   && grep -q 'ENC\[z\]' "$T/ws/vault-out/Identity/sso-oidc/b.sops.json" && grep -qx 'the msg' "$T/ws/vault-out/.commit-msg" \

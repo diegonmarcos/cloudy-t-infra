@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """#2491 one GitHub credential. Red when a file embeds a GitHub token, or references a GitHub credential name that is
-neither the declared one nor already listed for retirement in 9_others/github-credential-policy.json (a list that only
-shrinks: never add a name to it). Scans the git-tracked files of every root given (default: this repo, a_solutions)."""
+neither the declared one nor a declared exception of 9_others/github-credential-policy.json (its retire list is empty
+and stays empty). Scans the git-tracked files of every root given (default: this repo, a_solutions)."""
 import json
 import os
 import re
@@ -25,8 +25,8 @@ def scan(path, text, policy):
         bad.append('%s: embeds a GitHub token' % path)
     if SKIP.search(path) or path.endswith((POLICY, 'test_github_one_credential.py')):
         return bad
-    known = set(policy['declared']['names']) | set(policy['retire'])
-    bad += ['%s: undeclared GitHub credential name %s' % (path, n) for n in sorted(set(NAME.findall(text)) - known)]
+    known = set(policy['declared']['names']) | set(policy['retire']) | set(policy['exceptions'])
+    bad += ['%s: undeclared GitHub credential name %s' % (path, n) for n in sorted({n[4:] if n.startswith('SRC_') else n for n in NAME.findall(text)} - known)]
     return bad
 
 
@@ -46,12 +46,17 @@ def mutants(policy):
         'new secret name in a workflow': ('.github/workflows/x.yml', 'T: ${{ secrets.MY_GITHUB_TOKEN }}'),
         'new pull token in a declaration': ('svc/build.json', '{"env":["GHCR_READ_TOKEN"]}'),
         'new deploy key': ('a/b.sh', 'echo "$X_DEPLOY_KEY_2"'),
+        'new source binding': ('.github/workflows/x.yml', 'SRC_OTHER_GH_TOKEN: x'),
         'embedded classic token': ('a/b.json', 'x ghp_' + 'a' * 36),
         'embedded fine-grained token in dist': ('svc/dist/x', 'github_pat_' + 'a' * 22 + '_' + 'b' * 59),
     }
     ok = [('.github/workflows/x.yml', 'T: ${{ secrets.%s }}' % n) for n in policy['declared']['names']]
     failed = [k for k, (p, t) in red.items() if not scan(p, t, policy)]
     failed += ['declared name refused: ' + t for p, t in ok if scan(p, t, policy)]
+    failed += ['retire list must stay empty: ' + n for n in policy['retire']]
+    failed += ['exception without a reason: ' + n for n, why in policy['exceptions'].items() if len(why) < 40]
+    if list(policy['exceptions']) != ['AUTH_BROKER_GITHUB_APP_CLIENT_SECRET']:
+        failed.append('exceptions: only the user sign-in client secret is allowed')
     both = set(policy['declared']['names']) & set(policy['retire'])
     failed += ['declared and retiring: ' + n for n in sorted(both)]
     for k in failed:

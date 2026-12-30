@@ -61,13 +61,13 @@ jobs:
       - name: Fetch vault
         uses: ./.github/actions/fetch-vault
         with:
-          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       - name: Fetch repo inventory
         env:
           OWNER: ${{ github.repository_owner }}
           # #480: not from the vault any more. /user/repos with private repos
-          # needs a user PAT with repo scope; CGC_GHCR_PAT is that cross-repo PAT.
+          # needs a user PAT with repo scope; GH_TOKEN_REPO is that cross-repo PAT.
           GH_TOKEN: ${{ secrets.GH_TOKEN_REPO }}
         run: |
           set -euo pipefail

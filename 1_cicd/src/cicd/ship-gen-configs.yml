@@ -97,7 +97,7 @@ jobs:
       - uses: ./.github/actions/init-submodules
         with:
           include: I_cloud
-          cloud_data_deploy_key: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       # derive-mcp-json.ts reads mcp-policy.json's direct_http block (endpoints
       # reached at a mesh IP, e.g. cloud-vault-mcp — no build.json field can
@@ -138,7 +138,7 @@ jobs:
       - name: Fetch vault
         uses: ./.github/actions/fetch-vault
         with:
-          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       - name: Resolve builder image
         uses: ./.github/actions/resolve-builder-image
@@ -146,7 +146,7 @@ jobs:
       - name: Generate inside cloud-builder
         env:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-          CLOUD_DATA_DEPLOY_KEY: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTIONS: true
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -182,7 +182,7 @@ jobs:
             -v "$(dirname "$GITHUB_WORKSPACE")/cloud-u-linux:/root/git/cloud-u-linux:ro" \
             -v "$(dirname "$GITHUB_WORKSPACE")/cloud-u-android:/root/git/cloud-u-android:ro" \
             -v "$GITHUB_WORKSPACE:/root/git/cloud-t-infra" \
-            -e CLOUD_DATA_DEPLOY_KEY \
+            -e GH_TOKEN_REPO \
             cloud-builder gen-configs
           # The container runs as root inside the mounted workspace; reclaim
           # ownership so the runner's git add/commit (next step) can write .git.

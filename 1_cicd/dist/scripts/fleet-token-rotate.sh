@@ -52,7 +52,7 @@ case "$TOKEN" in
 esac
 
 W="$(mktemp -d -p /dev/shm)"; chmod 700 "$W"
-trap 'find "$W" -type f -exec shred -u {} + 2>/dev/null || true; rm -rf "$W" ~/.ssh/id_vault || true' EXIT
+trap 'find "$W" -type f -exec shred -u {} + 2>/dev/null || true; rm -rf "$W" || true' EXIT
 umask 077
 
 engine() {  # admin_cli inside the engine container; stdin passes through
@@ -72,12 +72,10 @@ mint)
   EXP_DATE="$(date -u -d "@$EXP" +%Y-%m-%d)"
   echo "minted $TOKEN: id=$TID audience=$AUDIENCE scopes=$SCOPES expires=$EXP_DATE"
 
-  VKEY="${VAULT_WRITE_DEPLOY_KEY:-$VAULT_DEPLOY_KEY}"
-  [ -n "$VKEY" ] || { echo "::error::no vault deploy key"; exit 1; }
+  [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO is not set"; exit 1; }
   mkdir -p ~/.ssh && chmod 700 ~/.ssh
-  printf '%s\n' "$VKEY" > ~/.ssh/id_vault; chmod 600 ~/.ssh/id_vault
+  git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
   ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-  GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_vault -o IdentitiesOnly=yes" git clone -q --depth 1 git@github.com:diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
   REL="Linux-Containers/$SVC/src/secrets.yaml"
   printf '%s: %s\n_credentials:\n  %s:\n    type: token\n    token: %s\n    note: "fleet token %s (engine id %s, audience %s, scopes %s, expires %s); minted by fleet-token-rotate run %s"\n' \
     "$KEY" "$VAL" "$KEY" "$VAL" "$TOKEN" "$TID" "$AUDIENCE" "$SCOPES" "$EXP_DATE" "${GITHUB_RUN_ID:-local}" > "$W/plain.yaml"
@@ -85,12 +83,11 @@ mint)
   (cd "$W" && sops --encrypt --age "$RECIP" --input-type yaml --output-type yaml "$W/plain.yaml" > "$W/pvt/$REL")
   grep -q '^sops:' "$W/pvt/$REL" || { echo "::error::not encrypted"; exit 1; }
   if grep -qF "$VAL" "$W/pvt/$REL"; then echo "::error::plaintext leaked into the sealed file"; exit 1; fi
-  GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_vault -o IdentitiesOnly=yes" \
     bash 1_cicd/src/scripts/vault-publish-encrypted.sh "$W/pvt" "$TOKEN: sealed fleet token $TID (expires $EXP_DATE) into $REL#$KEY (#2057, fleet-token-rotate run ${GITHUB_RUN_ID:-local})" "$REL"
   {
     echo "token_id=$TID"
     echo "expires=$EXP_DATE"
-    if [ -n "${VAULT_WRITE_DEPLOY_KEY:-}" ]; then echo "pushed=true"; else echo "pushed=false"; fi
+    if [ -n "${GH_TOKEN_REPO:-}" ]; then echo "pushed=true"; else echo "pushed=false"; fi
   } >> "${GITHUB_OUTPUT:-/dev/null}"
   ;;
 

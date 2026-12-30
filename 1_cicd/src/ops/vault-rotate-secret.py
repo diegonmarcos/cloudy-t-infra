@@ -158,24 +158,26 @@ def rotate(vault, groups_json):
 
 
 def copy(vault, groups_json):
-    """#2491 groups_json: [{"source": "file#KEY", "targets": ["file#KEY", ...]}]. Each target takes the source's value
-    (never generated, never printed). A target that already holds it is left untouched. Names only in the log."""
+    """#2491 groups_json: [{"source": "file#KEY", "targets": ["file#KEY", ...], "remove": ["file#KEY", ...]}]. Each target
+    takes the source's value (never generated, never printed); a missing top-level target key is created. A target that
+    already holds it is left untouched. "remove" retires a key, only when it holds the source's value (a key with any other
+    value is another secret and is refused). Names only in the log."""
     changed = []
     for group in json.loads(groups_json):
-        def leaf(ref):
+        def leaf(ref, may_create=False):
             rel, _, key = ref.partition('#')
             if not rel.startswith('Linux-Containers/') or '..' in rel or not key:
                 sys.exit('::error::a source or target is Linux-Containers/<service>/src/<file>#KEY')
             doc = decrypt(os.path.join(vault, rel))
             index = tuple(key.split('.'))
             current = dict(leaves(doc or {})).get(index)
-            if not current:
+            if not current and not (may_create and len(index) == 1 and doc is not None):
                 sys.exit('::error::no such secret: %s' % ref)
             return rel, index, current
         _, _, value = leaf(group['source'])
         print('::add-mask::%s' % value)
         for target in group['targets']:
-            rel, index, current = leaf(target)
+            rel, index, current = leaf(target, may_create=True)
             if current == value:
                 print('unchanged %s' % target)
                 continue
@@ -188,6 +190,16 @@ def copy(vault, groups_json):
                 sys.exit('::error::round trip failed: %s' % target)
             changed.append(rel)
             print('copied %s -> %s' % (group['source'], target))
+        for ref in group.get('remove', []):
+            rel, index, current = leaf(ref)
+            if current != value:
+                sys.exit('::error::not removed, it holds another value: %s' % ref)
+            path = os.path.join(vault, rel)
+            subprocess.run(['sops', 'unset', path, sops_index(index)], check=True, capture_output=True)
+            if index in dict(leaves(decrypt(path))):
+                sys.exit('::error::still present: %s' % ref)
+            changed.append(rel)
+            print('removed %s' % ref)
     with open(os.environ['CHANGED_FILE'], 'w') as f:
         f.write(''.join(r + '\n' for r in sorted(set(changed))))
 

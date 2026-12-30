@@ -12,35 +12,18 @@
     "Enforced by 9_others/test/test_dispatch_credential_scope.sh, which reads THIS file.",
     "Never extend banned_for_dispatch by editing the tester — edit this list."
   ],
-  "approved_secret": "CLOUD_INFRA_DISPATCH_TOKEN",
+  "approved_secret": "GH_TOKEN_REPO",
   "_approved_secret_comment": [
-    "One purpose-named secret, one credential, set on every repo that dispatches.",
-    "The NAME did not change in the #149 migration — only the VALUE behind it, from a",
-    "universal classic PAT to the fine-grained token described in required_permissions.",
-    "Keeping the name stable is what let the migration happen without a flag day:",
-    "the workflows already read this name, so rotating the value is a GitHub-UI-only",
-    "step with no code change and no window where dispatch is broken."
+    "#2491 (owner order 2026-12-30, supersedes #359 and #2170): one GitHub token fleet-wide, under this one Actions secret name.",
+    "It is the classic admin token; dispatch no longer has a narrower credential of its own."
   ],
   "banned_for_dispatch": [
-    "CGC_GHCR_PAT",
-    "GH_TOKEN_REPO",
-    "GH_PAT",
-    "GITHUB_PAT",
     "ADMIN_TOKEN",
     "ORG_TOKEN",
     "PERSONAL_ACCESS_TOKEN"
   ],
   "_banned_comment": [
-    "Universal / general-purpose credentials that must never appear in a dispatch binding.",
-    "CGC_GHCR_PAT is the live one and the reason this list exists: commit 329e41fec added",
-    "`DISPATCH_TOKEN: secrets.CLOUD_INFRA_DISPATCH_TOKEN || secrets.CGC_GHCR_PAT` as a",
-    "fallback when the purpose-named secret was missing from this repo. The secret is now",
-    "set here (verified 2026-09-16), so the fallback bought nothing and silently widened",
-    "the dispatch path back to a classic PAT with delete_repo.",
-    "",
-    "CGC_GHCR_PAT itself is NOT banned repo-wide: it is still the correct credential for",
-    "ghcr.io package reads (read:packages), which genuinely requires a classic PAT.",
-    "This list is about the DISPATCH path only."
+    "Second-credential names that must never appear in a dispatch binding; 9_others/test/test_github_one_credential.py refuses any other GitHub credential name anywhere."
   ],
   "scan": {
     "_comment": [
@@ -114,56 +97,23 @@
       "'repository_dispatch' and 'workflow_dispatch' are deliberately NOT markers. Those",
       "strings appear in a workflow's `on:` block, which makes it a RECEIVER, not a sender.",
       "Treating a receiver as a dispatcher would fail cgc-db-index.yml for binding",
-      "CGC_GHCR_PAT — which is the CORRECT credential there, for ghcr.io package reads. This",
+      "the registry token — which is the CORRECT credential there, for ghcr.io package reads. This",
       "policy bans universal PATs on the DISPATCH path, not repo-wide.",
       "",
       "cloud-u-containers/.github/workflows/dispatch-cloud-infra.yml is the calibration case:",
-      "it is in scope (it POSTs /dispatches), it binds CLOUD_INFRA_DISPATCH_TOKEN and nothing",
+      "it is in scope (it POSTs /dispatches), it binds GH_TOKEN_REPO and nothing",
       "else, and it must stay PASSING. A guard that screams at the one place doing it right",
       "gets switched off."
     ]
   },
   "required_permissions": {
-    "token_type": "fine-grained personal access token",
-    "resource_owner": "diegonmarcos",
-    "repository_access": [
-      "diegonmarcos/cloudy-t-infra"
-    ],
-    "permissions": [
-      {
-        "name": "Contents",
-        "level": "Read and write",
-        "why": "POST /repos/{owner}/{repo}/dispatches (repository_dispatch) requires Contents: Write. This is what cloud-u-containers uses to tell cloud-infra a container changed.",
-        "source": "docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens"
-      },
-      {
-        "name": "Actions",
-        "level": "Read and write",
-        "why": "Write is required by POST /repos/{owner}/{repo}/actions/workflows/{id}/dispatches (workflow_dispatch), used by ship-reconcile.yml to re-queue ship.yml. Read is required by GET .../runs, which the same step uses to VERIFY a run actually appeared.",
-        "source": "docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens"
-      },
-      {
-        "name": "Metadata",
-        "level": "Read",
-        "why": "Mandatory baseline permission on every fine-grained token; GitHub selects it automatically and it cannot be removed."
-      }
-    ],
-    "_explicitly_not_granted": [
-      "Administration — this is what carries repository DELETION on a fine-grained token. Never grant it. Its classic-scope equivalent, delete_repo, is the headline of #359.",
-      "Organization permissions of any kind — the classic admin:org equivalent. Dispatch is a repository operation; it has no org-level need.",
-      "Packages — the dispatch path never reads or writes ghcr.io. That is CGC_GHCR_PAT's job and stays separate.",
-      "Workflows — the ability to EDIT workflow files. Triggering a workflow (Actions) and rewriting one (Workflows) are different powers; dispatch needs only the first."
+    "token_type": "the one fleet token (classic PAT)",
+    "needs": [
+      "repo",
+      "workflow"
     ],
     "_residual_risk": [
-      "Contents: Write on cloud-infra means a leaked dispatch token can push to cloud-infra's default branch.",
-      "That is inherent to GitHub's repository_dispatch API — there is no narrower permission that",
-      "allows the call. It is bounded to ONE repository and cannot delete it, cannot touch the org,",
-      "and cannot reach any other repo. Removing it entirely would mean replacing repository_dispatch",
-      "with per-workflow workflow_dispatch (Actions: Write only, no Contents at all), which is a real",
-      "option but changes the fan-out: today ONE repository_dispatch fans out to ship.yml,",
-      "ship-wrangler.yml, ship-terraform.yml, ship-gen-configs.yml, ship-reports.yml and",
-      "lint-secrets-coverage.yml at once. Splitting that into six dispatches is exactly the",
-      "'silent subset' shape this pipeline has been burned by before. Not taken."
+      "#2491: the token also carries org and delete scopes; a leak of this Actions secret is a leak of all of them. Owner decision."
     ]
   },
   "dispatch_consumers": [
@@ -177,7 +127,7 @@
       ],
       "_checkout_comment": "Where the tester looks for this repo's tree. 'a_solutions' is the path ship.yml already checks cloud-u-containers out to on the runner; '../cloud-u-containers' is the local sibling clone. The repo is PUBLIC, so plain GITHUB_TOKEN can check it out — no dispatch credential is needed to lint the dispatch credential. If NEITHER path resolves the tester FAILS rather than skipping: a cross-repo consumer that silently stops being checked is exactly the blind spot #149 is about.",
       "endpoint": "POST /repos/diegonmarcos/cloudy-t-infra/dispatches",
-      "needs": "Contents: Write on diegonmarcos/cloudy-t-infra",
+      "needs": "GH_TOKEN_REPO on diegonmarcos/cloudy-t-infra",
       "why": "cloud-u-containers is no longer a submodule of cloud-infra (split 2026-09-06). Nothing in cloud-infra watches a push here, so this dispatch is the ONLY signal that a container changed. If it stops firing, every service change sits committed-but-undeployed while the Ship page looks idle."
     },
     {
@@ -193,11 +143,6 @@
     }
   ],
   "_not_a_dispatch_consumer": [
-    "1_cicd/src/scripts/cloud-ship-reconcile.sh registry_digests_real() probes",
-    "CGC_GHCR_PAT -> GH_TOKEN -> anonymous and falls through QUIETLY when none work",
-    "(`[ -n \"$_tok\" ] || return 0`). It looks like a dispatch consumer to a naive grep",
-    "for a token fallback chain, and it is a genuine silent-probe, but its target is",
-    "ghcr.io manifest reads, not the GitHub dispatch API. It is out of scope for #149",
-    "and is left alone deliberately. See the report's 'what is NOT covered' section."
+    "1_cicd/src/scripts/cloud-ship-reconcile.sh registry_digests_real() probes ghcr.io manifest reads, not the dispatch API."
   ]
 }

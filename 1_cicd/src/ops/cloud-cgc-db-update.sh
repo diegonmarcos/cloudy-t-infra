@@ -232,7 +232,7 @@ if [ -z "$OCTO_VERSION" ] || [ -z "$OCTO_REPO" ] || [ -z "$OCTO_ASSET" ] || [ -z
   echo "::error::[cgc-db] build.json .runtime.octocode.version / .release.{repo,asset,sha256.$OCTO_ARCH} incomplete — cannot pin the indexer binary"; exit 1
 fi
 CFG="$OCTO_HOME/config.toml"
-TOKEN="${GHCR_TOKEN:-${GITHUB_TOKEN:-}}"
+TOKEN="${GH_TOKEN_REPO:-${GITHUB_TOKEN:-}}"
 ACTOR="${GITHUB_ACTOR:-diegonmarcos}"
 export HOME OCTOCODE_HOME="$OCTO_HOME"
 
@@ -425,23 +425,10 @@ ensure_repos() {
   jq -r --arg inc "${CGC_INCLUDE_PRIVATE:-0}" '(.runtime.octocode.private_repos // []) as $p | .runtime.octocode.repo_map | to_entries[] | select($inc == "1" or (.key as $k | $p | index($k) | not)) | "\(.key) \(.value)"' "$BJ" | while read -r lname remote; do
     [ -n "$lname" ] || continue
     d="$REPOS_ROOT/$lname"
-    # PRIVATE repos need a deploy key. $TOKEN here is the job's GITHUB_TOKEN, which is scoped
-    # to THIS repo only — it can never clone a different private repo, so `clone cloud-data`
-    # failed on every run and the repo was simply absent from the DB. Per-repo deploy keys are
-    # the established pattern in this repo (CLOUD_DATA_DEPLOY_KEY). The lookup below is generic
-    # — env CGC_DEPLOY_KEY_<local_dir, with - and . folded to _>; only the secret wiring in
-    # cgc-db-index.yml is per-repo, because Actions resolves secrets by literal name only.
+    # PRIVATE repos need the one fleet token (GH_TOKEN_REPO, #2491): the job's built-in GITHUB_TOKEN is scoped to THIS
+    # repo only and can never clone a different private repo.
     unset GIT_SSH_COMMAND GIT_CONFIG_COUNT
-    eval "_key=\${CGC_DEPLOY_KEY_$(printf '%s' "$lname" | tr -c '[:alnum:]' '_'):-}"
-    if [ -n "$_key" ]; then
-      mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
-      _kf="$HOME/.ssh/cgc_${lname}"
-      printf '%s\n' "$_key" > "$_kf" && chmod 600 "$_kf"
-      # IdentitiesOnly: a deploy key grants ONE repo, so an agent offering several keys
-      # authenticates as whichever is accepted first and then 403s on the wrong repo.
-      export GIT_SSH_COMMAND="ssh -i $_kf -o IdentitiesOnly=yes -o StrictHostKeyChecking=no"
-      url="git@github.com:diegonmarcos/${remote}.git"
-    elif [ -n "$TOKEN" ]; then
+    if [ -n "$TOKEN" ]; then
       # #2241 the token reaches git through a credential helper that reads the environment: never in the URL, argv or
       # .git/config (a token URL written by an earlier version of this job stayed in oci-apps /repos for six months).
       export CGC_GIT_TOKEN="$TOKEN" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.https://github.com.helper
@@ -454,9 +441,8 @@ ensure_repos() {
     # from its own tokenless checkout — the per-repo images restored onto oci-apps
     # landed in dirs nothing would ever read, so every query silently built a fresh
     # empty index — and (b) the id changed whenever the token rotated, which is where
-    # the monolith's drift of stale project-hash dirs came from. The SSH deploy-key
-    # path was always fine (git@host:path normalizes to the same thing), so this only
-    # ever bit the token repos, i.e. the public ones. Fetch with the credentialed URL
+    # the monolith's drift of stale project-hash dirs came from. Fetching with the
+    # helper keeps the URL tokenless. Fetch with the credentialed URL
     # explicitly and keep origin canonical and stable.
     canon="https://github.com/diegonmarcos/${remote}.git"
     if [ -d "$d/.git" ]; then
@@ -519,7 +505,7 @@ ensure_repos() {
         :
       else
         sed 's/x-access-token:[^@]*@/x-access-token:***@/g' "$_cerr" | tail -8 >&2
-        echo "::error::[cgc-db] clone $lname ← $remote failed — git stderr above (private repo without a CGC_DEPLOY_KEY_* secret?)"; : > "$_clonefail"
+        echo "::error::[cgc-db] clone $lname ← $remote failed — git stderr above (private repo without GH_TOKEN_REPO?)"; : > "$_clonefail"
       fi
       rm -f "$_cerr"
       # Same reason as the refresh path: strip any credential back out of origin so

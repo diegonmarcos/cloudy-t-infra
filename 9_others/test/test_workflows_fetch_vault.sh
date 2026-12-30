@@ -54,7 +54,7 @@ if [ "$FAIL" -eq 1 ]; then
     echo "  - name: Fetch vault"
     echo "    uses: ./.github/actions/fetch-vault"
     echo "    with:"
-    echo "      vault_deploy_key: \${{ secrets.VAULT_DEPLOY_KEY }}"
+    echo "      github_token: \${{ secrets.GH_TOKEN_REPO }}"
     exit 1
 fi
 

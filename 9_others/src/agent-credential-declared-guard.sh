@@ -22,19 +22,14 @@ for t in jq sops; do command -v "$t" >/dev/null || { echo "::error::$t is requir
 [ -f "$POLICY" ] || { echo "::error::policy not found at $POLICY"; exit 1; }
 
 var="$(jq -r .env_var "$POLICY")"
-fvar="$(jq -r '.fine_grained_env_var // empty' "$POLICY")"
 bad=0; checked=0
 for h in $(jq -r '.holders[]' "$POLICY"); do
     f="$C/$h/src/secrets.yaml"
     echo "── $h"
     [ -f "$f" ] || { echo "::error::$h: $f not found"; bad=$((bad+1)); continue; }
-    # #2170: the fine-grained key wins; the classic one is read only while it is absent. After the
-    # cut-over the GH_TOKEN key is gone from the file, so reading only $var would go red for good.
-    tok=""; used=""
-    if [ -n "$fvar" ] && tok="$(sops -d --extract "[\"$fvar\"]" "$f" 2>/dev/null)" && [ -n "$tok" ]; then used="$fvar"
-    elif tok="$(sops -d --extract "[\"$var\"]" "$f" 2>/dev/null)" && [ -n "$tok" ]; then used="$var"
-    else
-        echo "::error::$h: could not decrypt $fvar or $var from its sops file"; bad=$((bad+1)); continue
+    tok=""; used="$var"
+    if ! tok="$(sops -d --extract "[\"$var\"]" "$f" 2>/dev/null)" || [ -z "$tok" ]; then
+        echo "::error::$h: could not decrypt $var from its sops file"; bad=$((bad+1)); continue
     fi
     echo "declared key: $used"
     # `export` is a builtin, so the token stays off every argv (ps). Clean HOME

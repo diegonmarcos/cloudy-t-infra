@@ -5,7 +5,7 @@ name: "SSO OIDC issue (Authelia JWKS key + per-service client secrets, sops-encr
 #   - one random client secret per client in cloud-u-containers infra-sec_authelia/src/oidc-clients.json
 #     (client_id + secret_var are read from that PUBLIC file), plus its Authelia pbkdf2-sha512 digest.
 # Output, nothing else: PRIVATE repo diegonmarcos/cloud-me-pvt-vault  Identity/sso-oidc/sso-oidc.sops.json, the whole JSON
-# sops-encrypted to the fleet age recipient (see .sops.yaml), written with VAULT_WRITE_DEPLOY_KEY (the same
+# sops-encrypted to the fleet age recipient (see .sops.yaml), written with GH_TOKEN_REPO (the same
 # write deploy key vault-mtls-issue uses). The public repos keep client IDs and redirect URIs only.
 # Nothing is printed (secrets are ::add-mask::ed and never echoed), no artifact is uploaded, files live in a
 # 0700 tmpfs dir that is shredded at the end. Refuses to overwrite an existing bundle unless rotate=true.
@@ -46,8 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
-      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+      GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
       ROTATE: ${{ inputs.rotate }}
       MODE: ${{ inputs.mode }}
       ROTATE_CLIENT: ${{ inputs.client }}
@@ -77,16 +76,14 @@ jobs:
         run: |
           set -eu
           umask 077
-          VKEY="${VAULT_WRITE_DEPLOY_KEY:-$VAULT_DEPLOY_KEY}"
-          [ -n "$VKEY" ] || { echo "::error::neither VAULT_WRITE_DEPLOY_KEY nor VAULT_DEPLOY_KEY is available"; exit 1; }
+          [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO secret is not set"; exit 1; }
           CLIENTS="$GITHUB_WORKSPACE/containers/infra-sec_authelia/src/oidc-clients.json"
           W="$(mktemp -d -p /dev/shm)"; cd "$W"
           trap 'find "$W" -type f -exec shred -u {} + 2>/dev/null || true; rm -rf "$W" ~/.ssh/id_deploy || true' EXIT
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$VKEY" > ~/.ssh/id_deploy; chmod 600 ~/.ssh/id_deploy
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes"
-          git clone -q --depth 1 git@github.com:diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
+          git clone -q --depth 1 https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
           BUNDLE_PY="$GITHUB_WORKSPACE/self/1_cicd/src/scripts/sso-oidc-bundle.py"
           B="$W/pvt/Identity/sso-oidc/sso-oidc.sops.json"
           COMMIT_MSG="sso-oidc: JWKS key + client secrets (sops-encrypted)"

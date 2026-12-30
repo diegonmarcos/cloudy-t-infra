@@ -8,8 +8,8 @@ name: "Vault provision (copy one vault key to another service, or mint a read-on
 #   mode=gitea-token mint a scoped READ token on the owner's Gitea with the admin credential held in the vault
 #                    (Linux-Containers/infra-dat_gitea/src/secrets.yaml), replacing any token of the same name, and
 #                    store it under <dst_key> in Linux-Containers/<dst_service>/src/<dst_file>.
-# The vault is read with VAULT_DEPLOY_KEY, decrypted with the fleet age key only CI holds, masked, re-encrypted to the
-# PUBLIC fleet recipient and published by vault-publish-encrypted.sh (push with VAULT_WRITE_DEPLOY_KEY when it exists,
+# The vault is read with GH_TOKEN_REPO, decrypted with the fleet age key only CI holds, masked, re-encrypted to the
+# PUBLIC fleet recipient and published by vault-publish-encrypted.sh (push with GH_TOKEN_REPO when it exists,
 # else the ciphertext-only artifact vault-out for an operator commit).
 on:
   workflow_dispatch:
@@ -70,8 +70,7 @@ jobs:
     timeout-minutes: 10
     env:
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
-      VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
+      GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
       AGE_RECIPIENT: age1u575hx8h4t5cgle2uznmyfy75e7cgd02h9t5dax506luz9e05vlqxtd7pq
       T_MODE: ${{ inputs.mode }}
       T_DST_SERVICE: ${{ inputs.dst_service }}
@@ -91,7 +90,7 @@ jobs:
         if: ${{ inputs.mode == 'gitea-token' }}
         uses: ./.github/actions/fetch-vault
         with:
-          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
       - name: Mesh transport (config.json native.ci_transport)
         if: ${{ inputs.mode == 'gitea-token' }}
         env:
@@ -109,17 +108,15 @@ jobs:
           umask 077
           case "$T_MODE$T_DST_SERVICE$T_DST_FILE$T_DST_KEY$T_SRC_FILE$T_SRC_KEY$T_TOKEN_NAME$T_TOKEN_SCOPES" in *[!A-Za-z0-9_./,:-]*|*..*) echo "::error::refusing odd input"; exit 1;; esac
           case "$T_DST_FILE" in secrets.yaml|secrets.[a-z0-9-]*.yaml) ;; *) echo "::error::dst_file must be secrets.yaml or secrets.<name>.yaml"; exit 1;; esac
-          VKEY="${VAULT_WRITE_DEPLOY_KEY:-$VAULT_DEPLOY_KEY}"
-          [ -n "$VKEY" ] && [ -n "$SOPS_AGE_KEY" ] || { echo "::error::vault deploy key or SOPS_AGE_KEY missing"; exit 1; }
+          [ -n "$GH_TOKEN_REPO" ] && [ -n "$SOPS_AGE_KEY" ] || { echo "::error::GH_TOKEN_REPO or SOPS_AGE_KEY missing"; exit 1; }
           W="$(mktemp -d -p /dev/shm)"; cd "$W"
           trap 'find "$W" -type f -exec shred -u {} + 2>/dev/null || true; rm -rf "$W" ~/.ssh/id_deploy || true' EXIT
           mkdir -p ~/.ssh ~/.config/sops/age && chmod 700 ~/.ssh
-          printf '%s\n' "$VKEY" > ~/.ssh/id_deploy; chmod 600 ~/.ssh/id_deploy
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
           printf '%s\n' "$SOPS_AGE_KEY" > ~/.config/sops/age/keys.txt
           export SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes"
-          git clone -q --depth 1 git@github.com:diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
+          git clone -q --depth 1 https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
           dec() { sops -d --extract "[\"$2\"]" "$W/pvt/$1"; }
           case "$T_MODE" in
             copy)

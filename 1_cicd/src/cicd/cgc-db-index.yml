@@ -100,13 +100,13 @@ env:
   # A PAT with repo + read:packages + delete:packages fixes both. Optional by design:
   # unset, everything falls back to GITHUB_TOKEN and the public repos index exactly as
   # before, so a missing secret degrades to today's behaviour instead of breaking the run.
-  CGC_GHCR_PAT: ${{ secrets.GH_TOKEN_REPO }}
+  GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
   # gh(1) reads GH_TOKEN first. This is what gives the package script's visibility probe
   # its reach; it falls back to GITHUB_TOKEN when no PAT is configured.
   GH_TOKEN: ${{ secrets.GH_TOKEN_REPO || secrets.GITHUB_TOKEN }}
   # THE ONE THAT ACTUALLY MATTERS. cloud-cgc-db-update.sh:143 reads
-  #   TOKEN="${GHCR_TOKEN:-${GITHUB_TOKEN:-}}"
-  # and that login is what pushes every per-repo package. Setting CGC_GHCR_PAT and
+  #   TOKEN="${GH_TOKEN_REPO:-${GITHUB_TOKEN:-}}"
+  # and that login is what pushes every per-repo package. Setting GH_TOKEN_REPO and
   # GH_TOKEN alone (67f7c12e1) fixed the `gh repo view` probe and the restore-all
   # login -- neither of which pushes anything -- and left the push itself on
   # GITHUB_TOKEN. GHCR associates a GITHUB_TOKEN push with the WORKFLOW'S repo
@@ -121,7 +121,6 @@ env:
   #
   # Falls back to GITHUB_TOKEN when no PAT is configured, so a missing secret
   # degrades to public-repos-only exactly as before instead of breaking the run.
-  GHCR_TOKEN: ${{ secrets.GH_TOKEN_REPO || secrets.GITHUB_TOKEN }}
   GITHUB_ACTOR: ${{ github.actor }}
   # NO OPENROUTER_API_KEY here — deliberately. octocode's LLM is my-ai-api on the
   # mesh (.runtime.octocode.llm), which injects its own OpenRouter key inside the
@@ -141,8 +140,6 @@ env:
   # by literal name and cannot index into them dynamically. Add one line per private repo in
   # .runtime.octocode.index_repos — public repos need nothing. Declared at the WORKFLOW level
   # so it reaches every job below (repos/index/restore-all) without repeating it per job.
-  CGC_DEPLOY_KEY_cloud_data: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
-  CGC_DEPLOY_KEY_cloud_my_ai_memory: ${{ secrets.CLOUD_MY_AI_MEMORY_DEPLOY_KEY }}
 
 jobs:
   # ── Resolve the repo matrix from build.json (data-driven; see header) ──
@@ -643,7 +640,7 @@ jobs:
           # to authenticate. Retrying after the pub pass instead means retrying against a
           # box that has just gone quiet.
           box_ghcr_login() {
-            [ -n "${CGC_GHCR_PAT:-}" ] || {
+            [ -n "${GH_TOKEN_REPO:-}" ] || {
               echo "::error::[cgc-db] GH_TOKEN_REPO is empty in this job. The per-repo images are private by design and are linked to their OWN source repos, not to this one, so this job's GITHUB_TOKEN cannot read them either — a cross-repo classic PAT with read:packages is the only credential that works here."
               return 1
             }
@@ -661,7 +658,7 @@ jobs:
               # the inherited ConnectTimeout=15 expiring against a saturated box,
               # not GHCR turning the credential down. A later -o wins in ssh.
               # shellcheck disable=SC2086
-              _lo=$(printf '%s' "$CGC_GHCR_PAT" | ssh $CGC_SSH_OPTS -o ConnectTimeout=60 "$TARGET" \
+              _lo=$(printf '%s' "$GH_TOKEN_REPO" | ssh $CGC_SSH_OPTS -o ConnectTimeout=60 "$TARGET" \
                    "docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin" 2>&1) && {
                 echo "[cgc-db] box authenticated to GHCR (needed for the private surface's images)"
                 return 0

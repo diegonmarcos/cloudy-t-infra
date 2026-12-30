@@ -151,7 +151,7 @@ jobs:
         with:
           include: I_cloud
           recursive: "true"
-          cloud_data_deploy_key: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       # Path-relevance: skip if the upstream gen-configs commit didn't touch
       # 1_cloud-configs/dist/build-*.json (whose changes propagate to symlinked
@@ -809,7 +809,7 @@ jobs:
         with:
           include: I_cloud
           recursive: "true"
-          cloud_data_deploy_key: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       # QEMU binfmt — ONLY on the arm64 runner, and ONLY needed by the single
       # multi-arch service (claude-superset-api, docker.arch="amd64,arm64",
@@ -855,7 +855,7 @@ jobs:
       - name: Fetch vault
         uses: ./.github/actions/fetch-vault
         with:
-          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       # ── Cache warming: cargo registry/git + target dir ─────────────────
       # Rust services (fin-api, mail-puller, rig-agentic-*, http-to-smtp-proxy-api)
@@ -971,7 +971,7 @@ jobs:
           # Long-lived read:packages PAT the deploy logs each VM into ghcr.io
           # with (step_compose). Optional: unset, the VM keeps its existing
           # credential. Never GITHUB_TOKEN for that — see deploy-compose.sh.
-          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_ACTIONS: true
           GITHUB_EVENT_NAME: ${{ github.event_name }}
@@ -1052,7 +1052,7 @@ jobs:
             -e CARGO_HOME=/root/.cargo \
             -e CARGO_TARGET_DIR=/cargo-target \
             -e GITHUB_TOKEN \
-            -e GHCR_PULL_TOKEN \
+            -e GH_TOKEN_REPO \
             -e GITHUB_ACTOR \
             -e SHIP_MODE \
             -e GITHUB_RUN_ID \
@@ -1288,7 +1288,7 @@ jobs:
         with:
           include: I_cloud
           recursive: "true"
-          cloud_data_deploy_key: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       # Always regenerate dist/build-{name}.json + cloud-data-*.json from
       # build.json sources — `redeploy` re-renders compose/configs from
@@ -1315,7 +1315,7 @@ jobs:
         if: steps.newest.outputs.go == 'true'
         uses: ./.github/actions/fetch-vault
         with:
-          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       # #2124: reach the VMs over the transport declared in config.json native.ci_transport.
       # wg-public-bridge = the runner joins wg-public via the oci-analytics hub as the declared client
@@ -1410,7 +1410,7 @@ jobs:
           # Long-lived read:packages PAT the deploy logs each VM into ghcr.io
           # with (step_compose). Optional: unset, the VM keeps its existing
           # credential. Never GITHUB_TOKEN for that — see deploy-compose.sh.
-          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_ACTIONS: true
           GITHUB_EVENT_NAME: ${{ github.event_name }}
@@ -1479,7 +1479,7 @@ jobs:
             -e TRACE_DIR=/traces \
             -v "$TRACE_DIR:/traces" \
             -e GITHUB_TOKEN \
-            -e GHCR_PULL_TOKEN \
+            -e GH_TOKEN_REPO \
             -e GITHUB_ACTOR \
             -e SHIP_MODE \
             -e GITHUB_RUN_ID \
@@ -1529,15 +1529,13 @@ jobs:
 
       - name: Push traces
         env:
-          CLOUD_DATA_DEPLOY_KEY: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
         run: |
           ls traces/*.json 2>/dev/null || { echo "No traces"; exit 0; }
           mkdir -p ~/.ssh
-          printf '%s\n' "$CLOUD_DATA_DEPLOY_KEY" > ~/.ssh/cloud_data_key
-          chmod 600 ~/.ssh/cloud_data_key
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/cloud_data_key -o StrictHostKeyChecking=no"
-          git clone --depth 1 git@github.com:diegonmarcos/cloud-data.git /tmp/cd
+          git clone --depth 1 https://github.com/diegonmarcos/cloud-data.git /tmp/cd
           cd /tmp/cd
           git config user.name  "Claude"
           git config user.email "noreply@anthropic.com"

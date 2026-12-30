@@ -882,7 +882,6 @@ NEOF
     # `2>/dev/null` combined with set -e. Now: stderr is preserved (for
     # debuggability) and `|| true` keeps the pipeline going since downstream
     # `docker push` will surface its own error if auth is genuinely broken.
-    VAULT_GHCR_TOKEN_PATH="${VAULT_GHCR_TOKEN_PATH:-${HOME}/git/cloud-vault/Shared/Providers/B_SERVICES-CLOUD/b0-github/api-key_opaque/token}"
     GHCR_USER="${GHCR_USER:-diegonmarcos}"
     if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${GITHUB_ACTOR:-}" ]; then
         # Retry: one "Get https://ghcr.io/v2/: EOF" left the job without a
@@ -894,8 +893,8 @@ NEOF
         done
         printf '%s\n' "$_login_out" \
             | grep -vE '(^WARNING|credential helper|password will be stored)' || true
-    elif [ -f "$VAULT_GHCR_TOKEN_PATH" ]; then
-        cat "$VAULT_GHCR_TOKEN_PATH" | docker login ghcr.io -u "$GHCR_USER" --password-stdin 2>&1 \
+    elif _bd_login="$(fleet_token)" && [ -n "$_bd_login" ]; then
+        printf '%s' "$_bd_login" | docker login ghcr.io -u "$GHCR_USER" --password-stdin 2>&1 \
             | grep -vE '(^WARNING|credential helper|password will be stored)' || true
     elif command -v gh >/dev/null 2>&1; then
         gh auth token 2>/dev/null | docker login ghcr.io -u "$(gh api user --jq .login 2>/dev/null)" --password-stdin 2>&1 \
@@ -1293,23 +1292,22 @@ NEOF
             # the local-push login block above for the full rationale. This is
             # the REMOTE_BUILD (arm64-on-VM) push that dagu and every arm64
             # service uses, so it MUST prefer GITHUB_TOKEN to get public images.
-            VAULT_GHCR_TOKEN_PATH="${VAULT_GHCR_TOKEN_PATH:-${HOME}/git/cloud-vault/Shared/Providers/B_SERVICES-CLOUD/b0-github/api-key_opaque/token}"
             GHCR_USER="${GHCR_USER:-diegonmarcos}"
             # When authenticating with GITHUB_TOKEN, the docker-login username
             # must be the Actions actor (owner==actor==diegonmarcos here).
             if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${GITHUB_ACTOR:-}" ]; then
                 GHCR_USER="$GITHUB_ACTOR"
             fi
-            GHCR_TOKEN_VAL=""
+            _remote_login_val=""
             if [ -n "${GITHUB_TOKEN:-}" ]; then
-                GHCR_TOKEN_VAL="$GITHUB_TOKEN"
-            elif [ -f "$VAULT_GHCR_TOKEN_PATH" ]; then
-                GHCR_TOKEN_VAL=$(cat "$VAULT_GHCR_TOKEN_PATH")
+                _remote_login_val="$GITHUB_TOKEN"
+            elif _fleet_val="$(fleet_token)" && [ -n "$_fleet_val" ]; then
+                _remote_login_val="$_fleet_val"
             else
-                log_error "no GHCR token available (vault: $VAULT_GHCR_TOKEN_PATH missing AND GITHUB_TOKEN unset)"
+                log_error "no GHCR login available (GITHUB_TOKEN, GH_TOKEN_REPO and the vault entry all unset)"
                 return 1
             fi
-            log "  [3/7] write GHCR token → $RUNNER_HOST:$REMOTE_TOKEN_FILE (vault path: $VAULT_GHCR_TOKEN_PATH)"
+            log "  [3/7] write GHCR token → $RUNNER_HOST:$REMOTE_TOKEN_FILE"
             # Stream the token to the remote temp file via SSH stdin in a single
             # printf | ssh pipe (pipefail is set above — a failure in printf or
             # ssh propagates and aborts the branch). The literal `ssh $SSH_OPTS`
@@ -1317,7 +1315,7 @@ NEOF
             # SSH_OPTS-controlled mux is reused; the token never lands on disk
             # on the controller and never lives on the runner FS outside the
             # 0600 file we explicitly clean up at the end of the branch.
-            printf '%s' "$GHCR_TOKEN_VAL" | ssh $SSH_OPTS "$RUNNER_HOST" "umask 077 && cat > $REMOTE_TOKEN_FILE && chmod 0600 $REMOTE_TOKEN_FILE"
+            printf '%s' "$_remote_login_val" | ssh $SSH_OPTS "$RUNNER_HOST" "umask 077 && cat > $REMOTE_TOKEN_FILE && chmod 0600 $REMOTE_TOKEN_FILE"
 
             # Repair: docker login does atomic temp+rename over
             # /root/.docker/config.json. If a stale `docker run -v` ever

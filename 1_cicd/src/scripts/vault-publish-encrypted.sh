@@ -4,8 +4,8 @@
 #   vault-publish-encrypted.sh <vault-clone> <commit-msg> <path>...
 #
 # Stages <path>... in the clone and commits. Then:
-#   - VAULT_WRITE_DEPLOY_KEY set (the clone was made with it): push to main.
-#   - otherwise (only the read-only VAULT_DEPLOY_KEY exists): copy the changed files, CIPHERTEXT ONLY,
+#   - GH_TOKEN_REPO set (the clone was made with it): push to main.
+#   - otherwise (only the read-only GH_TOKEN_REPO exists): copy the changed files, CIPHERTEXT ONLY,
 #     to $GITHUB_WORKSPACE/vault-out/<same path> for the workflow's 1-day artifact; an operator commits
 #     them to the vault. Every changed file except *.txt must pass `sops filestatus` as encrypted and
 #     must not contain a PEM key or a pbkdf2 digest, else nothing is handed back and the run fails.
@@ -24,7 +24,7 @@ for f in "${CHANGED[@]}"; do
   if grep -qE 'PRIVATE KEY|pbkdf2-sha512' "$f"; then echo "::error::plaintext secret material in $f; refusing"; exit 1; fi
 done
 git commit -q -m "$MSG"
-if [ -n "${VAULT_WRITE_DEPLOY_KEY:-}" ]; then
+if [ -n "${GH_TOKEN_REPO:-}" ]; then
   git push -q origin HEAD:main
   echo "vault: pushed ${#CHANGED[@]} changed, ${#DELETED[@]} deleted file(s) to cloud-me-pvt-vault main"
   exit 0

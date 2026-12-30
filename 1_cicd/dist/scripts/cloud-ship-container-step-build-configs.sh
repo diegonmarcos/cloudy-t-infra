@@ -65,12 +65,12 @@ step_configs_push() {
     # openobserve-configs, wireguard-mesh-configs, wireguard-mesh-ws-tunnel-configs
     # and tools-http-to-smtp-proxy-api-configs all show repository=NONE, while the
     # -binaries packages built by step_docker (GITHUB_TOKEN-first) are repo-linked.
-    _vault_tok="${VAULT_GHCR_TOKEN_PATH:-${HOME}/git/cloud-vault/Shared/Providers/B_SERVICES-CLOUD/b0-github/api-key_opaque/token}"
     _ghcr_user="${GHCR_USER:-diegonmarcos}"
     if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${GITHUB_ACTOR:-}" ] && \
          printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin >/dev/null 2>&1; then
         log "GHCR login OK (env GITHUB_TOKEN — package will be repo-scoped/public)"
-    elif [ -f "$_vault_tok" ] && docker login ghcr.io -u "$_ghcr_user" --password-stdin < "$_vault_tok" >/dev/null 2>&1; then
+    elif _cfg_tok="$(fleet_token)" && [ -n "$_cfg_tok" ] && \
+         printf '%s' "$_cfg_tok" | docker login ghcr.io -u "$_ghcr_user" --password-stdin >/dev/null 2>&1; then
         log "GHCR login OK (vault)"
     elif command -v gh >/dev/null 2>&1 && \
          gh auth token 2>/dev/null | docker login ghcr.io -u "$(gh api user --jq .login 2>/dev/null || echo "$_ghcr_user")" --password-stdin >/dev/null 2>&1; then

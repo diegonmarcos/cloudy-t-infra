@@ -21,7 +21,7 @@
 # WHY THE VM'S OWN CREDENTIAL, AND NOT A PAT
 #
 # The obvious fix is a token with read:packages. The obvious token is
-# CGC_GHCR_PAT, and it is the WRONG one: #359 removed exactly that fallback
+# a second classic PAT secret (retired, #2491), and it is the WRONG one: #359 removed exactly that fallback
 # from ship-reconcile.yml's dispatch step because, inspected on 2026-09-16, it
 # is a universal CLASSIC PAT carrying admin:enterprise, admin:org, repo AND
 # delete_repo. Re-introducing it here — so a read-only watchdog can read a
@@ -140,7 +140,7 @@ fi
 # this repo). Kept because they need no VM: an operator running `status`
 # against a public image, and the tester, both work with no mesh at all.
 #
-# CGC_GHCR_PAT is deliberately NOT in this ladder. See the header.
+# a second classic PAT secret (retired, #2491) is deliberately NOT in this ladder. See the header.
 for _cred in "${GH_TOKEN:-}" ""; do
   if [ -n "$_cred" ]; then
     _tok="$(curl -sS -u "x:$_cred" "https://ghcr.io/token?scope=repository:$_repo:pull&service=ghcr.io" 2>/dev/null | jq -r '.token // empty' 2>/dev/null)"

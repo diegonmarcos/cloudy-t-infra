@@ -224,13 +224,13 @@ out=$(gate_repo_push cgc-db-cloud-infra cloud-infra 2>&1); rc=$?
 
 # The case that matters: cloud-data / cloud-data-my-ai-memory with no package yet. Whether
 # a push is safe here depends ENTIRELY on which token pushes.
-: > "$CALL_LOG"; STUB_ISPRIVATE=true STUB_CUR_VIS=absent; unset CGC_GHCR_PAT
+: > "$CALL_LOG"; STUB_ISPRIVATE=true STUB_CUR_VIS=absent; unset GH_TOKEN_REPO
 out=$(gate_repo_push cgc-db-cloud-data cloud-infra 2>&1); rc=$?
 { [ "$rc" -eq 0 ] && echo "$out" | grep -q "::warning::" && echo "$out" | grep -q "NOT PUBLISHED" \
   && ! echo "$out" | grep -q "::error::" && [ ! -s "$CALL_LOG" ]; } \
   && ok "gate: private + no pkg + NO pat -> skipped (GITHUB_TOKEN would create it public)" || bad "case I: rc=$rc out=[$out]"
 
-: > "$CALL_LOG"; STUB_ISPRIVATE=true STUB_CUR_VIS=absent; export CGC_GHCR_PAT=nonempty
+: > "$CALL_LOG"; STUB_ISPRIVATE=true STUB_CUR_VIS=absent; export GH_TOKEN_REPO=nonempty
 out=$(gate_repo_push cgc-db-cloud-data cloud-infra 2>&1); rc=$?
 { [ "$rc" -eq 0 ] && echo "$out" | grep -q "GHCR creates it PRIVATE" \
   && ! echo "$out" | grep -qE "::error::|::warning::"; } \
@@ -239,18 +239,18 @@ out=$(gate_repo_push cgc-db-cloud-data cloud-infra 2>&1); rc=$?
 # Fail-safe "private" (repo could not be resolved) must NOT push even WITH a PAT:
 # a token that cannot see the repo cannot auto-link it either, so the package
 # would be created public.
-: > "$CALL_LOG"; STUB_ISPRIVATE="weird-garbage" STUB_CUR_VIS=absent; export CGC_GHCR_PAT=nonempty
+: > "$CALL_LOG"; STUB_ISPRIVATE="weird-garbage" STUB_CUR_VIS=absent; export GH_TOKEN_REPO=nonempty
 out=$(gate_repo_push cgc-db-cloud-data cloud-infra 2>&1); rc=$?
 { [ "$rc" -eq 0 ] && echo "$out" | grep -q "::warning::" && echo "$out" | grep -q "NOT PUBLISHED"; } \
   && ok "gate: undetermined visibility + PAT -> still skipped (fail-safe is not proof)" || bad "case I3: rc=$rc out=[$out]"
 # An unreachable GHCR API is not evidence of absence. Treating it as "absent"
 # would push private data at a package nobody looked at.
-: > "$CALL_LOG"; STUB_ISPRIVATE=true STUB_CUR_VIS=apierror; export CGC_GHCR_PAT=nonempty
+: > "$CALL_LOG"; STUB_ISPRIVATE=true STUB_CUR_VIS=apierror; export GH_TOKEN_REPO=nonempty
 out=$(gate_repo_push cgc-db-cloud-data cloud-infra 2>&1); rc=$?
 { [ "$rc" -ne 0 ] && echo "$out" | grep -q "::error::" && echo "$out" | grep -q "Refusing to push blind" \
   && [ ! -s "$CALL_LOG" ]; } \
   && ok "gate: GHCR API unreachable -> refuse (unknown is not absent)" || bad "case I4: rc=$rc out=[$out]"
-unset CGC_GHCR_PAT
+unset GH_TOKEN_REPO
 
 # And the gate must REFUSE, not delete — deleting is the backstop's job, and
 # doing it here would race a package a human may have just fixed by hand.

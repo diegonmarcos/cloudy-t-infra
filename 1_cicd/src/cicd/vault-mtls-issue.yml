@@ -6,7 +6,7 @@ name: "Vault mTLS issue (fleet client CA + per-device .p12, sops-encrypted)"
 # Outputs, nothing else:
 #   1. PRIVATE repo diegonmarcos/cloud-me-pvt-vault  Identity/vault-mtls/vault-mtls.sops.json : the CA key, CA cert, and each device
 #      .p12 (base64) + its password, the whole JSON sops-encrypted to the fleet age recipient (see .sops.yaml).
-#      Written with VAULT_WRITE_DEPLOY_KEY (the same write deploy key the health-report publisher uses).
+#      Written with GH_TOKEN_REPO (the same write deploy key the health-report publisher uses).
 #   2. THIS public repo 1_cloud-configs/src/inputs/vault-client-ca.pem : the PUBLIC CA certificate only. The derive turns it
 #      into the trust anchor on the vault vhost (caddyfile.nix client_auth verify_if_given).
 # Nothing is printed (passwords and keys are ::add-mask::ed and never echoed), no artifact is uploaded, files live in a
@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
+      GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
       DEVICES: ${{ inputs.devices }}
       ROTATE: ${{ inputs.rotate }}
       AGE_RECIPIENT: age1u575hx8h4t5cgle2uznmyfy75e7cgd02h9t5dax506luz9e05vlqxtd7pq
@@ -91,14 +91,13 @@ jobs:
           if grep -q 'PRIVATE KEY' vault-mtls.sops.json; then echo "::error::plaintext key leaked into the sops file"; exit 1; fi
           # ── private repo: encrypted bundle ──
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$VAULT_WRITE_DEPLOY_KEY" > ~/.ssh/id_deploy; chmod 600 ~/.ssh/id_deploy
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes" git clone -q --depth 1 git@github.com:diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
           mkdir -p "$W/pvt/Identity/vault-mtls" && cp vault-mtls.sops.json "$W/pvt/Identity/vault-mtls/vault-mtls.sops.json"
           printf 'Fleet client CA + per-device .p12 for the vault mTLS leg (#1117). sops-encrypted to the fleet age key; decrypt with `sops -d`.\nOwner steps: decrypt, pull devices.<id>.p12_b64 (base64) and p12_password, import the .p12 on the device (Android: Settings > Security > Install a certificate > VPN & app user cert), then in the vault app pick it under Client certificate (mTLS) > Choose system. Server URL: https://vault.diegonmarcos.com\n' > "$W/pvt/Identity/vault-mtls/README.txt"
           ( cd "$W/pvt" && git config user.name "Claude" && git config user.email "noreply@anthropic.com" && git add Identity/vault-mtls \
             && git commit -q -m "vault-mtls: fleet client CA + device certs (sops-encrypted)" \
-            && GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes" git push -q origin HEAD )
+            && git push -q origin HEAD )
           # ── this public repo: the PUBLIC CA certificate only ──
           cd "$GITHUB_WORKSPACE"
           cp "$W/ca.pem" 1_cloud-configs/src/inputs/vault-client-ca.pem

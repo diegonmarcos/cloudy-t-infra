@@ -15,7 +15,7 @@
 #      Actions token), short and whitespace-carrying values; accepts ghp_ /
 #      github_pat_ PATs.
 #   2. GITHUB_TOKEN is never assigned as the VM login token in step_compose.
-#   3. GHCR_PULL_TOKEN is forwarded into the cloud-builder by ship.yml.
+#   3. GH_TOKEN_REPO is forwarded into the cloud-builder by ship.yml.
 #   4. The VM-local deploy-user payload is valid bash.
 #   5. dist/ copy == header + src/.
 set -eu
@@ -41,9 +41,9 @@ ck "classic PAT accepted"                 "$(try "ghp_$a36")" "yes"
 ck "fine-grained PAT accepted"            "$(try "github_pat_${a36}${a36}")" "yes"
 
 ck "GITHUB_TOKEN never becomes the VM login token" \
-   "$(grep -cE 'GHCR_TOKEN_VAL="?\$\{?GITHUB_TOKEN' "$SRC" || true)" "0"
-ck "ship.yml forwards GHCR_PULL_TOKEN into the builder" \
-   "$(grep -c -- '-e GHCR_PULL_TOKEN' "$SHIP")" "2"
+   "$(grep -cE '_vm_login="?\$\{?GITHUB_TOKEN' "$SRC" || true)" "0"
+ck "ship.yml forwards GH_TOKEN_REPO into the builder" \
+   "$(grep -c -- '-e GH_TOKEN_REPO' "$SHIP")" "2"
 
 sed -n "/_ghcr_ensure_payload='set -u/,/VM-local)\"'/p" "$SRC" | sed 's/^    //' > "$T/p.sh"
 bash -c ". '$T/p.sh'; printf '%s\n' \"\$_ghcr_ensure_payload\" > '$T/payload.sh'"

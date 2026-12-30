@@ -31,8 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
-      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+      GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
       CLIENTS_IN: ${{ inputs.clients }}
       AGE_RECIPIENT: age1u575hx8h4t5cgle2uznmyfy75e7cgd02h9t5dax506luz9e05vlqxtd7pq
@@ -52,16 +51,14 @@ jobs:
         run: |
           set -eu
           umask 077
-          VKEY="${VAULT_WRITE_DEPLOY_KEY:-$VAULT_DEPLOY_KEY}"
-          [ -n "$VKEY" ] || { echo "::error::neither VAULT_WRITE_DEPLOY_KEY nor VAULT_DEPLOY_KEY is available"; exit 1; }
+          [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO secret is not set"; exit 1; }
           [ -n "$SOPS_AGE_KEY" ] || { echo "::error::SOPS_AGE_KEY is not available"; exit 1; }
           W="$(mktemp -d -p /dev/shm)"; cd "$W"
           trap 'find "$W" -type f -exec shred -u {} + 2>/dev/null || true; rm -rf "$W" ~/.ssh/id_deploy || true' EXIT
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$VKEY" > ~/.ssh/id_deploy; chmod 600 ~/.ssh/id_deploy
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes"
-          git clone -q --depth 1 git@github.com:diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
+          git clone -q --depth 1 https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
           B="$W/pvt/Identity/sso-oidc/sso-oidc.sops.json"
           [ -f "$B" ] || { echo "::error::no bundle; run sso-oidc-issue first"; exit 1; }
           sops -d --input-type json --output-type json "$B" > plain.json

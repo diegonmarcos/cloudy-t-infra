@@ -3,7 +3,7 @@ name: "Vault emit sections (rebuild named sections of the profile bundle with th
 # The phone's Cloud Account Import/Connect reads cloud-me-pvt-vault Shared/configs/profile-secrets.json, the file
 # Shared/configs/emit.py generates. A section whose inputs are `sops` files can only be built by a holder of the fleet
 # age key, i.e. the owner's Termux or CI. This job is the CI half: on an EPHEMERAL runner it clones the PRIVATE vault
-# with VAULT_WRITE_DEPLOY_KEY (the same write deploy key vault-mtls-issue uses), runs
+# with GH_TOKEN_REPO (the one fleet token, #2491), runs
 #   emit.py build --section <sections>
 # which rebuilds ONLY the named sections and carries every other one from the committed file (it refuses when a
 # carried section's vault inputs changed since the last build, so it never re-records a hash over a stale value),
@@ -11,7 +11,7 @@ name: "Vault emit sections (rebuild named sections of the profile bundle with th
 # pushes it to the vault. This repo is PUBLIC: no plaintext artifact is ever uploaded, no value is printed (the emitter prints
 # only the byte count), the working copy lives in a 0700 /dev/shm dir that is shredded at the end.
 # Hand-back mode (input `recipient`, an age public key): for when no vault WRITE key is set here. The vault is cloned with
-# the read-only VAULT_DEPLOY_KEY, and the rebuilt file is encrypted with `age` to that one-time recipient and uploaded as a
+# GH_TOKEN_REPO without pushing, and the rebuilt file is encrypted with `age` to that one-time recipient and uploaded as a
 # one-day artifact. Only the holder of the matching private key (the caller) can read it; the caller commits it to the vault.
 on:
   workflow_dispatch:
@@ -40,8 +40,7 @@ jobs:
     timeout-minutes: 15
     env:
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-      VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
-      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+      GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
       SECTIONS: ${{ inputs.sections }}
       RECIPIENT: ${{ inputs.recipient }}
     steps:
@@ -53,9 +52,9 @@ jobs:
           [ -n "$SOPS_AGE_KEY" ] || { echo "::error::SOPS_AGE_KEY secret missing"; exit 1; }
           if [ -n "$RECIPIENT" ]; then
             printf '%s' "$RECIPIENT" | grep -Eq '^age1[0-9a-z]{58}$' || { echo "::error::recipient must be an age public key"; exit 1; }
-            [ -n "$VAULT_DEPLOY_KEY" ] || { echo "::error::VAULT_DEPLOY_KEY secret missing"; exit 1; }
+            [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO secret missing"; exit 1; }
           else
-            [ -n "$VAULT_WRITE_DEPLOY_KEY" ] || { echo "::error::VAULT_WRITE_DEPLOY_KEY secret missing (or pass recipient for hand-back mode)"; exit 1; }
+            [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO secret missing (or pass recipient for hand-back mode)"; exit 1; }
           fi
       - name: Install sops and age
         run: |
@@ -75,11 +74,9 @@ jobs:
           mkdir -p ~/.config/sops/age && printf '%s\n' "$SOPS_AGE_KEY" > ~/.config/sops/age/keys.txt
           export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          if [ -n "$RECIPIENT" ]; then KEY="$VAULT_DEPLOY_KEY"; else KEY="$VAULT_WRITE_DEPLOY_KEY"; fi
-          printf '%s\n' "$KEY" > ~/.ssh/id_deploy; chmod 600 ~/.ssh/id_deploy
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes"
-          git clone -q --depth 1 git@github.com:diegonmarcos/cloud-me-pvt-vault.git "$W/cloud-vault"
+          git clone -q --depth 1 https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$W/cloud-vault"
           cd "$W/cloud-vault"
           F=Shared/configs/profile-secrets.json
           # shellcheck disable=SC2086

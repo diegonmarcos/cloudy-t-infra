@@ -213,7 +213,7 @@ jobs:
         uses: ./.github/actions/init-submodules
         with:
           include: I_cloud
-          cloud_data_deploy_key: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       - name: Install runtime deps (wireguard-tools, jq)
         run: if [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools jq; fi
@@ -323,7 +323,7 @@ jobs:
       # triggered by GITHUB_TOKEN to prevent recursion, so the dispatch returns
       # 204 and no run is ever created — a silent no-op that looks exactly like
       # success. cloud-u-containers hit the same wall dispatching this repo and
-      # solved it with CLOUD_INFRA_DISPATCH_TOKEN; that secret is reused here.
+      # solved it with GH_TOKEN_REPO, the one fleet token (#2491).
       #
       # And the dispatch is VERIFIED, not assumed. A re-ship that reports
       # success while nothing was queued would recreate the original defect one
@@ -340,7 +340,7 @@ jobs:
           # 9_others/dispatch-policy.json and enforced by
           # 9_others/test/test_dispatch_credential_scope.sh.
           #
-          # There USED to be a `|| secrets.CGC_GHCR_PAT` fallback here, added
+          # There USED to be a `|| secrets.<a classic PAT>` fallback here, added
           # when run 35040144169 showed this secret was missing from this repo
           # (the reconcile found 10 drifted services, selected 5, queued none).
           # It is gone for #149/#359. Two reasons, and the second is the one
@@ -348,7 +348,7 @@ jobs:
           #
           #   1. The secret IS set on this repository now, so the fallback
           #      bought nothing.
-          #   2. CGC_GHCR_PAT is a universal CLASSIC PAT. Inspected on
+          #   2. That PAT is a universal CLASSIC PAT. Inspected on
           #      2026-09-16 it carried admin:enterprise, admin:org, repo AND
           #      delete_repo. Falling back to it meant a token that can delete
           #      every repository in the org was the backup plan for asking a
@@ -359,17 +359,17 @@ jobs:
           # fallback is a SILENT downgrade — dispatch keeps working, CI stays
           # green, and the credential actually in use is no longer the scoped
           # one. That is how this line regressed the first time.
-          DISPATCH_TOKEN: ${{ secrets.CLOUD_INFRA_DISPATCH_TOKEN }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
           SERVICES: ${{ steps.select.outputs.services }}
         run: |
           set -euo pipefail
-          if [ -z "${DISPATCH_TOKEN:-}" ]; then
-            echo "::error::CLOUD_INFRA_DISPATCH_TOKEN is not set on this repository. GITHUB_TOKEN cannot start a workflow run (GitHub suppresses it to prevent recursion), so there is deliberately NO fallback — one that silently queued nothing would be the very defect this workflow exists to close, and the old fallback was a classic PAT carrying delete_repo (#359). Fix: set CLOUD_INFRA_DISPATCH_TOKEN to a fine-grained token with Actions:Read+Write on this repo (see 9_others/dispatch-policy.json). These services are drifted and NOT being re-shipped: $SERVICES"
+          if [ -z "${GH_TOKEN_REPO:-}" ]; then
+            echo "::error::GH_TOKEN_REPO is not set on this repository. GITHUB_TOKEN cannot start a workflow run (GitHub suppresses it to prevent recursion), so there is deliberately NO fallback — one that silently queued nothing would be the very defect this workflow exists to close, and the old fallback was a classic PAT carrying delete_repo (#359). Fix: set GH_TOKEN_REPO to a fine-grained token with Actions:Read+Write on this repo (see 9_others/dispatch-policy.json). These services are drifted and NOT being re-shipped: $SERVICES"
             exit 1
           fi
 
           api="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-          before="$(curl -sS -H "Authorization: Bearer $DISPATCH_TOKEN" \
+          before="$(curl -sS -H "Authorization: Bearer $GH_TOKEN_REPO" \
                       "$api/actions/workflows/ship.yml/runs?per_page=1" \
                     | jq -r '.workflow_runs[0].id // 0')"
 
@@ -377,7 +377,7 @@ jobs:
           # service dir to its own VM, so the vm input stays 'all' and the
           # matrix comes out right without one dispatch per VM.
           code="$(curl -sS -o /tmp/dispatch.out -w '%{http_code}' \
-            -X POST -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            -X POST -H "Authorization: Bearer $GH_TOKEN_REPO" \
             -H "Accept: application/vnd.github+json" \
             "$api/actions/workflows/ship.yml/dispatches" \
             -d "$(jq -nc --arg s "$SERVICES" '{ref:"main",inputs:{services:$s,vm:"all"}}')")"
@@ -386,7 +386,7 @@ jobs:
 
           # VERIFY. 204 means "accepted", not "a run exists".
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            after="$(curl -sS -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            after="$(curl -sS -H "Authorization: Bearer $GH_TOKEN_REPO" \
                        "$api/actions/workflows/ship.yml/runs?per_page=1" \
                      | jq -r '.workflow_runs[0].id // 0')"
             if [ "$after" != "$before" ]; then
@@ -474,7 +474,7 @@ jobs:
     steps:
       - name: Re-dispatch Ship reconcile
         env:
-          DISPATCH_TOKEN: ${{ secrets.CLOUD_INFRA_DISPATCH_TOKEN }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
           VMS: ${{ github.event.inputs.vms || 'all' }}
           APPLY: ${{ github.event.inputs.apply || 'true' }}
           ME: ${{ github.run_id }}
@@ -486,19 +486,19 @@ jobs:
           NEWER_RECONCILE: '[.workflow_runs[] | select(.status != "completed" and .id > (env.ME | tonumber)) | .id] | max // empty'
         run: |
           set -euo pipefail
-          newer="$(curl -sS -H "Authorization: Bearer ${DISPATCH_TOKEN:-$GITHUB_TOKEN}" \
+          newer="$(curl -sS -H "Authorization: Bearer $GITHUB_TOKEN" \
                      "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/ship-reconcile.yml/runs?per_page=30" \
                    | jq -r "$NEWER_RECONCILE")"
           if [ -n "$newer" ]; then
             echo "::notice::reconcile run $newer is newer and still pending/running — it covers this evicted one; not requeuing"
             exit 0
           fi
-          if [ -z "${DISPATCH_TOKEN:-}" ]; then
-            echo "::error::reconcile was evicted from ship-wg-runner and CLOUD_INFRA_DISPATCH_TOKEN is not set, so it cannot be requeued (GITHUB_TOKEN dispatches are suppressed). Drift waits for the next scheduled reconcile."
+          if [ -z "${GH_TOKEN_REPO:-}" ]; then
+            echo "::error::reconcile was evicted from ship-wg-runner and GH_TOKEN_REPO is not set, so it cannot be requeued (GITHUB_TOKEN dispatches are suppressed). Drift waits for the next scheduled reconcile."
             exit 1
           fi
           code="$(curl -sS -o /tmp/requeue.out -w '%{http_code}' \
-            -X POST -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            -X POST -H "Authorization: Bearer $GH_TOKEN_REPO" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/ship-reconcile.yml/dispatches" \
             -d "$(jq -nc --arg v "$VMS" --arg a "$APPLY" '{ref:"main",inputs:{vms:$v,apply:$a}}')")"
@@ -545,7 +545,7 @@ jobs:
     steps:
       - name: Re-run the evicted run (same commit, same consent gate)
         env:
-          DISPATCH_TOKEN: ${{ secrets.CLOUD_INFRA_DISPATCH_TOKEN }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
           READ_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
@@ -559,7 +559,7 @@ jobs:
         run: |
           set -euo pipefail
           api="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-          get() { curl -fsS -H "Authorization: Bearer ${DISPATCH_TOKEN:-$READ_TOKEN}" -H "Accept: application/vnd.github+json" "$1"; }
+          get() { curl -fsS -H "Authorization: Bearer $READ_TOKEN" -H "Accept: application/vnd.github+json" "$1"; }
           run_url="https://github.com/${GITHUB_REPOSITORY}/actions/runs/$RUN_ID"
 
           if [ "$(get "$api/actions/runs/$RUN_ID/jobs?filter=latest&per_page=100" | jq -r "$EVICTED_BEFORE_START")" != "true" ]; then
@@ -576,12 +576,12 @@ jobs:
             echo "::error::$run_url was evicted from ship-wg-runner before starting on $ATTEMPT attempts; requeue bound reached. Its delivery is NOT on the fleet — re-run it once the group is quiet."
             exit 1
           fi
-          if [ -z "${DISPATCH_TOKEN:-}" ]; then
-            echo "::error::$run_url was evicted before starting and CLOUD_INFRA_DISPATCH_TOKEN is not set, so it cannot be re-run (GITHUB_TOKEN-initiated runs are suppressed). Its delivery is NOT on the fleet."
+          if [ -z "${GH_TOKEN_REPO:-}" ]; then
+            echo "::error::$run_url was evicted before starting and GH_TOKEN_REPO is not set, so it cannot be re-run (GITHUB_TOKEN-initiated runs are suppressed). Its delivery is NOT on the fleet."
             exit 1
           fi
           code="$(curl -sS -o /tmp/rerun.out -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer $DISPATCH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN_REPO" -H "Accept: application/vnd.github+json" \
             "$api/actions/runs/$RUN_ID/rerun")"
           echo "rerun HTTP $code"
           [ "$code" = "201" ] || { echo "::error::re-run of $run_url refused (HTTP $code)"; cat /tmp/rerun.out; exit 1; }

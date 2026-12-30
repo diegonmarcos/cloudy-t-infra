@@ -41,16 +41,15 @@ jobs:
           path: .infra
       - name: Read the declaration and the public keys from the vault (read-only key, two files)
         env:
-          VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
         run: |
           set -eu
-          [ -n "$VAULT_DEPLOY_KEY" ] || { echo "::error::VAULT_DEPLOY_KEY secret missing"; exit 1; }
+          [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO secret missing"; exit 1; }
           umask 077
           K="$(mktemp -p /dev/shm)"
           trap 'shred -u "$K"' EXIT
-          printf '%s\n' "$VAULT_DEPLOY_KEY" > "$K"
-          export GIT_SSH_COMMAND="ssh -i $K -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$PWD/.infra/1_cicd/dist/scripts/fleet-github-known-hosts.conf"
-          git clone -q --depth 1 --filter=blob:none --no-checkout git@github.com:diegonmarcos/cloud-me-pvt-vault.git vault
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
+          git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/diegonmarcos/cloud-me-pvt-vault.git vault
           git -C vault sparse-checkout set --no-cone Shared/configs/github-actions-secrets.json Shared/others/A0_keys/fleet-ssh-pub.json
           git -C vault checkout -q
       - name: Verify the fleet key

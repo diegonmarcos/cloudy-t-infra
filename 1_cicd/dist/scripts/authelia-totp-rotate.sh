@@ -39,7 +39,7 @@ NEXT_REL="Identity/authelia-totp/next.sops.yaml"
 LIVE_REL="Linux-Containers/infra-sec_authelia/src/secrets.yaml"
 
 W="$(mktemp -d -p /dev/shm)"; chmod 700 "$W"
-trap 'find "$W" -type f -exec shred -u {} + 2>/dev/null || true; rm -rf "$W" ~/.ssh/id_vault || true' EXIT
+trap 'find "$W" -type f -exec shred -u {} + 2>/dev/null || true; rm -rf "$W" || true' EXIT
 umask 077
 
 need_flag() {
@@ -58,19 +58,17 @@ calm_gate() {  # load1 < 3, MemAvailable > 200 MB, caddy + authelia healthy, aut
 }
 
 vault_clone() {
-  VKEY="${VAULT_WRITE_DEPLOY_KEY:-$VAULT_DEPLOY_KEY}"
-  [ -n "$VKEY" ] || { echo "::error::no vault deploy key"; exit 1; }
+  [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO is not set"; exit 1; }
   mkdir -p ~/.ssh && chmod 700 ~/.ssh
-  printf '%s\n' "$VKEY" > ~/.ssh/id_vault; chmod 600 ~/.ssh/id_vault
+  git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
   ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-  export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_vault -o IdentitiesOnly=yes"
-  git clone -q --depth 1 git@github.com:diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
+  git clone -q --depth 1 https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
 }
 
 publish() {  # $1 = commit message, $2.. = paths
   local msg="$1"; shift
   bash 1_cicd/src/scripts/vault-publish-encrypted.sh "$W/pvt" "$msg" "$@"
-  if [ -n "${VAULT_WRITE_DEPLOY_KEY:-}" ]; then echo "pushed=true" >> "${GITHUB_OUTPUT:-/dev/null}"; else echo "pushed=false" >> "${GITHUB_OUTPUT:-/dev/null}"; fi
+  if [ -n "${GH_TOKEN_REPO:-}" ]; then echo "pushed=true" >> "${GITHUB_OUTPUT:-/dev/null}"; else echo "pushed=false" >> "${GITHUB_OUTPUT:-/dev/null}"; fi
 }
 
 RECIP="$(grep -m1 -oE 'age1[a-z0-9]+' 2_sops/sops.yaml 2>/dev/null || true)"

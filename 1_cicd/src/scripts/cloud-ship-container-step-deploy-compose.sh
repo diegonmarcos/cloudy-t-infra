@@ -37,8 +37,8 @@ step_compose() {
     # box (this ship's compose, vm-images-pull-up.sh, a manual `docker pull`)
     # authenticates with.
     #
-    #   1. GHCR_PULL_TOKEN  — env, a dedicated read:packages PAT. Preferred.
-    #   2. the vault token file, but ONLY if it actually holds a token.
+    #   #2491: the one fleet token (fleet_token: GH_TOKEN_REPO, else the
+    #   declared vault entry), and ONLY if it is a long-lived PAT.
     #
     # Deliberately NOT GITHUB_TOKEN. It is an Actions installation token
     # (ghs_...): it expires when the job ends and ghcr.io refuses it for the
@@ -63,24 +63,16 @@ step_compose() {
             *) return 1 ;;                          # ghs_ (ephemeral) and anything else
         esac
     }
-    GHCR_TOKEN_VAL=""; _ghcr_src=""
-    GHCR_TOKEN_FILE="${HOME}/git/cloud-vault/Shared/Providers/B_SERVICES-CLOUD/b0-github/api-key_opaque/token"
-    if _ghcr_token_usable "${GHCR_PULL_TOKEN:-}"; then
-        GHCR_TOKEN_VAL="$GHCR_PULL_TOKEN"; _ghcr_src="GHCR_PULL_TOKEN"
-    elif [ -n "${GHCR_PULL_TOKEN:-}" ]; then
-        log_warn "GHCR_PULL_TOKEN is set but is not a PAT (ghp_/github_pat_) — ignoring it"
+    _vm_login=""; _ghcr_src=""
+    _vm_candidate="$(fleet_token || true)"
+    if _ghcr_token_usable "$_vm_candidate"; then
+        _vm_login="$_vm_candidate"; _ghcr_src="the fleet token"
+    elif [ -n "$_vm_candidate" ]; then
+        log_warn "the fleet token is not a PAT (ghp_/github_pat_) — not logging $DEPLOY_HOST in with it"
     fi
-    if [ -z "$GHCR_TOKEN_VAL" ] && [ -f "$GHCR_TOKEN_FILE" ]; then
-        _ghcr_file_tok="$(tr -d '[:space:]' < "$GHCR_TOKEN_FILE")"
-        if _ghcr_token_usable "$_ghcr_file_tok"; then
-            GHCR_TOKEN_VAL="$_ghcr_file_tok"; _ghcr_src="vault token file"
-        else
-            log_warn "vault GHCR token file holds no usable token (scrubbed placeholder?) — not logging $DEPLOY_HOST in with it"
-        fi
-        unset _ghcr_file_tok
-    fi
+    unset _vm_candidate
 
-    if [ -n "$GHCR_TOKEN_VAL" ]; then
+    if [ -n "$_vm_login" ]; then
         # Login as root AND as the deploy user. Docker reads registry auth from
         # the CALLING user's ~/.docker/config.json, not the daemon's — and
         # step_compose runs `docker compose pull` WITHOUT sudo.
@@ -91,7 +83,7 @@ step_compose() {
         # 30757890274). The token goes over stdin into a umask-077 file rather
         # than into the uploaded payload, which sits on /tmp while it runs.
         _ghcr_tok="/tmp/.ghcr-tok-$$"
-        printf '%s\n' "$GHCR_TOKEN_VAL" \
+        printf '%s\n' "$_vm_login" \
             | ssh $SSH_OPTS "$DEPLOY_HOST" "umask 077; cat > $_ghcr_tok" || true
         if ssh_run_detached "$DEPLOY_HOST" \
                "sudo docker login ghcr.io -u diegonmarcos --password-stdin < $_ghcr_tok >/dev/null 2>&1; _rc=\$?; docker login ghcr.io -u diegonmarcos --password-stdin < $_ghcr_tok >/dev/null 2>&1 || _rc=1; rm -f $_ghcr_tok; exit \$_rc" \
@@ -102,9 +94,9 @@ step_compose() {
             ssh $SSH_OPTS "$DEPLOY_HOST" "rm -f $_ghcr_tok" >/dev/null 2>&1 || true
         fi
     else
-        log_warn "no long-lived GHCR pull token (set GHCR_PULL_TOKEN: a classic PAT with read:packages only) — using the VM's existing ghcr.io credential"
+        log_warn "no long-lived GHCR pull token (set GH_TOKEN_REPO) — using the VM's existing ghcr.io credential"
     fi
-    unset GHCR_TOKEN_VAL
+    unset _vm_login
 
     # Make sure the DEPLOY USER can pull, whatever happened above. Its
     # ~/.docker/config.json is the one `docker compose pull` reads. When it has

@@ -14,7 +14,7 @@
 #   1. The "Generate" step verifies BOTH vault-keys-bash.env AND
 #      vault-keys-docker.envfile exist after `build.sh env`.
 #   2. The "Verify" step checks scalar keys in docker.envfile too.
-#   3. The "Clone vault" step uses VAULT_DEPLOY_KEY (declarative input).
+#   3. The "Clone vault" step uses GH_TOKEN_REPO (declarative input).
 #   4. The action wires fetch-vault into all 4 cicd templates that run
 #      cloud-builder via docker compose.
 
@@ -56,12 +56,12 @@ else
     echo "✓ Verify step references docker.envfile"
 fi
 
-# 3. Clone step uses VAULT_DEPLOY_KEY declarative input (not hardcoded)
-if ! grep -q 'inputs\.vault_deploy_key' "$ACTION"; then
-    echo "✗ Clone step doesn't use inputs.vault_deploy_key"
+# 3. Clone step uses GH_TOKEN_REPO declarative input (not hardcoded)
+if ! grep -q 'inputs\.github_token' "$ACTION"; then
+    echo "✗ Clone step doesn't use inputs.github_token"
     FAILS=$((FAILS + 1))
 else
-    echo "✓ Clone step uses inputs.vault_deploy_key (declarative)"
+    echo "✓ Clone step uses inputs.github_token (declarative)"
 fi
 
 # 4. fetch-vault is wired into every cicd ship-*.yml template that runs

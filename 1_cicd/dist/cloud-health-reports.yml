@@ -140,17 +140,15 @@ jobs:
 
       - name: Publish to cloud-data
         env:
-          CLOUD_DATA_DEPLOY_KEY: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
         run: |
           mkdir -p ~/.ssh
-          echo "$CLOUD_DATA_DEPLOY_KEY" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
           # per-run clone dir: self-hosted runners are reused, and a fixed /tmp/cd left by an earlier run made the clone fail
           CD="${RUNNER_TEMP:-/tmp}/cloud-data-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-1}"; rm -rf "$CD"
           git clone --depth=1 \
-            --config core.sshCommand="ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=no" \
-            git@github.com:diegonmarcos/cloud-data.git "$CD"
+            https://github.com/diegonmarcos/cloud-data.git "$CD"
           mkdir -p "$CD"/y_old/reports/dist
           cp -r "$GITHUB_WORKSPACE/a_solutions/infra-obs_reports/src/dist/." "$CD"/y_old/reports/dist/
           # The Pages site (index.html) lists the reports from

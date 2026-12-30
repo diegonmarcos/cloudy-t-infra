@@ -134,15 +134,15 @@ STUB
   chmod +x "$T/bin/curl"
   local -a PORTAL=(dispatch --target diegonmarcos/diegonmarcos.github.io --event cloud-web-refresh
                    --payload '{"slug":"cloud-notes","asset":"Cloud-Notes.wasm.zip"}' --legacy repository_dispatch
-                   --legacy-token-name PORTAL_DISPATCH_TOKEN --missing-note "cloud-notes is on the release; the portal takes it at its next build")
+                   --legacy-token-name GH_TOKEN_REPO --missing-note "cloud-notes is on the release; the portal takes it at its next build")
   local -a WEBAPPS=(dispatch --target diegonmarcos/cloudy-h-webapps-mob --event bump-pages --signal-event webapps-bump --payload '{"slug":"cloud-notes"}'
-                    --legacy workflow_dispatch:bump-pages.yml --legacy-body '{"ref":"main"}' --legacy-token-name PORTAL_DISPATCH_TOKEN
+                    --legacy workflow_dispatch:bump-pages.yml --legacy-body '{"ref":"main"}' --legacy-token-name GH_TOKEN_REPO
                     --missing-note "WebApps redeploys at its next push or the daily Pages sync"
                     --ok-note "WebApps bump-pages dispatched for cloud-notes (0123abc)"
                     --failed-note "WebApps redeploy was not dispatched (HTTP {code}); cloud-notes is on the release and WebApps takes it at its next deploy")
   local L="$T/curl.log"; rm -f "$L" "$L.h"
   out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" env -u FLEET_LEGACY_TOKEN bash "$S" "${PORTAL[@]}" 2>&1)"
-  chk "legacy: no token = today's warning, exit 0, no request" '[ "$out" = "::warning::PORTAL_DISPATCH_TOKEN is not set: cloud-notes is on the release; the portal takes it at its next build" ] && [ ! -e "$L" ]'
+  chk "legacy: no token = today's warning, exit 0, no request" '[ "$out" = "::warning::GH_TOKEN_REPO is not set: cloud-notes is on the release; the portal takes it at its next build" ] && [ ! -e "$L" ]'
   out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" env -u FLEET_SSH_KEY FLEET_LEGACY_TOKEN=tok-FIXTURE FLEET_SIGNALS=on bash "$S" "${PORTAL[@]}" 2>&1)"
   chk "legacy: repository_dispatch = today's request, byte for byte" \
     '[ "$(cat "$L")" = "ARGV -fsS -X POST -H @FILE https://api.github.com/repos/diegonmarcos/diegonmarcos.github.io/dispatches -d {\"event_type\":\"cloud-web-refresh\",\"client_payload\":{\"slug\":\"cloud-notes\",\"asset\":\"Cloud-Notes.wasm.zip\"}}" ] && [ -z "$out" ]'
@@ -155,7 +155,7 @@ STUB
   out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" STUB_CODE=404 STUB_RC=0 FLEET_LEGACY_TOKEN=tok-FIXTURE bash "$S" "${WEBAPPS[@]}" 2>&1)"; local wrc=$?
   chk "legacy: a refused workflow_dispatch is today's warning, exit 0" '[ $wrc = 0 ] && [ "$out" = "::warning::WebApps redeploy was not dispatched (HTTP 404); cloud-notes is on the release and WebApps takes it at its next deploy" ]'
   out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" env -u FLEET_LEGACY_TOKEN bash "$S" "${WEBAPPS[@]}" 2>&1)"
-  chk "legacy: workflow_dispatch without a token is today's warning" '[ "$out" = "::warning::PORTAL_DISPATCH_TOKEN is not set: WebApps redeploys at its next push or the daily Pages sync" ]'
+  chk "legacy: workflow_dispatch without a token is today's warning" '[ "$out" = "::warning::GH_TOKEN_REPO is not set: WebApps redeploys at its next push or the daily Pages sync" ]'
 
   # signal-path
   mkremote diegonmarcos/cloudy-h-webapps-mob; rm -f "$L"
@@ -163,7 +163,7 @@ STUB
   chk "signal-path: switch on = one signal tag, no API call" '[ ! -e "$L" ] && grep -q "^fleet signal fleet-signal/webapps-bump/.* sent to diegonmarcos/cloudy-h-webapps-mob" <<<"$out" && git ls-remote "$T/remotes/diegonmarcos/cloudy-h-webapps-mob.git" | grep -q "refs/tags/fleet-signal/webapps-bump/"'
   chk "signal-path: the key is never echoed" '! grep -qF -- "$KEY_MARK" <<<"$out"'
   out="$(PATH="$T/bin:$PATH" STUB_LOG="$L" "${ENVB[@]}" FLEET_LEGACY_TOKEN=tok-FIXTURE FLEET_SSH_KEY="$KEY_NOEOL" FLEET_SIGNALS=on bash "$S" "${PORTAL[@]}" 2>&1)"
-  chk "signal-path: a failed signal falls back to the legacy dispatch" 'grep -q "::warning::fleet signal cloud-web-refresh to diegonmarcos/diegonmarcos.github.io failed: falling back to the PORTAL_DISPATCH_TOKEN dispatch" <<<"$out" && grep -q "dispatches -d" "$L"'
+  chk "signal-path: a failed signal falls back to the legacy dispatch" 'grep -q "::warning::fleet signal cloud-web-refresh to diegonmarcos/diegonmarcos.github.io failed: falling back to the GH_TOKEN_REPO dispatch" <<<"$out" && grep -q "dispatches -d" "$L"'
   chk "signal-path: no key file and no work dir left behind" '! grep -rqsF -- "$KEY_MARK" "$FLEET_SIGNAL_SHM" && [ -z "$(ls -A "$FLEET_SIGNAL_SHM")" ]'
 
   # lint
@@ -216,12 +216,12 @@ PY2
   ( set -a; . "$T/action.env"; set +a; GITHUB_ACTION_PATH="$LY/actions/fleet-signal" GITHUB_OUTPUT="$T/action.out" PATH="$T/bin:$PATH" bash "$T/action.sh" )
 }
 rm -f "$T/a.log"
-aout="$(STUB_LOG="$T/a.log" action '{"target":"diegonmarcos/diegonmarcos.github.io","event":"cloud-web-refresh","payload":"{\"slug\":\"cloud-notes\",\"asset\":\"Cloud-Notes.wasm.zip\"}","legacy":"repository_dispatch","legacy_token":"tok-FIXTURE","legacy_token_name":"PORTAL_DISPATCH_TOKEN","missing_note":"m","fleet_ssh_key":"","fleet_signals":"on"}' 2>&1)"; arc=$?
+aout="$(STUB_LOG="$T/a.log" action '{"target":"diegonmarcos/diegonmarcos.github.io","event":"cloud-web-refresh","payload":"{\"slug\":\"cloud-notes\",\"asset\":\"Cloud-Notes.wasm.zip\"}","legacy":"repository_dispatch","legacy_token":"tok-FIXTURE","legacy_token_name":"GH_TOKEN_REPO","missing_note":"m","fleet_ssh_key":"","fleet_signals":"on"}' 2>&1)"; arc=$?
 if [ $arc = 0 ] && [ "$(cat "$T/a.log")" = 'ARGV -fsS -X POST -H @FILE https://api.github.com/repos/diegonmarcos/diegonmarcos.github.io/dispatches -d {"event_type":"cloud-web-refresh","client_payload":{"slug":"cloud-notes","asset":"Cloud-Notes.wasm.zip"}}' ] && grep -qx "sent=legacy" "$T/action.out"; then
   echo "ok   action: switch off (no key) = today's portal request through the action"
 else echo "FAIL action: portal request through the action"; echo "$aout"; cat "$T/a.log" 2>/dev/null; rc=1; fi
-aout="$(STUB_LOG="$T/a.log" action '{"target":"o/r","event":"e","legacy":"repository_dispatch","legacy_token_name":"PORTAL_DISPATCH_TOKEN","missing_note":"the portal takes it at its next build"}' 2>&1)"
-if [ "$aout" = "::warning::PORTAL_DISPATCH_TOKEN is not set: the portal takes it at its next build" ] && grep -q "^known_hosts=.*fleet-github-known-hosts.conf$" "$T/action.out"; then
+aout="$(STUB_LOG="$T/a.log" action '{"target":"o/r","event":"e","legacy":"repository_dispatch","legacy_token_name":"GH_TOKEN_REPO","missing_note":"the portal takes it at its next build"}' 2>&1)"
+if [ "$aout" = "::warning::GH_TOKEN_REPO is not set: the portal takes it at its next build" ] && grep -q "^known_hosts=.*fleet-github-known-hosts.conf$" "$T/action.out"; then
   echo "ok   action: no token = today's warning; known_hosts output points at the pinned file"
 else echo "FAIL action: no-token warning through the action"; echo "$aout"; rc=1; fi
 if STUB_LOG="$T/a.log" action '{"mode":"nope"}' >/dev/null 2>&1; then echo "FAIL action: an unknown mode must be RED"; rc=1; else echo "ok   action: an unknown mode is RED"; fi

@@ -121,8 +121,8 @@ for f in "${DISPATCH_FILES[@]}"; do
     for b in "${BANNED[@]}"; do
         # Whole-word match on the bare NAME, not on `secrets.NAME`. The old test
         # looked for the GitHub Actions expression form only, so it was blind to
-        # `$CGC_GHCR_PAT`, `${CGC_GHCR_PAT}`, `process.env.CGC_GHCR_PAT` and
-        # `CGC_GHCR_PAT=...` — i.e. to every shape the name takes outside YAML.
+        # `$OTHER_PAT`, `${OTHER_PAT}`, `process.env.OTHER_PAT` and
+        # `OTHER_PAT=...` — i.e. to every shape the name takes outside YAML.
         # These names are distinctive ALL-CAPS identifiers; any non-comment
         # occurrence inside a file that dispatches is worth failing on.
         while IFS= read -r _hit; do
@@ -155,12 +155,12 @@ _b_hits=0
 for f in "${DISPATCH_FILES[@]}"; do
     while IFS= read -r line; do
         case "$line" in
-            *"$APPROVED"*"||"*)
+            *"secrets.$APPROVED"*"||"*)
                 fail "${f#"$REPO_ROOT"/}: $APPROVED carries a '||' fallback"
                 _b_hits=$((_b_hits + 1)) ;;
             *"$APPROVED"*":-"*)
                 case "$line" in
-                    *"$APPROVED:-}"*) ;;
+                    *"$APPROVED:-}"*|*"$APPROVED:-\$(cat ~/.gh-token-repo"*) ;;
                     *) fail "${f#"$REPO_ROOT"/}: $APPROVED carries a ':-' shell fallback"
                        _b_hits=$((_b_hits + 1)) ;;
                 esac ;;

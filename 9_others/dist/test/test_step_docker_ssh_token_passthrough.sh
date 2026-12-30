@@ -51,7 +51,7 @@ else
 fi
 
 # 3) Token source must fall back to GITHUB_TOKEN if vault path is missing.
-if grep -qE 'GHCR_TOKEN_VAL="\$GITHUB_TOKEN"' "$SCRIPT"; then
+if grep -qE '_remote_login_val="\$GITHUB_TOKEN"' "$SCRIPT"; then
     printf "  OK  GITHUB_TOKEN fallback when vault token path missing\n"
 else
     printf "  FAIL no GITHUB_TOKEN fallback — runs without vault still fail\n"

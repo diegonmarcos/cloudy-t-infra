@@ -260,11 +260,11 @@ ship_all_vms() {
 # ══════════════════════════════════════════════════════════════════
 collect_traces() {
   _trace_dir="${TRACE_DIR:-$REPO_ROOT/1_cicd/dist/reports/traces-gha}"
-  _cloud_data_key="${CLOUD_DATA_DEPLOY_KEY:-}"
+  _gh_token="${GH_TOKEN_REPO:-}"
 
-  # If no deploy key, traces stay local (CLI/Dagu mode)
-  if [ -z "$_cloud_data_key" ]; then
-    log "Traces written to $_trace_dir (no CLOUD_DATA_DEPLOY_KEY — skipping push)"
+  # If no token, traces stay local (CLI/Dagu mode)
+  if [ -z "$_gh_token" ]; then
+    log "Traces written to $_trace_dir (no GH_TOKEN_REPO — skipping push)"
     return 0
   fi
 
@@ -277,16 +277,11 @@ collect_traces() {
 
   log "Pushing traces to cloud-data..."
 
-  # Setup SSH for cloud-data repo
-  mkdir -p ~/.ssh
-  printf '%s\n' "$_cloud_data_key" > ~/.ssh/cloud_data_key
-  chmod 600 ~/.ssh/cloud_data_key
-  ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-  GIT_SSH_COMMAND="ssh -i $HOME/.ssh/cloud_data_key -o StrictHostKeyChecking=no"
-  export GIT_SSH_COMMAND
+  # Git over HTTPS with the one token (#2491); the helper reads it from the environment
+  git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
 
   _tmp=$(mktemp -d)
-  git clone --depth 1 git@github.com:diegonmarcos/cloud-data.git "$_tmp/cloud-data"
+  git clone --depth 1 https://github.com/diegonmarcos/cloud-data.git "$_tmp/cloud-data"
   cd "$_tmp/cloud-data"
   git config user.name "github-actions[bot]"
   git config user.email "github-actions[bot]@users.noreply.github.com"

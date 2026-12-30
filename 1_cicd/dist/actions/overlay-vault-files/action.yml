@@ -15,13 +15,13 @@ description: |
   #1064. The containers' sops-encrypted secrets live only in the private repo
   diegonmarcos/cloud-me-pvt-vault (Linux-Containers/), not in the public
   cloudy-u-containers. Clones the vault read-only with the existing
-  VAULT_DEPLOY_KEY (shallow) and copies the sops files
+  GH_TOKEN_REPO (shallow) and copies the sops files
   into the already checked-out containers tree (a_solutions) at the same
   relative paths. No new secret. Values are never printed.
 
 inputs:
-  vault_deploy_key:
-    description: "SSH private key with read access to diegonmarcos/cloud-me-pvt-vault (secrets.VAULT_DEPLOY_KEY)"
+  github_token:
+    description: "The one fleet token (#2491), for diegonmarcos/cloud-me-pvt-vault (secrets.GH_TOKEN_REPO)"
     required: true
   target:
     description: "Path of the checked-out containers repo"
@@ -35,23 +35,21 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Clone vault (read-only deploy key) and overlay
+    - name: Clone vault (HTTPS, fleet token) and overlay
       shell: bash
       env:
-        VAULT_DEPLOY_KEY: ${{ inputs.vault_deploy_key }}
+        GH_TOKEN_REPO: ${{ inputs.github_token }}
         OVERLAY_TARGET: ${{ inputs.target }}
         OVERLAY_SCRIPT: ${{ inputs.script }}
       run: |
         set -eu
-        [ -n "$VAULT_DEPLOY_KEY" ] || { echo "::error::VAULT_DEPLOY_KEY is not available; the containers' sops files live only in the private vault"; exit 1; }
+        [ -n "$GH_TOKEN_REPO" ] || { echo "::error::GH_TOKEN_REPO is not available; the containers' sops files live only in the private vault"; exit 1; }
         umask 077
         mkdir -p ~/.ssh && chmod 700 ~/.ssh
-        printf '%s\n' "$VAULT_DEPLOY_KEY" > ~/.ssh/vault_deploy
+        git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
         ssh-keyscan github.com 2>/dev/null >> ~/.ssh/known_hosts
         V="${RUNNER_TEMP:-/tmp}/pvt-vault"
         rm -rf "$V"
-        GIT_SSH_COMMAND="ssh -i $HOME/.ssh/vault_deploy -o IdentitiesOnly=yes" \
-          git clone -q --depth 1 git@github.com:diegonmarcos/cloud-me-pvt-vault.git "$V"
-        rm -f ~/.ssh/vault_deploy
+        git clone -q --depth 1 https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$V"
         bash "$OVERLAY_SCRIPT" "$V" "$OVERLAY_TARGET"
         rm -rf "$V"

@@ -58,11 +58,11 @@ jobs:
         id: ghcr
         env:
           GHCR_USER: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           IMGP="diegonmarcos/cloud-cgc-pub-mcp-octocode-db"
-          TOK=$(curl -s -u "$GHCR_USER:$GHCR_TOKEN" "https://ghcr.io/token?scope=repository:$IMGP:pull" | jq -r .token)
+          TOK=$(curl -s -u "$GHCR_USER:$GITHUB_TOKEN" "https://ghcr.io/token?scope=repository:$IMGP:pull" | jq -r .token)
           # largest layer = the DB data layer
           LAYER=$(curl -s -H "Authorization: Bearer $TOK" \
             -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \

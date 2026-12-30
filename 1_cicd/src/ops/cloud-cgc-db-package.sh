@@ -397,11 +397,9 @@ gate_repo_push() { # $1=PKG $2=LOCAL_NAME → rc 0 = push allowed; exits the WHO
       #     (cloud-infra, public) and the package is created PUBLIC with private
       #     source inside it, regardless of the LABEL.
       #
-      # CGC_GHCR_PAT is only ever tested for emptiness here, never printed or
-      # passed on. It reaches this script from the workflow env alongside
-      # GHCR_TOKEN, which is the variable cloud-cgc-db-update.sh actually logs
-      # in with -- they come from the same secret, so non-empty here means the
-      # push is PAT-authenticated.
+      # GH_TOKEN_REPO is only ever tested for emptiness here, never printed or
+      # passed on. It is the variable cloud-cgc-db-update.sh logs in with, so
+      # non-empty here means the push is PAT-authenticated.
       #
       # _rdv_ispriv = "true" is required as well, and is the stricter half: it
       # means `gh repo view` POSITIVELY resolved the repo as private. The
@@ -409,11 +407,11 @@ gate_repo_push() { # $1=PKG $2=LOCAL_NAME → rc 0 = push allowed; exits the WHO
       # (unreadable repo_map, no API reach), and that case must NOT push -- a
       # token that cannot see the repo is exactly the token that cannot
       # auto-link it either.
-      if [ -n "${CGC_GHCR_PAT:-}" ] && [ "${_rdv_ispriv:-}" = "true" ]; then
+      if [ -n "${GH_TOKEN_REPO:-}" ] && [ "${_rdv_ispriv:-}" = "true" ]; then
         echo "[cgc-db] $_gp_pkg: repo diegonmarcos/${_rdv_remote:-?} is private, no package yet — pushing PAT-authenticated so GHCR creates it PRIVATE via the source LABEL"
         return 0
       fi
-      echo "::warning::[cgc-db] $_gp_pkg NOT PUBLISHED — repo diegonmarcos/${_rdv_remote:-unresolved} is private and no package exists, but the push is not PAT-authenticated (or the repo could not be positively resolved), so GHCR would create it PUBLIC with private source inside. Skipping the push entirely — nothing is exposed. Fix by setting the CGC_GHCR_PAT secret (repo + read:packages + delete:packages)."
+      echo "::warning::[cgc-db] $_gp_pkg NOT PUBLISHED — repo diegonmarcos/${_rdv_remote:-unresolved} is private and no package exists, but the push is not PAT-authenticated (or the repo could not be positively resolved), so GHCR would create it PUBLIC with private source inside. Skipping the push entirely — nothing is exposed. Fix by setting the GH_TOKEN_REPO secret (repo + read:packages + delete:packages)."
       exit 0
       ;;
     unknown)
@@ -499,7 +497,7 @@ detect_mode() { # $1=PKG → stdout: "monolith" | "base" | "repo:<local_name>"
 #
 # The octocode DB is a searchable index of the FULL CONTENT of every repo in
 # .runtime.octocode.index_repos, and that list includes cloud-data, which is a
-# PRIVATE repo (it needs CGC_DEPLOY_KEY_cloud_data to clone at all). Publishing
+# PRIVATE repo (it needs GH_TOKEN_REPO to clone at all). Publishing
 # this image therefore publishes private source, embedded and reconstructible,
 # to anyone who can docker pull.
 #

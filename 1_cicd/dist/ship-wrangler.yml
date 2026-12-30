@@ -105,7 +105,7 @@ jobs:
       - uses: ./.github/actions/init-submodules
         with:
           include: I_cloud
-          cloud_data_deploy_key: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       # Discover targets from build.json directly (deploy.wrangler == "true",
       # matching how the engine reads it) — NOT via _gha.services, which
@@ -177,7 +177,7 @@ jobs:
         if: ${{ steps.discover.outputs.services != '' }}
         uses: ./.github/actions/fetch-vault
         with:
-          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       # The Worker's sops secrets (GOOGLE_SA_KEY, ...) live only in the private vault (#1064). Without this overlay
       # step_secrets saw no src/secrets.yaml ("No secrets.yaml -- skipping") and `wrangler secret put` never ran, so a
@@ -186,7 +186,7 @@ jobs:
         if: ${{ steps.discover.outputs.services != '' }}
         uses: ./.github/actions/overlay-vault-files
         with:
-          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       - name: Resolve builder image
         if: ${{ steps.discover.outputs.services != '' }}

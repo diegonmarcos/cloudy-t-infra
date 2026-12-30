@@ -75,7 +75,7 @@ run() {
   (
     set -e -o pipefail
     export PATH="$W/bin:$PATH" FIX="$F" HOME="$F"
-    unset GHCR_PULL_TOKEN
+    unset GH_TOKEN_REPO
     log() { :; }; log_warn() { :; }; log_error() { echo "$*" >&2; }
     get_config() { :; }
     declared_container_names() { printf '%s\n' app waker; }

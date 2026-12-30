@@ -84,7 +84,7 @@ jobs:
       - uses: ./.github/actions/init-submodules
         with:
           include: I_cloud
-          cloud_data_deploy_key: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       # #1686: the job checks out the triggering commit (workflow_run head_sha), which can predate a tfstate.enc that an
       # earlier queued run (same `terraform` concurrency group) committed. Applying with that stale state re-plans
@@ -184,7 +184,7 @@ jobs:
         if: ${{ steps.paths.outputs.skip != 'true' }}
         uses: ./.github/actions/fetch-vault
         with:
-          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       - name: Resolve builder image
         if: ${{ steps.paths.outputs.skip != 'true' }}

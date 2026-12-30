@@ -52,7 +52,7 @@ on:
     - cron: "23 * * * *"
 
 env:
-  CGC_GHCR_PAT: ${{ secrets.GH_TOKEN_REPO }}
+  GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
   GITHUB_ACTOR: ${{ github.actor }}
   WG_HUB_PUBKEY: ${{ vars.WG_HUB_PUBKEY }}
   OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
@@ -115,15 +115,15 @@ jobs:
           fi
           echo "[cgc-db] last successful pvt restore: run ${LAST_RUN:-none}, started $(date -u -d "@$BASE" +%FT%TZ)"
           # The private packages: build.json's private_repos under per_repo_publish's prefix.
-          # Their versions are read with this repo's CGC_GHCR_PAT (classic, read:packages —
+          # Their versions are read with this repo's GH_TOKEN_REPO (classic, read:packages —
           # the credential the box already pulls them with); the job token cannot see them.
-          [ -n "${CGC_GHCR_PAT:-}" ] || { echo "::error::GH_TOKEN_REPO is empty — cannot read the private packages' versions"; exit 1; }
+          [ -n "${GH_TOKEN_REPO:-}" ] || { echo "::error::GH_TOKEN_REPO is empty — cannot read the private packages' versions"; exit 1; }
           BJ=$(python3 1_cicd/src/scripts/lint/cloud_ci_fetch.py https://raw.githubusercontent.com/diegonmarcos/cloudy-u-containers/main/user-ai_cloud-cgc-pub-mcp/build.json)
           PREFIX=$(printf '%s' "$BJ" | jq -r '.per_repo_publish.image_prefix')
           NEWER=""
           for r in $(printf '%s' "$BJ" | jq -r '.runtime.octocode.private_repos // [] | .[]'); do
             pkg="${PREFIX##*/}$(printf %s "$r" | tr A-Z a-z | sed -E 's/[._-]{2,}/-/g; s/^[._-]+//')"
-            t=$(GH_TOKEN="$CGC_GHCR_PAT" gh api "/user/packages/container/$pkg/versions?per_page=1" --jq '.[0].updated_at // empty' 2>/dev/null || true)
+            t=$(GH_TOKEN="$GH_TOKEN_REPO" gh api "/user/packages/container/$pkg/versions?per_page=1" --jq '.[0].updated_at // empty' 2>/dev/null || true)
             if [ -z "$t" ]; then echo "::warning::cannot read $pkg's versions — skipping it"; continue; fi
             ts=$(date -u -d "$t" +%s)
             echo "[cgc-db] $pkg: newest version $t"
@@ -353,7 +353,7 @@ jobs:
           # to authenticate. Retrying after the pub pass instead means retrying against a
           # box that has just gone quiet.
           box_ghcr_login() {
-            [ -n "${CGC_GHCR_PAT:-}" ] || {
+            [ -n "${GH_TOKEN_REPO:-}" ] || {
               echo "::error::[cgc-db] GH_TOKEN_REPO is empty in this job. The per-repo images are private by design and are linked to their OWN source repos, not to this one, so this job's GITHUB_TOKEN cannot read them either — a cross-repo classic PAT with read:packages is the only credential that works here."
               return 1
             }
@@ -371,7 +371,7 @@ jobs:
               # the inherited ConnectTimeout=15 expiring against a saturated box,
               # not GHCR turning the credential down. A later -o wins in ssh.
               # shellcheck disable=SC2086
-              _lo=$(printf '%s' "$CGC_GHCR_PAT" | ssh $CGC_SSH_OPTS -o ConnectTimeout=60 "$TARGET" \
+              _lo=$(printf '%s' "$GH_TOKEN_REPO" | ssh $CGC_SSH_OPTS -o ConnectTimeout=60 "$TARGET" \
                    "docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin" 2>&1) && {
                 echo "[cgc-db] box authenticated to GHCR (needed for the private surface's images)"
                 return 0

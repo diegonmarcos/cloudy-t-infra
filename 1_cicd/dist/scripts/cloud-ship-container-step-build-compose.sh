@@ -47,7 +47,6 @@ step_compose_build() {
     # GHCR login — vault PAT first (owner-scoped, has write:packages and works
     # even when GHA $GITHUB_TOKEN is denied by package access lists / fork
     # context); then GHA env; then `gh` CLI (interactive devs).
-    VAULT_GHCR_TOKEN_PATH="${VAULT_GHCR_TOKEN_PATH:-${HOME}/git/cloud-vault/Shared/Providers/B_SERVICES-CLOUD/b0-github/api-key_opaque/token}"
     GHCR_USER="${GHCR_USER:-diegonmarcos}"
     # Logins are guarded with `|| true` (mirrors step_docker): inside the
     # cloud-builder ~/.docker/config.json is a RO bind mount, so docker login
@@ -55,8 +54,9 @@ step_compose_build() {
     # busy' even though the runner is ALREADY logged in. Unguarded, set -e +
     # pipefail killed the whole step before the build ran (run 27416130512).
     # A genuinely broken auth still surfaces at `docker compose build --push`.
-    if [ -f "$VAULT_GHCR_TOKEN_PATH" ]; then
-        cat "$VAULT_GHCR_TOKEN_PATH" | docker login ghcr.io -u "$GHCR_USER" --password-stdin 2>&1 \
+    _cb_login="$(fleet_token || true)"
+    if [ -n "$_cb_login" ]; then
+        printf '%s' "$_cb_login" | docker login ghcr.io -u "$GHCR_USER" --password-stdin 2>&1 \
             | grep -vE '(^WARNING|credential helper|password will be stored|Error saving credentials)' || true
     elif [ -n "${GITHUB_TOKEN:-}" ]; then
         echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin 2>&1 \
@@ -112,7 +112,7 @@ step_compose_build() {
         }
         # GHCR login on the runner — vault PAT via stdin (never on disk there).
         _CB_TOK=""
-        [ -f "$VAULT_GHCR_TOKEN_PATH" ] && _CB_TOK="$(cat "$VAULT_GHCR_TOKEN_PATH")"
+        _CB_TOK="$(fleet_token || true)"
         [ -z "$_CB_TOK" ] && _CB_TOK="${GITHUB_TOKEN:-}"
         if [ -n "$_CB_TOK" ]; then
             printf '%s' "$_CB_TOK" | ssh "$RUNNER_HOST" "docker login ghcr.io -u $GHCR_USER --password-stdin" >/dev/null 2>&1 || true

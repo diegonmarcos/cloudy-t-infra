@@ -15,7 +15,7 @@ name: Fleet token rotate
 # #2057 / #1885. Declared rotation of a fleet token (ft_) minted by the token engine
 # (cloudy-u-containers infra-sec_cloudy-ai-tokens-api, admin_cli.py) into the vault, never by hand.
 # Logic: 1_cicd/src/ops/fleet-token-rotate.sh (catalog of declared tokens, mint, seal, verify, revoke).
-#   phase=mint    mint + seal + publish (push with VAULT_WRITE_DEPLOY_KEY, else ciphertext handed back
+#   phase=mint    mint + seal + publish (push with GH_TOKEN_REPO, else ciphertext handed back
 #                 as artifact vault-out for an operator commit). The old token stays active.
 #   phase=verify  after the Ship of the consuming service: the deployed value is an active engine token,
 #                 forward_auth on c3-pvt passes (#1885), one router public route answers 200, an unknown
@@ -85,8 +85,7 @@ jobs:
         id: mint
         env:
           PHASE: mint
-          VAULT_WRITE_DEPLOY_KEY: ${{ secrets.VAULT_WRITE_DEPLOY_KEY }}
-          VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
         run: bash 1_cicd/src/ops/fleet-token-rotate.sh
       - name: Hand back encrypted vault file (only when no write key exists)
         if: ${{ success() && hashFiles('vault-out/**') != '' }}

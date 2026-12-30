@@ -265,7 +265,7 @@ jobs:
       - uses: ./.github/actions/init-submodules
         with:
           include: I_cloud
-          cloud_data_deploy_key: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       - name: Gate (deploy-authorization + manual VM filter + path-relevance)
         id: gate
@@ -513,7 +513,7 @@ jobs:
         if: steps.gate.outputs.skip != 'true'
         uses: ./.github/actions/fetch-vault
         with:
-          vault_deploy_key: ${{ secrets.VAULT_DEPLOY_KEY }}
+          github_token: ${{ secrets.GH_TOKEN_REPO }}
 
       # #2124: reach the VM over the transport declared in config.json native.ci_transport.
       # wg-public-bridge = the runner joins wg-public via the oci-analytics hub as the declared client

@@ -36,7 +36,7 @@ jobs:
     env:
       P: my-project-70624-517902
       SA: admin-319@my-project-70624-517902.iam.gserviceaccount.com
-      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+      GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
     steps:
       - uses: actions/checkout@v4
@@ -50,13 +50,11 @@ jobs:
         run: |
           set -eu
           umask 077
-          mkdir -p ~/.ssh && printf '%s\n' "$VAULT_DEPLOY_KEY" > ~/.ssh/id_vault && chmod 600 ~/.ssh/id_vault
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat ~/.gh-token-repo 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_vault -o IdentitiesOnly=yes"
-          git clone -q --depth 1 --filter=blob:none --no-checkout git@github.com:diegonmarcos/cloud-me-pvt-vault.git vault
+          git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/diegonmarcos/cloud-me-pvt-vault.git vault
           git -C vault sparse-checkout set --no-cone Shared/others/gcp-vm-project/secrets.yaml
           git -C vault checkout -q
-          rm -f ~/.ssh/id_vault
           K="$(mktemp -p /dev/shm)"; KF="$(mktemp -p /dev/shm)"
           printf '%s\n' "$SOPS_AGE_KEY" > "$K"
           SOPS_AGE_KEY_FILE="$K" sops decrypt --extract '["GCP_VM_PROJECT_SA_KEY"]' vault/Shared/others/gcp-vm-project/secrets.yaml > "$KF"
