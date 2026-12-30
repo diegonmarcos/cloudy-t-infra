@@ -33,7 +33,9 @@ concurrency:
 
 jobs:
   probe:
-    runs-on: ubuntu-latest
+    # self-hosted fleet runner: the public edge is country-fenced (cloudy-u-containers _shared/geo-fence.json) and a
+    # GitHub-hosted runner can land outside the list (canadaeast -> 403 "Forbidden", runs 52247703002, 52828095112).
+    runs-on: oci-apps-ship
     timeout-minutes: 10
     steps:
       - name: Probe every fleet MCP server through the router
@@ -57,10 +59,11 @@ jobs:
           [ -n "$BEARER_TOKEN" ] || { echo "::error::no bearer: neither the Authelia client_credentials mint nor secrets.BEARER_TOKEN / AUTHELIA_OIDC_BEARER_TOKEN gave one; the probe cannot pass the c3-pvt gate"; exit 1; }
           echo "::add-mask::$BEARER_TOKEN"
           url=https://c3-pvt.diegonmarcos.com/cloudy-all-mcp/probe
-          code=$(curl -sS -m 120 -o probe.json -w '%{http_code}' -H "Authorization: Bearer $BEARER_TOKEN" "$url") || code=000
+          # public DNS on purpose: the runner is a mesh member whose resolver answers the hub, which would skip the public edge
+          code=$(curl -sS -m 120 --doh-url https://cloudflare-dns.com/dns-query -4 -o probe.json -w '%{http_code}' -H "Authorization: Bearer $BEARER_TOKEN" "$url") || code=000
           echo "GET $url -> HTTP $code"
           if ! jq -e . probe.json >/dev/null 2>&1; then echo "::error::the router did not answer JSON (HTTP $code)"; head -c 300 probe.json | grep -v "$BEARER_TOKEN" || true; exit 1; fi
-          jq -r '.report.servers | to_entries[] | .key as $s | .value.urls[] | "\($s)\t\(if .ok then "ok" else "FAIL" end)\t\(.tools // "-") tools\t\(.ms) ms\t\(.url)\t\(.error // "")"' probe.json | column -t -s "$(printf '\t')"
+          jq -r '.report.servers | to_entries[] | .key as $s | .value.urls[] | "\($s)\t\(if .ok then "ok" else "FAIL" end)\t\(.tools // "-") tools\t\(.ms) ms\t\(.url)\t\(.error // "")"' probe.json | expand -t 32  # no column(1) on the ship runner image
           jq -r '"router surface: \(.report.surface.names | join(",")) \(.report.surface.bytes) B of \(.report.surface.budget) B"' probe.json
           if [ "$(jq -r .ok probe.json)" != true ]; then
             jq -r '.problems[] | "::error::" + .' probe.json
