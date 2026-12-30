@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27139,
+    "files": 27172,
     "by_lang": {
       "js": 611,
       "sh": 1059,
       "py": 422,
-      "kotlin": 15783,
+      "kotlin": 15816,
       "ts": 8448,
       "java": 606,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 157,
       "module": 6524,
       "java": 605,
-      "kotlin": 15779,
+      "kotlin": 15812,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -5965,12 +5965,14 @@
       "exports": [
         "pss()",
         "tap()",
+        "prof()",
         "note()"
       ],
       "imports": [],
       "symbols": [
         "pss()",
         "tap()",
+        "prof()",
         "note()"
       ]
     },
@@ -125489,7 +125491,7 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/news/src/main/java/com/diegonmarcos/superapp/news/EventsModels.kt",
+      "path": "ab_cloud-libs-shared/libs/news/src/commonMain/kotlin/com/diegonmarcos/superapp/news/EventsModels.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
@@ -125499,12 +125501,14 @@
         "SavedEvent"
       ],
       "imports": [
-        "org.json.JSONArray",
-        "org.json.JSONObject"
+        "kotlin.concurrent.Volatile",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.put"
       ],
       "symbols": [
-        "toJson()",
-        "fromJson(o: JSONObject)",
+        "toJsonElement()",
+        "fromJson(o: JsonObject)",
         "parse(json: String)",
         "from(event: CalEvent, calendarLabel: String, color: String)",
         "class of",
@@ -125512,6 +125516,282 @@
         "class EventCalendarConfig",
         "class EventCalendars",
         "class SavedEvent"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/news/src/commonMain/kotlin/com/diegonmarcos/superapp/news/IcsParser.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "IcsParser"
+      ],
+      "imports": [
+        "kotlin.time.Clock",
+        "kotlin.time.ExperimentalTime",
+        "kotlin.time.Instant",
+        "kotlin.uuid.ExperimentalUuidApi",
+        "kotlin.uuid.Uuid",
+        "kotlinx.datetime.DateTimeUnit",
+        "kotlinx.datetime.DayOfWeek",
+        "kotlinx.datetime.LocalDate",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.atStartOfDayIn",
+        "kotlinx.datetime.isoDayNumber",
+        "kotlinx.datetime.plus",
+        "kotlinx.datetime.toInstant",
+        "kotlinx.datetime.toLocalDateTime"
+      ],
+      "symbols": [
+        "parse(ics: String, calendarId: String)",
+        "unfold(ics: String)",
+        "splitProperty(line: String)",
+        "unescapeText(s: String)",
+        "isAllDayValue(value: String, params: Map<String, String>)",
+        "resolveZone(tzid: String?)",
+        "basicDate(v: String)",
+        "basicDateTime(v: String)",
+        "step(from: LocalDateTime, n: Int, unit: DateTimeUnit.DateBased, zone: TimeZone)",
+        "parseIcsDate(value: String, params: Map<String, String>)",
+        "zoneForStepping(value: String, params: Map<String, String>)",
+        "parseByDay(raw: String)",
+        "parseUntilMillis(value: String)",
+        "parseRruleParts(rrule: String)",
+        "expandRrule( rrule: String, dtStartMillis: Long, zone: TimeZone, windowStart: Instant, windowEnd: Instant, )",
+        "consider(at: LocalDateTime)",
+        "buildOccurrences( props: Map<String, Pair<Map<String, String>, String>>, exdateEntries: List<Pair<Map<String, String>, String>>, calendarId: String, windowStart: Instant, windowEnd: Instant, )",
+        "mkEvent(id: String, startMillis: Long)",
+        "class kdoc",
+        "class IcsParser"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/news/src/commonMain/kotlin/com/diegonmarcos/superapp/news/MediaModels.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MediaChannelConfig",
+        "MediaConfig"
+      ],
+      "imports": [
+        "kotlin.concurrent.Volatile"
+      ],
+      "symbols": [
+        "parseChannels(json: String)",
+        "asSource(json: String)",
+        "class kdoc",
+        "class MediaChannelConfig",
+        "class MediaConfig"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/news/src/commonMain/kotlin/com/diegonmarcos/superapp/news/NewsJson.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonElement",
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "parseElement(json: String)",
+        "parseObject(json: String)",
+        "primitive(key: String)",
+        "str(key: String, default: String = \"\")",
+        "doubleOrNull(key: String)",
+        "double(key: String, default: Double)",
+        "long(key: String, default: Long)",
+        "int(key: String, default: Int = 0)",
+        "bool(key: String, default: Boolean)",
+        "obj(key: String)",
+        "objects(key: String)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/news/src/commonMain/kotlin/com/diegonmarcos/superapp/news/NewsModels.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "GdeltArticle",
+        "TimelinePoint",
+        "ToneEntry",
+        "TopicSummary",
+        "NewsTopicConfig",
+        "NewsApiConfig",
+        "NewsTopicsConfig",
+        "NewsChannelConfig",
+        "NewsSourceConfig",
+        "DynamicChannels",
+        "NewsSourcesConfig"
+      ],
+      "imports": [
+        "kotlin.concurrent.Volatile",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.put"
+      ],
+      "symbols": [
+        "toJsonElement()",
+        "fromJson(o: JsonObject)",
+        "parseTopics(json: String)",
+        "parseApi(json: String, defaultBase: String)",
+        "parse(json: String, base: String)",
+        "parseResult(json: String, base: String)",
+        "extractArrayFallback(root: JsonObject)",
+        "fromEntry(o: JsonObject, base: String)",
+        "resolveUrl(raw: String, base: String)",
+        "originOf(base: String)",
+        "groupFromPath(path: String)",
+        "firstNonBlank(o: JsonObject, vararg keys: String)",
+        "parseSources(json: String)",
+        "parseDefaultSource(json: String)",
+        "class GdeltArticle",
+        "class kdoc",
+        "class TimelinePoint",
+        "class ToneEntry",
+        "class TopicSummary",
+        "class NewsTopicConfig",
+        "class NewsApiConfig",
+        "class NewsTopicsConfig",
+        "class level",
+        "class is",
+        "class NewsChannelConfig",
+        "class NewsSourceConfig",
+        "class DynamicChannels",
+        "class Result",
+        "class wrapping",
+        "class whose",
+        "class NewsSourcesConfig"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/news/src/commonMain/kotlin/com/diegonmarcos/superapp/news/RssParser.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RssParser"
+      ],
+      "imports": [
+        "kotlin.time.ExperimentalTime",
+        "kotlin.time.Instant",
+        "kotlinx.datetime.LocalDate",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.UtcOffset",
+        "kotlinx.datetime.atStartOfDayIn",
+        "kotlinx.datetime.toInstant",
+        "kotlinx.datetime.toLocalDateTime"
+      ],
+      "symbols": [
+        "parse(xml: String)",
+        "parseInternal(parser: XmlReader)",
+        "resetItemState()",
+        "finishItem( rawTitle: String, rawLink: String, rawPubDate: String, sourceUrlAttr: String, sourceText: String, rawVideoId: String = \"\", rawThumbnail: String = \"\", itemImage: String = \"\", sourceImage: String? = null, )",
+        "localName(name: String)",
+        "hostOf(url: String)",
+        "attr(parser: XmlReader, name: String)",
+        "mediaScore(w: String?, h: String?)",
+        "isImageMediaContent(medium: String?, type: String?)",
+        "normalizeImageUrl(raw: String?)",
+        "firstImgSrc(html: String)",
+        "pickItemImage( thumbCandidates: List<Pair<String, Long>>, contentCandidates: List<Pair<String, Long>>, enclosureImg: String, descBuf: String, encodedBuf: String, )",
+        "cleanText(raw: String)",
+        "gdelt(t: LocalDateTime)",
+        "two(n: Int)",
+        "parseDate(raw: String)",
+        "rfc1123(t: String)",
+        "class RssParser",
+        "class kdoc"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/news/src/commonMain/kotlin/com/diegonmarcos/superapp/news/XmlReader.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "next()",
+        "skipPast(mark: String)",
+        "startTag()",
+        "decodeXmlEntities(s: String)",
+        "namedOrNumericEntity(entity: String)",
+        "codePoint(n: Int)",
+        "class XmlReader"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/news/src/commonTest/kotlin/com/diegonmarcos/superapp/news/IcsParserTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "IcsParserTest"
+      ],
+      "imports": [
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertTrue",
+        "kotlin.time.Clock",
+        "kotlin.time.ExperimentalTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.toLocalDateTime"
+      ],
+      "symbols": [
+        "ics(vararg lines: String)",
+        "zonedUtcAndAllDayEventsKeepEveryField()",
+        "aSeriesHonoursCountExdateAndOverrides()",
+        "weeklyByDayExpandsFromTheStartDayOnward()",
+        "class IcsParserTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/news/src/commonTest/kotlin/com/diegonmarcos/superapp/news/NewsModelsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NewsModelsTest"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.JsonNull",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue"
+      ],
+      "symbols": [
+        "everyModelRoundTripsEveryField()",
+        "topicsAndApiConfig()",
+        "sourcesKeepEveryDeclaredField()",
+        "dynamicChannelsResolveRelativeFeedsAgainstTheOrigin()",
+        "mediaAndEventCalendars()",
+        "class NewsModelsTest"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/news/src/commonTest/kotlin/com/diegonmarcos/superapp/news/RssParserTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RssParserTest"
+      ],
+      "imports": [
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue"
+      ],
+      "symbols": [
+        "rss2ItemCarriesEveryField()",
+        "rdfAndAtomAndYouTubeShapes()",
+        "googleNewsPublisherSplitsOffAndABrokenDocumentKeepsWhatItRead()",
+        "class RssParserTest"
       ]
     },
     {
@@ -125566,65 +125846,39 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/news/src/main/java/com/diegonmarcos/superapp/news/IcsParser.kt",
+      "path": "ab_cloud-libs-shared/libs/news/src/main/java/com/diegonmarcos/superapp/news/MediaRotationStore.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "IcsParser"
-      ],
-      "imports": [
-        "java.time.DayOfWeek",
-        "java.time.Instant",
-        "java.time.LocalDate",
-        "java.time.LocalDateTime",
-        "java.time.ZoneId",
-        "java.time.ZoneOffset",
-        "java.time.ZonedDateTime",
-        "java.util.UUID"
-      ],
-      "symbols": [
-        "parse(ics: String, calendarId: String)",
-        "unfold(ics: String)",
-        "splitProperty(line: String)",
-        "unescapeText(s: String)",
-        "isAllDayValue(value: String, params: Map<String, String>)",
-        "resolveZone(tzid: String?)",
-        "parseIcsDate(value: String, params: Map<String, String>)",
-        "zoneForStepping(value: String, params: Map<String, String>)",
-        "parseByDay(raw: String)",
-        "parseUntilMillis(value: String)",
-        "parseRruleParts(rrule: String)",
-        "expandRrule( rrule: String, dtStartMillis: Long, zone: ZoneId, windowStart: Instant, windowEnd: Instant, )",
-        "consider(zdt: ZonedDateTime)",
-        "buildOccurrences( props: Map<String, Pair<Map<String, String>, String>>, exdateEntries: List<Pair<Map<String, String>, String>>, calendarId: String, windowStart: Instant, windowEnd: Instant, )",
-        "mkEvent(id: String, startMillis: Long)",
-        "class kdoc",
-        "class IcsParser"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/news/src/main/java/com/diegonmarcos/superapp/news/MediaModels.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "MediaChannelConfig",
-        "MediaConfig",
         "MediaRotationStore"
       ],
       "imports": [
-        "android.content.Context",
-        "org.json.JSONArray",
+        "android.content.Context"
+      ],
+      "symbols": [
+        "prefs(ctx: Context)",
+        "nextChannel(ctx: Context, channels: List<MediaChannelConfig>)",
+        "class MediaRotationStore"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/news/src/main/java/com/diegonmarcos/superapp/news/NewsAndroidJson.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "toJson",
+        "fromJson"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonObject",
         "org.json.JSONObject"
       ],
       "symbols": [
-        "parseChannels(json: String)",
-        "asSource(json: String)",
-        "prefs(ctx: Context)",
-        "nextChannel(ctx: Context, channels: List<MediaChannelConfig>)",
-        "class kdoc",
-        "class MediaChannelConfig",
-        "class MediaConfig",
-        "class MediaRotationStore"
+        "toOrg()",
+        "toShared()",
+        "toJson()",
+        "fromJson(o: JSONObject)"
       ]
     },
     {
@@ -125724,61 +125978,6 @@
       ]
     },
     {
-      "path": "ab_cloud-libs-shared/libs/news/src/main/java/com/diegonmarcos/superapp/news/NewsModels.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "GdeltArticle",
-        "TimelinePoint",
-        "ToneEntry",
-        "TopicSummary",
-        "NewsTopicConfig",
-        "NewsApiConfig",
-        "NewsTopicsConfig",
-        "NewsChannelConfig",
-        "NewsSourceConfig",
-        "DynamicChannels",
-        "NewsSourcesConfig"
-      ],
-      "imports": [
-        "org.json.JSONArray",
-        "org.json.JSONObject"
-      ],
-      "symbols": [
-        "toJson()",
-        "fromJson(o: JSONObject)",
-        "parseTopics(json: String)",
-        "parseApi(json: String)",
-        "parse(json: String, base: String)",
-        "parseResult(json: String, base: String)",
-        "extractArrayFallback(root: JSONObject)",
-        "fromEntry(o: JSONObject, base: String)",
-        "resolveUrl(raw: String, base: String)",
-        "originOf(base: String)",
-        "groupFromPath(path: String)",
-        "firstNonBlank(o: JSONObject, vararg keys: String)",
-        "parseSources(json: String)",
-        "parseDefaultSource(json: String)",
-        "class GdeltArticle",
-        "class kdoc",
-        "class TimelinePoint",
-        "class ToneEntry",
-        "class TopicSummary",
-        "class NewsTopicConfig",
-        "class NewsApiConfig",
-        "class NewsTopicsConfig",
-        "class level",
-        "class is",
-        "class NewsChannelConfig",
-        "class NewsSourceConfig",
-        "class DynamicChannels",
-        "class Result",
-        "class wrapping",
-        "class whose",
-        "class NewsSourcesConfig"
-      ]
-    },
-    {
       "path": "ab_cloud-libs-shared/libs/news/src/main/java/com/diegonmarcos/superapp/news/NewsStore.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -125858,46 +126057,6 @@
         "syncRssDynamic(ctx: Context, source: NewsSourceConfig, activeChannel: String, maxArticles: Int)",
         "class NewsSyncReport",
         "class NewsSync"
-      ]
-    },
-    {
-      "path": "ab_cloud-libs-shared/libs/news/src/main/java/com/diegonmarcos/superapp/news/RssParser.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "RssParser"
-      ],
-      "imports": [
-        "org.xmlpull.v1.XmlPullParser",
-        "java.io.StringReader",
-        "java.net.URI",
-        "java.time.LocalDate",
-        "java.time.LocalDateTime",
-        "java.time.OffsetDateTime",
-        "java.time.ZoneOffset",
-        "java.time.format.DateTimeFormatter"
-      ],
-      "symbols": [
-        "parse(xml: String)",
-        "parseInternal(parser: XmlPullParser)",
-        "resetItemState()",
-        "finishItem( rawTitle: String, rawLink: String, rawPubDate: String, sourceUrlAttr: String, sourceText: String, rawVideoId: String = \"\", rawThumbnail: String = \"\", itemImage: String = \"\", sourceImage: String? = null, )",
-        "localName(name: String)",
-        "hostOf(url: String)",
-        "attr(parser: XmlPullParser, name: String)",
-        "mediaScore(w: String?, h: String?)",
-        "isImageMediaContent(medium: String?, type: String?)",
-        "normalizeImageUrl(raw: String?)",
-        "firstImgSrc(html: String)",
-        "pickItemImage( thumbCandidates: List<Pair<String, Long>>, contentCandidates: List<Pair<String, Long>>, enclosureImg: String, descBuf: String, encodedBuf: String, )",
-        "cleanText(raw: String)",
-        "decodeEntities(s: String)",
-        "namedOrNumericEntity(entity: String)",
-        "parseDate(raw: String)",
-        "class Android",
-        "class so",
-        "class RssParser",
-        "class kdoc"
       ]
     },
     {
@@ -265131,6 +265290,207 @@
       "symbols": []
     },
     {
+      "path": "ac_cloud-contacts/app/src/commonMain/kotlin/com/diegonmarcos/cloudcontacts/ContactsData.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Row",
+        "GroupRow",
+        "ContactsData"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudcontacts.facets.ContactFacets",
+        "com.diegonmarcos.cloudcontacts.facets.ContactOrigin",
+        "com.diegonmarcos.cloudcontacts.facets.Facet",
+        "com.diegonmarcos.cloudcontacts.facets.OriginCategory",
+        "com.diegonmarcos.superapp.contacts.ChannelConfig",
+        "com.diegonmarcos.superapp.contacts.Channels",
+        "com.diegonmarcos.superapp.contacts.Person",
+        "com.diegonmarcos.superapp.contacts.PersonChannel"
+      ],
+      "symbols": [
+        "all(query: String, label: String?)",
+        "business(query: String)",
+        "persons(query: String, category: OriginCategory?, origin: ContactOrigin?)",
+        "members(group: String)",
+        "matchesRow(r: Row, query: String)",
+        "matches(query: String, fields: List<String>)",
+        "classifySource(key: String)",
+        "initials(name: String)",
+        "hue(name: String)",
+        "class Row",
+        "class GroupRow",
+        "class ContactsData"
+      ]
+    },
+    {
+      "path": "ac_cloud-contacts/app/src/commonMain/kotlin/com/diegonmarcos/cloudcontacts/ContactsHost.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BuildFacts",
+        "Fetched",
+        "ContactsHost",
+        "contactsHost"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.superapp.contacts.RawContact"
+      ],
+      "symbols": [
+        "permissionGranted()",
+        "requestPermission()",
+        "fetch()",
+        "replaceImport(source: String, contacts: List<RawContact>)",
+        "removeImport(source: String)",
+        "installed(pkg: String?)",
+        "open(uri: String, pkg: String)",
+        "aiAction()",
+        "Back(enabled: Boolean, onBack: ()",
+        "contactsHost(platform: AppPlatform)",
+        "class BuildFacts",
+        "class Fetched",
+        "class ContactsHost"
+      ]
+    },
+    {
+      "path": "ac_cloud-contacts/app/src/commonMain/kotlin/com/diegonmarcos/cloudcontacts/facets/ContactFacets.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "OriginCategory",
+        "ContactOrigin",
+        "Facet",
+        "ContactFacets"
+      ],
+      "imports": [],
+      "symbols": [
+        "norm(s: String)",
+        "isBusiness(f: Facet)",
+        "all(list: List<Facet>)",
+        "business(list: List<Facet>)",
+        "people(list: List<Facet>)",
+        "classifyOrigin(source: String?)",
+        "origins(f: Facet)",
+        "peopleBy(list: List<Facet>, origin: ContactOrigin? = null, category: OriginCategory? = null)",
+        "originsPresent(list: List<Facet>)",
+        "categoriesPresent(list: List<Facet>)",
+        "groupNames(assigned: Map<String, Set<String>>)",
+        "inGroup(list: List<Facet>, assigned: Map<String, Set<String>>, group: String)",
+        "assign(assigned: Map<String, Set<String>>, id: String, group: String, on: Boolean)",
+        "encode(assigned: Map<String, Set<String>>)",
+        "decode(text: String?)",
+        "class OriginCategory",
+        "class ContactOrigin",
+        "class Facet",
+        "class ContactFacets"
+      ]
+    },
+    {
+      "path": "ac_cloud-contacts/app/src/commonMain/kotlin/com/diegonmarcos/cloudcontacts/ui/ContactsApp.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NAV",
+        "AppRoot"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.statusBarsPadding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.LazyListScope",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.text.BasicTextField",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.darkColorScheme",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.alpha",
+        "androidx.compose.ui.draw.clip"
+      ],
+      "symbols": [
+        "channelColor(hex: String)",
+        "AppRoot(platform: AppPlatform, start: String?)",
+        "load()",
+        "toggle(id: String, group: String, on: Boolean)",
+        "copy(text: String)",
+        "import()",
+        "remove(source: String)",
+        "ContactsShell(host: ContactsHost, start: String?)",
+        "configsLeaf(configs: NavSection?, selected: String?)",
+        "plural(n: Int, one: String, many: String)",
+        "ContactsPage(screen: Screen, section: String)",
+        "count(keys: List<String>)",
+        "Header(title: String, count: String)",
+        "Search(value: String, hint: String, onChange: (String)",
+        "Chips(chips: List<Chip>, selected: String?, onPick: (String)",
+        "Pill(text: String, on: Boolean, onClick: ()",
+        "Tag(text: String)",
+        "Avatar(row: com.diegonmarcos.cloudcontacts.Row, size: Int)",
+        "PersonRow(screen: Screen, row: com.diegonmarcos.cloudcontacts.Row, tags: Boolean)",
+        "ListRow(title: String, meta: String, onClick: ()",
+        "Empty(title: String, text: String)",
+        "Note(text: String)",
+        "SectionHeading(text: String)",
+        "Switchboard(screen: Screen, row: com.diegonmarcos.cloudcontacts.Row)",
+        "Glyph(channel: ChannelConfig, size: Int)",
+        "ChannelTile(screen: Screen, channel: PersonChannel, modifier: Modifier)",
+        "Card(content: @Composable ()",
+        "ActionButton(text: String, onClick: ()",
+        "ImportPage(screen: Screen)",
+        "ChannelsPage(screen: Screen)",
+        "class Screen",
+        "class Chip"
+      ]
+    },
+    {
+      "path": "ac_cloud-contacts/app/src/commonMain/kotlin/com/diegonmarcos/cloudcontacts/VCards.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VCards"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.contacts.RawContact"
+      ],
+      "symbols": [
+        "unescape(s: String)",
+        "parse(vcf: String)",
+        "contact(fields: List<Pair<String, String>>)",
+        "all(tag: String)",
+        "class VCards"
+      ]
+    },
+    {
       "path": "ac_cloud-contacts/app/src/main/java/com/diegonmarcos/cloudcontacts/App.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -265144,26 +265504,6 @@
       "symbols": [
         "onCreate()",
         "class App"
-      ]
-    },
-    {
-      "path": "ac_cloud-contacts/app/src/main/java/com/diegonmarcos/cloudcontacts/ChromeWebView.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "ChromeWebView"
-      ],
-      "imports": [
-        "android.webkit.WebView",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.viewinterop.AndroidView",
-        "com.diegonmarcos.superapp.bottomnav.ChromeWebScroll",
-        "com.diegonmarcos.superapp.bottomnav.LocalNavChromeCollapse"
-      ],
-      "symbols": [
-        "ChromeWebView(webView: WebView, modifier: Modifier = Modifier)"
       ]
     },
     {
@@ -265203,11 +265543,12 @@
       ]
     },
     {
-      "path": "ac_cloud-contacts/app/src/main/java/com/diegonmarcos/cloudcontacts/ContactsBridge.kt",
+      "path": "ac_cloud-contacts/app/src/main/java/com/diegonmarcos/cloudcontacts/ContactsHostAndroid.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "ContactsBridge"
+        "contactsHost",
+        "AndroidContactsHost"
       ],
       "imports": [
         "android.Manifest",
@@ -265217,82 +265558,32 @@
         "android.content.pm.PackageManager",
         "android.net.Uri",
         "android.util.Base64",
-        "android.webkit.JavascriptInterface",
-        "android.webkit.WebView",
-        "androidx.appcompat.app.AppCompatActivity",
-        "androidx.core.content.ContextCompat",
-        "com.diegonmarcos.cloudcontacts.facets.ContactFacets",
-        "com.diegonmarcos.cloudcontacts.facets.Facet",
-        "com.diegonmarcos.superapp.contacts.Channels",
-        "com.diegonmarcos.superapp.contacts.ChannelConfig",
+        "androidx.activity.compose.BackHandler",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.setValue",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
         "com.diegonmarcos.superapp.contacts.DeviceContacts",
-        "com.diegonmarcos.superapp.contacts.MergeEngine",
-        "com.diegonmarcos.superapp.contacts.Person",
         "com.diegonmarcos.superapp.contacts.RawContact",
-        "com.diegonmarcos.superapp.contacts.SocialImport",
         "com.diegonmarcos.superapp.contacts.SocialStore",
-        "org.json.JSONArray",
-        "org.json.JSONObject",
-        "java.io.ByteArrayOutputStream"
+        "com.diegonmarcos.superapp.navbartop1.rememberSuperAppAiLauncher",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
       ],
       "symbols": [
-        "groups()",
-        "facet(p: Person)",
-        "hasContactsPermission()",
-        "invalidate()",
-        "people()",
-        "isInstalled(pkg: String?)",
-        "initials(name: String)",
-        "getState()",
-        "getPeople()",
-        "getPerson(id: String)",
-        "getGroups()",
-        "setGroup(personId: String, group: String, on: Boolean)",
-        "requestContacts()",
-        "pickImport()",
-        "removeSource(source: String)",
+        "contactsHost(platform: AppPlatform)",
+        "changed()",
+        "permissionGranted()",
+        "requestPermission()",
+        "fetch()",
+        "replaceImport(source: String, contacts: List<RawContact>)",
+        "removeImport(source: String)",
+        "installed(pkg: String?)",
         "open(uri: String, pkg: String)",
-        "getAbout()",
-        "onPermissionResult(granted: Boolean)",
-        "onFilePicked(uri: Uri?)",
-        "readCappedText(uri: Uri)",
-        "postToJs(type: String, payload: JSONObject)",
-        "class ContactsBridge",
-        "class calls",
-        "class call"
-      ]
-    },
-    {
-      "path": "ac_cloud-contacts/app/src/main/java/com/diegonmarcos/cloudcontacts/facets/ContactFacets.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "OriginCategory",
-        "ContactOrigin",
-        "Facet",
-        "ContactFacets"
-      ],
-      "imports": [],
-      "symbols": [
-        "norm(s: String)",
-        "isBusiness(f: Facet)",
-        "all(list: List<Facet>)",
-        "business(list: List<Facet>)",
-        "people(list: List<Facet>)",
-        "classifyOrigin(source: String?)",
-        "origins(f: Facet)",
-        "peopleBy(list: List<Facet>, origin: ContactOrigin? = null, category: OriginCategory? = null)",
-        "originsPresent(list: List<Facet>)",
-        "categoriesPresent(list: List<Facet>)",
-        "groupNames(assigned: Map<String, Set<String>>)",
-        "inGroup(list: List<Facet>, assigned: Map<String, Set<String>>, group: String)",
-        "assign(assigned: Map<String, Set<String>>, id: String, group: String, on: Boolean)",
-        "encode(assigned: Map<String, Set<String>>)",
-        "decode(text: String?)",
-        "class OriginCategory",
-        "class ContactOrigin",
-        "class Facet",
-        "class ContactFacets"
+        "aiAction()",
+        "Back(enabled: Boolean, onBack: ()",
+        "class AndroidContactsHost"
       ]
     },
     {
@@ -265303,55 +265594,22 @@
         "MainActivity"
       ],
       "imports": [
-        "com.diegonmarcos.cloudlib.web.CloudWeb",
-        "com.diegonmarcos.cloudlib.web.WebProfile",
-        "android.Manifest",
-        "android.annotation.SuppressLint",
-        "android.graphics.Color",
         "android.os.Bundle",
-        "android.webkit.WebView",
         "androidx.activity.compose.setContent",
-        "androidx.activity.result.contract.ActivityResultContracts",
         "androidx.appcompat.app.AppCompatActivity",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.statusBarsPadding",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.superapp.bottomnav.NavDecl",
-        "com.diegonmarcos.superapp.bottomnav.NavSection",
-        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsExtensions",
-        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsPageBody",
-        "com.diegonmarcos.superapp.fleetconfigs.isFleetConfigsPage",
-        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRow",
-        "com.diegonmarcos.superapp.themebg.themeBackground",
+        "com.diegonmarcos.fleet.platform.AndroidAppPlatform",
+        "com.diegonmarcos.fleet.platform.AndroidStores",
+        "com.diegonmarcos.fleet.platform.AppDocs",
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "com.diegonmarcos.fleet.platform.MemoryKvStore",
         "com.diegonmarcos.superapp.bottomnav.FleetChrome",
-        "com.diegonmarcos.superapp.bottomnav.TopBarDrawer",
-        "com.diegonmarcos.superapp.bottomnav.rememberAccountLauncher",
-        "com.diegonmarcos.superapp.bottomnav.islandEntries",
-        "com.diegonmarcos.superapp.navbarbottom.NavBarBottomHost",
-        "com.diegonmarcos.superapp.navbartop1.HierarchyEntry",
-        "com.diegonmarcos.superapp.navbartop1.NavBarTopFirstRowScaffold",
-        "com.diegonmarcos.superapp.navbartop1.titleHierarchy"
+        "com.diegonmarcos.superapp.updater.Updater"
       ],
       "symbols": [
         "onResume()",
         "onCreate(savedInstanceState: Bundle?)",
-        "ContactsShell()",
-        "configsLeaf(configs: NavSection?, selected: String?)",
-        "webTabOf(page: String?)",
-        "class MainActivity",
-        "class added"
+        "document(name: String)",
+        "class MainActivity"
       ]
     },
     {
@@ -265401,6 +265659,74 @@
         "channelRegistryKeepsEveryField()",
         "socialImportsParseAsBefore()",
         "class ContactsModelKmpTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-contacts/app/src/test/java/com/diegonmarcos/cloudcontacts/PageParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PageParityTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.contacts.RawContact",
+        "com.diegonmarcos.superapp.contacts.MergeEngine",
+        "java.io.File",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "found(pattern: String, group: Int = 1)",
+        "assertDrawn(what: String, words: List<String>)",
+        "headingsAndSections()",
+        "searchHintsAndButtons()",
+        "emptyStatesAndNotices()",
+        "rawValueRows()",
+        "everyPersonFieldSurvivesTheMerge()",
+        "vCardFieldsAreRead()",
+        "class PageParityTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-contacts/app/src/wasmJsMain/kotlin/com/diegonmarcos/cloudcontacts/ContactsHostWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "contactsHost"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.FleetRequest",
+        "com.diegonmarcos.superapp.contacts.RawContact",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive"
+      ],
+      "symbols": [
+        "contactsHost(platform: AppPlatform)",
+        "permissionGranted()",
+        "requestPermission()",
+        "fetch()",
+        "dav(url: String, method: String, depth: String? = null, body: String? = null)",
+        "server()",
+        "imports()",
+        "text(k: String)",
+        "list(k: String)",
+        "save(all: Map<String, List<RawContact>>)",
+        "strings(l: List<String>)",
+        "replaceImport(source: String, contacts: List<RawContact>)",
+        "removeImport(source: String)",
+        "installed(pkg: String?)",
+        "open(uri: String, pkg: String)",
+        "aiAction()",
+        "Back(enabled: Boolean, onBack: ()",
+        "class WebContactsHost"
       ]
     },
     {
@@ -722602,15 +722928,22 @@
       "exports": [],
       "imports": [
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.remember",
         "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.ImageBitmap",
         "androidx.compose.ui.platform.LocalContext",
-        "com.diegonmarcos.cgomniverse.ModelRef"
+        "com.diegonmarcos.cgomniverse.AvatarSpec",
+        "com.diegonmarcos.cgomniverse.ModelRef",
+        "com.diegonmarcos.cgomniverse.World"
       ],
       "symbols": [
-        "PlatformAvatarPage()",
-        "PlatformGalaxyPage(galaxy: GalaxyTabs)",
-        "PlatformModelPhoto(m: ModelRef, modifier: Modifier)",
-        "rememberBrowser()"
+        "readable(url: String)",
+        "PlatformWorldView(w: World, modifier: Modifier)",
+        "PlatformModelStage(w: World, m: ModelRef, modifier: Modifier, onGone: ()",
+        "rememberBrowser()",
+        "PlatformAvatarScene(spec: AvatarSpec, bottomCss: ()",
+        "rememberAvatarServices()",
+        "avatarThumb(path: String?)"
       ]
     },
     {
@@ -722630,6 +722963,34 @@
       ],
       "symbols": [
         "AppRoot(platform: AppPlatform, start: String?, startWorld: String? = null, incoming: String? = null, onIncoming: ()"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/commonMain/kotlin/com/diegonmarcos/cgomniverse/Avatar.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AvatarSpec",
+        "Avatar"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.cgc.AvatarEngine",
+        "com.diegonmarcos.superapp.cgc.AvatarEngines",
+        "com.diegonmarcos.superapp.cgc.CgcConfig",
+        "com.diegonmarcos.superapp.cgc.CgcSpec",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "spec(json: String)",
+        "engine(spec: AvatarSpec)",
+        "load(spec: AvatarSpec, saved: String?)",
+        "save(cfg: Map<String, String>)",
+        "set(spec: AvatarSpec, cfg: Map<String, String>, category: String, id: String)",
+        "soon(spec: AvatarSpec, category: String)",
+        "sceneOps(spec: AvatarSpec, cfg: Map<String, String>)",
+        "sceneConfig(spec: AvatarSpec, topCss: Int, bottomCss: Int)",
+        "class Avatar"
       ]
     },
     {
@@ -722737,11 +723098,16 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "modelFacts"
+        "modelFacts",
+        "modelConfig"
       ],
-      "imports": [],
+      "imports": [
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
       "symbols": [
-        "modelFacts(m: ModelRef)"
+        "modelFacts(m: ModelRef)",
+        "modelConfig(w: World, m: ModelRef)"
       ]
     },
     {
@@ -722928,6 +723294,197 @@
       ]
     },
     {
+      "path": "ad_CG-Omniverse/app/src/commonMain/kotlin/com/diegonmarcos/cgomniverse/ui/AvatarEditor.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AVATAR_PREFS",
+        "AvatarTags",
+        "AvatarPage"
+      ],
+      "imports": [
+        "androidx.compose.foundation.Image",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.gestures.detectVerticalDragGestures",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.PaddingValues",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.widthIn",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.lazy.LazyRow",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.foundation.lazy.rememberLazyListState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.text.KeyboardOptions",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.automirrored.filled.DirectionsRun",
+        "androidx.compose.material.icons.filled.AccessibilityNew",
+        "androidx.compose.material.icons.filled.AutoAwesome",
+        "androidx.compose.material.icons.filled.Autorenew",
+        "androidx.compose.material.icons.filled.Checkroom",
+        "androidx.compose.material.icons.filled.ContentCut",
+        "androidx.compose.material.icons.filled.BugReport",
+        "androidx.compose.material.icons.filled.Face",
+        "androidx.compose.material.icons.filled.FileDownload",
+        "androidx.compose.material.icons.filled.KeyboardArrowDown",
+        "androidx.compose.material.icons.filled.KeyboardArrowUp",
+        "androidx.compose.material.icons.filled.Landscape",
+        "androidx.compose.material.icons.filled.Speed",
+        "androidx.compose.material.icons.filled.Groups",
+        "androidx.compose.material.icons.filled.LocalFlorist"
+      ],
+      "symbols": [
+        "category(id: String)",
+        "card(category: String, id: String)",
+        "iconFor(name: String)",
+        "AvatarPage()",
+        "css(px: Int)",
+        "update(next: Map<String, String>)",
+        "js(code: String)",
+        "onSceneEvent(json: String)",
+        "sceneModifier(top: Dp, bottom: Dp, panelOpen: Boolean)",
+        "StatsHud(s: GraphicsStats.Stats?, modifier: Modifier)",
+        "SquareButton(icon: ImageVector, label: String, tag: String, active: Boolean = false, onClick: ()",
+        "PurplePill(label: String, tag: String, onClick: ()",
+        "OptionCard(spec: AvatarSpec, cat: CgcCategory, o: CgcOption, selected: Boolean, soon: Boolean, onClick: ()",
+        "AiPanel(spec: AvatarSpec, keys: AvatarServices, modifier: Modifier, onClose: ()",
+        "hexColor(hex: String)",
+        "class AvatarTags"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/commonMain/kotlin/com/diegonmarcos/cgomniverse/ui/AvatarSeams.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "com.diegonmarcos.cgomniverse.AvatarSpec",
+        "com.diegonmarcos.superapp.cgc.AiAnswer"
+      ],
+      "symbols": [
+        "run(js: String)",
+        "stats(onResult: (String?)",
+        "changed()",
+        "hasKey(slot: String)",
+        "saveKey(slot: String, raw: String)",
+        "clearKey(slot: String)",
+        "ask(spec: AvatarSpec, cfg: Map<String, String>, text: String)",
+        "PlatformAvatarScene(spec: AvatarSpec, bottomCss: ()",
+        "rememberAvatarServices()",
+        "avatarThumb(path: String?)",
+        "class AvatarScene",
+        "class AvatarServices"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/commonMain/kotlin/com/diegonmarcos/cgomniverse/ui/GalaxyTabsPage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "GalaxyPage"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.widthIn",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.filled.Add",
+        "androidx.compose.material.icons.filled.Close",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.IconButton",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cgomniverse.Decl",
+        "com.diegonmarcos.cgomniverse.Tabs",
+        "com.diegonmarcos.fleet.platform.fleetFormat",
+        "com.diegonmarcos.fleet.platform.fleetString",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "GalaxyPage(tabs: Tabs.State, onSelect: (String)"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/commonMain/kotlin/com/diegonmarcos/cgomniverse/ui/ModelView.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ModelView"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.filled.OpenInBrowser",
+        "androidx.compose.material.icons.filled.Refresh",
+        "androidx.compose.material.icons.filled.ViewInAr",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.IconButton",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.key",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cgomniverse.ModelRef",
+        "com.diegonmarcos.cgomniverse.World",
+        "com.diegonmarcos.cgomniverse.modelFacts",
+        "com.diegonmarcos.fleet.platform.fleetString",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "ModelView(w: World, m: ModelRef, modifier: Modifier = Modifier)"
+      ]
+    },
+    {
       "path": "ad_CG-Omniverse/app/src/commonMain/kotlin/com/diegonmarcos/cgomniverse/ui/Seams.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -722935,13 +723492,15 @@
       "imports": [
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.Modifier",
-        "com.diegonmarcos.cgomniverse.ModelRef"
+        "com.diegonmarcos.cgomniverse.ModelRef",
+        "com.diegonmarcos.cgomniverse.World"
       ],
       "symbols": [
-        "PlatformAvatarPage()",
-        "PlatformGalaxyPage(galaxy: GalaxyTabs)",
+        "PlatformWorldView(w: World, modifier: Modifier)",
+        "PlatformModelStage(w: World, m: ModelRef, modifier: Modifier, onGone: ()",
         "PlatformModelPhoto(m: ModelRef, modifier: Modifier)",
-        "rememberBrowser()"
+        "rememberBrowser()",
+        "readable(url: String)"
       ]
     },
     {
@@ -723133,39 +723692,13 @@
         "plan(decl: VoxelverseDecl, md: String)",
         "phases(decl: VoxelverseDecl, md: String)",
         "commit(atom: String)",
+        "apiCommit(json: String)",
         "class VoxSection",
         "class VoxPhase",
         "class VoxCommit",
         "class VoxBlock",
         "class VoxelverseDecl",
         "class Voxelverse"
-      ]
-    },
-    {
-      "path": "ad_CG-Omniverse/app/src/main/java/com/diegonmarcos/cgomniverse/Avatar.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "AvatarSpec",
-        "Avatar"
-      ],
-      "imports": [
-        "com.diegonmarcos.superapp.cgc.AvatarEngine",
-        "com.diegonmarcos.superapp.cgc.AvatarEngines",
-        "com.diegonmarcos.superapp.cgc.CgcConfig",
-        "com.diegonmarcos.superapp.cgc.CgcSpec",
-        "org.json.JSONObject"
-      ],
-      "symbols": [
-        "spec(json: String)",
-        "engine(spec: AvatarSpec)",
-        "load(spec: AvatarSpec, saved: String?)",
-        "save(cfg: Map<String, String>)",
-        "set(spec: AvatarSpec, cfg: Map<String, String>, category: String, id: String)",
-        "soon(spec: AvatarSpec, category: String)",
-        "sceneOps(spec: AvatarSpec, cfg: Map<String, String>)",
-        "sceneConfig(spec: AvatarSpec, topCss: Int, bottomCss: Int)",
-        "class Avatar"
       ]
     },
     {
@@ -723346,16 +723879,11 @@
       "path": "ad_CG-Omniverse/app/src/main/java/com/diegonmarcos/cgomniverse/ui/AvatarPage.kt",
       "lang": "kotlin",
       "role": "kotlin",
-      "exports": [
-        "AVATAR_PREFS",
-        "AvatarTags",
-        "AvatarPage"
-      ],
+      "exports": [],
       "imports": [
         "android.app.backup.BackupManager",
         "android.content.ContentValues",
         "android.content.Context",
-        "android.content.SharedPreferences",
         "android.graphics.BitmapFactory",
         "android.os.Build",
         "android.os.Environment",
@@ -723365,60 +723893,55 @@
         "android.util.Base64",
         "android.webkit.JavascriptInterface",
         "android.webkit.WebView",
-        "androidx.compose.foundation.Image",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.gestures.detectVerticalDragGestures",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.PaddingValues",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.widthIn",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.lazy.LazyRow",
-        "androidx.compose.foundation.lazy.items",
-        "androidx.compose.foundation.lazy.rememberLazyListState",
-        "androidx.compose.foundation.shape.CircleShape",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.foundation.text.KeyboardOptions",
-        "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.automirrored.filled.DirectionsRun",
-        "androidx.compose.material.icons.filled.AccessibilityNew"
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.DisposableEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.viewinterop.AndroidView",
+        "com.diegonmarcos.cgomniverse.Avatar",
+        "com.diegonmarcos.cgomniverse.AvatarSpec",
+        "com.diegonmarcos.cgomniverse.OmniXray",
+        "com.diegonmarcos.cloudlib.web.CloudWeb",
+        "com.diegonmarcos.cloudlib.web.CloudWebClient",
+        "com.diegonmarcos.cloudlib.web.WebProfile",
+        "com.diegonmarcos.superapp.cgc.AiAnswer",
+        "com.diegonmarcos.superapp.cgc.OpenRouterAvatar",
+        "com.diegonmarcos.superapp.cgc.UrlConnectionHttp",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext",
+        "org.json.JSONObject",
+        "java.io.OutputStream"
       ],
       "symbols": [
-        "category(id: String)",
-        "card(category: String, id: String)",
-        "iconFor(name: String)",
         "event(json: String)",
         "saveBegin(fileName: String, mime: String)",
         "saveChunk(b64: String)",
         "saveEnd()",
         "open(fileName: String, mime: String)",
-        "AvatarPage()",
-        "css(px: Int)",
-        "update(next: Map<String, String>)",
-        "js(code: String)",
+        "sceneOf(web: WebView)",
+        "run(js: String)",
+        "stats(onResult: (String?)",
+        "AvatarSceneView(spec: AvatarSpec, bottomCss: ()",
         "onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?)",
         "onReceivedError(view: WebView, request: android.webkit.WebResourceRequest, err: android.webkit.WebResourceError)",
         "onReceivedHttpError(view: WebView, request: android.webkit.WebResourceRequest, response: android.webkit.WebResourceResponse)",
         "onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail)",
         "onPageFinished(view: WebView, url: String?)",
         "onRecovered(dead: WebView, fresh: WebView?)",
-        "StatsHud(s: GraphicsStats.Stats?, modifier: Modifier)",
-        "SquareButton(icon: ImageVector, label: String, tag: String, active: Boolean = false, onClick: ()",
-        "PurplePill(label: String, tag: String, onClick: ()",
-        "thumb(path: String?)",
-        "OptionCard(spec: AvatarSpec, cat: CgcCategory, o: CgcOption, selected: Boolean, soon: Boolean, onClick: ()",
-        "AiPanel(spec: AvatarSpec, keys: AvatarKeys, modifier: Modifier, onClose: ()",
-        "class AvatarTags",
+        "deviceAvatarServices()",
+        "changed()",
+        "hasKey(slot: String)",
+        "saveKey(slot: String, raw: String)",
+        "clearKey(slot: String)",
+        "ask(spec: AvatarSpec, cfg: Map<String, String>, text: String)",
+        "assetThumb(path: String?)",
         "class CgcBridge"
       ]
     },
@@ -723447,7 +723970,6 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "GalaxyPage",
         "WorldView"
       ],
       "imports": [
@@ -723488,12 +724010,11 @@
         "androidx.compose.foundation.verticalScroll",
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.filled.Add",
         "androidx.compose.material.icons.filled.BugReport",
-        "androidx.compose.material.icons.filled.Close"
+        "androidx.compose.material.icons.filled.History",
+        "androidx.compose.material.icons.filled.DesktopWindows"
       ],
       "symbols": [
-        "GalaxyPage(tabs: Tabs.State, onSelect: (String)",
         "logRender(msg: String)",
         "WorldView(w: World, modifier: Modifier = Modifier)",
         "onProgressChanged(view: WebView, newProgress: Int)",
@@ -723515,58 +724036,58 @@
       "role": "kotlin",
       "exports": [
         "ModelWeb",
-        "ModelView",
         "ModelPhoto",
         "ModelPhotos"
       ],
       "imports": [
+        "com.diegonmarcos.cloudlib.web.WebProfile",
+        "com.diegonmarcos.cloudlib.web.CloudWebClient",
+        "androidx.compose.ui.viewinterop.AndroidView",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.DisposableEffect",
+        "android.webkit.WebView",
+        "android.webkit.RenderProcessGoneDetail",
+        "com.diegonmarcos.cgomniverse.modelConfig",
         "com.diegonmarcos.cgomniverse.modelFacts",
         "android.graphics.Bitmap",
         "android.graphics.BitmapFactory",
-        "android.webkit.RenderProcessGoneDetail",
-        "android.webkit.WebView",
         "androidx.compose.foundation.Image",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.layout.size",
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.filled.OpenInBrowser",
-        "androidx.compose.material.icons.filled.Refresh",
         "androidx.compose.material.icons.filled.ViewInAr",
         "androidx.compose.material3.Icon",
-        "androidx.compose.material3.IconButton",
-        "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.DisposableEffect",
         "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.key",
-        "androidx.compose.runtime.mutableIntStateOf",
-        "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.produceState",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.graphics.Color",
         "androidx.compose.ui.graphics.asImageBitmap",
         "androidx.compose.ui.layout.ContentScale",
         "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag"
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cgomniverse.ModelRef",
+        "com.diegonmarcos.cgomniverse.World",
+        "com.diegonmarcos.cloudlib.web.CloudWeb",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "java.io.File",
+        "java.net.HttpURLConnection",
+        "java.net.URL"
       ],
       "symbols": [
         "config(w: World, m: ModelRef)",
         "facts(m: ModelRef)",
-        "ModelView(w: World, m: ModelRef, modifier: Modifier = Modifier)",
+        "ModelStageView(w: World, m: ModelRef, modifier: Modifier, onGone: ()",
         "onPageFinished(view: WebView, url: String?)",
         "onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail)",
+        "PlatformModelPhoto(m: ModelRef, modifier: Modifier)",
         "ModelPhoto(m: ModelRef, modifier: Modifier = Modifier)",
         "cacheName(url: String)",
         "load(dir: File, url: String)",
@@ -723855,6 +724376,7 @@
         "theStatsAndRenderAnswersReadAsBefore()",
         "everyResourceNameTheSharedScreensAskForIsDeclared()",
         "declared(file: String, tag: String)",
+        "theApiCommitAnswerReadsAsTheFeedDoes()",
         "class KmpParityTest"
       ]
     },
@@ -724328,6 +724850,147 @@
         "verdictNamesTheExactReason()",
         "productionFlagsAreTheSubsetTheDevToolsUiOffers()",
         "class WebGpuRoutingTest"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/wasmJsMain/kotlin/com/diegonmarcos/cgomniverse/BakedWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi"
+      ],
+      "symbols": [
+        "platformBaked()",
+        "b64(name: String)"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/wasmJsMain/kotlin/com/diegonmarcos/cgomniverse/ui/AvatarWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.DisposableEffect",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "com.diegonmarcos.cgomniverse.Avatar",
+        "com.diegonmarcos.cgomniverse.AvatarSpec",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.FleetRequest",
+        "com.diegonmarcos.fleet.platform.HostedWebView",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.fleet.platform.WebHost",
+        "com.diegonmarcos.superapp.cgc.AiAnswer",
+        "com.diegonmarcos.superapp.cgc.AiResult",
+        "com.diegonmarcos.superapp.cgc.HttpReply",
+        "com.diegonmarcos.superapp.cgc.OpenRouterAvatar",
+        "kotlinx.coroutines.delay"
+      ],
+      "symbols": [
+        "jsHost(post: (String)",
+        "jsUnhost()",
+        "jsBoot(conf: String)",
+        "jsEval(js: String)",
+        "PlatformAvatarScene(spec: AvatarSpec, bottomCss: ()",
+        "create(context: Any)",
+        "run(js: String)",
+        "stats(onResult: (String?)",
+        "rememberAvatarServices()",
+        "changed()",
+        "hasKey(slot: String)",
+        "saveKey(slot: String, raw: String)",
+        "clearKey(slot: String)",
+        "ask(spec: AvatarSpec, cfg: Map<String, String>, text: String)",
+        "avatarThumb(path: String?)",
+        "class WebAvatarServices"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/wasmJsMain/kotlin/com/diegonmarcos/cgomniverse/ui/SeamsWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.Image",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material.icons.Icons",
+        "androidx.compose.material.icons.filled.History",
+        "androidx.compose.material.icons.filled.OpenInBrowser",
+        "androidx.compose.material.icons.filled.Refresh",
+        "androidx.compose.material.icons.filled.ViewInAr",
+        "androidx.compose.material3.Icon",
+        "androidx.compose.material3.IconButton",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.key",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.layout.ContentScale",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cgomniverse.LinkStatus",
+        "com.diegonmarcos.cgomniverse.ModelRef",
+        "com.diegonmarcos.cgomniverse.Store",
+        "com.diegonmarcos.cgomniverse.World",
+        "com.diegonmarcos.cgomniverse.modelConfig"
+      ],
+      "symbols": [
+        "Frame(address: String, modifier: Modifier)",
+        "create(context: Any)",
+        "readable(url: String)",
+        "rememberBrowser()",
+        "PlatformWorldView(w: World, modifier: Modifier)",
+        "PlatformModelStage(w: World, m: ModelRef, modifier: Modifier, onGone: ()",
+        "enc(s: String)",
+        "PlatformModelPhoto(m: ModelRef, modifier: Modifier)"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/wasmJsMain/kotlin/com/diegonmarcos/cgomniverse/ui/WebAssets.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.toComposeImageBitmap",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "kotlin.js.JsString",
+        "kotlin.js.Promise",
+        "kotlinx.coroutines.await",
+        "org.jetbrains.skia.Image"
+      ],
+      "symbols": [
+        "jsAbsolute(url: String)",
+        "jsBytes(url: String)",
+        "webImage(url: String?)"
       ]
     },
     {
@@ -725554,6 +726217,139 @@
       ]
     },
     {
+      "path": "ad_Hardtech-CAD/app/src/androidMain/kotlin/com/diegonmarcos/hardtechcad/BakedAndroid.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "platformBaked()"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/androidMain/kotlin/com/diegonmarcos/hardtechcad/PlatformAndroid.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "android.graphics.BitmapFactory",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "com.diegonmarcos.hardtechcad.ui.AndroidCadEngine",
+        "com.diegonmarcos.hardtechcad.ui.CadEngine",
+        "com.diegonmarcos.hardtechcad.ui.OpenedModel",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
+      ],
+      "symbols": [
+        "platformAsset(path: String)",
+        "platformImage(bytes: ByteArray)",
+        "platformDataUrl(base: String)",
+        "platformCadEngine()",
+        "platformOpenedOverlay()",
+        "platformSetup()"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/androidMain/kotlin/com/diegonmarcos/hardtechcad/ui/ViewerAndroid.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.annotation.SuppressLint",
+        "android.app.Activity",
+        "android.content.Context",
+        "android.content.ContextWrapper",
+        "android.graphics.Bitmap",
+        "android.graphics.BitmapFactory",
+        "android.graphics.Rect",
+        "android.os.Handler",
+        "android.os.Looper",
+        "android.view.PixelCopy",
+        "android.webkit.JavascriptInterface",
+        "android.webkit.WebView",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "androidx.webkit.WebViewAssetLoader",
+        "com.diegonmarcos.cloudlib.web.CloudWeb",
+        "com.diegonmarcos.cloudlib.web.CloudWebClient",
+        "com.diegonmarcos.cloudlib.web.WebProfile",
+        "com.diegonmarcos.hardtechcad.ViewerHealth",
+        "com.diegonmarcos.superapp.cad.ModelCache",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.suspendCancellableCoroutine",
+        "kotlinx.coroutines.withContext",
+        "java.io.File",
+        "kotlin.coroutines.resume"
+      ],
+      "symbols": [
+        "activityOf(c: Context)",
+        "post(json: String)",
+        "dir(c: Context)",
+        "create(context: Any)",
+        "onRecovered(dead: WebView, fresh: WebView?)",
+        "evaluate(js: String, done: ((String?)",
+        "fetchModel(base: String, path: String, format: String, sha256: String)",
+        "bundledUrl(asset: String)",
+        "surface()",
+        "screenPct()",
+        "writeSnapshot(name: String, dataUrl: String)",
+        "decodeFrame(bytes: ByteArray)",
+        "dispose()",
+        "class AndroidCadEngine"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/AppRoot.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AppRoot"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.remember",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.hardtechcad.ui.AppShell",
+        "com.diegonmarcos.hardtechcad.ui.AppTheme"
+      ],
+      "symbols": [
+        "AppRoot(platform: AppPlatform, start: String?)"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/Baked.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "platformBaked()",
+        "class Baked"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/Decl.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Decl"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.bottomnav.NavDecl",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi"
+      ],
+      "symbols": [
+        "decode(b64: String)",
+        "class Decl"
+      ]
+    },
+    {
       "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/Holdings.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -725562,8 +726358,10 @@
         "Holdings"
       ],
       "imports": [
-        "org.json.JSONArray",
-        "org.json.JSONObject"
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
       ],
       "symbols": [
         "parse(json: String)",
@@ -725576,6 +726374,27 @@
       ]
     },
     {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/JsonRead.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "jsonOrNull(text: String)",
+        "str(key: String, default: String = \"\")",
+        "obj(key: String)",
+        "arr(key: String)",
+        "bool(key: String, default: Boolean = false)",
+        "double(key: String, default: Double = 0.0)",
+        "long(key: String, default: Long = 0)"
+      ]
+    },
+    {
       "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/Pages.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -725583,14 +726402,594 @@
         "Entry",
         "Pages"
       ],
-      "imports": [
-        "org.json.JSONObject"
-      ],
+      "imports": [],
       "symbols": [
         "entries(stacks: String, sectionId: String)",
         "resolve(e: Entry, targets: String)",
         "class Entry",
         "class Pages"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/Platform.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "com.diegonmarcos.fleet.platform.fleetFormat",
+        "com.diegonmarcos.fleet.platform.fleetString",
+        "com.diegonmarcos.hardtechcad.ui.CadEngine"
+      ],
+      "symbols": [
+        "str(name: String, vararg args: Any?)",
+        "platformAsset(path: String)",
+        "platformImage(bytes: ByteArray)",
+        "platformDataUrl(base: String)",
+        "platformCadEngine()",
+        "platformOpenedOverlay()",
+        "platformSetup()"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/Recorder.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LiveRec",
+        "CadDiag"
+      ],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.FleetClock"
+      ],
+      "symbols": [
+        "begin(id: String, name: String, lib: String, format: String, url: String)",
+        "edit(id: String, f: (LiveRec)",
+        "log(text: String)",
+        "event(id: String, text: String)",
+        "state(id: String, s: String)",
+        "shown(id: String, triangles: Long)",
+        "painted(id: String, pct: Double, w: Int, h: Int, gl: String)",
+        "failed(id: String, why: String)",
+        "view(id: String, w: Int, h: Int, shown: Boolean, hw: Boolean)",
+        "screen(id: String, pct: Double, present: String)",
+        "js(id: String, json: String)",
+        "snapshot()",
+        "clear()",
+        "class LiveRec",
+        "class CadDiag"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/AppShell.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Tags",
+        "AppShell"
+      ],
+      "imports": [
+        "com.diegonmarcos.hardtechcad.str",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.WindowInsets",
+        "androidx.compose.foundation.layout.displayCutout",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.statusBars",
+        "androidx.compose.foundation.layout.union",
+        "androidx.compose.foundation.layout.windowInsetsPadding",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "com.diegonmarcos.hardtechcad.Decl",
+        "com.diegonmarcos.hardtechcad.platformOpenedOverlay",
+        "com.diegonmarcos.superapp.bottomnav.islandEntries",
+        "com.diegonmarcos.superapp.bottomnav.rememberAccountLauncher",
+        "com.diegonmarcos.superapp.navbarbottom.NavBarBottomHost",
+        "com.diegonmarcos.superapp.navbartop1.NavBarTopFirstRowScaffold",
+        "com.diegonmarcos.superapp.navbartop1.titleHierarchy",
+        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRows",
+        "com.diegonmarcos.superapp.themebg.themeBackground"
+      ],
+      "symbols": [
+        "entry(title: String)",
+        "AppShell(start: String? = null)",
+        "class Tags"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/AppTheme.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AppTheme"
+      ],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.fleetColor",
+        "androidx.compose.runtime.Composable",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette"
+      ],
+      "symbols": [
+        "AppTheme(content: @Composable ()"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/CadEngine.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CadSurface",
+        "CadEngine"
+      ],
+      "imports": [
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "com.diegonmarcos.fleet.platform.WebHost"
+      ],
+      "symbols": [
+        "evaluate(js: String, done: ((String?)",
+        "fetchModel(base: String, path: String, format: String, sha256: String)",
+        "bundledUrl(asset: String)",
+        "surface()",
+        "screenPct()",
+        "writeSnapshot(name: String, dataUrl: String)",
+        "decodeFrame(bytes: ByteArray)",
+        "dispose()",
+        "class CadSurface",
+        "class CadEngine",
+        "class each"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/CadStyle.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CadType"
+      ],
+      "imports": [
+        "com.diegonmarcos.hardtechcad.platformAsset",
+        "com.diegonmarcos.hardtechcad.platformImage",
+        "com.diegonmarcos.hardtechcad.str",
+        "androidx.compose.foundation.Image",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+        "androidx.compose.foundation.layout.FlowRow",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.heightIn",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.selection.selectable",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.layout.ContentScale",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.semantics.Role",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextAlign",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.uikit.KitDensity",
+        "com.diegonmarcos.superapp.uikit.KitWritingTags",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "CadHeading(text: String, trailing: String = \"\", modifier: Modifier = Modifier)",
+        "CadChips(options: List<Pair<String, String>>, selected: String, group: String, onSelect: (String)",
+        "CadTag(text: String, mono: Boolean = false, modifier: Modifier = Modifier)",
+        "ModelThumb(asset: String, modifier: Modifier = Modifier)",
+        "class CadType",
+        "class Thumb",
+        "class Loading",
+        "class Ok",
+        "class None"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/HoldingsPanel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "HoldingsPanel"
+      ],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.fleetFormat",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.hardtechcad.str",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.text.KeyboardOptions",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.OutlinedTextField",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.input.KeyboardType",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.hardtechcad.Holding",
+        "com.diegonmarcos.hardtechcad.Holdings",
+        "com.diegonmarcos.superapp.uikit.KitButton",
+        "com.diegonmarcos.superapp.uikit.KitCard",
+        "com.diegonmarcos.superapp.uikit.KitSectionHeader",
+        "com.diegonmarcos.superapp.uikit.KitSettingsRow",
+        "com.diegonmarcos.superapp.uikit.KitTextButton"
+      ],
+      "symbols": [
+        "HoldingsPanel()",
+        "save(list: List<Holding>)",
+        "fmt(x: Double)"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/HostParts.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "HostPart",
+        "HostParts"
+      ],
+      "imports": [
+        "com.diegonmarcos.hardtechcad.bool",
+        "com.diegonmarcos.hardtechcad.str",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.FlowRow",
+        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.heightIn",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Checkbox",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateListOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "parseParts(json: String?)",
+        "colorOf(hex: String)",
+        "HostParts(web: CadEngine?, shown: Boolean, modifier: Modifier = Modifier)",
+        "set(i: Int, on: Boolean)",
+        "class HostPart"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/LibraryPage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LibraryPage"
+      ],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.FleetFmt",
+        "com.diegonmarcos.hardtechcad.str",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.hardtechcad.Decl",
+        "com.diegonmarcos.superapp.cad.CadFormats",
+        "com.diegonmarcos.superapp.cad.CadLibraries",
+        "com.diegonmarcos.superapp.cad.CadLibrary",
+        "com.diegonmarcos.superapp.cad.Model",
+        "com.diegonmarcos.superapp.uikit.GroupTitle",
+        "com.diegonmarcos.superapp.uikit.KitCard",
+        "com.diegonmarcos.superapp.uikit.KitSectionHeader",
+        "com.diegonmarcos.superapp.uikit.KitSettingsRow",
+        "com.diegonmarcos.superapp.uikit.KitStoreRow",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "LibraryPage(id: String, onBack: ()",
+        "CoreTable(libs: List<CadLibrary>, current: CadLibrary)",
+        "Cell(t: String, c: Color, bold: Boolean = false, w: Float = 1f)",
+        "mb(bytes: Long)"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/ModelPage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ModelPage"
+      ],
+      "imports": [
+        "com.diegonmarcos.hardtechcad.str",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.BoxWithConstraints",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.HorizontalDivider",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.max",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.cad.Model",
+        "com.diegonmarcos.superapp.cad.ModelCategory",
+        "com.diegonmarcos.superapp.cad.ModelDetail",
+        "com.diegonmarcos.superapp.uikit.GroupTitle",
+        "com.diegonmarcos.superapp.cad.ModelTable",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "detailLabel(key: String)",
+        "ModelPage(m: Model, categories: List<ModelCategory>, onBack: ()",
+        "FactTiles(m: Model)",
+        "FactTile(label: String, value: String, modifier: Modifier)"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/ModelsPage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ModelCatalog",
+        "rememberModelCatalog",
+        "ModelsPage"
+      ],
+      "imports": [
+        "com.diegonmarcos.hardtechcad.platformAsset",
+        "com.diegonmarcos.hardtechcad.str",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.aspectRatio",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.HorizontalDivider",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontFamily",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextAlign",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "androidx.compose.ui.unit.Dp",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.cad.Model",
+        "com.diegonmarcos.superapp.cad.ModelCategory",
+        "com.diegonmarcos.superapp.cad.ModelManifest"
+      ],
+      "symbols": [
+        "rememberModelCatalog()",
+        "widthOf(c: ModelTable.Column)",
+        "label(c: ModelTable.Column)",
+        "ModelsPage(catalog: ModelCatalog?, onOpen: (Model)",
+        "FilterRow(title: String, options: List<Pair<String, String>>, selected: String, group: String, onSelect: (String)",
+        "ModelsTable(rows: List<Model>, categories: List<ModelCategory>, sort: ModelTable.Sort, onSort: (ModelTable.Column)",
+        "HeaderCell(c: ModelTable.Column, sort: ModelTable.Sort, onSort: (ModelTable.Column)",
+        "Cell(m: Model, c: ModelTable.Column, categories: List<ModelCategory>, modifier: Modifier = Modifier)",
+        "ModelCards(rows: List<Model>, categories: List<ModelCategory>, onOpen: (Model)",
+        "ModelCard(m: Model, categories: List<ModelCategory>, modifier: Modifier, onClick: ()",
+        "class ModelCatalog"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/ModelViewer.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.FleetClock",
+        "com.diegonmarcos.fleet.platform.HostedWebView",
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.hardtechcad.Decl",
+        "com.diegonmarcos.hardtechcad.double",
+        "com.diegonmarcos.hardtechcad.jsonOrNull",
+        "com.diegonmarcos.hardtechcad.long",
+        "com.diegonmarcos.hardtechcad.platformCadEngine",
+        "com.diegonmarcos.hardtechcad.platformDataUrl",
+        "com.diegonmarcos.hardtechcad.str",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "androidx.compose.foundation.Image",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.gestures.awaitEachGesture",
+        "androidx.compose.foundation.gestures.awaitFirstDown",
+        "androidx.compose.foundation.gestures.calculateCentroid",
+        "androidx.compose.foundation.gestures.calculateZoom",
+        "androidx.compose.foundation.gestures.detectTapGestures",
+        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+        "androidx.compose.foundation.layout.FlowRow",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.DisposableEffect",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue"
+      ],
+      "symbols": [
+        "ModelViewer(m: Model, height: Dp = VIEWER_HEIGHT_DP.dp, full: Boolean = false, onFull: (()",
+        "pollDiag(id: String)",
+        "ViewerControls(onFit: ()",
+        "ControlChip(label: String, on: Boolean, modifier: Modifier, onClick: ()",
+        "decodeJs(v: String?)",
+        "ViewerProbe(modifier: Modifier = Modifier)",
+        "class Paint",
+        "class ViewState",
+        "class Fetching",
+        "class Loading",
+        "class Shown",
+        "class Failed",
+        "class StoreOnly"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/commonMain/kotlin/com/diegonmarcos/hardtechcad/ui/SectionPage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SectionPage"
+      ],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.hardtechcad.str",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.alpha",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.hardtechcad.Decl",
+        "com.diegonmarcos.hardtechcad.Entry",
+        "com.diegonmarcos.hardtechcad.Pages",
+        "com.diegonmarcos.superapp.uikit.GroupTitle",
+        "com.diegonmarcos.superapp.uikit.KitCard",
+        "com.diegonmarcos.superapp.uikit.KitSectionHeader",
+        "com.diegonmarcos.superapp.uikit.KitSettingsRow",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+      ],
+      "symbols": [
+        "SectionPage(sectionId: String, onNav: (String, String)",
+        "EntryRow(e: Entry, url: String?, onOpen: (String)",
+        "LibraryRow(e: Entry, onOpen: ()",
+        "InfoCard(e: Entry)",
+        "NavCard(e: Entry, onOpen: ()",
+        "AboutPanel()"
       ]
     },
     {
@@ -725621,30 +727020,12 @@
       ]
     },
     {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/Decl.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "Decl"
-      ],
-      "imports": [
-        "android.util.Base64",
-        "com.diegonmarcos.superapp.bottomnav.NavDecl"
-      ],
-      "symbols": [
-        "decode(b64: String)",
-        "class Decl"
-      ]
-    },
-    {
       "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/Diag.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "GlbInspector",
         "ModelAsset",
-        "LiveRec",
-        "CadDiag",
         "Stage",
         "GlProbe",
         "XraySnapshot",
@@ -725664,19 +727045,6 @@
         "readFully(i: InputStream, b: ByteArray)",
         "le32(b: ByteArray, o: Int)",
         "strs(a: JSONArray?)",
-        "begin(id: String, name: String, lib: String, format: String, url: String)",
-        "edit(id: String, f: (LiveRec)",
-        "log(text: String)",
-        "event(id: String, text: String)",
-        "state(id: String, s: String)",
-        "shown(id: String, triangles: Long)",
-        "painted(id: String, pct: Double, w: Int, h: Int, gl: String)",
-        "failed(id: String, why: String)",
-        "view(id: String, w: Int, h: Int, shown: Boolean, hw: Boolean)",
-        "screen(id: String, pct: Double, present: String)",
-        "js(id: String, json: String)",
-        "snapshot()",
-        "clear()",
         "js(s: String)",
         "stages(s: XraySnapshot)",
         "attempts(pr: JSONObject?)",
@@ -725689,8 +727057,6 @@
         "class GlbInspector",
         "class Result",
         "class ModelAsset",
-        "class LiveRec",
-        "class CadDiag",
         "class Stage",
         "class GlProbe",
         "class XraySnapshot",
@@ -725725,8 +727091,12 @@
         "android.os.Bundle",
         "androidx.activity.ComponentActivity",
         "androidx.activity.compose.setContent",
-        "com.diegonmarcos.hardtechcad.ui.AppShell",
-        "com.diegonmarcos.hardtechcad.ui.AppTheme",
+        "com.diegonmarcos.fleet.platform.AndroidAppPlatform",
+        "com.diegonmarcos.fleet.platform.AndroidStores",
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "com.diegonmarcos.fleet.platform.MapDocs",
+        "com.diegonmarcos.fleet.platform.MemoryKvStore",
+        "com.diegonmarcos.fleet.platform.SharedPreferencesStore",
         "com.diegonmarcos.hardtechcad.ui.CadXrayPage",
         "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsExtensions",
         "com.diegonmarcos.superapp.bottomnav.FleetChrome"
@@ -725764,473 +727134,6 @@
       ]
     },
     {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/AppShell.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "Tags",
-        "AppShell"
-      ],
-      "imports": [
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.WindowInsets",
-        "androidx.compose.foundation.layout.displayCutout",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.statusBars",
-        "androidx.compose.foundation.layout.union",
-        "androidx.compose.foundation.layout.windowInsetsPadding",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.saveable.rememberSaveable",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.stringResource",
-        "com.diegonmarcos.hardtechcad.Decl",
-        "com.diegonmarcos.hardtechcad.OpenedFile",
-        "com.diegonmarcos.hardtechcad.R",
-        "com.diegonmarcos.superapp.bottomnav.islandEntries",
-        "com.diegonmarcos.superapp.bottomnav.rememberAccountLauncher",
-        "com.diegonmarcos.superapp.navbarbottom.NavBarBottomHost",
-        "com.diegonmarcos.superapp.navbartop1.NavBarTopFirstRowScaffold",
-        "com.diegonmarcos.superapp.navbartop1.titleHierarchy",
-        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRows",
-        "com.diegonmarcos.superapp.themebg.themeBackground"
-      ],
-      "symbols": [
-        "entry(title: String)",
-        "AppShell()",
-        "class Tags"
-      ]
-    },
-    {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/AppTheme.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "AppTheme"
-      ],
-      "imports": [
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.res.colorResource",
-        "com.diegonmarcos.hardtechcad.R",
-        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
-        "com.diegonmarcos.superapp.uikit.KitPalette"
-      ],
-      "symbols": [
-        "AppTheme(content: @Composable ()"
-      ]
-    },
-    {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/CadStyle.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "CadType"
-      ],
-      "imports": [
-        "android.graphics.BitmapFactory",
-        "androidx.compose.foundation.Image",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
-        "androidx.compose.foundation.layout.FlowRow",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.heightIn",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.selection.selectable",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.graphics.ImageBitmap",
-        "androidx.compose.ui.graphics.asImageBitmap",
-        "androidx.compose.ui.layout.ContentScale",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.semantics.Role",
-        "androidx.compose.ui.text.font.FontFamily",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextAlign",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.hardtechcad.R",
-        "com.diegonmarcos.superapp.uikit.KitDensity",
-        "com.diegonmarcos.superapp.uikit.KitWritingTags"
-      ],
-      "symbols": [
-        "CadHeading(text: String, trailing: String = \"\", modifier: Modifier = Modifier)",
-        "CadChips(options: List<Pair<String, String>>, selected: String, group: String, onSelect: (String)",
-        "CadTag(text: String, mono: Boolean = false, modifier: Modifier = Modifier)",
-        "ModelThumb(asset: String, modifier: Modifier = Modifier)",
-        "class CadType",
-        "class Thumb",
-        "class Loading",
-        "class Ok",
-        "class None"
-      ]
-    },
-    {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/HoldingsPanel.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "HoldingsPanel"
-      ],
-      "imports": [
-        "android.content.Context",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.text.KeyboardOptions",
-        "androidx.compose.material3.MaterialTheme",
-        "androidx.compose.material3.OutlinedTextField",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.saveable.rememberSaveable",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.text.input.KeyboardType",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.hardtechcad.Holding",
-        "com.diegonmarcos.hardtechcad.Holdings",
-        "com.diegonmarcos.hardtechcad.R",
-        "com.diegonmarcos.superapp.uikit.KitButton",
-        "com.diegonmarcos.superapp.uikit.KitCard",
-        "com.diegonmarcos.superapp.uikit.KitSectionHeader",
-        "com.diegonmarcos.superapp.uikit.KitSettingsRow",
-        "com.diegonmarcos.superapp.uikit.KitTextButton",
-        "java.util.Locale"
-      ],
-      "symbols": [
-        "HoldingsPanel()",
-        "save(list: List<Holding>)",
-        "fmt(x: Double)"
-      ]
-    },
-    {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/HostParts.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "HostPart",
-        "HostParts"
-      ],
-      "imports": [
-        "android.webkit.WebView",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.FlowRow",
-        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.heightIn",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.size",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material3.Checkbox",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateListOf",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextOverflow",
-        "androidx.compose.ui.unit.dp",
-        "androidx.compose.ui.unit.sp",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
-        "org.json.JSONArray"
-      ],
-      "symbols": [
-        "parseParts(json: String?)",
-        "colorOf(hex: String)",
-        "HostParts(web: WebView?, shown: Boolean, modifier: Modifier = Modifier)",
-        "set(i: Int, on: Boolean)",
-        "class HostPart"
-      ]
-    },
-    {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/LibraryPage.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "LibraryPage"
-      ],
-      "imports": [
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.graphics.Color",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.hardtechcad.Decl",
-        "com.diegonmarcos.hardtechcad.R",
-        "com.diegonmarcos.superapp.cad.CadFormats",
-        "com.diegonmarcos.superapp.cad.CadLibraries",
-        "com.diegonmarcos.superapp.cad.CadLibrary",
-        "com.diegonmarcos.superapp.cad.Model",
-        "com.diegonmarcos.superapp.uikit.GroupTitle",
-        "com.diegonmarcos.superapp.uikit.KitCard",
-        "com.diegonmarcos.superapp.uikit.KitSectionHeader",
-        "com.diegonmarcos.superapp.uikit.KitSettingsRow",
-        "com.diegonmarcos.superapp.uikit.KitStoreRow"
-      ],
-      "symbols": [
-        "LibraryPage(id: String, onBack: ()",
-        "CoreTable(libs: List<CadLibrary>, current: CadLibrary)",
-        "Cell(t: String, c: Color, bold: Boolean = false, w: Float = 1f)",
-        "mb(bytes: Long)"
-      ]
-    },
-    {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/ModelPage.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "ModelPage"
-      ],
-      "imports": [
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.layout.BoxWithConstraints",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.HorizontalDivider",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.saveable.rememberSaveable",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextOverflow",
-        "androidx.compose.ui.unit.max",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.text.font.FontFamily",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.hardtechcad.R",
-        "com.diegonmarcos.superapp.cad.Model",
-        "com.diegonmarcos.superapp.cad.ModelCategory",
-        "com.diegonmarcos.superapp.cad.ModelDetail",
-        "com.diegonmarcos.superapp.uikit.GroupTitle",
-        "com.diegonmarcos.superapp.cad.ModelTable"
-      ],
-      "symbols": [
-        "detailLabel(key: String)",
-        "ModelPage(m: Model, categories: List<ModelCategory>, onBack: ()",
-        "FactTiles(m: Model)",
-        "FactTile(label: String, value: String, modifier: Modifier)"
-      ]
-    },
-    {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/ModelsPage.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "ModelCatalog",
-        "rememberModelCatalog",
-        "ModelsPage"
-      ],
-      "imports": [
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.horizontalScroll",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.Spacer",
-        "androidx.compose.foundation.layout.aspectRatio",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.layout.width",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.HorizontalDivider",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.saveable.rememberSaveable",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Alignment",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.text.font.FontFamily",
-        "androidx.compose.ui.text.font.FontWeight",
-        "androidx.compose.ui.text.style.TextAlign",
-        "androidx.compose.ui.text.style.TextOverflow",
-        "androidx.compose.ui.unit.Dp",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.hardtechcad.R",
-        "com.diegonmarcos.superapp.cad.Model",
-        "com.diegonmarcos.superapp.cad.ModelCategory"
-      ],
-      "symbols": [
-        "rememberModelCatalog()",
-        "widthOf(c: ModelTable.Column)",
-        "label(c: ModelTable.Column)",
-        "ModelsPage(catalog: ModelCatalog?, onOpen: (Model)",
-        "FilterRow(title: String, options: List<Pair<String, String>>, selected: String, group: String, onSelect: (String)",
-        "ModelsTable(rows: List<Model>, categories: List<ModelCategory>, sort: ModelTable.Sort, onSort: (ModelTable.Column)",
-        "HeaderCell(c: ModelTable.Column, sort: ModelTable.Sort, onSort: (ModelTable.Column)",
-        "Cell(m: Model, c: ModelTable.Column, categories: List<ModelCategory>, modifier: Modifier = Modifier)",
-        "ModelCards(rows: List<Model>, categories: List<ModelCategory>, onOpen: (Model)",
-        "ModelCard(m: Model, categories: List<ModelCategory>, modifier: Modifier, onClick: ()",
-        "class ModelCatalog"
-      ]
-    },
-    {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/ModelViewer.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "android.annotation.SuppressLint",
-        "android.app.Activity",
-        "android.content.Context",
-        "android.content.ContextWrapper",
-        "android.graphics.Bitmap",
-        "android.graphics.BitmapFactory",
-        "android.graphics.Rect",
-        "android.os.Handler",
-        "android.os.Looper",
-        "android.view.PixelCopy",
-        "android.webkit.JavascriptInterface",
-        "android.webkit.WebView",
-        "androidx.compose.foundation.Image",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.gestures.awaitEachGesture",
-        "androidx.compose.foundation.gestures.awaitFirstDown",
-        "androidx.compose.foundation.gestures.calculateCentroid",
-        "androidx.compose.foundation.gestures.calculateZoom",
-        "androidx.compose.foundation.gestures.detectTapGestures",
-        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
-        "androidx.compose.foundation.layout.FlowRow",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.fillMaxWidth",
-        "androidx.compose.foundation.layout.height",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.DisposableEffect",
-        "androidx.compose.runtime.LaunchedEffect",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.rememberUpdatedState"
-      ],
-      "symbols": [
-        "activityOf(c: Context)",
-        "screenPct(wv: WebView)",
-        "ModelViewer(m: Model, dir: File, height: Dp = VIEWER_HEIGHT_DP.dp, full: Boolean = false, onFull: (()",
-        "post(json: String)",
-        "pollDiag(id: String)",
-        "onRecovered(dead: WebView, fresh: WebView?)",
-        "ViewerControls(onFit: ()",
-        "ControlChip(label: String, on: Boolean, modifier: Modifier, onClick: ()",
-        "decodeJs(v: String?)",
-        "ViewerProbe(dir: File, modifier: Modifier = Modifier)",
-        "class Paint",
-        "class ViewState",
-        "class Fetching",
-        "class Loading",
-        "class Shown",
-        "class Failed",
-        "class StoreOnly"
-      ]
-    },
-    {
       "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/OpenedModel.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -726263,57 +727166,6 @@
       ],
       "symbols": [
         "OpenedModel(uri: Uri, onClose: ()"
-      ]
-    },
-    {
-      "path": "ad_Hardtech-CAD/app/src/main/java/com/diegonmarcos/hardtechcad/ui/SectionPage.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "SectionPage"
-      ],
-      "imports": [
-        "android.content.Context",
-        "android.content.Intent",
-        "android.net.Uri",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.fillMaxSize",
-        "androidx.compose.foundation.layout.padding",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material3.Text",
-        "androidx.compose.runtime.Composable",
-        "androidx.compose.runtime.getValue",
-        "androidx.compose.runtime.mutableStateOf",
-        "androidx.compose.runtime.remember",
-        "androidx.compose.runtime.saveable.rememberSaveable",
-        "androidx.compose.runtime.setValue",
-        "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.alpha",
-        "androidx.compose.ui.platform.LocalContext",
-        "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.res.stringResource",
-        "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.hardtechcad.BuildConfig",
-        "com.diegonmarcos.hardtechcad.Decl",
-        "com.diegonmarcos.hardtechcad.Entry",
-        "com.diegonmarcos.hardtechcad.Pages",
-        "com.diegonmarcos.hardtechcad.R",
-        "com.diegonmarcos.superapp.uikit.GroupTitle",
-        "com.diegonmarcos.superapp.uikit.KitCard",
-        "com.diegonmarcos.superapp.uikit.KitSectionHeader",
-        "com.diegonmarcos.superapp.uikit.KitSettingsRow",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
-      ],
-      "symbols": [
-        "SectionPage(sectionId: String, onNav: (String, String)",
-        "EntryRow(e: Entry, url: String?, onOpen: (String)",
-        "LibraryRow(e: Entry, onOpen: ()",
-        "InfoCard(e: Entry)",
-        "NavCard(e: Entry, onOpen: ()",
-        "AboutPanel()",
-        "openUrl(ctx: Context, url: String)"
       ]
     },
     {
@@ -726573,6 +727425,126 @@
         "theWebViewIsAGpuOneAndItsSurfaceCannotCollapse()",
         "aBlankRenderReportsWhy()",
         "class ViewerRenderTest"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/wasmJsMain/kotlin/com/diegonmarcos/hardtechcad/BakedWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi"
+      ],
+      "symbols": [
+        "platformBaked()",
+        "b64(name: String)"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/wasmJsMain/kotlin/com/diegonmarcos/hardtechcad/PlatformWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.toComposeImageBitmap",
+        "com.diegonmarcos.hardtechcad.ui.CadEngine",
+        "com.diegonmarcos.hardtechcad.ui.CadWebXrayPage",
+        "com.diegonmarcos.hardtechcad.ui.WasmCadEngine",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsExtensions",
+        "kotlinx.coroutines.await",
+        "org.jetbrains.skia.Image",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "kotlin.js.JsString",
+        "kotlin.js.Promise"
+      ],
+      "symbols": [
+        "jsAsset(url: String)",
+        "platformAsset(path: String)",
+        "platformImage(bytes: ByteArray)",
+        "platformDataUrl(base: String)",
+        "platformCadEngine()",
+        "platformOpenedOverlay()",
+        "platformSetup()"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/wasmJsMain/kotlin/com/diegonmarcos/hardtechcad/ui/ViewerWasm.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "com.diegonmarcos.hardtechcad.platformImage",
+        "kotlinx.coroutines.MainScope",
+        "kotlinx.coroutines.await",
+        "kotlinx.coroutines.cancel",
+        "kotlinx.coroutines.delay",
+        "kotlinx.coroutines.launch",
+        "kotlin.js.JsString",
+        "kotlin.js.Promise"
+      ],
+      "symbols": [
+        "jsAbsolute(url: String)",
+        "jsUnattached(id: Int)",
+        "jsAttach(id: Int, post: (String)",
+        "jsEval(id: Int, js: String)",
+        "jsSize(id: Int)",
+        "jsModel(url: String, sha: String)",
+        "create(context: Any)",
+        "evaluate(js: String, done: ((String?)",
+        "fetchModel(base: String, path: String, format: String, sha256: String)",
+        "bundledUrl(asset: String)",
+        "surface()",
+        "screenPct()",
+        "writeSnapshot(name: String, dataUrl: String)",
+        "decodeFrame(bytes: ByteArray)",
+        "dispose()",
+        "class WasmCadEngine"
+      ]
+    },
+    {
+      "path": "ad_Hardtech-CAD/app/src/wasmJsMain/kotlin/com/diegonmarcos/hardtechcad/ui/XrayWeb.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "CadWebXrayPage"
+      ],
+      "imports": [
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.hardtechcad.CadDiag",
+        "com.diegonmarcos.superapp.uikit.KitCard",
+        "com.diegonmarcos.superapp.uikit.KitSectionHeader",
+        "com.diegonmarcos.superapp.uikit.KitSettingsRow",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.coroutines.delay"
+      ],
+      "symbols": [
+        "jsAgent()",
+        "jsCopy(text: String)",
+        "CadWebXrayPage(dark: Boolean = true)"
       ]
     },
     {
