@@ -1,0 +1,46 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/cicd/hitless-stress.yml
+# ║   Engine : 1_cicd/src/scripts/cloud-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+# The hitless swap test under load: many parallel clients, many swaps. Run by hand to reproduce a lost request that
+# lint-pipeline's three swaps hit rarely (run 52731817066: 1 of 535, curl 52). Same test, same strictness.
+name: "hitless-stress (edge swap under load)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      probes:
+        description: "Parallel clients"
+        required: false
+        default: "8"
+      swaps:
+        description: "Standby swaps"
+        required: false
+        default: "40"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hitless-stress
+  cancel-in-progress: true
+
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swap under load
+        env:
+          HITLESS_PROBES: ${{ inputs.probes }}
+          HITLESS_SWAPS: ${{ inputs.swaps }}
+        run: bash 9_others/test/test_ship_hitless_edge_runtime.sh

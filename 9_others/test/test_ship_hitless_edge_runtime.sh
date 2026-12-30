@@ -14,7 +14,7 @@ T=$(mktemp -d)
 P=hl$$; PORT=18420
 D="$T/$P"
 mkdir -p "$D/compose" "$D/configs" "$T/svc"
-cleanup() { [ -z "${PROBE:-}" ] || kill "$PROBE" 2>/dev/null; docker rm -f "$P-edge" "$P-edge-standby" >/dev/null 2>&1; rm -rf "$T"; }
+cleanup() { [ -z "${PROBE:-}" ] || kill $PROBE 2>/dev/null; docker rm -f "$P-edge" "$P-edge-standby" >/dev/null 2>&1; rm -rf "$T"; }
 trap cleanup EXIT INT TERM
 fail=0
 ck() { if [ "$2" = "$3" ]; then echo "  ok   $1"; else fail=$((fail+1)); echo "  FAIL $1 (want '$3', got '$2')"; fi; }
@@ -50,9 +50,11 @@ payload() {
     hitless_payload "" )
 }
 body() { curl -s -m 2 "http://127.0.0.1:$PORT/"; }
-probe() { while :; do if curl -sf -m 2 -o /dev/null "http://127.0.0.1:$PORT/"; then echo ok; else echo "fail $?"; fi; sleep 0.02; done; }
-probe_start() { : > "$T/probe"; probe >> "$T/probe" & PROBE=$!; sleep 1; }
-probe_stop() { sleep 1; kill "$PROBE" 2>/dev/null; wait "$PROBE" 2>/dev/null; N=$(wc -l < "$T/probe"); F=$(grep -c '^fail' "$T/probe"); }
+# A lost request is stamped with curl's exit code and time, to place it among the [hitless] phase lines.
+# hitless-stress.yml raises HITLESS_PROBES (parallel clients) and HITLESS_SWAPS to hunt a rare loss.
+probe() { while :; do if curl -sf -m 2 -o /dev/null "http://127.0.0.1:$PORT/"; then echo ok; else echo "fail $? $(date -u +%T.%3N)"; fi; sleep 0.02; done; }
+probe_start() { : > "$T/probe"; PROBE=""; for _ in $(seq "${HITLESS_PROBES:-1}"); do probe >> "$T/probe" & PROBE="$PROBE $!"; done; sleep 1; }
+probe_stop() { sleep 1; kill $PROBE 2>/dev/null; wait $PROBE 2>/dev/null; N=$(wc -l < "$T/probe"); F=$(grep -c '^fail' "$T/probe"); }
 
 caddyfile one; compose 1
 ( cd "$D" && docker compose -f compose/docker-compose.yml --project-directory . up -d >/dev/null 2>&1 ) || { echo "RED: compose up failed"; exit 1; }
@@ -67,10 +69,10 @@ ck "reload took the in-place path" "$(grep -c 'reload in place' "$T/out")" 1
 ck "reload applied the new config" "$(body)" two
 ck "reload lost no request ($N sent)" "$F" 0
 
-for gen in 2 3 4; do
+for gen in $(seq 2 $((1 + ${HITLESS_SWAPS:-3}))); do
   caddyfile "gen$gen"; compose "$gen"; payload > "$T/p.sh"
   probe_start; ( sh "$T/p.sh" ) > "$T/out" 2>&1; rc=$?; probe_stop
-  cat "$T/out"; echo "probe swap $gen: $N requests, $F failed"; grep '^fail' "$T/probe" | sort | uniq -c
+  cat "$T/out"; echo "probe swap $gen: $N requests, $F failed"; grep '^fail' "$T/probe"
   ck "swap $gen succeeds" "$rc" 0
   ck "swap $gen took the standby path" "$(grep -c 'swap done' "$T/out")" 1
   ck "swap $gen serves the new config" "$(body)" "gen$gen"
