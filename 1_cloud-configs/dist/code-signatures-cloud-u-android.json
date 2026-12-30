@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27078,
+    "files": 27088,
     "by_lang": {
       "js": 609,
       "sh": 1058,
       "py": 418,
-      "kotlin": 15687,
+      "kotlin": 15697,
       "ts": 8448,
       "java": 648,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 156,
       "module": 6524,
       "java": 647,
-      "kotlin": 15683,
+      "kotlin": 15693,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -3436,7 +3436,7 @@
         "check_nav_ui(root, apps, uis, exempt, spec, bad)",
         "check_store_pages(root, spec, bad)",
         "check_tab_free(root, spec, bad)",
-        "main(argv)"
+        "check_first_row(root, spec, bad)"
       ],
       "imports": [
         "glob"
@@ -3471,6 +3471,7 @@
         "check_nav_ui(root, apps, uis, exempt, spec, bad)",
         "check_store_pages(root, spec, bad)",
         "check_tab_free(root, spec, bad)",
+        "check_first_row(root, spec, bad)",
         "main(argv)"
       ]
     },
@@ -8208,7 +8209,7 @@
         "check_nav_ui(root, apps, uis, exempt, spec, bad)",
         "check_store_pages(root, spec, bad)",
         "check_tab_free(root, spec, bad)",
-        "main(argv)"
+        "check_first_row(root, spec, bad)"
       ],
       "imports": [
         "glob"
@@ -8243,6 +8244,7 @@
         "check_nav_ui(root, apps, uis, exempt, spec, bad)",
         "check_store_pages(root, spec, bad)",
         "check_tab_free(root, spec, bad)",
+        "check_first_row(root, spec, bad)",
         "main(argv)"
       ]
     },
@@ -12113,7 +12115,8 @@
         "sp_run()",
         "sp_mutate()",
         "tf_stage()",
-        "tf_run()"
+        "tf_run()",
+        "fr_run()"
       ],
       "imports": [],
       "symbols": [
@@ -12133,7 +12136,8 @@
         "sp_run()",
         "sp_mutate()",
         "tf_stage()",
-        "tf_run()"
+        "tf_run()",
+        "fr_run()"
       ]
     },
     {
@@ -140642,7 +140646,10 @@
         "open(ctx: Context, intent: Intent)",
         "platformOs()",
         "platformTheme(ctx: NavContext)",
-        "platformSetTheme(ctx: NavContext, theme: FleetTheme)"
+        "platformSetTheme(ctx: NavContext, theme: FleetTheme)",
+        "platformUiPref(ctx: NavContext, key: String)",
+        "platformSetUiPref(ctx: NavContext, key: String, value: String?)",
+        "platformWebShellAvailable()"
       ]
     },
     {
@@ -141271,7 +141278,11 @@
         "platformOpenFleetConfigsPage(ctx: NavContext, page: FleetConfigsPage)",
         "platformOs()",
         "platformTheme(ctx: NavContext)",
-        "platformSetTheme(ctx: NavContext, theme: FleetTheme)"
+        "platformSetTheme(ctx: NavContext, theme: FleetTheme)",
+        "platformUiPref(ctx: NavContext, key: String)",
+        "platformSetUiPref(ctx: NavContext, key: String, value: String?)",
+        "platformWebShellAvailable()",
+        "platformWebShell(choice: FleetWebChoice)"
       ]
     },
     {
@@ -141480,6 +141491,48 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetPrefs.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetViewMode",
+        "FleetNavPlacement",
+        "FleetOrigin",
+        "FleetValue",
+        "FleetDefaults",
+        "resolveViewMode",
+        "resolvePlacement",
+        "FleetPrefKeys",
+        "FleetWebChoice"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.setValue",
+        "com.diegonmarcos.superapp.bottomnav.NavContext",
+        "com.diegonmarcos.superapp.bottomnav.navContext"
+      ],
+      "symbols": [
+        "resolveViewMode(chosen: String?)",
+        "resolvePlacement(chosen: String?, view: FleetValue<FleetViewMode>)",
+        "set(ctx: NavContext, key: String, value: String?)",
+        "fleetPref(key: String)",
+        "fleetViewMode()",
+        "fleetPlacement()",
+        "store()",
+        "of(text: String?)",
+        "class FleetViewMode",
+        "class FleetNavPlacement",
+        "class FleetOrigin",
+        "class FleetValue",
+        "class FleetDefaults",
+        "class FleetPrefKeys",
+        "class FleetPrefs",
+        "class FleetWebChoice"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetReleases.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -141510,9 +141563,23 @@
       "exports": [
         "FleetSettingsPage",
         "FleetSettingsTags",
-        "FleetSettingsScreen"
+        "FleetSettingsScreen",
+        "FleetSettingsStrip"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.themebg.ThemeBackground",
+        "com.diegonmarcos.superapp.navbartop2.navUiModeLabel",
+        "com.diegonmarcos.superapp.navbartop2.NAV_UI_SCROLL_HIDE_LABEL",
+        "com.diegonmarcos.superapp.bottomnav.rememberNavUiPrefs",
+        "com.diegonmarcos.superapp.bottomnav.navContext",
+        "com.diegonmarcos.superapp.bottomnav.NavContext",
+        "com.diegonmarcos.superapp.bottomnav.LocalNavUiStore",
+        "com.diegonmarcos.superapp.bottomnav.LocalNavUiDefault",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.layout.Box",
@@ -141540,9 +141607,14 @@
         "com.diegonmarcos.superapp.themebg.ThemeColors"
       ],
       "symbols": [
+        "stripParent(p: FleetSettingsPage)",
+        "inherit(key: String)",
         "parent(p: FleetSettingsPage)",
         "FleetSettingsScreen( sections: List<NavSection>, dark: Boolean, onDismiss: ()",
-        "FleetSettingsParents(shown: FleetSettingsPage, c: ThemeColors, onPick: (FleetSettingsPage)",
+        "FleetSettingsParents( shown: FleetSettingsPage, c: ThemeColors, tags: String = FleetSettingsTags.PARENTS, tag: (FleetSettingsPage)",
+        "FleetSettingsStrip(shown: FleetSettingsPage, dark: Boolean, onProfile: ()",
+        "FleetInheritedValues(c: ThemeColors, ctx: NavContext)",
+        "row(key: String, label: String, value: String, origin: FleetOrigin, fallBack: ()",
         "class FleetSettingsPage",
         "class FleetSettingsTags"
       ]
@@ -141558,6 +141630,7 @@
         "FleetHost",
         "FleetBuildOption",
         "FleetPublished",
+        "buildPref",
         "incompatibleReason",
         "unavailableReason",
         "publishedBuilds",
@@ -141582,13 +141655,16 @@
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.unit.dp",
         "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.bottomnav.navContext",
         "com.diegonmarcos.superapp.themebg.ThemeColors"
       ],
       "symbols": [
         "of(text: String)",
+        "buildPref(o: FleetBuildOption, published: FleetPublished)",
         "incompatibleReason(host: FleetHost, o: FleetBuildOption)",
         "unavailableReason(host: FleetHost, o: FleetBuildOption, published: FleetPublished?, webShell: Boolean = false)",
         "publishedBuilds(releaseJson: String, update: UpdateDecl)",
+        "use(o: FleetBuildOption)",
         "option(o: FleetBuildOption)",
         "FleetSourcePage(decl: FleetConfigsDecl, c: ThemeColors, host: FleetHost = FleetHost(platformOs()",
         "class FleetBuildKind",
@@ -141612,6 +141688,8 @@
       "imports": [
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+        "androidx.compose.foundation.layout.FlowRow",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.foundation.layout.padding",
@@ -141633,9 +141711,43 @@
       ],
       "symbols": [
         "theme(t: FleetTheme)",
+        "view(v: FleetViewMode)",
+        "placement(p: FleetNavPlacement)",
         "FleetUiPage(sections: List<NavSection>, dark: Boolean, c: ThemeColors)",
         "class FleetTheme",
         "class FleetUiTags"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/commonMain/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetWebShell.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FleetWebShellTags",
+        "FleetWebShell"
+      ],
+      "imports": [
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.saveable.rememberSaveable",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.bottomnav.navContext"
+      ],
+      "symbols": [
+        "FleetWebShell(dark: Boolean)",
+        "class FleetWebShellTags"
       ]
     },
     {
@@ -141706,9 +141818,20 @@
         "NAV_BAR_BOTTOM_CONTENT_TAG",
         "NAV_BAR_BOTTOM_SLOT_TAG",
         "navBottomSlotShouldMeasure",
-        "NavBarBottomHost"
+        "NavBarBottomHost",
+        "NavSideRail"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.fleetconfigs.fleetViewMode",
+        "com.diegonmarcos.superapp.fleetconfigs.fleetPlacement",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetViewMode",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetNavPlacement",
+        "androidx.compose.runtime.rememberUpdatedState",
+        "androidx.compose.runtime.movableContentOf",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.layout.fillMaxHeight",
         "com.diegonmarcos.superapp.bottomnav.NavContext",
         "com.diegonmarcos.superapp.bottomnav.navContext",
         "com.diegonmarcos.superapp.bottomnav.ProfileRoutes",
@@ -141738,17 +141861,7 @@
         "androidx.compose.ui.platform.LocalDensity",
         "androidx.compose.ui.semantics.SemanticsPropertyKey",
         "androidx.compose.ui.semantics.SemanticsPropertyReceiver",
-        "androidx.compose.ui.unit.IntOffset",
-        "com.diegonmarcos.superapp.bottomnav.NavBarPages",
-        "kotlinx.coroutines.CoroutineStart",
-        "kotlinx.coroutines.launch",
-        "kotlin.math.roundToInt",
-        "androidx.compose.animation.core.animateFloatAsState",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.layout.Arrangement",
-        "androidx.compose.foundation.layout.Box"
+        "androidx.compose.ui.unit.IntOffset"
       ],
       "symbols": [
         "labelSize(label: String, room: Dp)",
@@ -141779,6 +141892,7 @@
         "PagedBar( entries: List<BottomNavEntry>, groups: List<List<Int>>, selectedId: String?, onSelect: (BottomNavEntry)",
         "navBottomSlotShouldMeasure(collapsed: Boolean, hidden: Boolean)",
         "NavBarBottomHost( entries: List<BottomNavEntry>, selectedId: String?, onSelect: (BottomNavEntry)",
+        "NavSideRail(entries: List<BottomNavEntry>, selectedId: String?, onSelect: (BottomNavEntry)",
         "class BottomSpec",
         "class BottomTags",
         "class NavBarPageStore"
@@ -142447,6 +142561,19 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/noWebShell/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetWebView.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.runtime.Composable"
+      ],
+      "symbols": [
+        "Page(@Suppress(\"UNUSED_PARAMETER\")",
+        "class FleetWebView"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/test/kotlin/com/diegonmarcos/superapp/fleetconfigs/ConfigsTableRows2038Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -142703,6 +142830,8 @@
         "org.robolectric.RobolectricTestRunner"
       ],
       "symbols": [
+        "at(view: String?, place: String?)",
+        "zip(vararg names: String)",
         "class FleetSettingsTest"
       ]
     },
@@ -143089,6 +143218,7 @@
         "androidx.compose.ui.test.assertIsDisplayed",
         "androidx.compose.ui.test.junit4.createAndroidComposeRule",
         "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.onNodeWithText",
         "androidx.compose.ui.test.performClick",
         "com.diegonmarcos.superapp.bottomnav.NavPage",
         "com.diegonmarcos.superapp.bottomnav.NavSection",
@@ -143699,6 +143829,7 @@
         "com.diegonmarcos.superapp.fleetconfig.BuiltFrom",
         "com.diegonmarcos.superapp.themebg.ThemeColors",
         "kotlinx.browser.document",
+        "kotlinx.browser.localStorage",
         "kotlinx.browser.window",
         "kotlinx.coroutines.await",
         "kotlinx.coroutines.launch",
@@ -143744,7 +143875,10 @@
         "platformOs()",
         "platformTheme(ctx: NavContext)",
         "platformSetTheme(ctx: NavContext, theme: FleetTheme)",
-        "class FleetConfigsWebUnavailable"
+        "platformUiPref(ctx: NavContext, key: String)",
+        "platformSetUiPref(ctx: NavContext, key: String, value: String?)",
+        "platformWebShellAvailable()",
+        "platformWebShell(choice: FleetWebChoice)"
       ]
     },
     {
@@ -143792,6 +143926,41 @@
         "platformConfigsMemory()",
         "get(key: String)",
         "put(key: String, value: String)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/ui-nav-bars/src/webShell/kotlin/com/diegonmarcos/superapp/fleetconfigs/FleetWebView.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.viewinterop.AndroidView",
+        "androidx.webkit.WebViewAssetLoader",
+        "com.diegonmarcos.cloudlib.web.CloudWeb",
+        "com.diegonmarcos.cloudlib.web.CloudWebClient",
+        "com.diegonmarcos.cloudlib.web.WebProfile",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext",
+        "java.io.File",
+        "java.io.InputStream",
+        "java.net.HttpURLConnection",
+        "java.net.URL",
+        "java.util.zip.ZipInputStream"
+      ],
+      "symbols": [
+        "unpack(zip: InputStream, dir: File)",
+        "fetch(ctx: Context, choice: FleetWebChoice)",
+        "Page(choice: FleetWebChoice)",
+        "class FleetWebView"
       ]
     },
     {
@@ -321332,19 +321501,16 @@
         "AppRoot"
       ],
       "imports": [
-        "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.runtime.Composable",
-        "androidx.compose.ui.Modifier",
-        "app.sterna.ui.rss.AlertsRoute",
         "app.sterna.ui.theme.PelagicColorScheme",
         "app.sterna.ui.theme.ProvideDenseTouchTargets",
         "app.sterna.ui.theme.SternaTypography",
-        "com.diegonmarcos.fleet.platform.AppPlatform",
-        "com.diegonmarcos.fleet.platform.fleetPage"
+        "app.sterna.web.WebShell",
+        "com.diegonmarcos.fleet.platform.AppPlatform"
       ],
       "symbols": [
-        "AppRoot(platform: AppPlatform, page: String)"
+        "AppRoot(platform: AppPlatform, start: String?)"
       ]
     },
     {
@@ -321625,6 +321791,16 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/app/src/commonMain/kotlin/app/sterna/ui/inbox/TagReadScope.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "class TagReadScope"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/commonMain/kotlin/app/sterna/ui/message/ReaderAiState.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -321755,6 +321931,16 @@
       "symbols": [
         "AlertsRoute(platform: AppPlatform, modifier: Modifier)",
         "load(platform: AppPlatform, url: String)"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/commonMain/kotlin/app/sterna/ui/rss/RssHost.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [],
+      "symbols": [
+        "class RssHost"
       ]
     },
     {
@@ -321940,6 +322126,38 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/app/src/commonMain/kotlin/app/sterna/ui/tags/TagPages.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "app.sterna.core.jmap.model.Mailbox",
+        "app.sterna.ui.inbox.TagReadScope",
+        "com.diegonmarcos.superapp.bottomnav.NavSection"
+      ],
+      "symbols": [
+        "option(pageId: String)",
+        "rowOf(pageId: String)",
+        "tags(vararg codes: String, roles: List<String> = emptyList()",
+        "sender(section: NavSection)",
+        "of(section: String)",
+        "tagCode(name: String)",
+        "resolveTagIds(pick: TagPick.Tags, mailboxes: List<Mailbox>)",
+        "add(m: Mailbox)",
+        "selectedIds(spec: TagPageSpec)",
+        "picked(spec: TagPageSpec, pageId: String)",
+        "tagPick(spec: TagPageSpec)",
+        "class TagPick",
+        "class Tags",
+        "class Read",
+        "class TagOption",
+        "class TagRow",
+        "class TagPageSpec",
+        "class TagPages",
+        "class TagPageState"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/app/src/commonMain/kotlin/app/sterna/ui/theme/Color.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -322018,6 +322236,167 @@
       "imports": [],
       "symbols": [
         "isValidEmail(address: String)"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/commonMain/kotlin/app/sterna/web/WebJmap.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "app.sterna.core.jmap.Jmap",
+        "app.sterna.core.jmap.model.JmapSession",
+        "app.sterna.core.jmap.model.Mailbox",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.fleet.platform.FleetRequest",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "kotlinx.serialization.decodeFromString",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.buildJsonArray",
+        "kotlinx.serialization.json.buildJsonObject",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.decodeFromJsonElement",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "kotlinx.serialization.json.put"
+      ],
+      "symbols": [
+        "authorization()",
+        "toString()",
+        "session()",
+        "call(method: String, args: JsonObject, extra: List<Pair<String, JsonObject>> = emptyList()",
+        "mailboxes()",
+        "messages(mailboxIds: List<String>, limit: Int = 50)",
+        "body(id: String)",
+        "text(key: String)",
+        "class MailSignIn",
+        "class WebMessage",
+        "class WebJmap"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/commonMain/kotlin/app/sterna/web/WebMailPage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Button",
+        "androidx.compose.material3.FilterChip",
+        "androidx.compose.material3.HorizontalDivider",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.OutlinedTextField",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.input.PasswordVisualTransformation",
+        "androidx.compose.ui.text.style.TextOverflow",
+        "app.sterna.core.jmap.model.Mailbox",
+        "app.sterna.ui.tags.SenderFolder",
+        "app.sterna.ui.tags.TagPick",
+        "app.sterna.ui.tags.resolveTagIds",
+        "app.sterna.ui.theme.MailMetrics",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "kotlin.coroutines.cancellation.CancellationException",
+        "kotlinx.coroutines.launch"
+      ],
+      "symbols": [
+        "storedSignIn(platform: AppPlatform)",
+        "WebMailPage( platform: AppPlatform, pageId: String, mailbox: WebMailbox, defaultServer: String, onFolders: (List<SenderFolder>)",
+        "SignInForm(defaultServer: String, what: String, onSignIn: (MailSignIn)",
+        "class WebMailbox",
+        "class Inbox",
+        "class Tagged"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/commonMain/kotlin/app/sterna/web/WebNav.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "com.diegonmarcos.superapp.bottomnav.NavGroup",
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.bottomnav.NavSection",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject"
+      ],
+      "symbols": [
+        "sectionOf(pageId: String)",
+        "section(id: String)",
+        "parse(sectionsJson: String, bar: String, default: String)",
+        "str(k: String)",
+        "class WebNav"
+      ]
+    },
+    {
+      "path": "ac_cloud-mail/app/src/commonMain/kotlin/app/sterna/web/WebShell.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.horizontalScroll",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.material3.Button",
+        "androidx.compose.material3.FilterChip",
+        "androidx.compose.material3.MaterialTheme",
+        "androidx.compose.material3.Surface",
+        "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "app.sterna.ui.rss.AlertsRoute",
+        "app.sterna.ui.rss.RssHost",
+        "app.sterna.ui.tags.SenderFolder",
+        "app.sterna.ui.tags.SenderNav",
+        "app.sterna.ui.tags.TagPages",
+        "app.sterna.ui.tags.TagPick",
+        "app.sterna.ui.theme.MailMetrics",
+        "com.diegonmarcos.fleet.platform.AppPlatform",
+        "com.diegonmarcos.superapp.bottomnav.NavPage"
+      ],
+      "symbols": [
+        "WebShell(platform: AppPlatform, start: String?)",
+        "open(id: String)",
+        "PageRow(label: String, pages: List<NavPage>, selected: String, onOpen: (String)",
+        "WebPage( platform: AppPlatform, sectionId: String, page: NavPage, folders: List<SenderFolder>, onFolders: (List<SenderFolder>)",
+        "Notice(text: String, actions: @Composable ()"
       ]
     },
     {
@@ -327651,7 +328030,6 @@
         "class GroupMode",
         "class RankMode",
         "class ListViewDefaults",
-        "class TagReadScope",
         "class ListFilter",
         "class ListView",
         "class lifts",
@@ -332110,38 +332488,6 @@
         "TagPageRows(declared: TagPageSpec, viewModel: InboxViewModel)",
         "senderSection(base: NavSection, mailboxes: List<Mailbox>)",
         "class SenderNavState"
-      ]
-    },
-    {
-      "path": "ac_cloud-mail/app/src/main/kotlin/app/sterna/ui/tags/TagPages.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [],
-      "imports": [
-        "app.sterna.core.jmap.model.Mailbox",
-        "app.sterna.ui.inbox.TagReadScope",
-        "com.diegonmarcos.superapp.bottomnav.NavSection"
-      ],
-      "symbols": [
-        "option(pageId: String)",
-        "rowOf(pageId: String)",
-        "tags(vararg codes: String, roles: List<String> = emptyList()",
-        "sender(section: NavSection)",
-        "of(section: String)",
-        "tagCode(name: String)",
-        "resolveTagIds(pick: TagPick.Tags, mailboxes: List<Mailbox>)",
-        "add(m: Mailbox)",
-        "selectedIds(spec: TagPageSpec)",
-        "picked(spec: TagPageSpec, pageId: String)",
-        "tagPick(spec: TagPageSpec)",
-        "class TagPick",
-        "class Tags",
-        "class Read",
-        "class TagOption",
-        "class TagRow",
-        "class TagPageSpec",
-        "class TagPages",
-        "class TagPageState"
       ]
     },
     {
@@ -345208,7 +345554,6 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
-        "app.sterna.BuildConfig",
         "app.sterna.core.data.rss.RssFeed",
         "app.sterna.core.data.rss.RssItem",
         "app.sterna.core.data.rss.RssParseFailure",
@@ -362296,6 +362641,20 @@
       ]
     },
     {
+      "path": "ac_cloud-mail/core/jmap/src/commonMain/kotlin/app/sterna/core/jmap/model/Mailbox.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Mailbox"
+      ],
+      "imports": [
+        "kotlinx.serialization.Serializable"
+      ],
+      "symbols": [
+        "class Mailbox"
+      ]
+    },
+    {
       "path": "ac_cloud-mail/core/jmap/src/commonMain/kotlin/app/sterna/core/jmap/model/PushMessagePayload.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -362704,20 +363063,6 @@
       ],
       "symbols": [
         "class Identity"
-      ]
-    },
-    {
-      "path": "ac_cloud-mail/core/jmap/src/main/kotlin/app/sterna/core/jmap/model/Mailbox.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "Mailbox"
-      ],
-      "imports": [
-        "kotlinx.serialization.Serializable"
-      ],
-      "symbols": [
-        "class Mailbox"
       ]
     },
     {
@@ -637296,11 +637641,10 @@
         "com.diegonmarcos.cloudtoolssmallllms.ui.ToolsTheme",
         "com.diegonmarcos.fleet.platform.AppPlatform",
         "com.diegonmarcos.fleet.platform.fleetPage",
-        "com.diegonmarcos.fleet.platform.fleetString",
         "com.diegonmarcos.superapp.bottomnav.NavDecl"
       ],
       "symbols": [
-        "AppRoot( platform: AppPlatform, nav: NavDecl, apps: AppsState, section: String, page: String?, onOpen: (String, String?)"
+        "AppRoot( platform: AppPlatform, nav: NavDecl, appName: String, apps: AppsState, section: String, page: String?, onOpen: (String, String?)"
       ]
     },
     {
