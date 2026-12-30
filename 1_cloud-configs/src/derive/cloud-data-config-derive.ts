@@ -36,6 +36,10 @@ const INPUT_JSON = join(CLOUD_DATA_DIR, "_cloud-data-consolidated.json");
 
 /** Files starting with "cloud-data-" are archived (write to dist/z_archive/);
  *  everything else (build-*, _cloud-data-consolidated, manifest) stays at dist/ root. */
+// #2485 a renamed container keeps its old name as the identity of the config graph (build-<id>.json file names, <id>.mesh
+// and <id>-*.db names): container_name is the docker name, containers.<role>.old_name the previous one. Both resolve.
+const idOf = (c: any): string => c.old_name ?? c.container_name;
+
 function targetDirFor(fileName: string): string {
   return fileName.startsWith("cloud-data-") ? ARCHIVE_DIR : CLOUD_DATA_DIR;
 }
@@ -1107,12 +1111,12 @@ function deriveCaddy(c: any): DerivedFile[] {
       }
       // Redirect target: first canonical URL (or -null for portless)
       const redirectTarget = ports.length > 0
-        ? `${c.container_name}-${ports[0].protocol}-${ports[0].port}${MESH_SFX}`
-        : `${c.container_name}-null.mesh.diegonmarcos.com`;
+        ? `${idOf(c)}-${ports[0].protocol}-${ports[0].port}${MESH_SFX}`
+        : `${idOf(c)}-null.mesh.diegonmarcos.com`;
       // Short alias → HTTPS redirect
       allAppUrls.push({
         kind: "redirect",
-        service: `${c.container_name}${MESH_SFX}`,
+        service: `${idOf(c)}${MESH_SFX}`,
         redirect_to: `https://${redirectTarget}`,
         container: c.container_name,
         container_key: ck,
@@ -1122,7 +1126,7 @@ function deriveCaddy(c: any): DerivedFile[] {
       if (ports.length === 0) {
         allAppUrls.push({
           kind: "portless",
-          service: `${c.container_name}-null.mesh.diegonmarcos.com`,
+          service: `${idOf(c)}-null.mesh.diegonmarcos.com`,
           container: c.container_name,
           container_key: ck,
           svc: svcName,
@@ -1145,7 +1149,7 @@ function deriveCaddy(c: any): DerivedFile[] {
         for (const { port, protocol, source } of ports) {
           allAppUrls.push({
             kind: "canonical",
-            service: `${c.container_name}-${protocol}-${port}.mesh.diegonmarcos.com`,
+            service: `${idOf(c)}-${protocol}-${port}.mesh.diegonmarcos.com`,
             container: c.container_name,
             container_key: ck,
             svc: svcName,
@@ -1335,14 +1339,14 @@ function deriveCaddy(c: any): DerivedFile[] {
         if (typeof c.port === "number") {
           allDbUrls.push({
             kind: "container",
-            service: `${c.container_name}-${engine}-${c.port}.db`,
+            service: `${idOf(c)}-${engine}-${c.port}.db`,
             ...common, engine, port: c.port,
             upstream: `${resolveVmIpForCaddy(vm)}:${c.port}`,
           });
         } else {
           allDbUrls.push({
             kind: "container",
-            service: `${c.container_name}-${engine}-null.db`,
+            service: `${idOf(c)}-${engine}-null.db`,
             ...common, engine, port: null,
             note: "DB container on docker-internal network only (no host port)",
           });
@@ -1355,7 +1359,7 @@ function deriveCaddy(c: any): DerivedFile[] {
         if (typeof edb.port === "number") {
           allDbUrls.push({
             kind: "bundled",
-            service: `${c.container_name}-${edb.engine}-${edb.port}.db`,
+            service: `${idOf(c)}-${edb.engine}-${edb.port}.db`,
             ...common, engine: edb.engine, port: edb.port,
             upstream: `${resolveVmIpForCaddy(vm)}:${edb.port}`,
             ...(edb.path ? { path: edb.path } : {}),
@@ -1363,7 +1367,7 @@ function deriveCaddy(c: any): DerivedFile[] {
         } else {
           allDbUrls.push({
             kind: "embedded",
-            service: `${c.container_name}-${edb.engine}-null.db`,
+            service: `${idOf(c)}-${edb.engine}-null.db`,
             ...common, engine: edb.engine, port: null,
             ...(edb.path ? { path: edb.path } : {}),
           });
@@ -2007,7 +2011,7 @@ function deriveContainerConfigs(c: any): DerivedFile[] {
   const engineCounts = new Map<string, number>();
   for (const svc of Object.values(services)) {
     for (const [, ct] of Object.entries((svc as any).containers ?? {})) {
-      const cn = (ct as any).container_name || (svc as any).name;
+      const cn = idOf(ct) || (svc as any).name;
       if (cn) containerNames.add(cn);
       const eng = (ct as any).db_engine;
       if (eng) engineCounts.set(eng, (engineCounts.get(eng) ?? 0) + 1);
@@ -2097,7 +2101,7 @@ function deriveContainerConfigs(c: any): DerivedFile[] {
       (svcName === "chat-mattermost" ? readChatTree() : undefined);
 
     for (const [role, ct] of containerEntries) {
-      const containerName = ct.container_name || svcName;
+      const containerName = idOf(ct) || svcName;
       if (SPECIAL_CASES.has(containerName)) continue;
       const containerData = {
         _meta: {
@@ -2462,7 +2466,7 @@ function deriveSuperappConfig(c: any): DerivedFile[] {
     // regen.sh's `(.containers // []) | .[]` hid the difference because jq's
     // `.[]` iterates object VALUES too; Object.values keeps the same semantics.
     for (const ct of Object.values((svc.containers ?? {}) as Record<string, any>)) {
-      const dns = (ct.dns ?? ct.container_name) + (ct.port ? `:${ct.port}` : "");
+      const dns = (ct.dns ?? idOf(ct)) + (ct.port ? `:${ct.port}` : "");
       const isPublic = Boolean(ct.proxy?.domain || ct.proxy?.parent_domain);
       if (isPublic) {
         servicesPublic.push({
