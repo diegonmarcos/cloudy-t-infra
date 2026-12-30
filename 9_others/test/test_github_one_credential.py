@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOKEN = re.compile(r'(?<![A-Za-z0-9_])(gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9]{22}_[A-Za-z0-9]{59})')
 NAME = re.compile(r'(?<![A-Za-z0-9_])('
                   r'(?:[A-Z0-9]+_)*(?:GH|GHCR|GITHUB)_(?:[A-Z0-9]+_)*(?:TOKEN|PAT|SECRET)(?:_[A-Z0-9]+)*'
-                  r'|(?:[A-Z0-9]+_)*(?:DEPLOY_KEY|DISPATCH_TOKEN)(?:_[A-Z0-9]+)*)(?![A-Za-z0-9_])')
+                  r'|(?:[A-Z0-9]+_)*(?:DEPLOY_KEY|DISPATCH_TOKEN)(?:_[A-Z0-9]+)*|(?:[A-Z0-9]+_)+VAULT_TOKEN(?:_[A-Z0-9]+)*)(?![A-Za-z0-9_])')
 SKIP = re.compile(r'(^|/)(dist|vendor|node_modules|z_archive|a0_tasks|\.claude|_dotfiles|0_hub|I_cloud)(/|$)|\.md$'
                   r'|_cloud-data-consolidated\.json$')
 TOKEN_SKIP = re.compile(r'(^|/)(\.claude|_dotfiles|0_hub|I_cloud)(/|$)')  # mirrors of the hook's own fixtures
@@ -45,6 +45,7 @@ def mutants(policy):
     red = {
         'new secret name in a workflow': ('.github/workflows/x.yml', 'T: ${{ secrets.MY_GITHUB_TOKEN }}'),
         'new pull token in a declaration': ('svc/build.json', '{"env":["GHCR_READ_TOKEN"]}'),
+        'new vault checkout token': ('.github/workflows/x.yml', 'token: ${{ secrets.X_SIGNING_VAULT_TOKEN }}'),
         'new deploy key': ('a/b.sh', 'echo "$X_DEPLOY_KEY_2"'),
         'new source binding': ('.github/workflows/x.yml', 'SRC_OTHER_GH_TOKEN: x'),
         'embedded classic token': ('a/b.json', 'x ghp_' + 'a' * 36),

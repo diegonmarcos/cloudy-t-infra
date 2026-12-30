@@ -635,6 +635,7 @@ export INJECT_HEADER ENGINE_NAME
 # proven 2026-04-27 ship run 24994988037 — verify-secret-consumption.sh
 # absent → 2 services failed before any step ran.
 for _step in \
+    cloud-ship-fleet-token.sh \
     cloud-ship-container-step-build-docker.sh \
     cloud-ship-container-step-build-configs.sh \
     cloud-ship-container-step-build-nix.sh \

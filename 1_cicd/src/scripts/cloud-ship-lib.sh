@@ -141,14 +141,8 @@ log() { printf "[%s] %s\n" "$(date '+%H:%M:%S')" "$1"; }
 log_error() { printf "[%s] ERROR: %s\n" "$(date '+%H:%M:%S')" "$1" >&2; }
 cmd_exists() { command -v "$1" >/dev/null 2>&1; }
 
-# #2491 the one GitHub credential, on stdout for a pipe (never an argument): the job's GH_TOKEN_REPO, else the
-# declared vault entry decrypted with the fleet age key. Empty and non-zero when neither is available.
-fleet_token() {
-    if [ -n "${GH_TOKEN_REPO:-}" ]; then printf '%s' "$GH_TOKEN_REPO"; return 0; fi
-    _ft_src="${HOME}/git/cloud-vault/Linux-Containers/infra-obs_dagu/src/secrets.yaml"
-    [ -f "$_ft_src" ] && command -v sops >/dev/null 2>&1 || return 1
-    sops -d --extract '["GITHUB_TOKEN"]' "$_ft_src" 2>/dev/null
-}
+# fleet_token: the one GitHub credential, in its own file so the container engine loads the same definition
+. "$(dirname "${BASH_SOURCE[0]:-$0}")/cloud-ship-fleet-token.sh"
 
 # GHCR login — tries vault PAT → GHA $GITHUB_TOKEN → gh CLI, falling through on
 # FAILURE (not merely on a missing file). The prior inline blocks did
