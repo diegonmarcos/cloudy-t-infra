@@ -13,37 +13,53 @@
 # Test: 9_others/test/test_ship_host_lock.sh.
 
 ship_host_lock() {
-  local host="${1:?host}" wait="${2:-1800}" hold="${3:-4900}" deadline
+  local host="${1:?host}" wait="${2:-1800}" hold="${3:-4900}" deadline rc said
   SHIP_LOCK_TMP="$(mktemp -d)" || return 1
   mkfifo "$SHIP_LOCK_TMP/in" || return 1
-  : > "$SHIP_LOCK_TMP/out"
-  # single quotes only: the remote login shell may be fish
-  # shellcheck disable=SC2086
-  ssh -o BatchMode=yes ${SHIP_LOCK_SSH_OPTS:-} "$host" "flock -w $wait /tmp/ship-host-deploy.lock sh -c 'echo SHIP_LOCKED; exec timeout $hold cat >/dev/null'" \
-    < "$SHIP_LOCK_TMP/in" > "$SHIP_LOCK_TMP/out" 2>&1 &
-  SHIP_LOCK_PID=$!
-  exec {SHIP_LOCK_FD}>"$SHIP_LOCK_TMP/in"
-  deadline=$(( $(date +%s) + wait + 60 ))
+  deadline=$(( $(date +%s) + wait ))
   echo "[host-lock] waiting for the deploy lock on $host (up to ${wait}s)"
-  while ! grep -qx SHIP_LOCKED "$SHIP_LOCK_TMP/out"; do
-    if ! kill -0 "$SHIP_LOCK_PID" 2>/dev/null || [ "$(date +%s)" -ge "$deadline" ]; then
-      echo "::error::[host-lock] no deploy lock on $host (another deploy holds it past ${wait}s, or ssh/flock failed): $(tail -3 "$SHIP_LOCK_TMP/out")"
-      ship_host_unlock
-      return 1
+  while :; do
+    : > "$SHIP_LOCK_TMP/out"
+    # Only -n: the VM's first flock is busybox's, which has no -w, so the wait is this loop.
+    # Single quotes only: the remote login shell may be fish.
+    # shellcheck disable=SC2086
+    ssh -o BatchMode=yes ${SHIP_LOCK_SSH_OPTS:-} "$host" "flock -n /tmp/ship-host-deploy.lock sh -c 'echo SHIP_LOCKED; exec timeout $hold cat >/dev/null'" \
+      < "$SHIP_LOCK_TMP/in" > "$SHIP_LOCK_TMP/out" 2>&1 &
+    SHIP_LOCK_PID=$!
+    exec {SHIP_LOCK_FD}>"$SHIP_LOCK_TMP/in"
+    while ! grep -qx SHIP_LOCKED "$SHIP_LOCK_TMP/out" && kill -0 "$SHIP_LOCK_PID" 2>/dev/null \
+          && [ "$(date +%s)" -lt $(( deadline + 60 )) ]; do
+      sleep "${SHIP_LOCK_POLL:-1}"
+    done
+    if grep -qx SHIP_LOCKED "$SHIP_LOCK_TMP/out"; then
+      echo "[host-lock] holding the deploy lock on $host"; return 0
     fi
-    sleep "${SHIP_LOCK_POLL:-2}"
+    exec {SHIP_LOCK_FD}>&-; SHIP_LOCK_FD=""
+    kill "$SHIP_LOCK_PID" 2>/dev/null || true
+    rc=0; wait "$SHIP_LOCK_PID" || rc=$?; SHIP_LOCK_PID=""
+    # busy = flock -n exits 1 and says nothing; anything else is a fault and no amount of waiting cures it
+    said="$(grep -v '^Warning: Permanently added' "$SHIP_LOCK_TMP/out" | tail -3)"
+    if [ "$rc" != 1 ] || [ -n "$said" ]; then
+      echo "::error::[host-lock] no deploy lock on $host: ssh/flock failed (rc=$rc): $said"
+      break
+    fi
+    if [ "$(date +%s)" -ge "$deadline" ]; then
+      echo "::error::[host-lock] no deploy lock on $host: another deploy still holds it after ${wait}s"
+      break
+    fi
+    sleep "${SHIP_LOCK_RETRY:-10}"
   done
-  echo "[host-lock] holding the deploy lock on $host"
+  ship_host_unlock
+  return 1
 }
 
 ship_host_unlock() {
-  [ -n "${SHIP_LOCK_FD:-}" ] && exec {SHIP_LOCK_FD}>&-
-  SHIP_LOCK_FD=""
+  if [ -n "${SHIP_LOCK_FD:-}" ]; then exec {SHIP_LOCK_FD}>&-; SHIP_LOCK_FD=""; fi
   if [ -n "${SHIP_LOCK_PID:-}" ]; then
     local i=0
     while kill -0 "$SHIP_LOCK_PID" 2>/dev/null && [ "$i" -lt 50 ]; do sleep 0.2; i=$((i+1)); done
-    kill "$SHIP_LOCK_PID" 2>/dev/null
-    wait "$SHIP_LOCK_PID" 2>/dev/null
+    kill "$SHIP_LOCK_PID" 2>/dev/null || true
+    wait "$SHIP_LOCK_PID" 2>/dev/null || true
     SHIP_LOCK_PID=""
   fi
   [ -n "${SHIP_LOCK_TMP:-}" ] && rm -rf "$SHIP_LOCK_TMP"

@@ -665,7 +665,12 @@ ship_up_lib() {
 _ship_stack_lock() {
   command -v flock >/dev/null 2>&1 || return 0
   exec 9>"${SHIP_LOCK_DIR:-/tmp}/ship-compose-$(basename "$PWD").lock"
-  flock -w "${SHIP_STACK_WAIT:-600}" 9 || { echo "[compose] ERROR: another deploy of this stack still holds it" >&2; exit 1; }
+  # only -n: busybox flock (first on PATH on oci-apps) has no -w
+  _sl_w=0
+  until flock -n 9; do
+    [ "$_sl_w" -lt "${SHIP_STACK_WAIT:-600}" ] || { echo "[compose] ERROR: another deploy of this stack still holds it" >&2; exit 1; }
+    sleep 5; _sl_w=$((_sl_w+5))
+  done
 }
 # #2304: docker refuses a recreate while a removal of the old container is still running. Wait for that
 # removal to finish, then run the same command again (3 attempts in all).
