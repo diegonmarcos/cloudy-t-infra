@@ -486,9 +486,6 @@ Every other c3-pvt container path and gated host is mesh only.
 | app.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | c3-pvt.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-browser.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-c3-morpheus.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-c3-watchdog.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-c3-watchtower.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-c3.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-calc.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-camera.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
@@ -622,10 +619,4 @@ A tier-b host's gate runs before any of these; the inner column is the *addition
 |---|---|
 | imap.diegonmarcos.com (raw TLS via caddy-l4 on :443) | Stalwart mail login (IMAPS / SMTPS) |
 | smtps.diegonmarcos.com (raw TLS via caddy-l4 on :443) | Stalwart mail login (IMAPS / SMTPS) |
-
-## GUARD FAILURES at generation time
-
-- [essential] cloud-c3-morpheus.diegonmarcos.com: public (tier b) host outside the essential ceiling
-- [essential] cloud-c3-watchdog.diegonmarcos.com: public (tier b) host outside the essential ceiling
-- [essential] cloud-c3-watchtower.diegonmarcos.com: public (tier b) host outside the essential ceiling
 
