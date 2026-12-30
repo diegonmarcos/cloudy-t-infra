@@ -4,7 +4,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-oci-mail/src/pilot/container/container-control-init.sh
+# ║   Source : b_infra/nixhm-sudo-oci-mail/src/pilot/container/container-control-init.sh
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -170,7 +170,11 @@ _service_up() {
   log "  [$_svc] mem=$(mem_free)MB"
 
   # Pull configs image if available
-  _cfg="${REGISTRY}/${_svc}-configs:latest"
+  # Same -cfg list as step_configs_push (cloud-ship-container-step-build-configs.sh).
+  case "$_svc" in
+    hickory-dns|tools-maddy|mail-puller|wireguard-mesh-ws-tunnel) _cfg="${REGISTRY}/${_svc}-cfg:latest" ;;
+    *) _cfg="${REGISTRY}/${_svc}-configs:latest" ;;
+  esac
   _old_id=$(docker inspect --format '{{.Id}}' "$_cfg" 2>/dev/null || echo "none")
   if docker pull "$_cfg" >/dev/null 2>&1; then
     _new_id=$(docker inspect --format '{{.Id}}' "$_cfg" 2>/dev/null || echo "none")
