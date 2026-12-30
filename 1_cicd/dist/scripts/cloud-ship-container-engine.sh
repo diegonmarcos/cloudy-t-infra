@@ -230,7 +230,7 @@ rewrite_compose_image_refs() {
     [ -f "$COMPOSE_FILE" ] || return 0
     _RCI_FULL="${DOCKER_REGISTRY:+$DOCKER_REGISTRY/}$DOCKER_IMAGE"
     case "${_RCI_FULL:-}" in ""|null) return 0 ;; esac
-    _RCI_BIN="${_RCI_FULL}-binaries"
+    _RCI_BIN="${_RCI_FULL%-binaries}-binaries"
 
     if [ -n "${DEPLOY_IMAGE_DIGEST:-}" ]; then
         case "$DEPLOY_IMAGE_DIGEST" in
@@ -281,7 +281,7 @@ pin_source_image() {
     [ -n "${GITHUB_RUN_ID:-}" ] && rtag="run-${GITHUB_RUN_ID}-${DOCKER_ARCH:-amd64}" && rtag="${rtag//,/-}"
     full="${DOCKER_REGISTRY:+$DOCKER_REGISTRY/}$DOCKER_IMAGE"
     want="$(docker_src_hash "${DOCKER_ARCH:-amd64}")"
-    for repo in "${full}-binaries" "$full"; do
+    for repo in "${full%-binaries}-binaries" "$full"; do
         grep -qF -- "$repo:latest" "$COMPOSE_FILE" || continue
         found=""
         for tag in $rtag "src-$want" latest; do

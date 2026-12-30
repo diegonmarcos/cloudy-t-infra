@@ -24,7 +24,11 @@ step_configs_push() {
     [ ! -d "$DIST_DIR" ] && { log "No dist/ — skipping configs push"; return 0; }
     [ ! -f "$COMPOSE_FILE" ] && { log "No compose file ($COMPOSE_FILE) — skipping configs push"; return 0; }
 
-    CONFIGS_IMAGE="${DOCKER_REGISTRY:-ghcr.io/diegonmarcos}/${SERVICE_NAME}-configs:latest"
+    # build.json `configs_image` declares a non-default name (_shared/engine.nix
+    # writes it to manifest.json, which the VM pull-up reads). Needed where
+    # <svc>-configs refuses this repo, or the VM directory differs from the folder.
+    _cfg_name="$(jq -r '.configs_image // empty' "$SERVICE_DIR/build.json" 2>/dev/null)"
+    CONFIGS_IMAGE="${DOCKER_REGISTRY:-ghcr.io/diegonmarcos}/${_cfg_name:-${SERVICE_NAME}-configs}:latest"
 
     # Skip if dist/ unchanged AND arch unchanged. Without DOCKER_ARCH in
     # the hash, a service whose docker.arch was added later (e.g. arm64
@@ -90,6 +94,7 @@ Dockerfile.configs
 DEOF
     cat > "$DIST_DIR/Dockerfile.configs" <<'DEOF'
 FROM busybox:latest
+LABEL org.opencontainers.image.source="https://github.com/diegonmarcos/cloudy-t-infra"
 COPY . /configs/
 CMD ["sh", "-c", "cp -r /configs/. /out/ && echo '[configs] extracted to /out'"]
 DEOF

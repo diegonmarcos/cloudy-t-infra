@@ -75,6 +75,10 @@
 #   exit 0 : safe — :latest does not currently hold a newer commit's image
 #   exit 3 : REFUSE — :latest holds an image built from a DESCENDANT commit
 #
+#   MONOTONIC_SUPERSEDED_OUTPUT=<file> (a workflow's $GITHUB_OUTPUT): that same
+#   case is a superseded run, not a failure — writes superseded=true, a notice,
+#   exit 0. The caller MUST skip every step that moves :latest on that output.
+#
 # Seams (so the tester needs neither a registry nor a network):
 #   MONOTONIC_DIGEST_CMD <ref>              -> the digest <ref> resolves to
 #   MONOTONIC_REVLIST_CMD <ours> <branch>   -> commits newer than <ours>
@@ -154,6 +158,11 @@ for c in $NEWER; do
     d="$(digest_set "$IMAGE:$short")"
     [ -n "$d" ] || continue
     if [ "$d" = "$CUR" ]; then
+      if [ -n "${MONOTONIC_SUPERSEDED_OUTPUT:-}" ]; then
+        echo "superseded=true" >> "$MONOTONIC_SUPERSEDED_OUTPUT"
+        echo "::notice::superseded: :latest already at a descendant ($c) of $OURS — $IMAGE:latest not moved"
+        exit 0
+      fi
       echo "::error::REFUSING to move $IMAGE:latest backwards. It currently holds the image built from $c, which is a DESCENDANT of the commit this run is publishing ($OURS). Overwriting it would silently revert that commit's changes while this run reported success — the exact failure this guard exists to stop. Nothing was pushed. If you genuinely intend to roll back, retag deliberately rather than racing :latest."
       exit 3
     fi

@@ -225,7 +225,7 @@ assert_deployed_image_carries_source() {
     names="$(printf '%s' "$names" | tr '\n' ' ')"
     [ -n "${names// /}" ] || return 0
     full="${DOCKER_REGISTRY:+$DOCKER_REGISTRY/}$DOCKER_IMAGE"
-    repos="$full ${full}-binaries"
+    repos="$full ${full%-binaries}-binaries"
     # the source of the image this deploy pinned (pin_source_image), else the hash of this checkout
     want="${PINNED_SRC_HASH:-$(docker_src_hash "${DOCKER_ARCH:-amd64}")}"
     probe='for n in '"$names"'; do

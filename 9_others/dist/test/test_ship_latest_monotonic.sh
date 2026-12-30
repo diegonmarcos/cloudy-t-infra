@@ -142,6 +142,31 @@ ck_has "the index digest is reported"              "$out" "$IDX"
 ck_has "and so is each child (the set, not a pick)" "$out" "$KID1"
 ck_has "and the second child too"                   "$out" "$KID2"
 
+echo "── case 8: in a workflow a superseded run is a green no-op, never a publish"
+: > "$WORK/out"
+out="$(MONOTONIC_SUPERSEDED_OUTPUT="$WORK/out" LATEST_IS="$D_NEW" TAGGED="${NEW_SHA:0:7} $D_NEW" \
+       NEWER_COMMITS="$NEW_SHA" run_guard "$OLD_SHA")"
+ck_has "superseded ends green"          "$out" "RC=0"
+ck_has "with a notice, not an error"    "$out" "::notice::superseded"
+ck     "and tells the workflow"         "$(cat "$WORK/out")" "superseded=true"
+: > "$WORK/out"
+MONOTONIC_SUPERSEDED_OUTPUT="$WORK/out" LATEST_IS="$D_OLD" NEWER_COMMITS="" run_guard "$NEW_SHA" >/dev/null
+ck     "a forward publish is not marked superseded" "$(cat "$WORK/out")" ""
+
+echo "── case 9: the workflow skips every step after the guard when superseded"
+# A green guard with an ungated publish step WOULD move :latest backwards.
+ungated() {  # $1 = workflow file; prints steps after `id: monotonic` lacking the gate
+  awk '/^        id: monotonic$/ {after=1; next}
+       after && /^      - name:/ {if (name != "" && !g) print name; name=$0; g=0; next}
+       after && /^  [a-z]/ {after=0}
+       after && /^        if: steps.monotonic.outputs.superseded != .true.$/ {g=1}
+       END {if (name != "" && !g) print name}' "$1"
+}
+WF="$REPO_ROOT/1_cicd/src/cicd/ship-reports.yml"
+ck "no ungated step"  "$(ungated "$WF")" ""
+grep -v 'outputs.superseded' "$WF" > "$WORK/mutant.yml"
+ck_has "mutant without the gate is caught" "$(ungated "$WORK/mutant.yml")" "Create + verify"
+
 echo
 echo "passed: $pass  failed: $fail"
 [ "$fail" -eq 0 ]
