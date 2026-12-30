@@ -214,7 +214,7 @@ jobs:
       - name: Commit regenerated dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CADDY_DISPATCH_TOKEN: ${{ secrets.GH_TOKEN_REPO }}
+          GH_TOKEN_REPO: ${{ secrets.GH_TOKEN_REPO }}
         run: |
           set -eu
           # Stage every path the engine writes to.
@@ -269,7 +269,7 @@ jobs:
           # Re-render now, not on the 30-minute cron: until then every containers tester run is red on a stale
           # Caddyfile. The pushed sha is passed because raw .../main is cached for minutes.
           if [ "$CADDY_CHANGED" = 1 ]; then
-            GH_TOKEN="$CADDY_DISPATCH_TOKEN" gh api -X POST repos/diegonmarcos/cloudy-u-containers/actions/workflows/caddy-dist-refresh.yml/dispatches \
+            GH_TOKEN="$GH_TOKEN_REPO" gh api -X POST repos/diegonmarcos/cloudy-u-containers/actions/workflows/caddy-dist-refresh.yml/dispatches \
               -f ref=main -f "inputs[declarations_ref]=$(git rev-parse HEAD)" \
               || echo "::warning::could not dispatch caddy-dist-refresh; its cron is the backstop"
           fi
