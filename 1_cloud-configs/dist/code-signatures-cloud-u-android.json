@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27238,
+    "files": 27254,
     "by_lang": {
       "js": 612,
       "sh": 1059,
       "py": 423,
-      "kotlin": 15880,
+      "kotlin": 15896,
       "ts": 8448,
       "java": 606,
       "nix": 36,
@@ -25,7 +25,7 @@
       "python": 158,
       "module": 6524,
       "java": 605,
-      "kotlin": 15876,
+      "kotlin": 15892,
       "flake": 32,
       "rust-module": 174,
       "nix-module": 4,
@@ -119248,6 +119248,41 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/maps/src/commonMain/kotlin/com/diegonmarcos/cloudnav/maps/PlaceGateway.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PlaceHttp",
+        "SearchCache",
+        "SettingsStore",
+        "StoredSearchCache",
+        "ProviderChoice",
+        "PlaceGateway"
+      ],
+      "imports": [],
+      "symbols": [
+        "get(url: String)",
+        "postForm(url: String, body: String)",
+        "get(key: String, maxAgeMs: Long)",
+        "put(key: String, json: String)",
+        "get(key: String)",
+        "put(key: String, value: String)",
+        "active(slot: String)",
+        "choose(slot: String, id: String)",
+        "reverse(lat: Double, lon: Double)",
+        "search(query: String, focusLat: Double = 0.0, focusLon: Double = 0.0, limit: Int = 25, radiusKm: Double = 0.0)",
+        "poi(tagQuery: String, south: Double, west: Double, north: Double, east: Double, limit: Int = 80)",
+        "route(mode: RouteMode, stops: List<DoubleArray>)",
+        "kept(key: String, hits: List<SearchHit>, limit: Int)",
+        "class PlaceHttp",
+        "class SearchCache",
+        "class SettingsStore",
+        "class StoredSearchCache",
+        "class ProviderChoice",
+        "class PlaceGateway"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/maps/src/commonMain/kotlin/com/diegonmarcos/cloudnav/maps/PlaceParsing.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -119287,6 +119322,35 @@
         "class ReverseResult",
         "class PlaceParsing",
         "class of"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/maps/src/commonMain/kotlin/com/diegonmarcos/cloudnav/maps/PlaceRequests.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MapsProvider",
+        "PlaceRequests"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.booleanOrNull",
+        "kotlinx.serialization.json.jsonArray",
+        "kotlinx.serialization.json.jsonObject",
+        "kotlinx.serialization.json.jsonPrimitive",
+        "kotlin.math.PI",
+        "kotlin.math.cos",
+        "kotlin.math.max"
+      ],
+      "symbols": [
+        "providers(json: String)",
+        "searchProvider(all: List<MapsProvider>, chosen: String)",
+        "poiProvider(all: List<MapsProvider>, chosen: String)",
+        "reverseUrl(p: MapsProvider, lat: Double, lon: Double, key: String)",
+        "searchUrl(p: MapsProvider, query: String, focusLat: Double, focusLon: Double, radiusKm: Double, key: String)",
+        "poiBody(tagQuery: String, south: Double, west: Double, north: Double, east: Double, limit: Int)",
+        "class MapsProvider",
+        "class PlaceRequests"
       ]
     },
     {
@@ -119443,6 +119507,29 @@
         "child(k: String)",
         "list(k: String)",
         "formEncode(s: String)"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/maps/src/main/java/com/diegonmarcos/cloudnav/maps/AndroidPlaces.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "java.net.HttpURLConnection",
+        "java.net.URL"
+      ],
+      "symbols": [
+        "get(url: String)",
+        "postForm(url: String, body: String)",
+        "call(url: String, userAgent: String, connect: Int, read: Int, form: String?)",
+        "get(key: String)",
+        "put(key: String, value: String)",
+        "androidPlaces( ctx: Context, http: PlaceHttp = UrlPlaceHttp(\"CloudSuperApp/${BuildConfig.VERSION_NAME}\", 8000, 8000)",
+        "get(key: String, maxAgeMs: Long)",
+        "put(key: String, json: String)",
+        "class UrlPlaceHttp",
+        "class PrefsStore"
       ]
     },
     {
@@ -119630,7 +119717,7 @@
         "Apis()",
         "Gap(size: Int)",
         "PickRow(label: String, sub: String, selected: Boolean, onPick: ()",
-        "ProviderRow( provider: MapsProviders.Provider, apiKeyPrefs: MapsApiKeyPrefs, selected: Boolean, onPick: ()",
+        "ProviderRow( provider: MapsProvider, apiKeyPrefs: MapsApiKeyPrefs, selected: Boolean, onPick: ()",
         "hostShort(host: String)",
         "MapsSlider( title: String, currentValue: Int, min: Int, max: Int, unit: String, onChange: (Int)",
         "newInstance(section: String = SECTION_TRACKER)",
@@ -120225,19 +120312,12 @@
       ],
       "imports": [
         "android.content.Context",
-        "java.io.OutputStream",
-        "java.net.HttpURLConnection",
-        "java.net.URL",
-        "kotlin.math.cos",
-        "kotlin.math.max"
+        "kotlinx.coroutines.runBlocking"
       ],
       "symbols": [
         "reverseGeocode(ctx: Context, lat: Double, lon: Double)",
         "forwardSearch( ctx: Context, query: String, focusLat: Double = 0.0, focusLon: Double = 0.0, limit: Int = 25, radiusKm: Double = 0.0, )",
         "poiSearch( ctx: Context, tagQuery: String, south: Double, west: Double, north: Double, east: Double, limit: Int = 80, )",
-        "fetch(url: String)",
-        "postForm(url: String, formBody: String)",
-        "cacheTtlMs()",
         "cacheKeyForward(query: String, focusLat: Double, focusLon: Double, radiusKm: Double = 0.0)",
         "cacheKeyPoi(tag: String, s: Double, w: Double, n: Double, e: Double)",
         "class MapsProviderClient"
@@ -120267,14 +120347,12 @@
         "MapsProviders"
       ],
       "imports": [
-        "android.util.Base64",
-        "org.json.JSONArray"
+        "android.util.Base64"
       ],
       "symbols": [
         "loadFromBuildConfig()",
-        "forKind(all: List<Provider>, kind: String)",
-        "class MapsProviders",
-        "class Provider"
+        "forKind(all: List<MapsProvider>, kind: String)",
+        "class MapsProviders"
       ]
     },
     {
@@ -120285,16 +120363,15 @@
         "MapsRouting"
       ],
       "imports": [
+        "android.content.Context",
         "android.util.Base64",
-        "java.net.HttpURLConnection",
-        "java.net.URL",
+        "kotlinx.coroutines.runBlocking",
         "kotlin.math.roundToInt"
       ],
       "symbols": [
         "modes()",
         "defaultModeId()",
-        "route(mode: RouteMode, stops: List<DoubleArray>)",
-        "httpGet(url: String)",
+        "route(ctx: Context, mode: RouteMode, stops: List<DoubleArray>)",
         "decodePolyline6(encoded: String)",
         "fmtDistance(km: Double)",
         "fmtDuration(sec: Double)",
@@ -272999,6 +273076,38 @@
       ]
     },
     {
+      "path": "ac_cloud-drive/app/src/commonMain/kotlin/com/diegonmarcos/clouddrive/configs/GeneralDecl.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "GeneralDecl"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonElement",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive",
+        "kotlinx.serialization.json.booleanOrNull",
+        "kotlinx.serialization.json.contentOrNull",
+        "kotlinx.serialization.json.intOrNull"
+      ],
+      "symbols": [
+        "status(e: PermEntry, sdk: Int, manufacturer: String, granted: Boolean?, requiredPackageInstalled: Boolean = true)",
+        "resolve(text: String, vars: Map<String, String>)",
+        "str(k: String)",
+        "strings(k: String)",
+        "objects(e: JsonElement?)",
+        "parse(text: String)",
+        "class GeneralDecl",
+        "class Anchor",
+        "class IntentSpec",
+        "class PermEntry",
+        "class General",
+        "class Status"
+      ]
+    },
+    {
       "path": "ac_cloud-drive/app/src/commonMain/kotlin/com/diegonmarcos/clouddrive/Declarations.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -273067,6 +273176,20 @@
       ]
     },
     {
+      "path": "ac_cloud-drive/app/src/commonMain/kotlin/com/diegonmarcos/clouddrive/DeclRules.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DeclRules"
+      ],
+      "imports": [],
+      "symbols": [
+        "validRoot(root: String)",
+        "safeGlob(g: String)",
+        "class DeclRules"
+      ]
+    },
+    {
       "path": "ac_cloud-drive/app/src/commonMain/kotlin/com/diegonmarcos/clouddrive/DriveBuild.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -273078,6 +273201,20 @@
         "decl(dataset: String, valid: (String)",
         "safeStalePackPattern(pattern: String)",
         "class DriveBuild"
+      ]
+    },
+    {
+      "path": "ac_cloud-drive/app/src/commonMain/kotlin/com/diegonmarcos/clouddrive/files/MenuDecl.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "MenuItemDecl",
+        "MenuGroupDecl"
+      ],
+      "imports": [],
+      "symbols": [
+        "class MenuItemDecl",
+        "class MenuGroupDecl"
       ]
     },
     {
@@ -274460,38 +274597,6 @@
         "declaredOrder(declared: List<AuthDeclaration.GitRung> = AuthDeclaration.gitChain)",
         "class DriveGitChain",
         "class CloneAuth"
-      ]
-    },
-    {
-      "path": "ac_cloud-drive/app/src/main/java/com/diegonmarcos/clouddrive/configs/GeneralDecl.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "GeneralDecl"
-      ],
-      "imports": [
-        "kotlinx.serialization.json.Json",
-        "kotlinx.serialization.json.JsonArray",
-        "kotlinx.serialization.json.JsonElement",
-        "kotlinx.serialization.json.JsonObject",
-        "kotlinx.serialization.json.JsonPrimitive",
-        "kotlinx.serialization.json.booleanOrNull",
-        "kotlinx.serialization.json.contentOrNull",
-        "kotlinx.serialization.json.intOrNull"
-      ],
-      "symbols": [
-        "status(e: PermEntry, sdk: Int, manufacturer: String, granted: Boolean?, requiredPackageInstalled: Boolean = true)",
-        "resolve(text: String, vars: Map<String, String>)",
-        "str(k: String)",
-        "strings(k: String)",
-        "objects(e: JsonElement?)",
-        "parse(text: String)",
-        "class GeneralDecl",
-        "class Anchor",
-        "class IntentSpec",
-        "class PermEntry",
-        "class General",
-        "class Status"
       ]
     },
     {
@@ -275912,8 +276017,6 @@
         "stats(roots: List<File>, cancelled: ()",
         "walk(f: File, depth: Int)",
         "class FileMenu",
-        "class MenuItemDecl",
-        "class MenuGroupDecl",
         "class Item",
         "class Group",
         "class Context",
@@ -492394,6 +492497,75 @@
       ]
     },
     {
+      "path": "ac_cloud-nav/app/src/commonMain/kotlin/com/diegonmarcos/cloudnav/places/PlaceDetailLogic.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PlaceDetailRow",
+        "PlaceDetail",
+        "PlaceDetailLogic"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudnav.PoiField",
+        "com.diegonmarcos.cloudnav.maps.SearchHit",
+        "com.diegonmarcos.cloudnav.tracker.fixed",
+        "com.diegonmarcos.cloudnav.tracker.radians",
+        "kotlin.math.atan2",
+        "kotlin.math.cos",
+        "kotlin.math.roundToInt",
+        "kotlin.math.sin",
+        "kotlin.math.sqrt"
+      ],
+      "symbols": [
+        "build(hit: SearchHit, originLat: Double, originLon: Double, fields: List<PoiField>)",
+        "resolve(tags: Map<String, String>, field: PoiField)",
+        "prettify(s: String)",
+        "urlOf(raw: String)",
+        "haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double)",
+        "class PlaceDetailRow",
+        "class PlaceDetail",
+        "class PlaceDetailLogic"
+      ]
+    },
+    {
+      "path": "ac_cloud-nav/app/src/commonMain/kotlin/com/diegonmarcos/cloudnav/routes/RouteStops.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Stop",
+        "RouteStops"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudnav.tracker.fixed"
+      ],
+      "symbols": [
+        "moved(stops: List<Stop>, index: Int, delta: Int)",
+        "coords(stops: List<Stop>, here: Pair<Double, Double>?)",
+        "droppedPinLabel(lat: Double, lon: Double)",
+        "idleSummary(stops: List<Stop>)",
+        "class Stop",
+        "class RouteStops"
+      ]
+    },
+    {
+      "path": "ac_cloud-nav/app/src/commonMain/kotlin/com/diegonmarcos/cloudnav/SearchTypes.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PoiField",
+        "SearchChoices"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudnav.maps.SearchHit"
+      ],
+      "symbols": [
+        "top(hits: List<SearchHit>, n: Int)",
+        "label(h: SearchHit)",
+        "class PoiField",
+        "class SearchChoices"
+      ]
+    },
+    {
       "path": "ac_cloud-nav/app/src/commonMain/kotlin/com/diegonmarcos/cloudnav/tracker/Address.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -492926,6 +493098,33 @@
       ]
     },
     {
+      "path": "ac_cloud-nav/app/src/commonTest/kotlin/com/diegonmarcos/cloudnav/maps/PlaceGatewayTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PlaceGatewayTest"
+      ],
+      "imports": [
+        "kotlin.coroutines.Continuation",
+        "kotlin.coroutines.EmptyCoroutineContext",
+        "kotlin.coroutines.startCoroutine",
+        "kotlin.test.Test",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue"
+      ],
+      "symbols": [
+        "get(key: String)",
+        "put(key: String, value: String)",
+        "get(url: String)",
+        "postForm(url: String, body: String)",
+        "run(block: suspend ()",
+        "class PlaceGatewayTest",
+        "class Memory",
+        "class Canned"
+      ]
+    },
+    {
       "path": "ac_cloud-nav/app/src/commonTest/kotlin/com/diegonmarcos/cloudnav/maps/PlaceParsingTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -492957,6 +493156,50 @@
       ],
       "symbols": [
         "class RouteEngineTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-nav/app/src/commonTest/kotlin/com/diegonmarcos/cloudnav/places/PlaceDetailLogicTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "PlaceDetailLogicTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudnav.PoiField",
+        "com.diegonmarcos.cloudnav.SearchChoices",
+        "com.diegonmarcos.cloudnav.maps.SearchHit",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertTrue",
+        "kotlin.test.Test"
+      ],
+      "symbols": [
+        "hit(tags: Map<String, String>, type: String? = \"fast_food\")",
+        "rowsFollowTheFieldOrderAndAltKeys()",
+        "distanceIsAddedWhenTheOriginIsKnown()",
+        "resolveAndUrl()",
+        "pickerOffersAtMostNAndAtLeastOne()",
+        "class PlaceDetailLogicTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-nav/app/src/commonTest/kotlin/com/diegonmarcos/cloudnav/routes/RouteStopsTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "RouteStopsTest"
+      ],
+      "imports": [
+        "kotlin.test.assertContentEquals",
+        "kotlin.test.assertEquals",
+        "kotlin.test.Test"
+      ],
+      "symbols": [
+        "moveSwapsNeighboursAndStopsAtTheEnds()",
+        "yourLocationIsOnlyUsedOnceItIsKnown()",
+        "idleSummaryAsksForTheMissingHalf()",
+        "class RouteStopsTest"
       ]
     },
     {
@@ -494203,7 +494446,6 @@
       "exports": [
         "SearchIsland",
         "PlaceCategory",
-        "PoiField",
         "SearchScope",
         "CockpitMode",
         "NavConfig"
@@ -494219,7 +494461,6 @@
         "parseColor(hex: String, fallback: Int)",
         "class SearchIsland",
         "class PlaceCategory",
-        "class PoiField",
         "class SearchScope",
         "class CockpitMode",
         "class NavConfig"
@@ -494230,7 +494471,6 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "SearchChoices",
         "NavSearchTags",
         "ResultPicker",
         "ChooseResultDialog",
@@ -494262,15 +494502,12 @@
         "com.diegonmarcos.superapp.uikit.LocalKitPalette"
       ],
       "symbols": [
-        "top(hits: List<SearchHit>, n: Int)",
-        "label(h: SearchHit)",
         "choice(i: Int)",
         "chip(id: String)",
         "offer(hits: List<SearchHit>, onPick: (SearchHit)",
         "Host()",
         "ChooseResultDialog(hits: List<SearchHit>, onPick: (SearchHit)",
         "NavChip(label: String, selected: Boolean, onClick: ()",
-        "class SearchChoices",
         "class NavSearchTags",
         "class ResultPicker"
       ]
@@ -494333,9 +494570,6 @@
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
-        "PlaceDetailRow",
-        "PlaceDetail",
-        "PlaceDetailLogic",
         "PlaceDetailTags",
         "PlaceDetailSheet"
       ],
@@ -494368,26 +494602,13 @@
         "androidx.compose.ui.unit.dp",
         "com.diegonmarcos.cloudnav.NavConfig",
         "com.diegonmarcos.cloudnav.PoiField",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
-        "kotlin.math.atan2",
-        "kotlin.math.cos",
-        "kotlin.math.roundToInt",
-        "kotlin.math.sin",
-        "kotlin.math.sqrt"
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
       ],
       "symbols": [
-        "build(hit: SearchHit, originLat: Double, originLon: Double, fields: List<PoiField> = NavConfig.poiDetailFields)",
-        "resolve(tags: Map<String, String>, field: PoiField)",
-        "prettify(s: String)",
-        "urlOf(raw: String)",
-        "haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double)",
         "row(key: String)",
         "PlaceDetailSheet(hit: SearchHit, originLat: Double, originLon: Double, onDismiss: ()",
         "openGeo(ctx: Context, lat: Double, lon: Double, label: String)",
         "openIntent(ctx: Context, intent: Intent)",
-        "class PlaceDetailRow",
-        "class PlaceDetail",
-        "class PlaceDetailLogic",
         "class PlaceDetailTags"
       ]
     },
@@ -494617,24 +494838,6 @@
         "class RoutesFragment",
         "class RoutesTags",
         "class StopAction"
-      ]
-    },
-    {
-      "path": "ac_cloud-nav/app/src/main/java/com/diegonmarcos/cloudnav/routes/RouteStops.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "Stop",
-        "RouteStops"
-      ],
-      "imports": [],
-      "symbols": [
-        "moved(stops: List<Stop>, index: Int, delta: Int)",
-        "coords(stops: List<Stop>, here: Pair<Double, Double>?)",
-        "droppedPinLabel(lat: Double, lon: Double)",
-        "idleSummary(stops: List<Stop>)",
-        "class Stop",
-        "class RouteStops"
       ]
     },
     {
@@ -496859,50 +497062,6 @@
       ]
     },
     {
-      "path": "ac_cloud-nav/app/src/test/java/com/diegonmarcos/cloudnav/places/PlaceDetailLogicTest.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "PlaceDetailLogicTest"
-      ],
-      "imports": [
-        "com.diegonmarcos.cloudnav.PoiField",
-        "com.diegonmarcos.cloudnav.SearchChoices",
-        "com.diegonmarcos.cloudnav.maps.SearchHit",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertNull",
-        "org.junit.Assert.assertTrue",
-        "org.junit.Test"
-      ],
-      "symbols": [
-        "hit(tags: Map<String, String>, type: String? = \"fast_food\")",
-        "rowsFollowTheFieldOrderAndAltKeys()",
-        "distanceIsAddedWhenTheOriginIsKnown()",
-        "resolveAndUrl()",
-        "pickerOffersAtMostNAndAtLeastOne()",
-        "class PlaceDetailLogicTest"
-      ]
-    },
-    {
-      "path": "ac_cloud-nav/app/src/test/java/com/diegonmarcos/cloudnav/routes/RouteStopsTest.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "RouteStopsTest"
-      ],
-      "imports": [
-        "org.junit.Assert.assertArrayEquals",
-        "org.junit.Assert.assertEquals",
-        "org.junit.Test"
-      ],
-      "symbols": [
-        "moveSwapsNeighboursAndStopsAtTheEnds()",
-        "yourLocationIsOnlyUsedOnceItIsKnown()",
-        "idleSummaryAsksForTheMissingHalf()",
-        "class RouteStopsTest"
-      ]
-    },
-    {
       "path": "ac_cloud-nav/app/src/test/java/com/diegonmarcos/cloudnav/sky/SkyStateTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -497386,6 +497545,34 @@
       ]
     },
     {
+      "path": "ac_cloud-nav/app/src/wasmJsMain/kotlin/com/diegonmarcos/cloudnav/maps/BrowserPlaces.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "BrowserPlaceHttp",
+        "BrowserStore",
+        "browserSearchCache"
+      ],
+      "imports": [
+        "kotlinx.coroutines.await",
+        "kotlin.js.JsString",
+        "kotlin.js.Promise"
+      ],
+      "symbols": [
+        "jsAsk(url: String, body: String?)",
+        "jsRead(key: String)",
+        "jsWrite(key: String, value: String)",
+        "jsNow()",
+        "get(url: String)",
+        "postForm(url: String, body: String)",
+        "get(key: String)",
+        "put(key: String, value: String)",
+        "browserSearchCache()",
+        "class BrowserPlaceHttp",
+        "class BrowserStore"
+      ]
+    },
+    {
       "path": "ac_cloud-nav/build.sh",
       "lang": "sh",
       "role": "shell",
@@ -497625,6 +497812,210 @@
       "symbols": []
     },
     {
+      "path": "ac_cloud-news/app/src/commonMain/kotlin/com/diegonmarcos/cloudnews/ArticleRow.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "ArticleRow"
+      ],
+      "imports": [
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.Image",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.produceState",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.geometry.Offset",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.Path",
+        "androidx.compose.ui.graphics.StrokeCap",
+        "androidx.compose.ui.graphics.StrokeJoin",
+        "androidx.compose.ui.graphics.drawscope.Fill",
+        "androidx.compose.ui.graphics.drawscope.Stroke",
+        "androidx.compose.ui.layout.ContentScale",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.news.GdeltArticle"
+      ],
+      "symbols": [
+        "ArticleRow(a: GdeltArticle, saved: Boolean, showTone: Boolean, images: Boolean, now: Long, colors: NewsColors, host: NewsHost, onToggle: ()",
+        "Bookmark(active: Boolean, color: androidx.compose.ui.graphics.Color)",
+        "Thumbnail(url: String, colors: NewsColors, host: NewsHost)"
+      ]
+    },
+    {
+      "path": "ac_cloud-news/app/src/commonMain/kotlin/com/diegonmarcos/cloudnews/NewsColors.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NewsColors"
+      ],
+      "imports": [
+        "androidx.compose.ui.graphics.Color"
+      ],
+      "symbols": [
+        "class NewsColors"
+      ]
+    },
+    {
+      "path": "ac_cloud-news/app/src/commonMain/kotlin/com/diegonmarcos/cloudnews/NewsHost.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NewsHost"
+      ],
+      "imports": [
+        "androidx.compose.ui.graphics.ImageBitmap"
+      ],
+      "symbols": [
+        "call(method: String, vararg args: String)",
+        "openExternal(url: String)",
+        "now()",
+        "image(url: String)",
+        "savedChanged()",
+        "class NewsHost"
+      ]
+    },
+    {
+      "path": "ac_cloud-news/app/src/commonMain/kotlin/com/diegonmarcos/cloudnews/SavedData.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SavedText",
+        "bridgeAnswer",
+        "savedArticlesOf",
+        "savedEventsOf",
+        "hasTone",
+        "parseSeenDate",
+        "relTime",
+        "toneBucket",
+        "toneLabel",
+        "secureImageUrl",
+        "CalendarCell",
+        "calendarCells",
+        "dayOf",
+        "dayHeading",
+        "eventTime",
+        "eventColor"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.news.GdeltArticle",
+        "com.diegonmarcos.superapp.news.SavedEvent",
+        "kotlin.time.Instant",
+        "kotlinx.datetime.DateTimeUnit",
+        "kotlinx.datetime.LocalDate",
+        "kotlinx.datetime.LocalDateTime",
+        "kotlinx.datetime.TimeZone",
+        "kotlinx.datetime.UtcOffset",
+        "kotlinx.datetime.isoDayNumber",
+        "kotlinx.datetime.minus",
+        "kotlinx.datetime.number",
+        "kotlinx.datetime.plus",
+        "kotlinx.datetime.toInstant",
+        "kotlinx.datetime.toLocalDateTime",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonElement",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "bridgeAnswer(raw: String)",
+        "savedArticlesOf(raw: String)",
+        "savedEventsOf(raw: String)",
+        "hasTone(sources: String, active: String)",
+        "parseSeenDate(s: String)",
+        "relTime(ms: Long?, now: Long)",
+        "toneBucket(tone: Double)",
+        "toneLabel(tone: Double)",
+        "secureImageUrl(url: String)",
+        "calendarCells(year: Int, month: Int)",
+        "dayOf(ms: Long, zone: TimeZone)",
+        "dayHeading(d: LocalDate)",
+        "eventTime(e: SavedEvent, zone: TimeZone)",
+        "two(n: Int)",
+        "eventColor(color: String)",
+        "class SavedText",
+        "class CalendarCell"
+      ]
+    },
+    {
+      "path": "ac_cloud-news/app/src/commonMain/kotlin/com/diegonmarcos/cloudnews/SavedScreen.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SavedScreen"
+      ],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.PaddingValues",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.items",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.rememberCoroutineScope",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.semantics.contentDescription",
+        "androidx.compose.ui.semantics.semantics",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextAlign",
+        "androidx.compose.ui.unit.dp",
+        "androidx.compose.ui.unit.sp",
+        "com.diegonmarcos.superapp.news.GdeltArticle",
+        "com.diegonmarcos.superapp.news.SavedEvent",
+        "kotlinx.coroutines.launch",
+        "kotlinx.datetime.LocalDate"
+      ],
+      "symbols": [
+        "SavedScreen(host: NewsHost, dark: Boolean, images: Boolean, modifier: Modifier = Modifier)",
+        "load()",
+        "Heading(text: String, colors: NewsColors)",
+        "Empty(text: String, colors: NewsColors)",
+        "MonthStep(glyph: String, label: String, colors: NewsColors, onClick: ()",
+        "Day(cell: CalendarCell, events: List<SavedEvent>, today: Boolean, selected: Boolean, colors: NewsColors, modifier: Modifier, onClick: ()"
+      ]
+    },
+    {
       "path": "ac_cloud-news/app/src/main/assets/events-core.js",
       "lang": "js",
       "role": "module",
@@ -497849,6 +498240,31 @@
       ]
     },
     {
+      "path": "ac_cloud-news/app/src/main/java/com/diegonmarcos/cloudnews/AndroidNewsHost.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "AndroidNewsHost"
+      ],
+      "imports": [
+        "android.graphics.BitmapFactory",
+        "android.util.LruCache",
+        "androidx.compose.ui.graphics.ImageBitmap",
+        "androidx.compose.ui.graphics.asImageBitmap",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext",
+        "java.net.URL"
+      ],
+      "symbols": [
+        "call(method: String, vararg args: String)",
+        "openExternal(url: String)",
+        "now()",
+        "image(url: String)",
+        "savedChanged()",
+        "class AndroidNewsHost"
+      ]
+    },
+    {
       "path": "ac_cloud-news/app/src/main/java/com/diegonmarcos/cloudnews/ApifyRunner.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -497984,6 +498400,7 @@
         "androidx.compose.foundation.layout.statusBarsPadding",
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
@@ -498000,8 +498417,7 @@
         "com.diegonmarcos.superapp.bottomnav.TopBarDrawer",
         "com.diegonmarcos.superapp.bottomnav.rememberAccountLauncher",
         "com.diegonmarcos.superapp.bottomnav.islandEntries",
-        "com.diegonmarcos.superapp.navbarbottom.NavBarBottomHost",
-        "com.diegonmarcos.superapp.navbartop1.HierarchyEntry"
+        "com.diegonmarcos.superapp.navbarbottom.NavBarBottomHost"
       ],
       "symbols": [
         "onCreate(savedInstanceState: Bundle?)",
@@ -498290,6 +498706,25 @@
       "symbols": [
         "d(h: Int, m: Int = 0)",
         "class NewsUnreadReportTest"
+      ]
+    },
+    {
+      "path": "ac_cloud-news/app/src/test/java/com/diegonmarcos/cloudnews/SavedTabParityTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SavedTabParityTest"
+      ],
+      "imports": [
+        "kotlinx.datetime.LocalDate",
+        "kotlinx.datetime.TimeZone",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "class SavedTabParityTest"
       ]
     },
     {
@@ -726619,6 +727054,7 @@
       "symbols": [
         "module(path: String)",
         "source(path: String)",
+        "galaxySources()",
         "page( vw: Int = 412, vh: Int = 760, vis: String = \"visible\", raf: Int = 60, canvases: Int = 0, drawn: Int = 0, blank: Int = 0, videos: Int = 0, vready: Int = 0, vframes: Int = 0, verr: Int = 0, )",
         "thePageAnswerIsParsedAsEvaluateJavascriptReturnsIt()",
         "theScreenSampleTellsAFlatColourFromAPicture()",
@@ -726872,6 +727308,8 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.fillMaxSize",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.DisposableEffect",
         "androidx.compose.runtime.LaunchedEffect",
