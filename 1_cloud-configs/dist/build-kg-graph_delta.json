@@ -2793,7 +2793,7 @@
       "properties": {
         "name": "openclaw",
         "category": "agi",
-        "description": "OpenClaw (MIT, github.com/openclaw/openclaw) on oci-apps — the open-source personal agent gateway, as a fourth fleet agent next to hermes, goose and claude. Upstream's image with the unreachable packages, qa and docs pruned (src/Dockerfile). Its gateway listens on 127.0.0.1 only (host network, auth mode none, the documented trusted-loopback setup) with the OpenAI-compatible /v1/chat/completions enabled; the fleet reaches it ONLY through the agent gateway my-ai-api (X-Agent-Mode: openclaw). Its model calls go back through that same gateway's OpenRouter face, which holds the key, so this service has no secret at all. Never public, never on the mesh directly.",
+        "description": "OpenClaw (MIT, github.com/openclaw/openclaw) on oci-apps — the open-source personal agent gateway, as a fourth fleet agent next to hermes, goose and claude. Upstream's own image, unmodified. Its gateway listens on 127.0.0.1 only (host network, auth mode none, the documented trusted-loopback setup) with the OpenAI-compatible /v1/chat/completions enabled; the fleet reaches it ONLY through the agent gateway my-ai-api (X-Agent-Mode: openclaw). Its model calls go back through that same gateway's OpenRouter face, which holds the key, so this service has no secret at all. Never public, never on the mesh directly.",
         "domain": null,
         "port": 18789,
         "vm": "oci-apps",
@@ -2806,7 +2806,7 @@
       "key": "container:cloud_agi_openclaw",
       "properties": {
         "name": "cloud-agi-openclaw",
-        "image": "ghcr.io/diegonmarcos/openclaw:latest",
+        "image": "ghcr.io/openclaw/openclaw:2026.9.9",
         "role": "app",
         "port": 18789,
         "public": false
@@ -3408,10 +3408,10 @@
     },
     {
       "table": "container",
-      "id": "cloud_notes_web",
-      "key": "container:cloud_notes_web",
+      "id": "Cloud_Data_Apps_Cloud_Notes_Web",
+      "key": "container:Cloud_Data_Apps_Cloud_Notes_Web",
       "properties": {
-        "name": "cloud-notes-web",
+        "name": "Cloud_Data-Apps_Cloud-Notes-Web",
         "image": "ghcr.io/diegonmarcos/cloud-notes-web-binaries:latest",
         "role": "app",
         "port": 8097,
@@ -3524,10 +3524,10 @@
     },
     {
       "table": "container",
-      "id": "filebrowser_app",
-      "key": "container:filebrowser_app",
+      "id": "Cloud_Data_Apps_FileBrowser",
+      "key": "container:Cloud_Data_Apps_FileBrowser",
       "properties": {
-        "name": "filebrowser_app",
+        "name": "Cloud_Data-Apps_FileBrowser",
         "image": "filebrowser/filebrowser:latest",
         "role": "app",
         "port": 3015,
@@ -3550,10 +3550,10 @@
     },
     {
       "table": "container",
-      "id": "grist_app",
-      "key": "container:grist_app",
+      "id": "Cloud_Data_Apps_Grist",
+      "key": "container:Cloud_Data_Apps_Grist",
       "properties": {
-        "name": "grist_app",
+        "name": "Cloud_Data-Apps_Grist",
         "image": "gristlabs/grist:latest",
         "role": "app",
         "port": 3011,
@@ -7779,8 +7779,8 @@
     {
       "table": "runs_container",
       "from": "service:cloud_notes_web",
-      "to": "container:cloud_notes_web",
-      "key": "service:cloud_notes_web->runs_container->container:cloud_notes_web",
+      "to": "container:Cloud_Data_Apps_Cloud_Notes_Web",
+      "key": "service:cloud_notes_web->runs_container->container:Cloud_Data_Apps_Cloud_Notes_Web",
       "properties": {
         "role": "app"
       }
@@ -7852,8 +7852,8 @@
     {
       "table": "runs_container",
       "from": "service:filebrowser",
-      "to": "container:filebrowser_app",
-      "key": "service:filebrowser->runs_container->container:filebrowser_app",
+      "to": "container:Cloud_Data_Apps_FileBrowser",
+      "key": "service:filebrowser->runs_container->container:Cloud_Data_Apps_FileBrowser",
       "properties": {
         "role": "app"
       }
@@ -7868,8 +7868,8 @@
     {
       "table": "runs_container",
       "from": "service:grist",
-      "to": "container:grist_app",
-      "key": "service:grist->runs_container->container:grist_app",
+      "to": "container:Cloud_Data_Apps_Grist",
+      "key": "service:grist->runs_container->container:Cloud_Data_Apps_Grist",
       "properties": {
         "role": "app"
       }

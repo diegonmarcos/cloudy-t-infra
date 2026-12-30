@@ -208,13 +208,13 @@
         "capital-stack-news-gdelt-go-api",
         "calendar-radicale",
         "cloud-notes-sync",
-        "cloud-notes-web",
+        "Cloud_Data-Apps_Cloud-Notes-Web",
         "code-server",
         "contacts-radicale",
         "etherpad_app",
         "etherpad_postgres",
-        "filebrowser_app",
-        "grist_app",
+        "Cloud_Data-Apps_FileBrowser",
+        "Cloud_Data-Apps_Grist",
         "hedgedoc_app",
         "hedgedoc_postgres",
         "revealmd_app",
@@ -6967,15 +6967,15 @@
       "category": "agi",
       "vm": "oci-A1-f_0",
       "folder": "user-ai_openclaw",
-      "description": "OpenClaw (MIT, github.com/openclaw/openclaw) on oci-apps — the open-source personal agent gateway, as a fourth fleet agent next to hermes, goose and claude. Upstream's image with the unreachable packages, qa and docs pruned (src/Dockerfile). Its gateway listens on 127.0.0.1 only (host network, auth mode none, the documented trusted-loopback setup) with the OpenAI-compatible /v1/chat/completions enabled; the fleet reaches it ONLY through the agent gateway my-ai-api (X-Agent-Mode: openclaw). Its model calls go back through that same gateway's OpenRouter face, which holds the key, so this service has no secret at all. Never public, never on the mesh directly.",
+      "description": "OpenClaw (MIT, github.com/openclaw/openclaw) on oci-apps — the open-source personal agent gateway, as a fourth fleet agent next to hermes, goose and claude. Upstream's own image, unmodified. Its gateway listens on 127.0.0.1 only (host network, auth mode none, the documented trusted-loopback setup) with the OpenAI-compatible /v1/chat/completions enabled; the fleet reaches it ONLY through the agent gateway my-ai-api (X-Agent-Mode: openclaw). Its model calls go back through that same gateway's OpenRouter face, which holds the key, so this service has no secret at all. Never public, never on the mesh directly.",
       "port": 18789,
       "dns": "openclaw.mesh.diegonmarcos.com",
       "upstream": "10.0.0.6:18789",
       "containers": {
         "app": {
           "container_name": "cloud-agi-openclaw",
-          "image": "ghcr.io/diegonmarcos/openclaw:latest",
-          "_image_comment": "Derived from upstream_image (version and digest pinned, public) by src/Dockerfile; compose runs ghcr.io/diegonmarcos/openclaw-binaries, the ship engine's published name. docker.size_budget_mb fails the ship when the image grows past it (#2483).",
+          "image": "ghcr.io/openclaw/openclaw:2026.9.9",
+          "_image_comment": "Upstream's public GHCR image, pinned (2026.9.9 = latest on 2026-10-10, arm64 digest sha256:f75083cde787fcb90cdfa91cb17ca0ea135b5f4ee989fc08ca2c2e12abe22e84). Public, so the oci-apps pull needs no GHCR login. 3.4 GB on disk.",
           "port": 18789,
           "port_env": "OPENCLAW_GATEWAY_PORT",
           "dns": "openclaw.mesh.diegonmarcos.com",
@@ -8775,7 +8775,9 @@
       "upstream": "10.0.0.6:8097",
       "containers": {
         "app": {
-          "container_name": "cloud-notes-web",
+          "container_name": "Cloud_Data-Apps_Cloud-Notes-Web",
+          "short_name": "Cloud-Notes-Web",
+          "old_name": "cloud-notes-web",
           "image": "ghcr.io/diegonmarcos/cloud-notes-web-binaries:latest",
           "port": 8097,
           "port_env": null,
@@ -8800,7 +8802,7 @@
         }
       },
       "container_names": [
-        "cloud-notes-web"
+        "Cloud_Data-Apps_Cloud-Notes-Web"
       ],
       "all_ports": [
         "8097"
@@ -9111,7 +9113,9 @@
       "upstream": "10.0.0.6:3015",
       "containers": {
         "app": {
-          "container_name": "filebrowser_app",
+          "container_name": "Cloud_Data-Apps_FileBrowser",
+          "short_name": "FileBrowser",
+          "old_name": "filebrowser_app",
           "image": "filebrowser/filebrowser:latest",
           "port": 3015,
           "port_env": null,
@@ -9148,7 +9152,7 @@
         }
       },
       "container_names": [
-        "filebrowser_app"
+        "Cloud_Data-Apps_FileBrowser"
       ],
       "all_ports": [
         "3015"
@@ -9203,7 +9207,9 @@
       "upstream": "10.0.0.6:3011",
       "containers": {
         "app": {
-          "container_name": "grist_app",
+          "container_name": "Cloud_Data-Apps_Grist",
+          "short_name": "Grist",
+          "old_name": "grist_app",
           "image": "gristlabs/grist:latest",
           "port": 3011,
           "port_env": "PORT",
@@ -9231,7 +9237,7 @@
         }
       },
       "container_names": [
-        "grist_app"
+        "Cloud_Data-Apps_Grist"
       ],
       "all_ports": [
         "3011"
