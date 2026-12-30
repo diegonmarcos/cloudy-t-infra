@@ -242,8 +242,6 @@ Every other c3-pvt container path and gated host is mesh only.
 | cloud-chat.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-code.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
 | cloud-code.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
-| cloud-contacts.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
-| cloud-contacts.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-drive-mcp-http-3109.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-drive-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-gallery.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
@@ -262,6 +260,8 @@ Every other c3-pvt container path and gated host is mesh only.
 | cloud-notes-sync.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-notes-web-http-8097.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-notes-web.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
+| cloud-notes.diegonmarcos.com | a | mesh only (302 to the landing page off-mesh) | - |
+| cloud-notes.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-services-mcp-http-3101.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-services-mcp.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
 | cloud-spec-http-3080.mesh.diegonmarcos.com | a | mesh only (403 off-mesh) | - |
@@ -493,6 +493,7 @@ Every other c3-pvt container path and gated host is mesh only.
 | cloud-calc.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-camera.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-canvas.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
+| cloud-contacts.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-dialer.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-drive.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-keyboard.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
@@ -503,7 +504,6 @@ Every other c3-pvt container path and gated host is mesh only.
 | cloud-myterminal.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-nav.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-news.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-notes.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-office.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-search.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-shopping.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
