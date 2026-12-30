@@ -1,7 +1,10 @@
 /**
  * apk-web-route.ts -- the vhost route of one APK host, from the APK's build.json `web` block (#876).
  *
- *   web.kind "container"  Authelia (bearer or session) gates a reverse proxy to that container.
+ *   web.kind "container"  Authelia (bearer or session) gates a reverse proxy to that container. A container that
+ *                         authenticates its own clients (its declared route is auth none: the vault) is never
+ *                         edge-gated, its own bearer would be refused there: the public host is landing_only
+ *                         and the private mesh name serves it.
  *   web.kind "wasm"       Authelia gates the app's Kotlin/Wasm bundle, served from the declared
  *                         `url_scheme.wasm_origin` ({ upstream, path_prefix }): the route proxies to
  *                         `upstream` and `web.serve_path` is the path the bundle lives at
@@ -22,6 +25,8 @@ export interface ApkWebCtx {
   host: string;
   landing: string;
   containerUpstream: (container: string) => string | undefined;
+  /** true when the service behind this upstream carries its own Authorization scheme (no edge gate). */
+  ownAuth?: (upstream: string) => boolean;
   wasmOrigin?: WasmOrigin | null;
 }
 
@@ -43,6 +48,10 @@ export function apkWebRoute(app: { name: string; web?: any }, ctx: ApkWebCtx): A
     if (!upstream) throw new Error(`APK ${name} declares web container '${web.target}' but no HTTP container of that name exists`);
     privateUpstream = upstream;
     comment = `APK ${name}: web target container ${web.target}`;
+    if (ctx.ownAuth?.(upstream)) {
+      comment = `APK ${name}: web target container ${web.target} authenticates itself, served on the mesh name only`;
+      upstream = undefined;
+    }
   } else if (web?.kind === "wasm" && ctx.wasmOrigin) {
     const slug = String(web.portal_slug ?? "");
     if (!slug) throw new Error(`APK ${name} declares web wasm but no portal_slug`);

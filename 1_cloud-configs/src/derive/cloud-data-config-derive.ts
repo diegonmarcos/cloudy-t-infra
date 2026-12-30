@@ -1284,6 +1284,8 @@ function deriveCaddy(c: any): DerivedFile[] {
       // once url_scheme.wasm_origin is declared, otherwise it stays a landing redirect.
       const { route, privateUpstream } = apkWebRoute(app, {
         host, landing: landingOf(name), containerUpstream, wasmOrigin: urlScheme.wasm_origin ?? null,
+        // A declared (non c3-*) vhost with auth none on that upstream: the service authenticates its own clients.
+        ownAuth: (up) => dedupedRoutes.some((r: any) => r.upstream === up && r.auth === "none" && !r.container && !r.apk),
       });
       dedupedRoutes.push(route);
       let priv: string | null = null;
