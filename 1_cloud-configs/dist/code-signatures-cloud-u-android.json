@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27636,
+    "files": 27647,
     "by_lang": {
       "js": 606,
-      "sh": 1066,
+      "sh": 1067,
       "py": 434,
-      "kotlin": 16264,
+      "kotlin": 16274,
       "ts": 8448,
       "java": 606,
       "nix": 34,
@@ -19,13 +19,13 @@
     },
     "by_role": {
       "file": 2307,
-      "shell": 798,
+      "shell": 799,
       "hook": 196,
       "script": 521,
       "python": 167,
       "module": 6514,
       "java": 605,
-      "kotlin": 16260,
+      "kotlin": 16270,
       "flake": 30,
       "rust-module": 178,
       "nix-module": 4,
@@ -4324,6 +4324,7 @@
         "runs_of(repo, wf)",
         "outcome(conclusion, notes)",
         "notes_of(repo, run_id)",
+        "read_cuts(repo, runs, contains)",
         "publishing_off(repo, run_id)",
         "report(rows)",
         "survey(root, repo)",
@@ -4354,6 +4355,7 @@
         "runs_of(repo, wf)",
         "outcome(conclusion, notes)",
         "notes_of(repo, run_id)",
+        "read_cuts(repo, runs, contains)",
         "publishing_off(repo, run_id)",
         "report(rows)",
         "survey(root, repo)",
@@ -9201,6 +9203,7 @@
         "runs_of(repo, wf)",
         "outcome(conclusion, notes)",
         "notes_of(repo, run_id)",
+        "read_cuts(repo, runs, contains)",
         "publishing_off(repo, run_id)",
         "report(rows)",
         "survey(root, repo)",
@@ -9231,6 +9234,7 @@
         "runs_of(repo, wf)",
         "outcome(conclusion, notes)",
         "notes_of(repo, run_id)",
+        "read_cuts(repo, runs, contains)",
         "publishing_off(repo, run_id)",
         "report(rows)",
         "survey(root, repo)",
@@ -26239,6 +26243,9 @@
         "presetServers(d: Decl, presetId: String?, fallbacks: List<String>, fleetResolvers: List<String>)",
         "meshDownServers(d: Decl, presetId: String?, fallbacks: List<String>, fleetResolvers: List<String>)",
         "meshDownConfig(d: Decl, servers: List<String>, fleetResolvers: List<String>, self: KeyPair, sink: KeyPair)",
+        "routerSpec(d: Decl, presetId: String?, fallbacks: List<String>, fleet: List<String>, meshRouted: Boolean)",
+        "step(ip: String)",
+        "pushRouter(ctx: Context)",
         "isMeshName(d: Decl, name: String)",
         "upstreamsFor(d: Decl, name: String, meshUp: Boolean, presetServers: List<String>, fleetResolvers: List<String>)",
         "meshDownKeys()",
@@ -26250,14 +26257,11 @@
         "syncMeshDown(ctx: Context, raiseNow: Boolean)",
         "bridgeRoutes(ctx: Context, name: String)",
         "promised(d: Decl, presetId: String?, fallbacks: List<String>, chosen: Boolean, fleet: List<String>, meshUp: Boolean, meshHealthy: Boolean = true, publicDns: Boolean = false, meshRouted: Boolean = false)",
-        "verdict( d: Decl, presetId: String?, fallbacks: List<String>, chosen: Boolean, fleet: List<String>, meshUp: Boolean, idle: String, android: AndroidDns, engine: String, meshHealthy: Boolean = true, publicDns: Boolean = false, meshRouted: Boolean = false, )",
+        "verdict( d: Decl, presetId: String?, fallbacks: List<String>, chosen: Boolean, fleet: List<String>, meshUp: Boolean, idle: String, android: AndroidDns, engine: String, meshHealthy: Boolean = true, publicDns: Boolean = false, meshRouted: Boolean = false, /** #2516 the local DNS addresses when the engine runs it: then they, not the preset's servers, are the promise. */ router: List<String> = emptyList()",
         "bad(why: String)",
         "meshUp(ctx: Context)",
         "fleetResolvers(ctx: Context)",
-        "meshResolve(ctx: Context, host: String)",
-        "engineLabel(ctx: Context)",
-        "live(ctx: Context)",
-        "syncAndCheck(ctx: Context, raiseNow: Boolean, settleMs: Long = 4_000)"
+        "meshResolve(ctx: Context, host: String)"
       ]
     },
     {
@@ -42742,6 +42746,31 @@
       ]
     },
     {
+      "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/network/DnsRouter2516Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "DnsRouter2516Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "org.json.JSONObject",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "org.junit.runner.RunWith",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.annotation.Config"
+      ],
+      "symbols": [
+        "chain(preset: String, fallbacks: List<String> = emptyList()",
+        "privateOnlyAsksTheMeshThenTheDeclaredPublicResolvers()",
+        "privateWithFallbacksGoesEncryptedBeforePlain()",
+        "mirrorIsOffAndAPublicPresetKeepsTheMeshOnlyWhenRouted()",
+        "class DnsRouter2516Test"
+      ]
+    },
+    {
       "path": "aa_cloud-superapp/app/src/test/java/com/diegonmarcos/superapp/network/DnsSummaryTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -47791,6 +47820,40 @@
         "tab()",
         "prompts()",
         "readout()"
+      ]
+    },
+    {
+      "path": "aa_cloud-superapp/test/emulator-dns-router.sh",
+      "lang": "sh",
+      "role": "shell",
+      "exports": [
+        "wake()",
+        "dump()",
+        "cap()",
+        "centre()",
+        "texts()",
+        "up()",
+        "down()",
+        "top()",
+        "tap()",
+        "page_text()",
+        "tab()",
+        "prompts()"
+      ],
+      "imports": [],
+      "symbols": [
+        "wake()",
+        "dump()",
+        "cap()",
+        "centre()",
+        "texts()",
+        "up()",
+        "down()",
+        "top()",
+        "tap()",
+        "page_text()",
+        "tab()",
+        "prompts()"
       ]
     },
     {
@@ -77004,6 +77067,7 @@
       ],
       "imports": [
         "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.setValue",
         "com.diegonmarcos.cloudc3.cloud.C3Clock",
@@ -77340,6 +77404,8 @@
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableLongStateOf",
         "androidx.compose.runtime.mutableStateMapOf",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
@@ -77405,6 +77471,7 @@
         "androidx.compose.material3.Text",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
@@ -77421,8 +77488,7 @@
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.text.style.TextOverflow",
         "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.superapp.uikit.KitStoreRow",
-        "com.diegonmarcos.superapp.uikit.LocalKitPalette"
+        "com.diegonmarcos.superapp.uikit.KitStoreRow"
       ],
       "symbols": [
         "sort(col: String)",
@@ -78548,6 +78614,7 @@
       ],
       "imports": [
         "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableLongStateOf",
         "androidx.compose.runtime.mutableStateMapOf",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.setValue",
@@ -129481,6 +129548,45 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/net-wg/src/main/java/com/diegonmarcos/superapp/netwg/LocalDnsRouter.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LocalDnsRouter"
+      ],
+      "imports": [
+        "android.util.Log",
+        "org.json.JSONObject",
+        "java.io.DataInputStream",
+        "java.io.DataOutputStream",
+        "java.net.DatagramPacket",
+        "java.net.DatagramSocket",
+        "java.net.InetAddress",
+        "java.net.InetSocketAddress",
+        "java.net.Socket",
+        "java.util.concurrent.Executors",
+        "javax.net.ssl.SSLSocket",
+        "javax.net.ssl.SSLSocketFactory"
+      ],
+      "symbols": [
+        "isMesh(name: String)",
+        "stepsFor(name: String)",
+        "parse(json: String?)",
+        "list(k: String)",
+        "queryName(q: ByteArray)",
+        "rcode(r: ByteArray)",
+        "resolve(spec: Spec, q: ByteArray, exchange: (Step, ByteArray, Int)",
+        "exchange(step: Step, q: ByteArray, timeoutMs: Int, protect: Protect)",
+        "port(protect: Protect)",
+        "answer(s: DatagramSocket, m: ByteArray, from: java.net.SocketAddress, protect: Protect)",
+        "status()",
+        "class LocalDnsRouter",
+        "class Step",
+        "class Spec",
+        "class Protect"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/net-wg/src/main/java/com/diegonmarcos/superapp/netwg/MeshEngine.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -129593,12 +129699,16 @@
         "isLockdownEnabled()",
         "setIdleTunnel(tunnelName: String?, wgQuickConfig: String?, raiseNow: Boolean)",
         "getIdleStatus()",
+        "setDnsRouter(specJson: String?)",
+        "getDnsRouterStatus()",
         "methods()",
         "needsConsent()",
         "setRelay(specJson: String?)",
         "getRelayStatus()",
         "probeRelay(specJson: String?)",
         "methodNames()",
+        "applyRouter()",
+        "onCreate()",
         "onBind(intent: Intent?)",
         "sharedBackend(ctx: android.content.Context)",
         "class is",
@@ -129671,6 +129781,8 @@
         "VpnService",
         "setAlwaysOnCallback",
         "protectSocket",
+        "setDnsRouter",
+        "reapply",
         "getRunningTunnelNames",
         "getState",
         "getStatisticsRaw",
@@ -129706,6 +129818,7 @@
         "com.wireguard.crypto.KeyFormatException",
         "com.wireguard.util.NonNullForAll",
         "java.net.InetAddress",
+        "java.util.List",
         "java.util.Collections",
         "java.util.Set",
         "java.util.concurrent.CompletableFuture",
@@ -129719,6 +129832,9 @@
         "GoBackend(final Context context)",
         "setAlwaysOnCallback(final AlwaysOnCallback cb)",
         "protectSocket(final java.net.Socket socket)",
+        "protectSocket(final java.net.DatagramSocket socket)",
+        "setDnsRouter(final int port, final List<String> addresses, final String direct)",
+        "reapply()",
         "engineTurnOn(final String ifName, final int tunFd, final String settings)",
         "engineTurnOff(final int handle)",
         "engineSocketV4(final int handle)",
@@ -129796,6 +129912,28 @@
         "close()",
         "class HappyEyeballsTest",
         "class Conn"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/net-wg/src/test/java/com/diegonmarcos/superapp/netwg/LocalDnsRouterTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "LocalDnsRouterTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNull",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "query(name: String)",
+        "reply(q: ByteArray, rcode: Int)",
+        "walk(name: String, answers: Map<String, Int?>)",
+        "publicNameFallsBackOnTimeoutAndServfail()",
+        "meshNameNeverLeavesTheMesh()",
+        "nameAndOffSpecs()",
+        "class LocalDnsRouterTest"
       ]
     },
     {
@@ -129907,6 +130045,7 @@
         "probeRelay(spec: RelaySpec)",
         "hasRelay()",
         "relayMissing()",
+        "setDnsRouter(specJson: String)",
         "relayCall(call: (INetBackend)",
         "unbind()",
         "class AidlBackend",
@@ -152265,6 +152404,255 @@
       ]
     },
     {
+      "path": "ab_cloud-libs-shared/libs/vcard/src/androidMain/kotlin/com/diegonmarcos/superapp/vcard/VCardAndroid.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "vcardDeclaration",
+        "rememberVCardActions"
+      ],
+      "imports": [
+        "android.content.ClipData",
+        "android.content.ClipboardManager",
+        "android.content.ContentValues",
+        "android.content.Context",
+        "android.content.Intent",
+        "android.net.Uri",
+        "android.os.Build",
+        "android.os.Environment",
+        "android.provider.MediaStore",
+        "android.view.WindowManager",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.DisposableEffect",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.LocalView",
+        "androidx.compose.ui.window.DialogWindowProvider",
+        "java.io.File"
+      ],
+      "symbols": [
+        "vcardDeclaration(ctx: Context)",
+        "rememberVCardActions()",
+        "start(intent: Intent)",
+        "open(url: String)",
+        "copy(label: String, text: String)",
+        "save(name: String, mime: String, bytes: ByteArray)",
+        "share(name: String, mime: String, text: String)",
+        "FullBrightness()",
+        "class AndroidVCardActions"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/vcard/src/commonMain/kotlin/com/diegonmarcos/superapp/vcard/QrCode.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "QrCode"
+      ],
+      "imports": [],
+      "symbols": [
+        "rawModules(v: Int)",
+        "dataCodewords(v: Int)",
+        "multiply(x: Int, y: Int)",
+        "divisor(degree: Int)",
+        "remainder(data: IntArray, div: IntArray)",
+        "codewords(bytes: ByteArray, v: Int)",
+        "put(value: Int, n: Int)",
+        "interleave(data: IntArray, v: Int)",
+        "set(x: Int, y: Int, on: Boolean)",
+        "bit(v: Int, i: Int)",
+        "drawFormat(g: Grid, mask: Int)",
+        "drawPatterns(g: Grid, v: Int)",
+        "drawData(g: Grid, data: IntArray)",
+        "applyMask(g: Grid, mask: Int)",
+        "penalty(m: Array<BooleanArray>)",
+        "matrix(text: String)",
+        "class QrCode",
+        "class Grid"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/vcard/src/commonMain/kotlin/com/diegonmarcos/superapp/vcard/VCardActions.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VCardActions",
+        "rememberVCardActions"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable"
+      ],
+      "symbols": [
+        "open(url: String)",
+        "copy(label: String, text: String)",
+        "save(name: String, mime: String, bytes: ByteArray)",
+        "share(name: String, mime: String, text: String)",
+        "FullBrightness()",
+        "rememberVCardActions()",
+        "class VCardActions"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/vcard/src/commonMain/kotlin/com/diegonmarcos/superapp/vcard/VCardExport.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VCardCode",
+        "codes",
+        "fileStem",
+        "qrPng",
+        "png",
+        "zip",
+        "cardZip"
+      ],
+      "imports": [],
+      "symbols": [
+        "codes(card: VCard)",
+        "title(s: String)",
+        "slug(s: String)",
+        "fileStem(card: VCard)",
+        "qrPng(text: String, scale: Int = 8)",
+        "png(width: Int, height: Int, argb: (x: Int, y: Int)",
+        "chunk(type: String, data: ByteArray)",
+        "zip(files: List<Pair<String, ByteArray>>)",
+        "common()",
+        "cardZip(card: VCard, sides: List<Pair<String, ByteArray>>)",
+        "crc32(data: ByteArray)",
+        "room(n: Int)",
+        "byte(v: Int)",
+        "add(a: ByteArray, from: Int = 0, n: Int = a.size)",
+        "le16(v: Int)",
+        "le32(v: Int)",
+        "be32(v: Int)",
+        "toByteArray()",
+        "class VCardCode",
+        "class Bytes"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/vcard/src/commonMain/kotlin/com/diegonmarcos/superapp/vcard/VCardModel.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VCardEntry",
+        "VCardSection",
+        "VCardIcon",
+        "VCard",
+        "VCards"
+      ],
+      "imports": [
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonArray",
+        "kotlinx.serialization.json.JsonElement",
+        "kotlinx.serialization.json.JsonObject",
+        "kotlinx.serialization.json.JsonPrimitive"
+      ],
+      "symbols": [
+        "escape(s: String)",
+        "encode(s: String)",
+        "argb(hex: String)",
+        "parse(declaration: String, dataset: String?)",
+        "a(k: String)",
+        "from(path: String)",
+        "class VCardEntry",
+        "class VCardSection",
+        "class VCardIcon",
+        "class VCard",
+        "class VCards"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/vcard/src/commonMain/kotlin/com/diegonmarcos/superapp/vcard/VCardUi.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VCardView",
+        "CARD_ASPECT"
+      ],
+      "imports": [
+        "androidx.compose.animation.core.animateFloatAsState",
+        "androidx.compose.animation.core.tween",
+        "androidx.compose.foundation.Canvas",
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.gestures.detectHorizontalDragGestures",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.BoxWithConstraints",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+        "androidx.compose.foundation.layout.FlowRow",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.Spacer",
+        "androidx.compose.foundation.layout.aspectRatio",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.layout.width",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.runtime.withFrameNanos",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.draw.drawWithContent",
+        "androidx.compose.ui.geometry.Offset"
+      ],
+      "symbols": [
+        "VCardView(card: VCard, notice: String? = null, actions: VCardActions = rememberVCardActions()",
+        "FixedType(content: @Composable ()",
+        "recordOnly(layer: GraphicsLayer)",
+        "png()",
+        "Side(card: VCard, modifier: Modifier, content: @Composable ()",
+        "Front(card: VCard, onCode: (VCardCode)",
+        "Cell(card: VCard, section: VCardSection, modifier: Modifier)",
+        "Line(text: String, size: Float, bold: Boolean = false)",
+        "Mark(card: VCard, entry: VCardEntry, size: Dp)",
+        "Back(card: VCard, onCode: (VCardCode)",
+        "Qr(value: String, label: String, modifier: Modifier)",
+        "Rows(card: VCard, actions: VCardActions, say: (String?)",
+        "Pill(text: String, tag: String, filled: Boolean, card: VCard, onClick: ()"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/vcard/src/wasmJsMain/kotlin/com/diegonmarcos/superapp/vcard/VCardWeb.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "rememberVCardActions"
+      ],
+      "imports": [
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.remember",
+        "kotlin.io.encoding.Base64"
+      ],
+      "symbols": [
+        "jsOpen(url: String)",
+        "jsCopy(text: String)",
+        "jsSave(name: String, mime: String, b64: String)",
+        "jsShare(name: String, text: String)",
+        "rememberVCardActions()",
+        "open(url: String)",
+        "copy(label: String, text: String)",
+        "save(name: String, mime: String, bytes: ByteArray)",
+        "share(name: String, mime: String, text: String)",
+        "class WebVCardActions"
+      ]
+    },
+    {
       "path": "ab_cloud-libs-shared/libs/voice/src/main/java/com/diegonmarcos/superapp/voice/VoiceBarView.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -153115,18 +153503,14 @@
         "CountryFilter",
         "vcardKinds",
         "idCards",
-        "vcardCards",
-        "LinkVcard"
+        "vcardCards"
       ],
       "imports": [],
       "symbols": [
         "accepts(country: String)",
         "idCards(cards: List<WalletStore.Card>, filter: CountryFilter)",
         "vcardCards(cards: List<WalletStore.Card>, filter: CountryFilter)",
-        "card()",
-        "parse(declared: String)",
-        "class CountryFilter",
-        "class LinkVcard"
+        "class CountryFilter"
       ]
     },
     {
@@ -153489,7 +153873,6 @@
       "exports": [],
       "imports": [
         "androidx.compose.foundation.background",
-        "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.Spacer",
@@ -153501,6 +153884,10 @@
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.remember",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "com.diegonmarcos.superapp.vcard.VCardView",
+        "com.diegonmarcos.superapp.vcard.VCards",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
@@ -153510,6 +153897,7 @@
         "androidx.compose.ui.unit.sp"
       ],
       "symbols": [
+        "WalletVcardsTab()",
         "VcardFace(card: WalletStore.Card, back: Boolean, modifier: Modifier = Modifier)",
         "vcardPayload(q: QrcodesContact)"
       ]
@@ -482624,6 +483012,9 @@
         "AppRoot"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.vcard.QrCode",
+        "com.diegonmarcos.superapp.vcard.VCardView",
+        "com.diegonmarcos.superapp.vcard.VCards",
         "androidx.compose.foundation.ScrollState",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.layout.Box",
@@ -482660,10 +483051,7 @@
         "com.diegonmarcos.superapp.bottomnav.NavPage",
         "com.diegonmarcos.superapp.bottomnav.SecondRowMode",
         "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRow",
-        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRows",
-        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
-        "com.diegonmarcos.superapp.uikit.KitPalette",
-        "kotlinx.serialization.json.JsonArray"
+        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRows"
       ],
       "symbols": [
         "installLocalZone()",
@@ -484819,6 +485207,7 @@
         "QR_QUIET"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.vcard.QrCode",
         "androidx.compose.foundation.Canvas",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.border",
@@ -484864,35 +485253,6 @@
         "QrPicture(url: String, description: String, modifier: Modifier)",
         "class QrItem",
         "class QrActions"
-      ]
-    },
-    {
-      "path": "ac_cloud-me/app/src/commonMain/kotlin/com/diegonmarcos/cloudme/QrCode.kt",
-      "lang": "kotlin",
-      "role": "kotlin",
-      "exports": [
-        "QrCode"
-      ],
-      "imports": [],
-      "symbols": [
-        "rawModules(v: Int)",
-        "dataCodewords(v: Int)",
-        "multiply(x: Int, y: Int)",
-        "divisor(degree: Int)",
-        "remainder(data: IntArray, div: IntArray)",
-        "codewords(bytes: ByteArray, v: Int)",
-        "put(value: Int, n: Int)",
-        "interleave(data: IntArray, v: Int)",
-        "set(x: Int, y: Int, on: Boolean)",
-        "bit(v: Int, i: Int)",
-        "drawFormat(g: Grid, mask: Int)",
-        "drawPatterns(g: Grid, v: Int)",
-        "drawData(g: Grid, data: IntArray)",
-        "applyMask(g: Grid, mask: Int)",
-        "penalty(m: Array<BooleanArray>)",
-        "matrix(text: String)",
-        "class QrCode",
-        "class Grid"
       ]
     },
     {
@@ -488078,6 +488438,7 @@
         "QrLinks"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.vcard.QrCode",
         "android.content.ContentValues",
         "android.content.Context",
         "android.content.Intent",
@@ -488541,6 +488902,9 @@
         "StackScreen"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.vcard.VCardView",
+        "com.diegonmarcos.superapp.vcard.VCards",
+        "com.diegonmarcos.superapp.vcard.vcardDeclaration",
         "android.content.Context",
         "android.graphics.drawable.BitmapDrawable",
         "androidx.compose.foundation.Image",
@@ -488577,12 +488941,12 @@
         "coil.imageLoader",
         "coil.request.ImageRequest",
         "com.diegonmarcos.superapp.updater.Updater",
-        "org.json.JSONArray",
-        "org.json.JSONObject"
+        "org.json.JSONArray"
       ],
       "symbols": [
         "StackScreen(stack: JSONArray, modifier: Modifier = Modifier)",
         "Block(o: JSONObject)",
+        "VCardBlock(id: String)",
         "ImageGrid(images: JSONArray)",
         "RemoteImage(url: String, modifier: Modifier)",
         "AboutCard(o: JSONObject)",
@@ -493651,6 +494015,7 @@
         "SharedPages2490Test"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.vcard.QrCode",
         "android.app.Application",
         "android.content.ComponentName",
         "androidx.activity.ComponentActivity",
@@ -494132,6 +494497,64 @@
       ]
     },
     {
+      "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/VCard2514Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "VCard2514Test"
+      ],
+      "imports": [
+        "android.app.Application",
+        "android.content.ComponentName",
+        "androidx.activity.ComponentActivity",
+        "androidx.test.core.app.ApplicationProvider",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.test.assertIsDisplayed",
+        "androidx.compose.ui.test.junit4.createAndroidComposeRule",
+        "androidx.compose.ui.test.onNodeWithContentDescription",
+        "androidx.compose.ui.test.onNodeWithTag",
+        "androidx.compose.ui.test.performClick",
+        "com.diegonmarcos.superapp.vcard.QrCode",
+        "com.diegonmarcos.superapp.vcard.VCard",
+        "com.diegonmarcos.superapp.vcard.VCardView",
+        "com.diegonmarcos.superapp.vcard.VCards",
+        "com.diegonmarcos.superapp.vcard.cardZip",
+        "com.diegonmarcos.superapp.vcard.codes",
+        "com.diegonmarcos.superapp.vcard.qrPng",
+        "com.google.zxing.qrcode.decoder.Decoder",
+        "org.junit.Assert.assertArrayEquals",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNotEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.RuleChain",
+        "org.junit.rules.TestRule",
+        "org.junit.runner.RunWith",
+        "org.junit.runners.model.Statement",
+        "org.robolectric.RobolectricTestRunner",
+        "org.robolectric.Shadows.shadowOf",
+        "org.robolectric.annotation.Config",
+        "java.io.ByteArrayInputStream",
+        "java.util.zip.Inflater",
+        "java.util.zip.ZipInputStream"
+      ],
+      "symbols": [
+        "evaluate()",
+        "cards(declared: String = declaration, data: String? = dataset)",
+        "card(id: String)",
+        "values()",
+        "missing(declared: String = declaration)",
+        "decode(value: String)",
+        "be32(at: Int)",
+        "class VCard2514Test"
+      ]
+    },
+    {
       "path": "ac_cloud-me/app/src/test/java/com/diegonmarcos/cloudme/WebDebug1980Test.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -494301,10 +494724,8 @@
       "imports": [
         "android.app.Application",
         "com.google.zxing.qrcode.decoder.Decoder",
-        "org.json.JSONArray",
         "org.json.JSONObject",
         "org.junit.Assert.assertEquals",
-        "org.junit.Assert.assertFalse",
         "org.junit.Assert.assertTrue",
         "org.junit.Test",
         "org.junit.runner.RunWith",
@@ -494312,7 +494733,6 @@
         "org.robolectric.annotation.Config"
       ],
       "symbols": [
-        "block(path: String)",
         "px(x: Int, y: Int)",
         "class Websites2035Test"
       ]
@@ -496349,6 +496769,7 @@
         "ok()",
         "bad()",
         "check()",
+        "copy()",
         "mut()"
       ],
       "imports": [],
@@ -496356,6 +496777,7 @@
         "ok()",
         "bad()",
         "check()",
+        "copy()",
         "mut()"
       ]
     },
@@ -496399,6 +496821,7 @@
         "ok()",
         "bad()",
         "check()",
+        "copy()",
         "mut()"
       ],
       "imports": [],
@@ -496406,6 +496829,7 @@
         "ok()",
         "bad()",
         "check()",
+        "copy()",
         "mut()"
       ]
     },
@@ -728769,7 +729193,6 @@
         "com.diegonmarcos.superapp.bottomnav.NavDecl",
         "com.diegonmarcos.superapp.updater.Updater",
         "com.diegonmarcos.superapp.updater.UpdateProgress",
-        "com.diegonmarcos.superapp.wallet.LinkVcard",
         "com.diegonmarcos.superapp.wallet.WalletFragment"
       ],
       "symbols": [
@@ -728840,7 +729263,6 @@
         "com.diegonmarcos.superapp.bottomnav.NavPage",
         "com.diegonmarcos.superapp.bottomnav.NavSection",
         "com.diegonmarcos.superapp.bottomnav.PageTabs",
-        "com.diegonmarcos.superapp.wallet.LinkVcard",
         "com.diegonmarcos.superapp.wallet.WalletHost",
         "com.diegonmarcos.superapp.wallet.WalletMode",
         "com.diegonmarcos.superapp.wallet.WalletPrefs",
@@ -739417,6 +739839,8 @@
         "theHeadersDecide()",
         "framableStaysFramedAndUnframableNavigates()",
         "theListKeepsTheFlag()",
+        "theWebPageNeverLeavesByItself()",
+        "byItself(s: String)",
         "class FramingTest"
       ]
     },
@@ -740200,11 +740624,8 @@
         "create(context: Any)",
         "readable(url: String)",
         "jsFramingHeaders(url: String)",
-        "jsLeftFor()",
-        "jsMarkLeft(id: String)",
         "jsLeave(url: String)",
         "Unframable(w: World, modifier: Modifier)",
-        "leave()",
         "PlatformWorldView(w: World, modifier: Modifier)",
         "PlatformWorldOffline(galaxy: GalaxyWorld)",
         "rememberFleetDataset(name: String)",
@@ -740480,7 +740901,9 @@
       ],
       "symbols": [
         "open(world, planted)",
-        "check(name, world, planted, run)"
+        "check(name, world, planted, run)",
+        "staysWithoutTap(page)",
+        "tapButton(page)"
       ]
     },
     {
