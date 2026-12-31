@@ -495,7 +495,6 @@ Every other c3-pvt container path and gated host is mesh only.
 | cloud-drive.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-inbox.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-keyboard.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
-| cloud-kg-store.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-mail.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-me.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
 | cloud-media-center.diegonmarcos.com | b | Bearer (fleet token, introspect-proxy; `Authorization` or `X-Fleet-Authorization`) OR Authelia session | - |
@@ -619,8 +618,4 @@ A tier-b host's gate runs before any of these; the inner column is the *addition
 |---|---|
 | imap.diegonmarcos.com (raw TLS via caddy-l4 on :443) | Stalwart mail login (IMAPS / SMTPS) |
 | smtps.diegonmarcos.com (raw TLS via caddy-l4 on :443) | Stalwart mail login (IMAPS / SMTPS) |
-
-## GUARD FAILURES at generation time
-
-- [essential] cloud-kg-store.diegonmarcos.com: public (tier b) host outside the essential ceiling
 
