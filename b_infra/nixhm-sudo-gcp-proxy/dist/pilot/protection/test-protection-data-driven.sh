@@ -4,7 +4,7 @@
 # ║                                                                  ║
 # ║   GENERATED FILE — DO NOT EDIT                                   ║
 # ║                                                                  ║
-# ║   Source : work-goA-ti/b_infra/nixhm-sudo-gcp-proxy/src/pilot/protection/test-protection-data-driven.sh
+# ║   Source : b_infra/nixhm-sudo-gcp-proxy/src/pilot/protection/test-protection-data-driven.sh
 # ║   Engine : 1_cicd/src/scripts/cloud-ship-nix-homemanager-engine.sh
 # ║   Rebuild: ./9_others/build.sh
 # ║                                                                  ║
@@ -272,6 +272,8 @@ run_scenario() {
   [ -n "${STATS_ROWS:-}" ] && printf '%s\n' "$STATS_ROWS" > "$SCEN/stats"
   echo "${START_FAILS:-0}" > "$SCEN/start-fails-docker"
   [ -n "${SYSTEMD_RESTARTS:-}" ] && : > "$SCEN/systemd-restarts"
+  #   PS_ALL_FAILS=1     `docker ps -a` fails
+  rm -f "$SCEN/ps-all-fails"; [ -n "${PS_ALL_FAILS:-}" ] && : > "$SCEN/ps-all-fails"
   $RUN_AS rm -f "$SHED_LIST" "$FIRED"
   #   STALE_SHED_LIST    lines already in the shed-list when the shedder starts
   [ -n "${STALE_SHED_LIST:-}" ] && printf '%s\n' $STALE_SHED_LIST | $RUN_AS tee "$SHED_LIST" >/dev/null
@@ -323,6 +325,7 @@ case "$cmd" in
   ps)
     [ -e "$SCEN/docker-down" ] && exit 1
     case "$*" in
+      "-a "*) [ -e "$SCEN/ps-all-fails" ] && exit 1; cat "$SCEN/exists" ;;
       *"{{.ID}}"*) [ -f "$SCEN/idmap" ] && cat "$SCEN/idmap" ;;
       *) cat "$SCEN/running" ;;
     esac ;;
@@ -540,6 +543,33 @@ echo "-- scenario C2: a stale '--' left in the shed-list by the old shedder"
 STALE_SHED_LIST="-- -- umami" run_scenario C2 "$ALL 0 0" ""
 assert "stale '--' did not fail the un-shed" log_has C2 "UNSHED: all shed containers restarted"
 assert "'--' was never passed to docker start" never_touched C2 "--"
+
+# ── Q: names in the shed-list that no longer name a container ──────────────
+# oci-apps 2026-12-31: grist_app, filebrowser_app and nine more were renamed or
+# retired after they were listed. Each un-shed "started" them, failed, paged
+# UNSHED FAILED and kept the whole list for the next episode.
+echo "-- scenario Q: removed or renamed containers do not fail the un-shed"
+STALE_SHED_LIST="grist_app paca-postgres" run_scenario Q "$ALL 0 0" ""
+
+assert "a gone name is never passed to docker start" never_touched Q grist_app
+assert "the drop was logged" log_has Q "no such container (removed or renamed since the shed): grist_app paca-postgres"
+assert "every existing shed container was started" same_set "$WORK/Q/starts" "$SHEDDABLE"
+assert "un-shed reported success" log_has Q "UNSHED: all shed containers restarted"
+assert "no failure page" log_lacks Q "UNSHED FAILED"
+assert "the recovery post names what was dropped" ntfy_has Q "Dropped, no such container: grist_app paca-postgres."
+assert "shed list cleared" test ! -e "$SHED_LIST"
+
+echo "-- scenario Q2: after a real failure the list holds only what is still down"
+STALE_SHED_LIST="grist_app" run_scenario Q2 "$ALL 0 0" "agent-runner-1"
+
+assert "the real failure is still reported, without the gone name" log_has Q2 "UNSHED FAILED: still down: agent-runner-1 —"
+assert "restored and gone names left the shed list" same_set "$SHED_LIST" "agent-runner-1"
+
+echo "-- scenario Q3: docker cannot list containers -> nothing is dropped"
+PS_ALL_FAILS=1 STALE_SHED_LIST="grist_app" run_scenario Q3 "$ALL 0 0" "grist_app"
+
+assert "nothing dropped on a failed listing" log_lacks Q3 "dropped from the shed list"
+assert "the unverified name was still tried" grep -qxF grist_app "$WORK/Q3/starts"
 
 # ── D: the recovery the shedder starts must not be shed by its own spike ──
 # Measured 2026-09-30 08:13: the single-shot start exited 1, systemd's

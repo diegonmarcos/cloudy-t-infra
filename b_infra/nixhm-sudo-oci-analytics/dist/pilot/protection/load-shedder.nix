@@ -251,6 +251,23 @@ in {
         return 0
       }
 
+      # Split the shed-list names in $@ into those that still name a container
+      # ($_present) and those that do not ($_gone). A shed entry can outlive its
+      # container: a deploy renames it or a retirement removes it (oci-apps
+      # 2026-12-31: 11 such names). `docker start` can never succeed on one, so
+      # counting it as a failure pages for nothing and keeps the list for good.
+      # If docker cannot list its containers, keep every name.
+      split_gone() {
+        _present=""; _gone=""
+        if _all=$(timeout 30 docker ps -a --format '{{.Names}}' 2>/dev/null) && [ -n "$_all" ]; then
+          for _c in "$@"; do
+            if printf '%s\n' "$_all" | grep -qxF -e "$_c"; then _present="$_present $_c"; else _gone="$_gone $_c"; fi
+          done
+        else
+          _present="$*"
+        fi
+      }
+
       # Start the shed-list in order: core first, then dependency waves.
       # $@ = names. Failures land in $_failf. $1-style wave log lines are what
       # an operator reads to see the order.
@@ -530,6 +547,10 @@ in {
                 # "--" makes every later un-shed report FAILED.
                 # shellcheck disable=SC2046
                 _want=$(grep -vxF -e '--' "$_shed_list" | sort -u | tr '\n' ' ')
+                # shellcheck disable=SC2086
+                split_gone $_want
+                _want="''${_present# }"; _gone="''${_gone# }"
+                [ -n "$_gone" ] && logger -p daemon.warn -t load-shedder "UNSHED: dropped from the shed list, no such container (removed or renamed since the shed): $_gone"
                 logger -t load-shedder "UNSHED: single-shot start of shed containers: $_want"
                 # Core first, then dependency waves in bounded parallel
                 # batches; each start's verdict is what the container did
@@ -557,11 +578,15 @@ in {
                 if [ -z "$_still" ]; then
                   rm -f "$_shed_list" /run/load-shedder.fired 2>/dev/null || true
                   logger -t load-shedder "UNSHED: all shed containers restarted"
-                  ntfy_send 2 "info" "RECOVERY — shed containers restarted" "memPSI cleared to ''${MEM}% (was shed_level=$shed_level). Single-shot restart of the shed list SUCCEEDED: $_n_want shed containers back, $_n_up running now. Retried after the waves: ''${_retried:-none}."
+                  ntfy_send 2 "info" "RECOVERY — shed containers restarted" "memPSI cleared to ''${MEM}% (was shed_level=$shed_level). Single-shot restart of the shed list SUCCEEDED: $_n_want shed containers back, $_n_up running now. Retried after the waves: ''${_retried:-none}.''${_gone:+ Dropped, no such container: $_gone.}"
                 else
                   unshed_failed=1
+                  # Keep only what is still down: a name left here is started
+                  # again by every later episode, even if stopped on purpose.
+                  # shellcheck disable=SC2086
+                  printf '%s\n' $_still > "$_shed_list"
                   logger -p daemon.err -t load-shedder "UNSHED FAILED: still down: $_still— NOT retrying"
-                  ntfy_send 5 "page" "UNSHED FAILED — containers still down" "memPSI cleared to ''${MEM}% but these did not restart (after one retry): $_still. $_n_up containers running now. NOT retrying. Ship the VM or start them by hand."
+                  ntfy_send 5 "page" "UNSHED FAILED — containers still down" "memPSI cleared to ''${MEM}% but these did not restart (after one retry): $_still. $_n_up containers running now. NOT retrying. Ship the VM or start them by hand.''${_gone:+ Dropped, no such container: $_gone.}"
                 fi
               fi
             elif [ "''${recovery_failed:-0}" -ne 0 ]; then
