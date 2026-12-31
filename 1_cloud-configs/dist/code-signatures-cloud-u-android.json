@@ -6,26 +6,26 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27625,
+    "files": 27636,
     "by_lang": {
-      "js": 605,
+      "js": 606,
       "sh": 1066,
       "py": 434,
-      "kotlin": 16254,
+      "kotlin": 16264,
       "ts": 8448,
       "java": 606,
       "nix": 34,
       "rust": 178
     },
     "by_role": {
-      "file": 2306,
+      "file": 2307,
       "shell": 798,
       "hook": 196,
       "script": 521,
       "python": 167,
       "module": 6514,
       "java": 605,
-      "kotlin": 16250,
+      "kotlin": 16260,
       "flake": 30,
       "rust-module": 178,
       "nix-module": 4,
@@ -1465,7 +1465,9 @@
         "lib_apks(root)",
         "lib_apk_paths(root, module)",
         "companions(root, app)",
-        "builds(root, wf_dir, hit, files)",
+        "usage_engine()",
+        "used_by(root, app, files, span=None)",
+        "builds(root, wf_dir, hit, files, span=None)",
         "refreshed(wf_dir, files, root=\".\")",
         "scenarios_table(root, wf_dir, path)",
         "changed(spec, root)",
@@ -1486,7 +1488,9 @@
         "lib_apks(root)",
         "lib_apk_paths(root, module)",
         "companions(root, app)",
-        "builds(root, wf_dir, hit, files)",
+        "usage_engine()",
+        "used_by(root, app, files, span=None)",
+        "builds(root, wf_dir, hit, files, span=None)",
         "refreshed(wf_dir, files, root=\".\")",
         "scenarios_table(root, wf_dir, path)",
         "changed(spec, root)",
@@ -2957,7 +2961,7 @@
         "test_set_skippable(repo, f)",
         "never_ships(root)",
         "category(f)",
-        "decide(root, paths, base, head=\"HEAD\", usage_cache=None)",
+        "decide(root, paths, base, head=\"HEAD\", usage_cache=None, files=None)",
         "git_quiet_changed(root, a, b, paths)",
         "second_oracle(root, paths, base, head)",
         "push_list(root, shas_file, since)",
@@ -2997,7 +3001,7 @@
         "test_set_skippable(repo, f)",
         "never_ships(root)",
         "category(f)",
-        "decide(root, paths, base, head=\"HEAD\", usage_cache=None)",
+        "decide(root, paths, base, head=\"HEAD\", usage_cache=None, files=None)",
         "git_quiet_changed(root, a, b, paths)",
         "second_oracle(root, paths, base, head)",
         "push_list(root, shas_file, since)",
@@ -6338,7 +6342,9 @@
         "lib_apks(root)",
         "lib_apk_paths(root, module)",
         "companions(root, app)",
-        "builds(root, wf_dir, hit, files)",
+        "usage_engine()",
+        "used_by(root, app, files, span=None)",
+        "builds(root, wf_dir, hit, files, span=None)",
         "refreshed(wf_dir, files, root=\".\")",
         "scenarios_table(root, wf_dir, path)",
         "changed(spec, root)",
@@ -6359,7 +6365,9 @@
         "lib_apks(root)",
         "lib_apk_paths(root, module)",
         "companions(root, app)",
-        "builds(root, wf_dir, hit, files)",
+        "usage_engine()",
+        "used_by(root, app, files, span=None)",
+        "builds(root, wf_dir, hit, files, span=None)",
         "refreshed(wf_dir, files, root=\".\")",
         "scenarios_table(root, wf_dir, path)",
         "changed(spec, root)",
@@ -7830,7 +7838,7 @@
         "test_set_skippable(repo, f)",
         "never_ships(root)",
         "category(f)",
-        "decide(root, paths, base, head=\"HEAD\", usage_cache=None)",
+        "decide(root, paths, base, head=\"HEAD\", usage_cache=None, files=None)",
         "git_quiet_changed(root, a, b, paths)",
         "second_oracle(root, paths, base, head)",
         "push_list(root, shas_file, since)",
@@ -7870,7 +7878,7 @@
         "test_set_skippable(repo, f)",
         "never_ships(root)",
         "category(f)",
-        "decide(root, paths, base, head=\"HEAD\", usage_cache=None)",
+        "decide(root, paths, base, head=\"HEAD\", usage_cache=None, files=None)",
         "git_quiet_changed(root, a, b, paths)",
         "second_oracle(root, paths, base, head)",
         "push_list(root, shas_file, since)",
@@ -12080,14 +12088,16 @@
         "ok()",
         "fail()",
         "verdict()",
-        "expect()"
+        "expect()",
+        "bare()"
       ],
       "imports": [],
       "symbols": [
         "ok()",
         "fail()",
         "verdict()",
-        "expect()"
+        "expect()",
+        "bare()"
       ]
     },
     {
@@ -78414,6 +78424,8 @@
         "flag(id: String)",
         "pick(key: String, id: String)",
         "switch(row: String)",
+        "bar(row: String)",
+        "tile(key: String, id: String)",
         "row(id: String)",
         "nest(id: String)",
         "dot(id: String)",
@@ -78427,6 +78439,8 @@
         "BoardHeader(ui: StoresUi, filter: String?, onFilter: (String?)",
         "GroupHeader(group: String, rows: List<StoresBoard.Row>, states: List<Pair<String, String>>, fold: Boolean = false, folded: Boolean = false, total: Boolean = false, onToggle: ()",
         "StoresRowView(r: StoresBoard.Row, onChoose: (String)",
+        "StageBar(bar: List<Pair<String, Int>>, tag: String)",
+        "TileSection(g: StoresBoard.TileGroup, on: String?, onPick: (String)",
         "NestedRows(parent: StoresBoard.Row, shown: Boolean, onToggle: ()",
         "StoresDetailView( r: StoresBoard.Row, onAction: ()",
         "StoresSheet(onDismiss: ()",
@@ -78502,6 +78516,8 @@
         "refs(manifestBody: String?, list: String)",
         "shards(manifestBody: String?)",
         "textShards(manifestBody: String?, page: String)",
+        "title(id: String)",
+        "declared(manifestBody: String?)",
         "keys(manifestBody: String?, page: String = \"all\", searching: Boolean = false)",
         "memo(m: HashMap<String, T>, body: String, make: ()",
         "parseShard(body: String?)",
@@ -78515,13 +78531,11 @@
         "newestOf(repo: String, file: String)",
         "runs(reads: Map<String, Read>)",
         "verdict(r: StoresBoard.GhRun)",
-        "fallback(t: Ticket)",
-        "derive(t: Ticket, ci: Runs, nowS: Long, hand: Pair<String, String>? = null)",
+        "fallback(t: Ticket, mapping: Map<String, String>)",
+        "derive(t: Ticket, ci: Runs, nowS: Long, hand: Pair<String, String>? = null, mapping: Map<String, String> = STATUS_STAGE)",
         "inPage(page: String, t: Ticket)",
         "flags(t: Ticket, d: Derived)",
-        "tone(state: String)",
-        "scopeLabel(t: Ticket)",
-        "ordinal(list: List<String>, v: String)"
+        "tone(state: String)"
       ]
     },
     {
@@ -78754,6 +78768,31 @@
         "hostHealth(items: List<DriftItem>, read: Boolean)",
         "hosts(vms: List<Pair<String, String>>, devices: List<Triple<String, String, Boolean>>, reporting: Set<String>)",
         "class StoresPipeline"
+      ]
+    },
+    {
+      "path": "ab_cloud-libs-shared/libs/c3-stores/src/commonMain/kotlin/com/diegonmarcos/cloudc3/pages/StoresRoadmap.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "StoresRoadmap"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Board",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Fact",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Line",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Read",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Row",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Section",
+        "com.diegonmarcos.cloudc3.pages.StoresBoard.Tone"
+      ],
+      "symbols": [
+        "values(view: String, o: One)",
+        "card(view: String, key: String, title: String, tickets: List<One>, note: String, group: String = \"\", depends: List<String> = emptyList()",
+        "board(page: String, reads: Map<String, Read>, now: Long)",
+        "depends(i: StoresTickets.Item)",
+        "class StoresRoadmap",
+        "class One"
       ]
     },
     {
@@ -150351,10 +150390,14 @@
         "androidx.compose.ui.graphics.ImageBitmap",
         "com.diegonmarcos.fleet.platform.FleetFmt",
         "com.diegonmarcos.fleet.platform.FleetPlatform",
+        "com.diegonmarcos.fleet.platform.FleetRequest",
         "com.diegonmarcos.fleet.platform.KitUnavailable",
         "com.diegonmarcos.fleet.platform.get",
         "com.diegonmarcos.superapp.fleetconfig.BuiltFrom",
+        "com.diegonmarcos.superapp.themebg.ThemeBackground",
         "com.diegonmarcos.superapp.themebg.ThemeColors",
+        "com.diegonmarcos.superapp.uikit.CloudKitTheme",
+        "com.diegonmarcos.superapp.uikit.KitPalette",
         "kotlinx.browser.document",
         "kotlinx.browser.localStorage",
         "kotlinx.browser.window",
@@ -150380,6 +150423,7 @@
         "platformNotificationsState(ctx: NavContext)",
         "platformLanguageTag(ctx: NavContext)",
         "platformOpenStore(ctx: NavContext, decl: FleetConfigsDecl)",
+        "Gone(label: String?, why: String, c: ThemeColors)",
         "platformPermsSection(c: ThemeColors, tick: Int)",
         "platformBatterySection(c: ThemeColors, tick: Int)",
         "platformStorageSection(c: ThemeColors, tick: Int, sizes: Pair<Long, Long>, onCleared: ()",
@@ -150404,8 +150448,7 @@
         "platformOpenFleetConfigsPage(ctx: NavContext, page: FleetConfigsPage)",
         "open(ctx: NavContext, url: String)",
         "platformOs()",
-        "platformTheme(ctx: NavContext)",
-        "platformSetTheme(ctx: NavContext, theme: FleetTheme)"
+        "platformTheme(ctx: NavContext)"
       ]
     },
     {
@@ -154269,10 +154312,10 @@
         "publish(s: State)",
         "env()",
         "cancel()",
-        "download(start: String, userTap: Boolean, limits: MirrorLimits = MirrorLimits()",
-        "record(start: String)",
+        "download( start: String, userTap: Boolean, limits: MirrorLimits = MirrorLimits()",
+        "record(start: String, intercept: (WebResourceRequest)",
         "shouldInterceptRequest(view: WebView?, request: WebResourceRequest?)",
-        "refresh(host: String, onFinished: ()",
+        "refresh(host: String, cache: SiteCache = SiteMirrorStore.cache(ctx)",
         "progress(p: SiteMirrorEngine.Progress)",
         "launch(host: String, userTap: Boolean, work: ()",
         "watch(again: ()",
@@ -180916,6 +180959,7 @@
         "com.diegonmarcos.superapp.fleetconfigs.FleetConfigs",
         "com.diegonmarcos.superapp.fleetconfigs.FleetHost",
         "com.diegonmarcos.superapp.fleetconfigs.FleetOs",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetReply",
         "com.diegonmarcos.superapp.fleetconfigs.FleetSourcePage",
         "com.diegonmarcos.superapp.fleetconfigs.FleetSourceTags",
         "com.diegonmarcos.superapp.fleetconfigs.UpdateDecl",
@@ -181301,6 +181345,36 @@
         "shoot(name: String, board: StoresBoard.Board)",
         "sub(id: String, name: String, status: String, state: String, quiet: Int)",
         "class StoresShots2435Test"
+      ]
+    },
+    {
+      "path": "ac_cloud-c3/app/src/test/java/com/diegonmarcos/cloudc3/Tickets2509Test.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Tickets2509Test"
+      ],
+      "imports": [
+        "com.diegonmarcos.cloudc3.pages.StoresBoard",
+        "com.diegonmarcos.cloudc3.pages.StoresRoadmap",
+        "com.diegonmarcos.cloudc3.pages.StoresTickets",
+        "kotlin.io.encoding.Base64",
+        "kotlin.io.encoding.ExperimentalEncodingApi",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertNotEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "contents(text: String)",
+        "entry(id: Int, status: String, more: String = \"\")",
+        "reads(mapping: String = \"\"\"{\"in_progress\":\"doing\",\"built\":\"post_tests\",\"completed\":\"completed\"}\"\"\")",
+        "page(name: String)",
+        "ids(rows: List<StoresBoard.Row>)",
+        "holding(b: StoresBoard.Board, key: String, id: String)",
+        "count(key: String, id: String)",
+        "stage(r: Map<String, StoresBoard.Read>)",
+        "class Tickets2509Test"
       ]
     },
     {
@@ -737618,7 +737692,6 @@
         "PlatformWorldOffline(galaxy: GalaxyWorld)",
         "rememberFleetDataset(name: String)",
         "PlatformModelStage(w: World, m: ModelRef, modifier: Modifier, onGone: ()",
-        "rememberBrowser()",
         "PlatformAvatarScene(spec: AvatarSpec, bottomCss: ()",
         "rememberAvatarServices()",
         "avatarThumb(path: String?)"
@@ -737700,15 +737773,32 @@
       ]
     },
     {
+      "path": "ad_CG-Omniverse/app/src/commonMain/kotlin/com/diegonmarcos/cgomniverse/Framing.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "Framing"
+      ],
+      "imports": [],
+      "symbols": [
+        "refuses(xFrameOptions: String, csp: String)",
+        "unframable(w: World, own: Boolean, refused: Boolean = false)",
+        "class Framing"
+      ]
+    },
+    {
       "path": "ad_CG-Omniverse/app/src/commonMain/kotlin/com/diegonmarcos/cgomniverse/Galaxy.kt",
       "lang": "kotlin",
       "role": "kotlin",
       "exports": [
         "GalaxyWorld",
         "GalaxyIndex",
-        "GalaxyList"
+        "GalaxyList",
+        "GalaxyRows"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.bottomnav.NavSection",
         "kotlinx.serialization.json.JsonObject",
         "kotlinx.serialization.json.JsonPrimitive",
         "kotlinx.serialization.json.buildJsonArray",
@@ -737723,9 +737813,11 @@
         "declared(entries: List<Entry>)",
         "address(targets: String, i: GalaxyIndex)",
         "catalogue(store: List<World>, list: List<GalaxyWorld>)",
+        "section(declared: NavSection, list: List<GalaxyWorld>)",
         "class GalaxyWorld",
         "class GalaxyIndex",
-        "class GalaxyList"
+        "class GalaxyList",
+        "class GalaxyRows"
       ]
     },
     {
@@ -737891,6 +737983,9 @@
         "allSelected()",
         "isAll(sel: Map<FilterGroup, Set<String>>, group: FilterGroup)",
         "toggle(sel: Map<FilterGroup, Set<String>>, group: FilterGroup, chip: String)",
+        "tabs(g: FilterGroup)",
+        "picked(sel: Map<FilterGroup, Set<String>>)",
+        "pick(sel: Map<FilterGroup, Set<String>>, id: String)",
         "toggleAll(sel: Map<FilterGroup, Set<String>>, group: FilterGroup)",
         "matches(w: World, sel: Map<FilterGroup, Set<String>>)",
         "filter(worlds: List<World>, sel: Map<FilterGroup, Set<String>>)",
@@ -737961,7 +738056,8 @@
         "com.diegonmarcos.cgomniverse.GalaxyWorld",
         "com.diegonmarcos.cgomniverse.Pages",
         "com.diegonmarcos.fleet.platform.FleetRequest",
-        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.bottomnav.NavSection",
+        "com.diegonmarcos.cgomniverse.GalaxyRows",
         "com.diegonmarcos.cgomniverse.Launch",
         "com.diegonmarcos.cgomniverse.Tabs",
         "com.diegonmarcos.cgomniverse.World",
@@ -737980,11 +738076,9 @@
         "entry(title: String)",
         "avatarGroup(id: String)",
         "avatarOption(group: String, id: String)",
-        "chip(group: String, chip: String)",
         "world(id: String)",
         "modelFacts(id: String)",
         "openGalaxy(id: String)",
-        "openBrowser(id: String)",
         "galaxyTab(id: String)",
         "galaxyTabClose(id: String)",
         "AppShell(startSection: String? = null, startWorld: String? = null, incoming: String? = null, onIncoming: ()",
@@ -738183,7 +738277,7 @@
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.text.style.TextOverflow",
         "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRow",
+        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRows",
         "com.diegonmarcos.fleet.platform.fleetFormat",
         "com.diegonmarcos.fleet.platform.fleetString",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette"
@@ -738209,7 +738303,6 @@
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.layout.size",
         "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.filled.OpenInBrowser",
         "androidx.compose.material.icons.filled.Refresh",
         "androidx.compose.material.icons.filled.ViewInAr",
         "androidx.compose.material3.Icon",
@@ -738258,7 +738351,6 @@
         "rememberFleetDataset(name: String)",
         "PlatformModelStage(w: World, m: ModelRef, modifier: Modifier, onGone: ()",
         "PlatformModelPhoto(m: ModelRef, modifier: Modifier)",
-        "rememberBrowser()",
         "readable(url: String)",
         "class GalaxyHost"
       ]
@@ -738321,7 +738413,6 @@
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.FlowRow",
         "androidx.compose.foundation.layout.PaddingValues",
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.Spacer",
@@ -738334,10 +738425,7 @@
         "androidx.compose.foundation.lazy.items",
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.material.icons.Icons",
-        "androidx.compose.material.icons.filled.Check",
-        "androidx.compose.material.icons.filled.OpenInBrowser",
         "androidx.compose.material.icons.filled.Public",
-        "androidx.compose.material3.FilterChip",
         "androidx.compose.material3.Icon",
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
@@ -738353,13 +738441,16 @@
         "androidx.compose.ui.platform.testTag",
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.text.style.TextOverflow",
-        "androidx.compose.ui.unit.dp"
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cgomniverse.Decl",
+        "com.diegonmarcos.cgomniverse.FilterGroup",
+        "com.diegonmarcos.cgomniverse.LinkStatus",
+        "com.diegonmarcos.cgomniverse.Store"
       ],
       "symbols": [
         "StorePage(onOpenInGalaxy: (World)",
         "groupLabel(g: FilterGroup)",
-        "FilterRow(label: String, g: FilterGroup, sel: Map<FilterGroup, Set<String>>, onAll: ()",
-        "Chip(label: String, selected: Boolean, tag: String, onClick: ()",
+        "groupIcon(g: FilterGroup)",
         "Badge(text: String, tint: Color? = null)",
         "WorldBadges(w: World)",
         "StatusBadge(w: World)",
@@ -738379,9 +738470,6 @@
         "com.diegonmarcos.fleet.platform.FleetRequest",
         "com.diegonmarcos.fleet.platform.LocalAppPlatform",
         "com.diegonmarcos.fleet.platform.fleetString",
-        "androidx.compose.foundation.background",
-        "androidx.compose.foundation.border",
-        "androidx.compose.foundation.clickable",
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.Row",
@@ -738389,7 +738477,6 @@
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.foundation.verticalScroll",
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
@@ -738402,9 +738489,7 @@
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
-        "androidx.compose.ui.draw.clip",
         "androidx.compose.ui.platform.testTag",
-        "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.unit.dp",
         "com.diegonmarcos.cgomniverse.Voxelverse",
         "com.diegonmarcos.cgomniverse.VoxelverseDecl",
@@ -738412,11 +738497,14 @@
         "com.diegonmarcos.cgomniverse.Pages",
         "com.diegonmarcos.superapp.uikit.GroupTitle",
         "com.diegonmarcos.superapp.uikit.KitCard",
+        "com.diegonmarcos.superapp.bottomnav.NavGroup",
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.bottomnav.SecondRowMode",
+        "com.diegonmarcos.superapp.navbartop2.NavBarTopSecondRows",
         "com.diegonmarcos.superapp.uikit.KitOutlinedButton",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette"
       ],
       "symbols": [
-        "sub(id: String)",
         "saved(app: AppPlatform, name: String)",
         "fetch(app: AppPlatform, url: String, name: String)",
         "VoxelversePage()",
@@ -738516,6 +738604,8 @@
         "android.content.Intent",
         "android.os.Bundle",
         "com.diegonmarcos.cgomniverse.ui.OmniXrayPage",
+        "com.diegonmarcos.cgomniverse.ui.WorldCachePage",
+        "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsTab",
         "com.diegonmarcos.superapp.fleetconfigs.FleetConfigsExtensions",
         "android.os.StrictMode",
         "android.util.Log",
@@ -738527,6 +738617,7 @@
       "symbols": [
         "onCreate(savedInstanceState: Bundle?)",
         "onNewIntent(intent: Intent)",
+        "onStop()",
         "worldOf(i: Intent?)",
         "class MainActivity"
       ]
@@ -738733,16 +738824,16 @@
       "imports": [
         "android.graphics.Bitmap",
         "android.net.Uri",
-        "android.os.Build",
         "com.diegonmarcos.cloudlib.web.GpuPageModel",
         "com.diegonmarcos.cloudlib.web.PageConsole",
         "com.diegonmarcos.cloudlib.web.PageDiag",
         "com.diegonmarcos.cloudlib.web.PinPolicy",
         "com.diegonmarcos.cloudlib.web.SiteGpuChoice",
-        "com.diegonmarcos.cloudlib.web.WorldRoute",
-        "com.diegonmarcos.cloudlib.web.WorldRouting",
         "android.webkit.PermissionRequest",
         "android.webkit.RenderProcessGoneDetail",
+        "android.webkit.ServiceWorkerClient",
+        "android.webkit.ServiceWorkerController",
+        "android.webkit.WebSettings",
         "android.webkit.WebResourceError",
         "android.webkit.WebResourceRequest",
         "android.webkit.WebResourceResponse",
@@ -738770,11 +738861,12 @@
         "androidx.compose.material.icons.filled.BugReport",
         "androidx.compose.material.icons.filled.History",
         "androidx.compose.material.icons.filled.DesktopWindows",
-        "androidx.compose.material.icons.filled.OpenInBrowser"
+        "androidx.compose.material.icons.filled.Refresh"
       ],
       "symbols": [
         "logRender(msg: String)",
-        "WorldView(w: World, modifier: Modifier = Modifier, local: LocalWorld? = null, offlineCopy: Boolean = false, openWorld: (String)",
+        "WorldView(w: World, modifier: Modifier = Modifier, local: LocalWorld? = null, openWorld: (String)",
+        "shouldInterceptRequest(request: WebResourceRequest)",
         "onProgressChanged(view: WebView, newProgress: Int)",
         "onPermissionRequest(request: PermissionRequest)",
         "shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest)",
@@ -738801,7 +738893,6 @@
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
-        "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.material3.LinearProgressIndicator",
         "androidx.compose.material3.MaterialTheme",
@@ -738833,7 +738924,8 @@
         "com.diegonmarcos.superapp.uikit.KitOutlinedButton",
         "com.diegonmarcos.superapp.uikit.LocalKitPalette",
         "java.io.ByteArrayInputStream",
-        "java.io.File"
+        "java.io.File",
+        "kotlinx.coroutines.Dispatchers"
       ],
       "symbols": [
         "bundles(ctx: Context)",
@@ -738844,6 +738936,7 @@
         "prefs(ctx: Context)",
         "complete(ctx: Context, id: String)",
         "download(ctx: Context, g: GalaxyWorld)",
+        "adopt(ctx: Context, g: GalaxyWorld)",
         "OriginWorld(w: World, g: GalaxyWorld, modifier: Modifier)",
         "WorldOfflineRow(g: GalaxyWorld)",
         "class LocalWorld",
@@ -739002,26 +739095,26 @@
       ],
       "imports": [
         "android.content.Context",
+        "android.webkit.CookieManager",
         "android.webkit.WebResourceRequest",
         "android.webkit.WebResourceResponse",
-        "com.diegonmarcos.cgomniverse.BuildConfig",
         "com.diegonmarcos.cgomniverse.RenderProbe",
+        "com.diegonmarcos.cgomniverse.WorldStore",
+        "com.diegonmarcos.cgomniverse.WorldSync",
         "com.diegonmarcos.cloudlib.web.PinLog",
         "com.diegonmarcos.cloudlib.web.PinPolicy",
-        "com.diegonmarcos.cloudlib.web.PinnedSites",
-        "com.diegonmarcos.cloudlib.web.SiteCache",
-        "com.diegonmarcos.cloudlib.web.SiteMirrorStore"
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "java.io.File"
       ],
       "symbols": [
-        "cache(ctx: Context)",
-        "prefs(ctx: Context)",
-        "isPinned(ctx: Context, worldId: String)",
-        "setPinned(ctx: Context, worldId: String, on: Boolean)",
-        "intercept(ctx: Context, host: String, req: WebResourceRequest, refresh: Boolean, fromCopy: Boolean = false)",
+        "root(ctx: Context)",
+        "store(ctx: Context)",
+        "online(ctx: Context)",
+        "intercept(ctx: Context, worldId: String, req: WebResourceRequest, refresh: Boolean, fromCopy: Boolean = false)",
         "source(fromCopy: Boolean)",
         "handles(reqHost: String?, host: String, range: String?, acceptEncoding: String?)",
         "networkFirst(mainFrame: Boolean, accept: String?)",
-        "hasDocument(ctx: Context, host: String, launchUrl: String)",
+        "hasDocument(ctx: Context, worldId: String, launchUrl: String)",
         "ownDocument(current: String?, launchUrl: String)",
         "sceneOverdue(sinceDocumentMs: Long, rendered: Boolean, page: RenderProbe.Page?)",
         "status(pinned: Boolean, fromCopy: Boolean, why: String)",
@@ -739059,7 +739152,6 @@
         "kotlinx.coroutines.withTimeoutOrNull"
       ],
       "symbols": [
-        "openInBrowser(ctx: Context, url: String)",
         "screenSample(act: Activity?, wv: WebView)",
         "needsWebGpu(w: World)",
         "gpuChoice(ctx: Context, worldId: String)",
@@ -739073,6 +739165,45 @@
         "cpuCanvas(wv: WebView)",
         "contextProbe(wv: WebView)",
         "class Web"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/main/java/com/diegonmarcos/cgomniverse/ui/WorldCachePage.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "android.content.Context",
+        "android.text.format.Formatter",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.fillMaxSize",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.rememberScrollState",
+        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
+        "androidx.compose.runtime.getValue",
+        "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
+        "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.platform.LocalContext",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.res.stringResource",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.cgomniverse.R",
+        "com.diegonmarcos.superapp.uikit.KitCard",
+        "com.diegonmarcos.superapp.uikit.KitOutlinedButton",
+        "com.diegonmarcos.superapp.uikit.KitSettingsRow",
+        "com.diegonmarcos.superapp.uikit.LocalKitPalette",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.withContext"
+      ],
+      "symbols": [
+        "WorldCachePage()"
       ]
     },
     {
@@ -739096,6 +739227,7 @@
         "marker(id: String)",
         "held(id: String)",
         "bytes(id: String)",
+        "delete(id: String)",
         "update(id: String, zipUrl: String, shaUrl: String)",
         "file(path: String)",
         "unzip(zip: File, into: File)",
@@ -739108,6 +739240,85 @@
         "class Current",
         "class Installed",
         "class Failed"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/main/java/com/diegonmarcos/cgomniverse/WorldStore.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WorldStore"
+      ],
+      "imports": [
+        "com.diegonmarcos.cgomniverse.ui.Pinned",
+        "com.diegonmarcos.cloudlib.web.MirrorScope",
+        "com.diegonmarcos.cloudlib.web.PinLog",
+        "com.diegonmarcos.cloudlib.web.SiteCache",
+        "java.io.ByteArrayInputStream",
+        "java.io.ByteArrayOutputStream",
+        "java.io.File",
+        "java.io.FilterInputStream",
+        "java.io.IOException",
+        "java.io.InputStream",
+        "java.net.HttpURLConnection",
+        "java.net.URL",
+        "java.util.concurrent.ConcurrentHashMap",
+        "java.util.concurrent.Executors",
+        "org.json.JSONObject"
+      ],
+      "symbols": [
+        "header(name: String)",
+        "dir(id: String)",
+        "cache(id: String)",
+        "bytes(id: String)",
+        "worlds()",
+        "clear(id: String)",
+        "adopt(id: String, legacy: File, url: String)",
+        "holds(id: String, url: String)",
+        "answer(id: String, r: Request, online: Boolean, refresh: Boolean = false)",
+        "held(anyQuery: Boolean)",
+        "fetch(c: SiteCache, host: String, url: String, r: Request)",
+        "stub(c: SiteCache, host: String, url: String, to: String)",
+        "update(id: String, r: Request, url: String, host: String)",
+        "store(c: SiteCache, host: String, url: String, r: Request, follow: Boolean)",
+        "open(url: String, r: Request, etag: String?)",
+        "read()",
+        "read(b: ByteArray, off: Int, len: Int)",
+        "take(write: (ByteArrayOutputStream)",
+        "done()",
+        "hostOf(url: String)",
+        "class WorldStore",
+        "class Request",
+        "class Answer",
+        "class Recording"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/main/java/com/diegonmarcos/cgomniverse/WorldSync.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WorldSync"
+      ],
+      "imports": [
+        "android.app.job.JobInfo",
+        "android.app.job.JobParameters",
+        "android.app.job.JobScheduler",
+        "android.app.job.JobService",
+        "android.content.ComponentName",
+        "android.content.Context",
+        "com.diegonmarcos.cgomniverse.ui.OfflineCopy",
+        "com.diegonmarcos.cgomniverse.ui.Pinned",
+        "com.diegonmarcos.superapp.core.BackgroundNet",
+        "java.util.concurrent.atomic.AtomicBoolean"
+      ],
+      "symbols": [
+        "onStartJob(params: JobParameters)",
+        "onStopJob(params: JobParameters)",
+        "schedule(ctx: Context)",
+        "kick(ctx: Context, done: ()",
+        "sync(app: Context)",
+        "class WorldSync"
       ]
     },
     {
@@ -739189,6 +739400,27 @@
       ]
     },
     {
+      "path": "ad_CG-Omniverse/app/src/test/java/com/diegonmarcos/cgomniverse/FramingTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "FramingTest"
+      ],
+      "imports": [
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "world(url: String, extra: String = \"\")",
+        "theHeadersDecide()",
+        "framableStaysFramedAndUnframableNavigates()",
+        "theListKeepsTheFlag()",
+        "class FramingTest"
+      ]
+    },
+    {
       "path": "ad_CG-Omniverse/app/src/test/java/com/diegonmarcos/cgomniverse/GalaxyListTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -739224,16 +739456,26 @@
         "GalaxyParityTest"
       ],
       "imports": [
+        "com.diegonmarcos.superapp.bottomnav.NavGroup",
+        "com.diegonmarcos.superapp.bottomnav.NavPage",
+        "com.diegonmarcos.superapp.bottomnav.NavSection",
+        "com.diegonmarcos.superapp.bottomnav.SecondRowMode",
         "java.io.File",
+        "org.json.JSONArray",
         "org.json.JSONObject",
         "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
         "org.junit.Assert.assertTrue",
         "org.junit.Test"
       ],
       "symbols": [
         "source(p: String)",
+        "objects()",
+        "galaxy()",
         "theDefaultTabsStillOpenInTheirOrder()",
-        "theStripTheToolsRowAndTheSubPagesAreDrawn()",
+        "theCardHasGalaxiesAndFavsAndNoOtherRow()",
+        "everyStoreFilterIsATabOfItsRow()",
+        "theCardsTheStripAndTheToolsRowAreDrawn()",
         "class GalaxyParityTest"
       ]
     },
@@ -739329,6 +739571,29 @@
         "thePhotoLoaderRefusesNonHttpsAndNamesItsCacheByAddress()",
         "noModelFileIsBakedIntoTheApp()",
         "class ModelPageTest"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/app/src/test/java/com/diegonmarcos/cgomniverse/NoExternalBrowserTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "NoExternalBrowserTest"
+      ],
+      "imports": [
+        "java.io.File",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test"
+      ],
+      "symbols": [
+        "sources()",
+        "offences(sources: Map<String, String>)",
+        "nothingOpensAnExternalBrowser()",
+        "theWaybackCopyOpensInTheSameView()",
+        "source(name: String)",
+        "aPlantedHandOffIsCaught()",
+        "class NoExternalBrowserTest"
       ]
     },
     {
@@ -739792,6 +740057,43 @@
       ]
     },
     {
+      "path": "ad_CG-Omniverse/app/src/test/java/com/diegonmarcos/cgomniverse/WorldStoreTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "WorldStoreTest"
+      ],
+      "imports": [
+        "org.junit.After",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertFalse",
+        "org.junit.Assert.assertNull",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "org.junit.rules.TemporaryFolder",
+        "java.io.File",
+        "java.net.ServerSocket",
+        "java.util.concurrent.ConcurrentHashMap",
+        "kotlin.concurrent.thread"
+      ],
+      "symbols": [
+        "stop()",
+        "store()",
+        "get(path: String, mainFrame: Boolean = false)",
+        "text(path: String, online: Boolean = true, id: String = \"floor796\", mainFrame: Boolean = false)",
+        "aRecordedWorldLoadsWithTheNetworkOff()",
+        "theStoreAnswersFirstAndRefreshesBehind()",
+        "aChangedPageIsKeptOnlyWithTheFilesItNames()",
+        "aRedirectedPageLoadsAtItsRealAddress()",
+        "liveCallsAreNeverAnsweredByTheStore()",
+        "sizeIsWhatIsOnDiskAndClearFreesIt()",
+        "theWebViewCacheIsNotReliedOn()",
+        "missing(src: String)",
+        "class WorldStoreTest"
+      ]
+    },
+    {
       "path": "ad_CG-Omniverse/app/src/wasmJsMain/kotlin/com/diegonmarcos/cgomniverse/BakedWasm.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -739803,7 +740105,8 @@
       ],
       "symbols": [
         "platformBaked()",
-        "b64(name: String)"
+        "b64(name: String)",
+        "registerServiceWorker()"
       ]
     },
     {
@@ -739853,6 +740156,7 @@
       "imports": [
         "androidx.compose.foundation.Image",
         "androidx.compose.foundation.background",
+        "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Box",
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.Row",
@@ -739863,17 +740167,19 @@
         "androidx.compose.foundation.shape.RoundedCornerShape",
         "androidx.compose.material.icons.Icons",
         "androidx.compose.material.icons.filled.History",
-        "androidx.compose.material.icons.filled.OpenInBrowser",
         "androidx.compose.material.icons.filled.Refresh",
         "androidx.compose.material.icons.filled.ViewInAr",
         "androidx.compose.material3.Icon",
         "androidx.compose.material3.IconButton",
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
+        "androidx.compose.material3.TextButton",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.LaunchedEffect",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.key",
         "androidx.compose.runtime.mutableIntStateOf",
+        "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.setValue",
         "androidx.compose.ui.Alignment",
@@ -739885,18 +740191,20 @@
         "androidx.compose.ui.text.font.FontWeight",
         "androidx.compose.ui.text.style.TextOverflow",
         "androidx.compose.ui.unit.dp",
-        "com.diegonmarcos.cgomniverse.GalaxyWorld",
-        "com.diegonmarcos.cgomniverse.LinkStatus",
-        "com.diegonmarcos.cgomniverse.ModelRef",
-        "com.diegonmarcos.cgomniverse.Store",
-        "com.diegonmarcos.cgomniverse.World",
-        "com.diegonmarcos.fleet.platform.HostedWebView"
+        "com.diegonmarcos.cgomniverse.Framing",
+        "com.diegonmarcos.cgomniverse.GalaxyList",
+        "com.diegonmarcos.cgomniverse.GalaxyWorld"
       ],
       "symbols": [
         "Frame(address: String, modifier: Modifier)",
         "create(context: Any)",
         "readable(url: String)",
-        "rememberBrowser()",
+        "jsFramingHeaders(url: String)",
+        "jsLeftFor()",
+        "jsMarkLeft(id: String)",
+        "jsLeave(url: String)",
+        "Unframable(w: World, modifier: Modifier)",
+        "leave()",
         "PlatformWorldView(w: World, modifier: Modifier)",
         "PlatformWorldOffline(galaxy: GalaxyWorld)",
         "rememberFleetDataset(name: String)",
@@ -740040,6 +740348,7 @@
       "lang": "py",
       "role": "python",
       "exports": [
+        "refuses_framing(headers)",
         "classify_http(code)",
         "probe(url, timeout)",
         "main()"
@@ -740048,6 +740357,7 @@
         "concurrent.futures"
       ],
       "symbols": [
+        "refuses_framing(headers)",
         "classify_http(code)",
         "probe(url, timeout)",
         "main()"
@@ -740155,6 +740465,22 @@
       "imports": [],
       "symbols": [
         "check()"
+      ]
+    },
+    {
+      "path": "ad_CG-Omniverse/test/unframable-web.mjs",
+      "lang": "js",
+      "role": "file",
+      "exports": [],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "node:module",
+        "node:url"
+      ],
+      "symbols": [
+        "open(world, planted)",
+        "check(name, world, planted, run)"
       ]
     },
     {
@@ -741546,9 +741872,14 @@
       "imports": [
         "android.content.Context",
         "android.graphics.BitmapFactory",
+        "android.net.ConnectivityManager",
+        "android.webkit.WebSettings",
         "androidx.compose.runtime.Composable",
         "androidx.compose.ui.graphics.ImageBitmap",
         "androidx.compose.ui.graphics.asImageBitmap",
+        "com.diegonmarcos.cloudlib.web.CloudWeb",
+        "com.diegonmarcos.cloudlib.web.WebProfile",
+        "com.diegonmarcos.fleet.platform.WebHost",
         "com.diegonmarcos.hardtechcad.ui.AndroidCadEngine",
         "com.diegonmarcos.hardtechcad.ui.CadEngine",
         "com.diegonmarcos.hardtechcad.ui.OpenedModel",
@@ -741561,7 +741892,9 @@
         "platformDataUrl(base: String)",
         "platformCadEngine()",
         "platformOpenedOverlay()",
-        "platformSetup()"
+        "platformSetup()",
+        "platformSiteHost(url: String)",
+        "create(context: Any)"
       ]
     },
     {
@@ -741715,9 +742048,13 @@
         "Entry",
         "Pages"
       ],
-      "imports": [],
+      "imports": [
+        "com.diegonmarcos.superapp.bottomnav.NavSection"
+      ],
       "symbols": [
         "entries(stacks: String, sectionId: String)",
+        "tabs(entries: List<Entry>)",
+        "counted(section: NavSection, stacks: String, categories: List<String>)",
         "resolve(e: Entry, targets: String)",
         "class Entry",
         "class Pages"
@@ -741733,6 +742070,7 @@
         "androidx.compose.ui.graphics.ImageBitmap",
         "com.diegonmarcos.fleet.platform.fleetFormat",
         "com.diegonmarcos.fleet.platform.fleetString",
+        "com.diegonmarcos.fleet.platform.WebHost",
         "com.diegonmarcos.hardtechcad.ui.CadEngine"
       ],
       "symbols": [
@@ -741741,6 +742079,7 @@
         "platformImage(bytes: ByteArray)",
         "platformDataUrl(base: String)",
         "platformCadEngine()",
+        "platformSiteHost(url: String)",
         "platformOpenedOverlay()",
         "platformSetup()"
       ]
@@ -741806,6 +742145,7 @@
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.testTag",
         "com.diegonmarcos.hardtechcad.Decl",
+        "com.diegonmarcos.hardtechcad.Pages",
         "com.diegonmarcos.hardtechcad.platformOpenedOverlay",
         "com.diegonmarcos.superapp.bottomnav.islandEntries",
         "com.diegonmarcos.superapp.bottomnav.rememberAccountLauncher",
@@ -742189,7 +742529,7 @@
         "rememberModelCatalog()",
         "widthOf(c: ModelTable.Column)",
         "label(c: ModelTable.Column)",
-        "ModelsPage(catalog: ModelCatalog?, onOpen: (Model)",
+        "ModelsPage(catalog: ModelCatalog?, only: String = \"\", onOpen: (Model)",
         "FilterRow(title: String, options: List<Pair<String, String>>, selected: String, group: String, onSelect: (String)",
         "ModelsTable(rows: List<Model>, categories: List<ModelCategory>, sort: ModelTable.Sort, onSort: (ModelTable.Column)",
         "HeaderCell(c: ModelTable.Column, sort: ModelTable.Sort, onSort: (ModelTable.Column)",
@@ -742270,7 +742610,14 @@
         "SectionPage"
       ],
       "imports": [
+        "com.diegonmarcos.fleet.platform.HostedWebView",
         "com.diegonmarcos.fleet.platform.LocalAppPlatform",
+        "com.diegonmarcos.hardtechcad.platformSiteHost",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.runtime.key",
+        "androidx.compose.ui.draw.clip",
         "com.diegonmarcos.hardtechcad.str",
         "androidx.compose.foundation.layout.Arrangement",
         "androidx.compose.foundation.layout.Column",
@@ -742303,6 +742650,8 @@
         "EntryRow(e: Entry, url: String?, onOpen: (String)",
         "LibraryRow(e: Entry, onOpen: ()",
         "InfoCard(e: Entry)",
+        "ViewerCard(e: Entry, catalog: ModelCatalog?)",
+        "SiteCard(e: Entry, url: String?, onOpen: (String)",
         "NavCard(e: Entry, onOpen: ()",
         "AboutPanel()"
       ]
@@ -742686,6 +743035,30 @@
       ]
     },
     {
+      "path": "ad_Hardtech-CAD/app/src/test/java/com/diegonmarcos/hardtechcad/SimNavTest.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [
+        "SimNavTest"
+      ],
+      "imports": [
+        "com.diegonmarcos.superapp.bottomnav.SecondRowMode",
+        "com.diegonmarcos.superapp.cad.ModelManifest",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Test",
+        "java.io.File"
+      ],
+      "symbols": [
+        "rows(id: String)",
+        "modelsAndSim2RealDrawTheDeclaredRows()",
+        "modelTabsCarryTheCountsOfModelsJson()",
+        "n(c: String)",
+        "thePagesWithViewsDeclareThem()",
+        "class SimNavTest"
+      ]
+    },
+    {
       "path": "ad_Hardtech-CAD/app/src/test/java/com/diegonmarcos/hardtechcad/StepModelsTest.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -742748,13 +743121,16 @@
       "role": "kotlin",
       "exports": [],
       "imports": [
+        "com.diegonmarcos.fleet.platform.WebHost",
         "com.diegonmarcos.fleet.platform.FleetPlatform",
         "kotlin.io.encoding.Base64",
         "kotlin.io.encoding.ExperimentalEncodingApi"
       ],
       "symbols": [
         "platformBaked()",
-        "b64(name: String)"
+        "b64(name: String)",
+        "platformSiteHost(url: String)",
+        "create(context: Any)"
       ]
     },
     {
