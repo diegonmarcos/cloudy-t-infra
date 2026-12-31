@@ -54,7 +54,7 @@ mkdir -p "$B/r-none"
 # r-src: generates its root dotfiles from assets/cfg (the cloud-data-my-ai-memory case) — sources are stale
 mkdir -p "$B/r-src/assets/cfg/claude"; echo old > "$B/r-src/assets/cfg/mcp.json"; echo old > "$B/r-src/assets/cfg/claude/helper.sh"
 
-# r-ok also holds a generated file whose banner names ANOTHER renderer: same body = in sync (cloudy-u-desktop's leak-scan.yml case)
+# r-ok also holds a generated file whose banner names ANOTHER renderer: same body = in sync (cloud-me-pub-stack's leak-scan.yml case)
 printf '# ╔══╗\n# ║ Source : a/src.yml\n# ║ Engine : a/engine.sh\n# ╚══╝\nname: x\non: push\n' > "$D/claude/gen.yml"
 printf '# ╔══╗\n# ║ Source : b/own.yml\n# ║ Engine : b/own-engine.sh\n# ╚══╝\nname: x\non: push\n' > "$B/r-ok/.claude/gen.yml"
 
@@ -91,7 +91,7 @@ out="$(PATH="$T/stub:$PATH" sh "$ROOT/9_others/src/fetch-fleet-public.sh" "$S/ma
 grep -q 'p1 fetched' <<<"$out" && grep -q 'p2 skipped (ci_skip' <<<"$out" && grep -q 'v skipped (private' <<<"$out" && ok "C11 fetcher: public→fetched, ci_skip→skipped, private→skipped" || { bad "C11 fetcher misclassifies repos"; echo "$out" | sed 's/^/    /'; }
 
 # C12 (#760): scope "public" — a repo that owns its own .claude/.mcp.json and
-# module copy (cloudy-u-desktop) takes ONLY the public gates, and the CI
+# module copy (cloud-me-pub-stack) takes ONLY the public gates, and the CI
 # fetcher asks GitHub for only those paths.
 P="$T/pub"; mkdir -p "$P/src" "$P/dist/claude" "$P/dist/githooks" "$P/dist/root" "$P/base/pp/.claude" "$P/base/pp/_dotfiles/apps/src/root"
 echo shared > "$P/dist/claude/helper.sh"; echo gate > "$P/dist/githooks/history-gate"; echo '{"shared":1}' > "$P/dist/root/mcp.json"
@@ -129,10 +129,10 @@ grep -q 'r-live fetched' <<<"$out" && ! grep -q 'z-archived_old' <<<"$out" && ! 
 # C14: `build.sh fleet-check` is read-only: a drifted clone stays byte for byte as it was, and the run is red. It once ran the
 # emitter without --check and overwrote the hooks of 11 shared clones. A mutant without --check must write (the case can fail).
 ro() { # ro <build.sh> -> "<exit>:<kept|written>"
-  local d="$T/ro"; rm -rf "$d"; mkdir -p "$d/git/cloudy-u-desktop/.githooks"
-  echo local-edit > "$d/git/cloudy-u-desktop/.githooks/history-gate"
+  local d="$T/ro"; rm -rf "$d"; mkdir -p "$d/git/cloud-me-pub-stack/.githooks"
+  echo local-edit > "$d/git/cloud-me-pub-stack/.githooks/history-gate"
   CLOUD_GIT_BASE="$d/git" bash "$1" fleet-check >/dev/null 2>&1; local rc=$?
-  [ "$(cat "$d/git/cloudy-u-desktop/.githooks/history-gate")" = local-edit ] && echo "$rc:kept" || echo "$rc:written"
+  [ "$(cat "$d/git/cloud-me-pub-stack/.githooks/history-gate")" = local-edit ] && echo "$rc:kept" || echo "$rc:written"
 }
 got="$(ro "$ROOT/9_others/build.sh")"
 case "$got" in 0:*|*:written) bad "C14a fleet-check must be red and write nothing on drift (got $got)" ;; *) ok "C14a fleet-check is red on drift and writes nothing" ;; esac

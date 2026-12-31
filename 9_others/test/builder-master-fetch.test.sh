@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The builder master is read from cloudy-u-desktop through the retrying helper (#2450). Run 51925354740: every workflow that
+# The builder master is read from cloud-me-pub-stack through the retrying helper (#2450). Run 51925354740: every workflow that
 # runs a builder dies at this one fetch. A source naming the repo by its pre-rename name, or a fetch that does not retry, is red.
 set -u
 export PYTHONDONTWRITEBYTECODE=1
@@ -14,7 +14,7 @@ bad() { echo "FAIL $1"; fail=1; }
 old_name() { grep -rnF --exclude=repos.sot.json --exclude-dir=__pycache__ "$OLD" "$1/1_cicd/src" "$1/1_cloud-configs/src"; }
 retries() {
   local a="$1/1_cicd/src/actions/resolve-builder-image/action.yml" h="$1/1_cicd/src/scripts/lint/cloud_ci_fetch.py"
-  grep -qF 'default: "diegonmarcos/cloudy-u-desktop"' "$a" \
+  grep -qF 'default: "diegonmarcos/cloud-me-pub-stack"' "$a" \
     && grep -qE 'python3 "[^"]*cloud_ci_fetch\.py" "\$url"' "$a" \
     && ! grep -qE '^[^#]*\b(curl|wget)\b' "$a" \
     && python3 - "$h" <<'PY'
@@ -44,7 +44,7 @@ mutant() {  # name, file, sed expression, check that must turn red
 }
 no_old_name() { ! old_name "$1"; }
 A=1_cicd/src/actions/resolve-builder-image/action.yml
-mutant "old-name URL" "$A" "s|diegonmarcos/cloudy-u-desktop|diegonmarcos/$OLD|" no_old_name
+mutant "old-name URL" "$A" "s|diegonmarcos/cloud-me-pub-stack|diegonmarcos/$OLD|" no_old_name
 mutant "bare curl instead of the helper" "$A" 's|python3 "[^"]*cloud_ci_fetch\.py" "\$url" -o|curl -fsSL "$url" -o|' retries
 mutant "helper with one try" 1_cicd/src/scripts/lint/cloud_ci_fetch.py 's/^TRIES, PAUSE = 5, 4/TRIES, PAUSE = 1, 4/' retries
 exit $fail
