@@ -25,7 +25,7 @@
 # Resource budget (oci-mail/oci-analytics are 1 GB): user systemd unit with MemoryMax 24M, CPUQuota 10%, Nice 15,
 # OOMScoreAdjust 900 (first to be killed); the binary is a static musl build, about 3 MB resident.
 #
-# Binary delivery (same pattern as vm-pilotd): a pinned GitHub release asset built by CI (cloudy-u-desktop
+# Binary delivery (same pattern as vm-pilotd): a pinned GitHub release asset built by CI (cloudy-u-linux
 # c3-store.yml), fetched at activation with a sha256 check, installed atomically into ~/.local/bin; any failure
 # leaves the VM exactly as it was. Docker access: the VM user's own docker group membership.
 { vmName }:
@@ -85,7 +85,7 @@ let
       profile_link = "${home}/.local/state/nix/profiles/home-manager";
     };
     releases = [
-      { id = "c3-stored"; name = "c3-stored (this agent)"; repo = "diegonmarcos/cloudy-u-desktop"; tag_prefix = "c3-stored-"; running_file = "${home}/.local/share/c3-store/tag"; }
+      { id = "c3-stored"; name = "c3-stored (this agent)"; repo = "diegonmarcos/cloudy-u-linux"; tag_prefix = "c3-stored-"; running_file = "${home}/.local/share/c3-store/tag"; }
       { id = "vm-pilotd"; name = "vm-pilotd (host daemon)"; repo = "diegonmarcos/cloudy-t-infra"; tag_prefix = "vm-pilotd-"; running_file = "/opt/scripts/vm-pilotd.tag"; }
     ];
   };
@@ -108,7 +108,7 @@ let
     if [ -x "$DEST" ] && [ "$(cat "$TAGFILE" 2>/dev/null)" = "$TAG" ]; then
       echo "[c3-store] binary already at $TAG"; exit 0
     fi
-    BASE="https://github.com/diegonmarcos/cloudy-u-desktop/releases/download/$TAG"
+    BASE="https://github.com/diegonmarcos/cloudy-u-linux/releases/download/$TAG"
     T=$(mktemp -d) || exit 1
     trap 'rm -rf "$T"' EXIT
     curl -fsSL --max-time 90 -o "$T/bin" "$BASE/c3-stored-linux-$A" || { echo "[c3-store] download failed"; exit 1; }
