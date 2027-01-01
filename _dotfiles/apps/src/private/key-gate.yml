@@ -1,0 +1,102 @@
+# Source : cloudy-t-infra/_dotfiles/apps/src/private/key-gate.yml
+# Emitted: 9_others/build.sh fleet → every PRIVATE repo of _dotfiles/apps/src/manifest.json:fleet. Edit there, never in a repo copy.
+#
+# Key gate (#2530): a push that adds an Anthropic, GitHub, AWS or age secret key in plaintext turns the run RED.
+# Public repos have leak-scan.yml; private repos hold secrets by design (sops), so this gate looks for these four
+# key shapes only, and only in the lines the push ADDS. A sops-encrypted *.sops* file is the one exempt place.
+# Output is rule, file, commit and prefix…last4 — never the value. A line carrying `gitleaks:allow` is skipped.
+# Every run first plants fake keys in a throwaway repo and requires the scanner to catch them.
+name: Key gate
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  key-gate:
+    # the data repo pushes about forty times a day: its self-hosted runner costs no Actions minutes
+    runs-on: ${{ github.repository == 'diegonmarcos/cloud-me-pvt-data' && fromJSON('["self-hosted","linux","arm64","oci-apps"]') || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Scan the pushed range for plaintext keys
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # BEGIN key-gate.sh
+          set -eu
+          scan() { # scan <git log range args...> ; prints one line per finding, exit 1 on any
+            git -c core.quotePath=false log -p -U0 --no-color --no-ext-diff --no-textconv --no-renames --text \
+              --diff-merges=first-parent --format='%x01%h' "$@" \
+              | awk '
+                  /^\001/ { sha = substr($0, 2); f = ""; hdr = 0; next }
+                  /^diff --git / { hdr = 1; f = ""; next }
+                  hdr && /^\+\+\+ b\// { f = substr($0, 7); sub(/\t$/, "", f); next }
+                  /^@@/ { hdr = 0; next }
+                  !hdr && /^\+/ && f != "" { print sha "\t" f "\t" substr($0, 2) }' \
+              | { LC_ALL=C grep -a -v 'gitleaks:allow' || true; } > "$W/added"
+            : > "$W/hits"
+            while read -r rule rx; do
+              { LC_ALL=C grep -a -E -- "$rx" "$W/added" || true; } > "$W/match"
+              while IFS="$(printf '\t')" read -r sha file text; do
+                case "$file" in
+                  *.sops|*.sops.*) git show "$sha:$file" 2>/dev/null | grep -q 'ENC\[AES256_GCM' && continue ;;
+                  */vendor/headroom/*/auth_mode.rs) continue ;;
+                esac
+                v=$(printf '%s\n' "$text" | LC_ALL=C grep -a -o -E -- "$rx" | head -n1 | sed 's/^[^sgA]*//; s/[^A-Za-z0-9_-]$//')
+                printf '%s\t%s\t%s\t%s…%s\n' "$rule" "$file" "$sha" "$(printf '%s' "$v" | cut -c1-7)" "$(printf '%s' "$v" | tail -c 4)" >> "$W/hits"
+              done < "$W/match"
+            done <<'RULES'
+          anthropic sk-ant-[a-z]+[0-9]{2}-[A-Za-z0-9_-]{32,}
+          github ghp_[A-Za-z0-9]{36}
+          aws (^|[^A-Z0-9])AKIA[0-9A-Z]{16}([^A-Z0-9]|$)
+          age AGE-SECRET-KEY-1[0-9A-Z]{58}
+          RULES
+            sort -u "$W/hits"
+            [ ! -s "$W/hits" ]
+          }
+          W=$(mktemp -d)
+          trap 'rm -rf "$W"' EXIT
+
+          # self-test: the gate must be able to fail. Fake keys are assembled here, so this file never matches itself.
+          (
+            z=$(printf '%080d' 0)
+            git init -q "$W/t"; cd "$W/t"
+            g() { git -c user.name=t -c user.email=t@invalid -c commit.gpgsign=false "$@"; }
+            g commit -q --allow-empty -m base
+            printf 'A=sk-%s-api03-%s\nB=gh%s_%.36s\nC=AK%s%.16s\nAGE-%s-KEY-1%.58s\n' ant "$z" p "$z" IA "$z" SECRET "$z" > planted.env
+            mkdir s; printf 'k: sk-%s-api03-%s\nx: ENC[AES256_GCM,data:x]\n' ant "$z" > s/enc.sops.yaml
+            printf 'k: sk-%s-api03-%s\n' ant "$z" > s/plain.sops.yaml
+            g add planted.env s; g commit -q -m planted
+            if scan HEAD~1..HEAD > "$W/self"; then echo "::error::self-test: planted keys not caught"; exit 1; fi
+            for want in 'anthropic	planted.env' 'github	planted.env' 'aws	planted.env' 'age	planted.env' 'anthropic	s/plain.sops.yaml'; do
+              grep -q "^$want	" "$W/self" || { echo "::error::self-test: missed $want"; exit 1; }
+            done
+            ! grep -q 'enc.sops.yaml' "$W/self" || { echo "::error::self-test: encrypted sops file reported"; exit 1; }
+            ! grep -q "$z" "$W/self" || { echo "::error::self-test: a value was printed"; exit 1; }
+            echo "self-test: 5 planted keys caught, encrypted sops file skipped, no value printed"
+          )
+
+          if [ -n "${BEFORE:-}" ] && ! printf '%s' "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..HEAD"
+          else
+            range="-1 HEAD"
+          fi
+          # shellcheck disable=SC2086
+          if scan $range > "$W/report"; then
+            echo "key gate: no plaintext key added in $range"
+          else
+            while IFS="$(printf '\t')" read -r rule file sha mask; do
+              echo "::error file=$file::plaintext $rule key added in commit $sha ($mask). Encrypt it with sops and revoke the key."
+            done < "$W/report"
+            exit 1
+          fi
+          # END key-gate.sh

@@ -141,6 +141,27 @@ sed 's/do_fleet_check --check "\$@"/do_fleet_check "$@"/' "$ROOT/9_others/build.
 got="$(ro "$MUT")"; rm -f "$MUT"
 case "$got" in *:written) ok "C14b mutant without --check writes the clone" ;; *) bad "C14b mutant without --check wrote nothing ($got): C14a proves nothing" ;; esac
 
+# C15 (#2530): private_targets — a repo declared private:true takes the key gate from src/private/, a public one never does.
+K="$T/kg"; mkdir -p "$K/src/private" "$K/dist" "$K/base/priv" "$K/base/pub"; echo 'name: Key gate' > "$K/src/private/key-gate.yml"
+cat > "$K/src/manifest.json" <<'J'
+{"targets":{},"root_targets":{},"private_targets":{"key-gate.yml":".github/workflows/key-gate.yml"},
+ "fleet":{"repos":[{"dir":"priv","github":"priv","private":true},{"dir":"pub","github":"pub","private":false}]}}
+J
+expect C15a 1 'MISSING.*priv.*key-gate\.yml' -- sh "$FLEET" --check "$K/src" "$K/dist" "$K/base"
+sh "$FLEET" "$K/src" "$K/dist" "$K/base" >/dev/null 2>&1
+cmp -s "$K/src/private/key-gate.yml" "$K/base/priv/.github/workflows/key-gate.yml" && [ ! -e "$K/base/pub/.github" ] && ok "C15b key gate emitted into the private repo only" || bad "C15b key gate emit wrong"
+jq -e '.private_targets["key-gate.yml"]==".github/workflows/key-gate.yml"' "$ROOT/_dotfiles/apps/src/manifest.json" >/dev/null && ok "C15c the real manifest declares the key gate" || bad "C15c key gate not declared"
+# C15d: the shipped scanner itself, cut out of the workflow, goes red on a planted key and green on a clean push.
+sed -n '/# BEGIN key-gate.sh/,/# END key-gate.sh/p' "$ROOT/_dotfiles/apps/src/private/key-gate.yml" | sed 's/^          //' > "$K/kg.sh"
+git init -q "$K/r"; kg() { git -c user.name=t -c user.email=t@invalid -c commit.gpgsign=false -C "$K/r" "$@"; }
+kg commit -q --allow-empty -m base
+( cd "$K/r" && bash "$K/kg.sh" ) >/dev/null 2>&1 && ok "C15d key gate green on a clean push (self-test included)" || bad "C15d key gate red on a clean push"
+printf 'K=gh%s_%.36s\n' p "$(printf '%040d' 0)" > "$K/r/leak.env"; kg add leak.env; kg commit -q -m leak
+( cd "$K/r" && bash "$K/kg.sh" ) >/dev/null 2>&1 && bad "C15e key gate missed a planted key" || ok "C15e key gate RED on a planted key"
+# C15f mutant: without the github rule the self-test must fail.
+grep -v '^github ghp_' "$K/kg.sh" > "$K/mut.sh"; kg rm -q leak.env; kg commit -q -m clean
+( cd "$K/r" && bash "$K/mut.sh" ) >/dev/null 2>&1 && bad "C15f mutant without a rule passed" || ok "C15f mutant without a rule fails the self-test"
+
 # ── part 2: the real declaration ───────────────────────────────────────────
 M="$ROOT/_dotfiles/apps/src/manifest.json"
 n=$(jq '.fleet.repos|length' "$M"); u=$(jq '[.fleet.repos[].dir]|unique|length' "$M")

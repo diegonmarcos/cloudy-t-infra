@@ -71,6 +71,9 @@ if (q === "pairs") {
     for (const [tool, target] of Object.entries(m.targets || {})) console.log("dir\t" + tool + "\t" + target);
     for (const rf of f.root_files || []) console.log("root\t" + rf + "\t" + m.root_targets[rf]);
   }
+  if (r && r.private === true) {
+    for (const [name, target] of Object.entries(m.private_targets || {})) console.log("private\t" + name + "\t" + target);
+  }
   if (r && r.private === false) {
     for (const [tool, target] of Object.entries(m.public_targets || {})) console.log("dir\t" + tool + "\t" + target);
     for (const [rf, target] of Object.entries(m.public_root_targets || {})) console.log("root\t" + rf + "\t" + target);
@@ -136,6 +139,9 @@ for repo in $REPOS; do
             files_of "$DF_DIST/$name" | while read -r rel; do
                 sync "$DF_DIST/$name/$rel" "$root/$target/$rel" "$repo" "$target/$rel"
             done
+        elif [ "$kind" = private ]; then
+            [ -f "$DF_SRC/private/$name" ] || { note MISSING "$repo" "src/private/$name (declared, no source)"; continue; }
+            sync "$DF_SRC/private/$name" "$root/$target" "$repo" "$target"
         else
             [ -f "$DF_DIST/root/$name" ] || continue
             sync "$DF_DIST/root/$name" "$root/$target" "$repo" "$target"
