@@ -6,12 +6,12 @@
   },
   "repo": "cloud-u-android",
   "counts": {
-    "files": 27719,
+    "files": 27720,
     "by_lang": {
       "js": 606,
       "sh": 1068,
       "py": 436,
-      "kotlin": 16343,
+      "kotlin": 16344,
       "ts": 8448,
       "java": 606,
       "nix": 34,
@@ -25,7 +25,7 @@
       "python": 167,
       "module": 6514,
       "java": 605,
-      "kotlin": 16339,
+      "kotlin": 16340,
       "flake": 30,
       "rust-module": 178,
       "nix-module": 4,
@@ -61025,6 +61025,7 @@
       ],
       "imports": [
         "com.diegonmarcos.superapp.devtools.RetryBackoff",
+        "com.diegonmarcos.superapp.updater.source.DownloadFailure",
         "java.io.File",
         "java.net.UnknownHostException",
         "java.util.concurrent.Executors",
@@ -61053,6 +61054,7 @@
         "setPriority(id: String, priority: Int)",
         "clearFinished()",
         "protectedFiles()",
+        "wake()",
         "pump()",
         "publish(save: Boolean)",
         "update(id: String, ctl: Control, save: Boolean = false, f: (DlJob)",
@@ -61061,11 +61063,15 @@
         "finish(id: String, ctl: Control, file: File, src: DlSource)",
         "settleStop(id: String, ctl: Control)",
         "soft(id: String, ctl: Control, mirrors: List<DlMirror>, m: DlMirror, why: String)",
-        "advance(id: String, ctl: Control, mirrors: List<DlMirror>, why: String, dropPart: Boolean = true)",
+        "advance(id: String, ctl: Control, mirrors: List<DlMirror>, why: String, dropPart: Boolean = true, cause: Throwable? = null)",
+        "ladder(id: String)",
+        "networkCause(t: Throwable)",
+        "again(id: String, ctl: Control, trail: String)",
         "fail(id: String, ctl: Control, why: String)",
         "class UserAction",
         "class DownloadEngine",
-        "class Control"
+        "class Control",
+        "class Ladder"
       ]
     },
     {
@@ -62961,6 +62967,8 @@
       ],
       "imports": [
         "android.content.Context",
+        "android.net.ConnectivityManager",
+        "android.net.Network",
         "android.util.Log",
         "com.diegonmarcos.superapp.appstore.dl.CheckGate",
         "com.diegonmarcos.superapp.appstore.dl.DlJob",
@@ -62984,6 +62992,8 @@
       ],
       "symbols": [
         "get(ctx: Context)",
+        "onAvailable(network: Network)",
+        "online(ctx: Context)",
         "resetForTest()",
         "engineOrNull()",
         "peek(id: String)",
@@ -65353,6 +65363,12 @@
         "aPermanentShaMismatchEndsFailedAndNeverReachesTheInstaller()",
         "mirrorsAreTriedInDeclaredOrderAndAHardFailureMovesOnAtOnce()",
         "everyMirrorFailingEndsFailedWithTheWholeTrail()",
+        "flakyEngine(rounds: Int, mirrors: (DlJob)",
+        "good()",
+        "aNetworkFailureOnEveryMirrorRetriesByItselfAndTheErrorClears()",
+        "aNetworkThatStaysDownEndsFailedWithTheRealCauseAfterTheRounds()",
+        "aFileThatIsNotPublishedIsNotRetried()",
+        "nothingStartsWithoutANetworkAndWakeStartsIt()",
         "softFailuresRetryUpToTheMaxThenMoveToTheNextMirror()",
         "aTabSwitchOrAnUpdateCheckDuringADownloadNeverCancelsRestartsOrDuplicatesIt()",
         "theConcurrencyCapHolds()",
@@ -151570,6 +151586,7 @@
         "releaseStatus(app: App, installed: Installed?)",
         "releaseSha256(app: App)",
         "sidecarSha256(app: App)",
+        "publishedSha256(app: App, declared: Long)",
         "install(ctx: Context, app: App)",
         "observesOutcome(channelName: String)",
         "download(ctx: Context, app: App)",
@@ -151596,8 +151613,7 @@
         "describe(s: State)",
         "uninstall(ctx: Context, pkg: String)",
         "installedDetails(ctx: Context, app: App)",
-        "signingFlags()",
-        "signingCertSha256(pi: android.content.pm.PackageInfo)"
+        "signingFlags()"
       ]
     },
     {
@@ -153087,13 +153103,13 @@
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.remember",
+        "androidx.compose.runtime.saveable.rememberSaveable",
         "androidx.compose.runtime.setValue",
         "androidx.compose.runtime.withFrameNanos",
         "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.draw.clip",
-        "androidx.compose.ui.draw.drawWithContent",
-        "androidx.compose.ui.geometry.Offset"
+        "androidx.compose.ui.draw.drawWithContent"
       ],
       "symbols": [
         "VCardView(card: VCard, notice: String? = null, actions: VCardActions = rememberVCardActions()",
@@ -153107,6 +153123,7 @@
         "Mark(card: VCard, entry: VCardEntry, size: Dp)",
         "Back(card: VCard, onCode: (VCardCode)",
         "Qr(value: String, label: String, modifier: Modifier)",
+        "modules(m: Array<BooleanArray>)",
         "Rows(card: VCard, actions: VCardActions, say: (String?)",
         "Pill(text: String, tag: String, filled: Boolean, card: VCard, onClick: ()"
       ]
@@ -154368,8 +154385,8 @@
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.remember",
-        "androidx.compose.foundation.rememberScrollState",
-        "androidx.compose.foundation.verticalScroll",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.items",
         "com.diegonmarcos.superapp.vcard.VCardView",
         "com.diegonmarcos.superapp.vcard.VCards",
         "com.diegonmarcos.superapp.vcard.ids",
@@ -493347,7 +493364,8 @@
         "org.junit.runners.model.Statement",
         "org.robolectric.RobolectricTestRunner",
         "org.robolectric.Shadows.shadowOf",
-        "org.robolectric.annotation.Config"
+        "org.robolectric.annotation.Config",
+        "org.robolectric.annotation.GraphicsMode"
       ],
       "symbols": [
         "evaluate()",
@@ -638304,6 +638322,7 @@
         "ModelScores",
         "LlmTable",
         "Call",
+        "CapAlert",
         "Activity",
         "UsageRow"
       ],
@@ -638320,6 +638339,7 @@
         "num(k: String)",
         "cell(id: String, key: String)",
         "slug(id: String)",
+        "number(v: Double)",
         "count(n: Long?)",
         "one(v: Double)",
         "cell(e: AiModelEntry, live: OrModel?, scores: ModelScores, health: ModelHealth?, col: String)",
@@ -638333,6 +638353,7 @@
         "class ModelScores",
         "class LlmTable",
         "class Call",
+        "class CapAlert",
         "class Activity",
         "class UsageRow"
       ]
@@ -639026,6 +639047,49 @@
       ]
     },
     {
+      "path": "ac_cloud-superintel/app/src/commonMain/kotlin/com/diegonmarcos/cloudsuperintel/ui/HubStyle.kt",
+      "lang": "kotlin",
+      "role": "kotlin",
+      "exports": [],
+      "imports": [
+        "androidx.compose.foundation.background",
+        "androidx.compose.foundation.border",
+        "androidx.compose.foundation.clickable",
+        "androidx.compose.foundation.layout.Arrangement",
+        "androidx.compose.foundation.layout.Box",
+        "androidx.compose.foundation.layout.Column",
+        "androidx.compose.foundation.layout.Row",
+        "androidx.compose.foundation.layout.fillMaxHeight",
+        "androidx.compose.foundation.layout.fillMaxWidth",
+        "androidx.compose.foundation.layout.height",
+        "androidx.compose.foundation.layout.padding",
+        "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.shape.RoundedCornerShape",
+        "androidx.compose.material3.Text",
+        "androidx.compose.runtime.Composable",
+        "androidx.compose.ui.Alignment",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.ui.draw.clip",
+        "androidx.compose.ui.graphics.Brush",
+        "androidx.compose.ui.graphics.Color",
+        "androidx.compose.ui.platform.testTag",
+        "androidx.compose.ui.text.font.FontWeight",
+        "androidx.compose.ui.text.style.TextAlign",
+        "androidx.compose.ui.unit.dp",
+        "com.diegonmarcos.superapp.ai.AiTheme"
+      ],
+      "symbols": [
+        "HubDot(color: Color)",
+        "HubBadge(text: String, colors: Pair<Color, Color>, theme: AiTheme)",
+        "HubCard(icon: String, title: String, sub: String, badge: String, colors: Pair<Color, Color>, theme: AiTheme, tag: String, onClick: (()",
+        "HubKpis(tiles: List<Pair<String, String>>, theme: AiTheme)",
+        "HubCapBar(share: Float, theme: AiTheme)",
+        "class HubColors",
+        "class HubStyleTags"
+      ]
+    },
+    {
       "path": "ac_cloud-superintel/app/src/commonMain/kotlin/com/diegonmarcos/cloudsuperintel/ui/McpPages.kt",
       "lang": "kotlin",
       "role": "kotlin",
@@ -639112,7 +639176,6 @@
         "androidx.compose.foundation.layout.padding",
         "androidx.compose.foundation.rememberScrollState",
         "androidx.compose.foundation.verticalScroll",
-        "androidx.compose.material3.LinearProgressIndicator",
         "androidx.compose.material3.Text",
         "androidx.compose.material3.TextButton",
         "androidx.compose.runtime.Composable",
@@ -639123,6 +639186,7 @@
         "androidx.compose.runtime.remember",
         "androidx.compose.runtime.saveable.rememberSaveable",
         "androidx.compose.runtime.setValue",
+        "androidx.compose.ui.Alignment",
         "androidx.compose.ui.Modifier",
         "androidx.compose.ui.platform.LocalClipboardManager",
         "androidx.compose.ui.platform.testTag",
@@ -639148,15 +639212,16 @@
         "HubHead(text: String, theme: AiTheme)",
         "HubLine(text: String, theme: AiTheme, modifier: Modifier = Modifier)",
         "HubChips(items: List<Pair<String, String>>, on: String, tag: String, theme: AiTheme, onPick: (String)",
-        "TextTable(heads: List<String>, rows: List<List<String>>, theme: AiTheme, tag: String, wide: Set<Int> = emptySet()",
+        "TextTable( heads: List<String>, rows: List<List<String>>, theme: AiTheme, tag: String, wide: Set<Int> = emptySet()",
         "LlmPage(tab: String, theme: AiTheme, modifier: Modifier = Modifier)",
         "RouterHubPage(chat: AiChatState, theme: AiTheme, start: String?, onClose: ()",
-        "RouterOverview(theme: AiTheme)",
+        "RouterOverview(theme: AiTheme, pages: @Composable ()",
         "gateway(path: String, parse: (String)",
         "day(msAgo: Long)",
         "CostsTab(theme: AiTheme)",
         "spent(from: String)",
         "ActivityTab(theme: AiTheme)",
+        "alertWords(a: com.diegonmarcos.cloudsuperintel.CapAlert?)",
         "OpenRouterApiHead(theme: AiTheme)",
         "keyWords(body: String?)",
         "class HubTags"
@@ -639171,6 +639236,8 @@
         "ModelsPage"
       ],
       "imports": [
+        "androidx.compose.foundation.shape.CircleShape",
+        "androidx.compose.foundation.layout.size",
         "androidx.compose.foundation.background",
         "androidx.compose.foundation.border",
         "androidx.compose.foundation.clickable",
@@ -639208,9 +639275,7 @@
         "com.diegonmarcos.superapp.ai.AiChatState",
         "com.diegonmarcos.superapp.ai.AiModelCatalogue",
         "com.diegonmarcos.superapp.ai.AiModelEntry",
-        "com.diegonmarcos.superapp.ai.AiTheme",
-        "com.diegonmarcos.cloudsuperintel.res.Res",
-        "com.diegonmarcos.cloudsuperintel.res.or_baked"
+        "com.diegonmarcos.superapp.ai.AiTheme"
       ],
       "symbols": [
         "ModelsPage(chat: AiChatState, theme: AiTheme, onClose: ()",
@@ -641337,10 +641402,12 @@
         "androidx.compose.foundation.layout.Column",
         "androidx.compose.foundation.layout.fillMaxWidth",
         "androidx.compose.foundation.layout.padding",
+        "androidx.compose.material3.LocalContentColor",
         "androidx.compose.material3.MaterialTheme",
         "androidx.compose.material3.Text",
         "androidx.compose.material3.TextButton",
         "androidx.compose.runtime.Composable",
+        "androidx.compose.runtime.CompositionLocalProvider",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
         "androidx.compose.runtime.produceState",
@@ -642527,6 +642594,8 @@
         "row(l: OrModel?, col: String, scores: ModelScores = ModelScores.NONE, h: ModelHealth? = null)",
         "theLiveListReplacesTheBakedColumns()",
         "scoresAreTheRoutersOrSayWhyNot()",
+        "intelligenceAndCodingComeWithTheListItself()",
+        "theRuleAndTheFallbackAreShown()",
         "healthIsTheBestOfTheHosts()",
         "theRoutersRecordsParse()",
         "anOldPageIdResolvesAndTheQuickTasksAreRead()",
@@ -643806,6 +643875,7 @@
         "read()",
         "write(json: String)",
         "WebTopics(modifier: Modifier)",
+        "here(line: String)",
         "class WebFeedStore",
         "class WebTopicsCache"
       ]

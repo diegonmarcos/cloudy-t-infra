@@ -6,14 +6,14 @@
   },
   "repo": "cloud-u-containers",
   "counts": {
-    "files": 3490,
+    "files": 3492,
     "by_lang": {
       "sh": 333,
       "js": 196,
       "nix": 257,
       "py": 643,
       "ts": 1615,
-      "rust": 446
+      "rust": 448
     },
     "by_role": {
       "shell": 258,
@@ -25,7 +25,7 @@
       "script": 14,
       "flake": 119,
       "compose": 117,
-      "rust-module": 442,
+      "rust-module": 444,
       "entrypoint": 73,
       "mcp-tool": 200,
       "workflow-dag": 73
@@ -4439,6 +4439,26 @@
       ]
     },
     {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/alert.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "report",
+        "check"
+      ],
+      "imports": [
+        "crate::state::AppState",
+        "crate::util::",
+        "serde_json::",
+        "std::sync::Arc"
+      ],
+      "symbols": [
+        "key(cap: f64)",
+        "report(st: &AppState)",
+        "check(st: &Arc<AppState>)"
+      ]
+    },
+    {
       "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/api.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -4604,14 +4624,14 @@
         "cost(actual: Option<f64>, pt: u64, ct: u64, price: (f64, f64)",
         "chat(State(st)",
         "with_rid(mut r: Response, rid: &str)",
-        "chat_inner(st: &Arc<AppState>, call: &mut Call, body: Bytes)",
+        "chat_inner(st: &Arc<AppState>, headers: &HeaderMap, call: &mut Call, body: Bytes)",
         "new(restore: bool)",
         "with_session(mut self, s: Arc<Session>)",
         "line(&mut self, st: &AppState, l: &str)",
         "flush_all(&mut self, st: &AppState)",
         "check_model(st: &AppState, service: &str, model: &str)",
         "decisions(State(st)",
-        "decisions_inner(st: &Arc<AppState>, call: &mut Call, body: Bytes)",
+        "decisions_inner(st: &Arc<AppState>, headers: &HeaderMap, call: &mut Call, body: Bytes)",
         "mask_label(s: &str)",
         "key(State(st)",
         "models(State(st)"
@@ -4682,6 +4702,7 @@
         "EmbeddingsApi",
         "Models",
         "ServiceDecl",
+        "AlertDecl",
         "Config"
       ],
       "imports": [
@@ -4854,6 +4875,9 @@
         "memory",
         "insert",
         "spent",
+        "meta",
+        "claim",
+        "release",
         "ok",
         "usage",
         "recent",
@@ -4873,6 +4897,9 @@
         "init(conn: Connection)",
         "insert(&self, r: &Row)",
         "spent(&self, scope: &str, from: u64)",
+        "meta(&self, k: &str)",
+        "claim(&self, k: &str, v: &str)",
+        "release(&self, k: &str)",
         "ok(&self)",
         "usage(&self, group: &str, from: u64, to: u64)",
         "recent(&self, limit: usize)"
@@ -5057,6 +5084,33 @@
       ]
     },
     {
+      "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/rules.rs",
+      "lang": "rust",
+      "role": "rust-module",
+      "exports": [
+        "pick",
+        "candidates",
+        "Order",
+        "Rule",
+        "Rules"
+      ],
+      "imports": [
+        "crate::errors::ApiError",
+        "axum::http::HeaderMap",
+        "serde::Deserialize",
+        "std::collections::BTreeMap",
+        "super::"
+      ],
+      "symbols": [
+        "pick(&self, h: &HeaderMap)",
+        "candidates(rule: &Rule, requested: &str, ceiling: f64, estimate: &dyn Fn(&str)",
+        "rule(order: Order)",
+        "price(m: &str)",
+        "cheaper_keeps_the_asked_model_first_and_falls_back_only_downwards()",
+        "cheapest_orders_by_the_estimate()"
+      ]
+    },
+    {
       "path": "infra-ai_c3-ml-routing-api/src/crate/c3-ml-routing-api/src/scores.rs",
       "lang": "rust",
       "role": "rust-module",
@@ -5122,7 +5176,7 @@
         "check(&self, authorization: Option<&str>)",
         "service_ids(&self)",
         "expert_ids(&self)",
-        "record(&self, row: &Row)"
+        "record(self: &Arc<Self>, row: &Row)"
       ]
     },
     {
@@ -5383,6 +5437,7 @@
         "decisions(State(seen)",
         "key(h: HeaderMap)",
         "auth(h: HeaderMap)",
+        "send(State(seen)",
         "config(upstream: &str)",
         "redact_json()",
         "tmpdir()",
@@ -5414,8 +5469,7 @@
         "g2_a_router_price_does_not_slip_under_the_cap()",
         "g3_route_train_classify_rollback_and_device_export()",
         "g3_every_route_case_holds_over_http()",
-        "g2_models_and_usage()",
-        "a3_device_bundle_is_the_experts_inputs()"
+        "g2_models_and_usage()"
       ]
     },
     {
