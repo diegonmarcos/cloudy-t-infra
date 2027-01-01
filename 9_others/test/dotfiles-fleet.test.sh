@@ -162,6 +162,13 @@ printf 'K=gh%s_%.36s\n' p "$(printf '%040d' 0)" > "$K/r/leak.env"; kg add leak.e
 grep -v '^github ghp_' "$K/kg.sh" > "$K/mut.sh"; kg rm -q leak.env; kg commit -q -m clean
 ( cd "$K/r" && bash "$K/mut.sh" ) >/dev/null 2>&1 && bad "C15f mutant without a rule passed" || ok "C15f mutant without a rule fails the self-test"
 
+# C15g: a repo's declared runner and extra source paths.
+echo '    runs-on: ubuntu-latest' > "$K/src/private/key-gate.yml"
+sed -i 's|{"dir":"priv","github":"priv","private":true}|{"dir":"priv","github":"priv","private":true,"key_gate":{"runner":"[self-hosted, x]","also":["src/key-gate.yml"]}}|' "$K/src/manifest.json"
+sh "$FLEET" "$K/src" "$K/dist" "$K/base" >/dev/null 2>&1
+[ "$(cat "$K/base/priv/.github/workflows/key-gate.yml")" = '    runs-on: [self-hosted, x]' ] && [ "$(cat "$K/base/priv/src/key-gate.yml")" = '    runs-on: [self-hosted, x]' ] \
+    && sh "$FLEET" --check "$K/src" "$K/dist" "$K/base" >/dev/null 2>&1 && ok "C15g declared runner and extra paths are emitted and checked" || bad "C15g runner/also not honoured"
+
 # ── part 2: the real declaration ───────────────────────────────────────────
 M="$ROOT/_dotfiles/apps/src/manifest.json"
 n=$(jq '.fleet.repos|length' "$M"); u=$(jq '[.fleet.repos[].dir]|unique|length' "$M")

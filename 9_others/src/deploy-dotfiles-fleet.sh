@@ -72,7 +72,8 @@ if (q === "pairs") {
     for (const rf of f.root_files || []) console.log("root\t" + rf + "\t" + m.root_targets[rf]);
   }
   if (r && r.private === true) {
-    for (const [name, target] of Object.entries(m.private_targets || {})) console.log("private\t" + name + "\t" + target);
+    const kg = r.key_gate || {};
+    for (const [name, target] of Object.entries(m.private_targets || {})) for (const t of [target, ...(kg.also || [])]) console.log("private\t" + name + "\t" + t + "\t" + (kg.runner || ""));
   }
   if (r && r.private === false) {
     for (const [tool, target] of Object.entries(m.public_targets || {})) console.log("dir\t" + tool + "\t" + target);
@@ -133,7 +134,7 @@ for repo in $REPOS; do
     fi
     checked=$((checked + 1))
 
-    mf pairs "$repo" | while IFS="$TAB" read -r kind name target; do
+    mf pairs "$repo" | while IFS="$TAB" read -r kind name target runner; do
         if [ "$kind" = dir ]; then
             [ -d "$DF_DIST/$name" ] || continue
             files_of "$DF_DIST/$name" | while read -r rel; do
@@ -141,7 +142,12 @@ for repo in $REPOS; do
             done
         elif [ "$kind" = private ]; then
             [ -f "$DF_SRC/private/$name" ] || { note MISSING "$repo" "src/private/$name (declared, no source)"; continue; }
-            sync "$DF_SRC/private/$name" "$root/$target" "$repo" "$target"
+            want="$DF_SRC/private/$name"
+            if [ -n "$runner" ]; then
+                sed "s|^    runs-on: .*|    runs-on: $runner|" "$want" > "$LOG.private"; want="$LOG.private"
+            fi
+            sync "$want" "$root/$target" "$repo" "$target"
+            rm -f "$LOG.private"
         else
             [ -f "$DF_DIST/root/$name" ] || continue
             sync "$DF_DIST/root/$name" "$root/$target" "$repo" "$target"
