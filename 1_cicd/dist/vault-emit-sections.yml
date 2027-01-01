@@ -90,9 +90,10 @@ jobs:
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
           git clone -q --depth 1 https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$W/cloud-vault"
           cd "$W/cloud-vault"
-          F=Shared/configs/profile-secrets.json
+          S=Shared; [ -d Secrets ] && S=Secrets
+          F=$S/configs/profile-secrets.json
           # shellcheck disable=SC2086
-          python3 Shared/configs/emit.py build --section $SECTIONS
+          python3 "$S/configs/emit.py" build --section $SECTIONS
           python3 - "$F" "$SECTIONS" <<'PY'
           import json, sys
           doc = json.load(open(sys.argv[1]))
@@ -101,7 +102,7 @@ jobs:
           assert not missing, f"sections not emitted: {missing}"
           print("sections now in the file:", " ".join(k for k in doc if not k.startswith("_") and k != "schema_version"))
           PY
-          python3 Shared/configs/emit.py check || echo "::warning::emit.py check reports violations (paths above; no values)"
+          python3 "$S/configs/emit.py" check || echo "::warning::emit.py check reports violations (paths above; no values)"
           CHANGED="$(git status --porcelain | awk '{print $2}')"
           if [ -z "$CHANGED" ]; then echo "already current: nothing to push"; exit 0; fi
           [ "$CHANGED" = "$F" ] || { echo "::error::unexpected changes besides $F: $CHANGED"; exit 1; }

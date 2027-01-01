@@ -59,6 +59,8 @@ MODE=$(jq -r '.native.ci_transport.mode // "wg0"' "$CONFIG_JSON")
 PROFILE="${CI_TRANSPORT_PROFILE:-}"
 KEY_ENV=""
 TARGET_VM=""
+# #2517 the vault's Shared/ is becoming Secrets/: declared Shared/ key paths are read from whichever the checkout has.
+SD=Shared; [ -d "$VAULT_DIR/Secrets" ] && SD=Secrets
 if [ -n "$PROFILE" ]; then
   jq -e --arg p "$PROFILE" '.native.ci_transport.profiles[$p].client' "$CONFIG_JSON" >/dev/null 2>&1 \
     || { echo "::error::[mesh-bridge] CI_TRANSPORT_PROFILE '$PROFILE' is not declared in native.ci_transport.profiles"; exit 1; }
@@ -80,10 +82,11 @@ if [ -n "$PROFILE" ]; then
   CLIENT=$(jq -r --arg p "$PROFILE" '.native.ci_transport.profiles[$p].client' "$CONFIG_JSON")
   TARGET_VM=$(jq -r --arg p "$PROFILE" '.native.ci_transport.profiles[$p].vm // empty' "$CONFIG_JSON")
   PKEY_REL=$(jq -r --arg p "$PROFILE" '.native.ci_transport.profiles[$p].key // empty' "$CONFIG_JSON")
+  PKEY_REL="${PKEY_REL/#Shared\//$SD/}"
   if [ -z "$KEY_ENV" ] && [ -n "$PKEY_REL" ]; then
     # #2144 deploy lane: the key is a vault file in the fetch-vault checkout, never a CI secret
     KEY_FILE=""
-    for c in "$VAULT_DIR/$PKEY_REL" "$VAULT_DIR/Shared/Providers/$PKEY_REL"; do
+    for c in "$VAULT_DIR/$PKEY_REL" "$VAULT_DIR/$SD/Providers/$PKEY_REL"; do
       [ -f "$c" ] && { KEY_FILE="$c"; break; }
     done
     [ -n "$KEY_FILE" ] || { echo "::error::[mesh-bridge] private key of profile '$PROFILE' (client $CLIENT) not in the vault checkout ($PKEY_REL). Run the fetch-vault action first; a lane never falls back to another identity."; exit 1; }
@@ -91,14 +94,15 @@ if [ -n "$PROFILE" ]; then
     echo "[mesh-bridge] deploy lane profile $PROFILE: identity $CLIENT${TARGET_VM:+, target $TARGET_VM only}"
   else
     [ -n "$KEY_ENV" ] && [ -n "${!KEY_ENV:-}" ] \
-      || { echo "::error::[mesh-bridge] profile '$PROFILE' (client $CLIENT) needs the CI secret in env var '${KEY_ENV:-<key_env undeclared>}' and it is empty. Mirror vault Shared/Providers/C_TOOLS-INFRA/c0-wireguard/$CLIENT-public/privatekey into that repo secret."; exit 1; }
+      || { echo "::error::[mesh-bridge] profile '$PROFILE' (client $CLIENT) needs the CI secret in env var '${KEY_ENV:-<key_env undeclared>}' and it is empty. Mirror vault $SD/Providers/C_TOOLS-INFRA/c0-wireguard/$CLIENT-public/privatekey into that repo secret."; exit 1; }
     PRIVATE_KEY=$(printf '%s' "${!KEY_ENV}" | tr -d '[:space:]')
   fi
 else
   CLIENT=$(jq -r '.native.ci_transport.client' "$CONFIG_JSON")
   KEY_REL=$(jq -r '.native.ci_transport.key' "$CONFIG_JSON")
+  KEY_REL="${KEY_REL/#Shared\//$SD/}"
   KEY_FILE=""
-  for c in "$VAULT_DIR/$KEY_REL" "$VAULT_DIR/Shared/Providers/$KEY_REL"; do
+  for c in "$VAULT_DIR/$KEY_REL" "$VAULT_DIR/$SD/Providers/$KEY_REL"; do
     [ -f "$c" ] && { KEY_FILE="$c"; break; }
   done
   [ -n "$KEY_FILE" ] || { echo "::error::[mesh-bridge] private key for wg-public client '$CLIENT' not in the vault checkout ($KEY_REL). Run the fetch-vault action first."; exit 1; }

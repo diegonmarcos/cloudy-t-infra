@@ -69,13 +69,23 @@ def signals_value(d):
     return ",".join(ev) if ev else "on"
 
 
+def spellings(p):
+    """#2517 the vault's Shared/ is becoming Secrets/: a declared path under either name, the new one first."""
+    m = re.match(r"(?:Shared|Secrets)/(.*)", p)
+    return [f"Secrets/{m[1]}", f"Shared/{m[1]}"] if m else [p]
+
+
+def resolve(vault, p):
+    return next((q for q in spellings(p) if os.path.exists(os.path.join(vault, q))), p)
+
+
 def paths(d):
     p = set()
     for b in d["bindings"]:
         if b["from"].startswith("sops:"):
-            p.add(b["from"][5:].split("#")[0])
+            p.update(spellings(b["from"][5:].split("#")[0]))
         if b.get("inert_until_source"):
-            p.add(b["inert_until_source"])
+            p.update(spellings(b["inert_until_source"]))
     return sorted(p)
 
 
@@ -83,7 +93,7 @@ def plan(d, vault):
     rows = []
     for b in expand(d):
         inert = b.get("inert_until_source")
-        state = "inert" if inert and not os.path.exists(os.path.join(vault, inert)) else "apply"
+        state = "inert" if inert and not os.path.exists(os.path.join(vault, resolve(vault, inert))) else "apply"
         rows.append({"repo": b["repo"], "name": b["name"], "from": b["from"], "state": state})
     return rows
 
@@ -95,7 +105,7 @@ def value_of(b, d, vault, sec):
         # sops:<path>#<KEY>: top-level key KEY of the sops file <path> in the vault, decrypted here with the fleet age key
         # (passed to sops by environment only), read from stdout into memory and sealed to the target repo; never printed.
         path, _, ptr = src.partition("#")
-        r = subprocess.run(["sops", "-d", "--extract", json.dumps([ptr]), os.path.join(vault, path)],
+        r = subprocess.run(["sops", "-d", "--extract", json.dumps([ptr]), os.path.join(vault, resolve(vault, path))],
                            env={**os.environ, "SOPS_AGE_KEY": sec.get("SOPS_AGE_KEY", "")}, capture_output=True)
         # the trailing newline is stripped (as since #2080): an OpenSSH key consumer writes it back with printf '%s\n'
         value = r.stdout.decode().rstrip("\n") if r.returncode == 0 else ""

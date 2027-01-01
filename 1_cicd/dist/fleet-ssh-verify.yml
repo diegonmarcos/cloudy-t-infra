@@ -50,9 +50,11 @@ jobs:
           trap 'shred -u "$K"' EXIT
           git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
           git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/diegonmarcos/cloud-me-pvt-vault.git vault
-          git -C vault sparse-checkout set --no-cone Shared/configs/github-actions-secrets.json Shared/others/A0_keys/fleet-ssh-pub.json
+          git -C vault sparse-checkout set --no-cone Shared/configs/github-actions-secrets.json Shared/others/A0_keys/fleet-ssh-pub.json Secrets/configs/github-actions-secrets.json Secrets/others/A0_keys/fleet-ssh-pub.json
           git -C vault checkout -q
       - name: Verify the fleet key
         env:
           FLEET_SSH_KEY: ${{ secrets.FLEET_SSH_KEY }}
-        run: bash .infra/1_cicd/dist/scripts/fleet-ssh-verify.sh vault/Shared/configs/github-actions-secrets.json vault/Shared/others/A0_keys/fleet-ssh-pub.json
+        run: |
+          S=Shared; [ -d vault/Secrets ] && S=Secrets
+          bash .infra/1_cicd/dist/scripts/fleet-ssh-verify.sh "vault/$S/configs/github-actions-secrets.json" "vault/$S/others/A0_keys/fleet-ssh-pub.json"

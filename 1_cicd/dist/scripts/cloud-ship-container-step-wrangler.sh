@@ -21,7 +21,9 @@ _load_cf_credentials() {
     unset CF_API_TOKEN CF_API_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_EMAIL 2>/dev/null || true
 
     for cf_env in \
+        "$HOME/git/cloud-vault/Secrets/Providers/B_SERVICES-CLOUD/b4-cloudflare/api-key_opaque/cloudflare.env" \
         "$HOME/git/cloud-vault/Shared/Providers/B_SERVICES-CLOUD/b4-cloudflare/api-key_opaque/cloudflare.env" \
+        "/home/diego/git/cloud-vault/Secrets/Providers/B_SERVICES-CLOUD/b4-cloudflare/api-key_opaque/cloudflare.env" \
         "/home/diego/git/cloud-vault/Shared/Providers/B_SERVICES-CLOUD/b4-cloudflare/api-key_opaque/cloudflare.env"; do
         if [ -f "$cf_env" ]; then
             _key=$(grep '^CF_API_KEY=' "$cf_env" | cut -d= -f2)

@@ -71,7 +71,10 @@ echo "[wireguard] Reading topology from $CONFIG_JSON"
 _CI_MODE=$(jq -r '.native.ci_transport.mode // "wg0"' "$CONFIG_JSON" 2>/dev/null || echo wg0)
 if [ "$_CI_MODE" = "wg-public-bridge" ]; then
   _KEY_REL=$(jq -r '.native.ci_transport.key // empty' "$CONFIG_JSON")
-  if [ -n "$_KEY_REL" ] && { [ -f "${VAULT_DIR:-$HOME/git/cloud-vault}/$_KEY_REL" ] || [ -f "${VAULT_DIR:-$HOME/git/cloud-vault}/Shared/Providers/$_KEY_REL" ]; }; then
+  # #2517 the vault's Shared/ is becoming Secrets/
+  _VD="${VAULT_DIR:-$HOME/git/cloud-vault}"; _SD=Shared; [ -d "$_VD/Secrets" ] && _SD=Secrets
+  _KEY_REL=$(printf '%s' "$_KEY_REL" | sed "s#^Shared/#$_SD/#")
+  if [ -n "$_KEY_REL" ] && { [ -f "$_VD/$_KEY_REL" ] || [ -f "$_VD/$_SD/Providers/$_KEY_REL" ]; }; then
     echo "[wireguard] native.ci_transport = wg-public-bridge → cloud-ship-ci-mesh-bridge.sh"
     for _b in "$(dirname "$0")/cloud-ship-ci-mesh-bridge.sh" "${GITHUB_WORKSPACE:-.}/1_cicd/src/scripts/cloud-ship-ci-mesh-bridge.sh"; do
       [ -f "$_b" ] && exec bash "$_b"

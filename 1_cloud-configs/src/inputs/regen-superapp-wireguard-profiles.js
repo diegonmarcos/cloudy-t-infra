@@ -20,14 +20,16 @@
 //
 // Usage: node 1_cloud-configs/src/inputs/regen-superapp-wireguard-profiles.js
 //        WG_VAULT_DIR overrides the vault's wireguard providers directory.
-const { readFileSync, writeFileSync, readdirSync } = require("fs");
+const { existsSync, readFileSync, writeFileSync, readdirSync } = require("fs");
 const { join } = require("path");
 
 // ONE spelling of the vault directory: the default path and the `_source`
 // note below both read it, so a vault reorganisation cannot move one and leave
 // the other naming a directory that no longer exists (the 2026-09-26 move left
 // the default at A0_keys/providers/wireguard and the script dead on ENOENT).
-const VAULT_REL = "Shared/Providers/C_TOOLS-INFRA/c0-wireguard";
+// #2517 the vault's Shared/ is becoming Secrets/: use whichever the checkout has.
+const SECRETS_DIR = existsSync(join(process.env.HOME, "git/cloud-vault/Secrets")) ? "Secrets" : "Shared";
+const VAULT_REL = `${SECRETS_DIR}/Providers/C_TOOLS-INFRA/c0-wireguard`;
 const VAULT = process.env.WG_VAULT_DIR ?? join(process.env.HOME, "git/cloud-vault", VAULT_REL);
 const PLACEHOLDER = "<PROVIDED_BY_DEVICE>";
 const users = JSON.parse(readFileSync(join(__dirname, "superapp-users.json"), "utf-8")).users;

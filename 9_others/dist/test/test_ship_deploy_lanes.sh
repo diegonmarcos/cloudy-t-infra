@@ -227,7 +227,7 @@ def mk_world():
                         "ci-deploy-oci-analytics": {"wg_ip": "10.1.0.15"}, "ci-deploy-oci-mail": {"wg_ip": "10.1.0.16"}}}}}
     json.dump(cons, open(f"{w}/cons.json", "w"))
     json.dump(cfg_real, open(f"{w}/config.json", "w"))
-    base = f"{w}/vault/Shared/Providers/C_TOOLS-INFRA/c0-wireguard"
+    base = f"{w}/vault/{SD}/Providers/C_TOOLS-INFRA/c0-wireguard"
     for c in ("health-runner", "ci-deploy-oci-apps", "ci-deploy-oci-analytics", "ci-deploy-oci-mail"):
         os.makedirs(f"{base}/{c}-public"); open(f"{base}/{c}-public/privatekey", "w").write(f"KEY-{c}\n")
     return w
@@ -263,13 +263,14 @@ def bridge_checks(script):
                 rc == 0 and al == {"10.1.0.1/32", "10.1.0.3/32", "10.1.0.4/32"} and kv.get("PrivateKey") == "KEY-ci-deploy-oci-analytics"))
     rc, _, log = render(w, "deploy-nope", script)
     out.append(("undeclared profile refuses and says why", rc != 0 and "is not declared" in log))
-    os.remove(f"{w}/vault/Shared/Providers/C_TOOLS-INFRA/c0-wireguard/ci-deploy-oci-apps-public/privatekey")
+    os.remove(f"{w}/vault/{SD}/Providers/C_TOOLS-INFRA/c0-wireguard/ci-deploy-oci-apps-public/privatekey")
     rc, _, log = render(w, "deploy-oci-apps", script)
     out.append(("missing lane key refuses and says why (never falls back to another identity)", rc != 0 and "not in the vault checkout" in log))
     return out
 
 print("── bridge")
-for n, ok in bridge_checks(BRIDGE): ck(n, ok)
+for SD in ("Secrets", "Shared"):   # #2517 parity: the declared Shared/ key paths resolve under both vault layouts
+    for n, ok in bridge_checks(BRIDGE): ck(f"{n} [{SD}/]", ok)
 bt = read(BRIDGE)
 def bmut(name, pat, rep):
     assert pat in bt, name
@@ -281,7 +282,7 @@ for name, pat, rep in [
     ("hub-lane-no-spokes", 'ALLOWED="$ALLOWED,$sp/32"', ':'),
     ("no-key-check", '[ -n "$KEY_FILE" ] || { echo "::error::[mesh-bridge] private key of profile', 'true || { echo "::error::[mesh-bridge] private key of profile'),
     ("undeclared-profile-ok", """jq -e --arg p "$PROFILE" '.native.ci_transport.profiles[$p].client' "$CONFIG_JSON" >/dev/null 2>&1 \\""", 'true \\'),
-    ("lane-key-from-shared-identity", 'for c in "$VAULT_DIR/$PKEY_REL" "$VAULT_DIR/Shared/Providers/$PKEY_REL"; do', 'for c in "$VAULT_DIR/$KEY_REL" "$VAULT_DIR/Shared/Providers/$KEY_REL" "$VAULT_DIR/$PKEY_REL"; do'),
+    ("lane-key-from-shared-identity", 'for c in "$VAULT_DIR/$PKEY_REL" "$VAULT_DIR/$SD/Providers/$PKEY_REL"; do', 'for c in "$VAULT_DIR/$KEY_REL" "$VAULT_DIR/$SD/Providers/$KEY_REL" "$VAULT_DIR/$PKEY_REL"; do'),
     ("target-hub-fallback", 'if [ "$TARGET_WGP" != "$HUB_IP" ]; then', 'if true; then'),
 ]:
     bad = [n for n, ok in bridge_checks(bmut(name, pat, rep)) if not ok]
