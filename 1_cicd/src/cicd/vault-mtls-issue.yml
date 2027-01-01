@@ -4,7 +4,7 @@ name: "Vault mTLS issue (fleet client CA + per-device .p12, sops-encrypted)"
 #   - the fleet client CA (ECDSA P-256, 5 years). Its KEY never leaves this job in plaintext;
 #   - one client certificate per device (90 days, EKU clientAuth, CN = device id) as a PKCS#12 with a random password.
 # Outputs, nothing else:
-#   1. PRIVATE repo diegonmarcos/cloud-me-pvt-vault  Identity/vault-mtls/vault-mtls.sops.json : the CA key, CA cert, and each device
+#   1. PRIVATE repo diegonmarcos/cloud-me-pvt-vault  ID/vault-mtls/vault-mtls.sops.json : the CA key, CA cert, and each device
 #      .p12 (base64) + its password, the whole JSON sops-encrypted to the fleet age recipient (see .sops.yaml).
 #      Written with GH_TOKEN_REPO (the same write deploy key the health-report publisher uses).
 #   2. THIS public repo 1_cloud-configs/src/inputs/vault-client-ca.pem : the PUBLIC CA certificate only. The derive turns it
@@ -93,9 +93,9 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          mkdir -p "$W/pvt/Identity/vault-mtls" && cp vault-mtls.sops.json "$W/pvt/Identity/vault-mtls/vault-mtls.sops.json"
-          printf 'Fleet client CA + per-device .p12 for the vault mTLS leg (#1117). sops-encrypted to the fleet age key; decrypt with `sops -d`.\nOwner steps: decrypt, pull devices.<id>.p12_b64 (base64) and p12_password, import the .p12 on the device (Android: Settings > Security > Install a certificate > VPN & app user cert), then in the vault app pick it under Client certificate (mTLS) > Choose system. Server URL: https://vault.diegonmarcos.com\n' > "$W/pvt/Identity/vault-mtls/README.txt"
-          ( cd "$W/pvt" && git config user.name "Claude" && git config user.email "noreply@anthropic.com" && git add Identity/vault-mtls \
+          mkdir -p "$W/pvt/ID/vault-mtls" && cp vault-mtls.sops.json "$W/pvt/ID/vault-mtls/vault-mtls.sops.json"
+          printf 'Fleet client CA + per-device .p12 for the vault mTLS leg (#1117). sops-encrypted to the fleet age key; decrypt with `sops -d`.\nOwner steps: decrypt, pull devices.<id>.p12_b64 (base64) and p12_password, import the .p12 on the device (Android: Settings > Security > Install a certificate > VPN & app user cert), then in the vault app pick it under Client certificate (mTLS) > Choose system. Server URL: https://vault.diegonmarcos.com\n' > "$W/pvt/ID/vault-mtls/README.txt"
+          ( cd "$W/pvt" && git config user.name "Claude" && git config user.email "noreply@anthropic.com" && git add ID/vault-mtls \
             && git commit -q -m "vault-mtls: fleet client CA + device certs (sops-encrypted)" \
             && git push -q origin HEAD )
           # ── this public repo: the PUBLIC CA certificate only ──
@@ -106,4 +106,4 @@ jobs:
           git add -f 1_cloud-configs/src/inputs/vault-client-ca.pem
           git commit -q -m "vault-mtls: publish PUBLIC fleet client CA certificate (#1117) [skip ci]"
           git push -q origin HEAD:${{ github.ref_name }}
-          echo "issued for: $DEVICES; encrypted bundle pushed to cloud-me-pvt-vault/Identity/vault-mtls; public CA cert committed."
+          echo "issued for: $DEVICES; encrypted bundle pushed to cloud-me-pvt-vault/ID/vault-mtls; public CA cert committed."

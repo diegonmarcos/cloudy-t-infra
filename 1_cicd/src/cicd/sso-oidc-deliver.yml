@@ -1,13 +1,13 @@
 name: "SSO OIDC deliver (per-service sops fragments from the issued bundle)"
 
 # #1147, step 2 of 3 (1: sso-oidc-issue, 3: flip "enabled" in oidc-clients.json and ship).
-# Decrypts cloud-me-pvt-vault Identity/sso-oidc/sso-oidc.sops.json on an EPHEMERAL runner (tmpfs, shredded) and
+# Decrypts cloud-me-pvt-vault ID/sso-oidc/sso-oidc.sops.json on an EPHEMERAL runner (tmpfs, shredded) and
 # re-encrypts, per service, only that service's value as a NEW sops file to the fleet age recipient:
 #   <svc_dir>/src/<file>   with  <ENV> = clients.<client_id>.secret      (+ _credentials record)
 #   infra-sec_authelia/src/secrets.sso-oidc.yaml  with  <secret_var> = clients.<client_id>.digest
 # <file> is secrets.yaml when the service has none yet, else the fragment secrets.sso-oidc.yaml that
 # cloud-ship-container-step-secrets-decrypt.sh merges (#760). Output, encrypted only, goes to
-# cloud-me-pvt-vault Identity/sso-oidc/deliver/<svc_dir>/src/<file> AND, since #1064, straight to the vault's
+# cloud-me-pvt-vault ID/sso-oidc/deliver/<svc_dir>/src/<file> AND, since #1064, straight to the vault's
 # Linux-Containers/<svc_dir>/src/<file> (the single secrets source; the public cloudy-u-containers holds none). The JWKS key in the bundle is NOT delivered: Authelia keeps its
 # current AUTHELIA_OIDC_JWKS_KEY. Nothing is printed and no artifact is uploaded.
 on:
@@ -59,7 +59,7 @@ jobs:
           git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=${GH_TOKEN_REPO:-$(cat "$RUNNER_TEMP/.gh-token-repo" 2>/dev/null)}"; }; f'
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
           git clone -q --depth 1 https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
-          B="$W/pvt/Identity/sso-oidc/sso-oidc.sops.json"
+          B="$W/pvt/ID/sso-oidc/sso-oidc.sops.json"
           [ -f "$B" ] || { echo "::error::no bundle; run sso-oidc-issue first"; exit 1; }
           sops -d --input-type json --output-type json "$B" > plain.json
           python3 - "$W/pvt" "$CLIENTS_IN" <<'PY'
@@ -82,7 +82,7 @@ jobs:
               # an earlier delivery of this workflow keeps that name (a second secrets.sso-oidc.yaml would
               # define the same key twice and fail the merge).
               base = os.path.join(root, "Linux-Containers", svc, "src", "secrets.yaml")
-              prev = os.path.join(root, "Identity", "sso-oidc", "deliver", svc, "src", "secrets.yaml")
+              prev = os.path.join(root, "ID", "sso-oidc", "deliver", svc, "src", "secrets.yaml")
               name = "secrets.sso-oidc.yaml" if (os.path.exists(base) and not os.path.exists(prev)) else "secrets.yaml"
               doc = {env: c["secret"], "_credentials": {"sso_oidc": {
                   "type": "oauth", "url": "https://sso.diegonmarcos.com", "client_id": cid,
@@ -92,15 +92,15 @@ jobs:
           d = os.path.join("out", "infra-sec_authelia", "src"); os.makedirs(d, exist_ok=True)
           json.dump(auth, open(os.path.join(d, "secrets.sso-oidc.yaml.json"), "w"))
           PY
-          rm -rf "$W/pvt/Identity/sso-oidc/deliver"
+          rm -rf "$W/pvt/ID/sso-oidc/deliver"
           find out -name '*.json' | while read -r f; do
-            rel="${f#out/}"; dst="$W/pvt/Identity/sso-oidc/deliver/${rel%.json}"; mkdir -p "$(dirname "$dst")"
+            rel="${f#out/}"; dst="$W/pvt/ID/sso-oidc/deliver/${rel%.json}"; mkdir -p "$(dirname "$dst")"
             sops --encrypt --age "$AGE_RECIPIENT" --input-type json --output-type yaml "$f" > "$dst"
             grep -q '^sops:' "$dst" || { echo "::error::$rel not encrypted"; exit 1; }
             lc="$W/pvt/Linux-Containers/${rel%.json}"; mkdir -p "$(dirname "$lc")"; cp "$dst" "$lc"
           done
-          if grep -rqE 'pbkdf2-sha512|PRIVATE KEY' "$W/pvt/Identity/sso-oidc/deliver"; then echo "::error::plaintext leaked"; exit 1; fi
-          bash "$GITHUB_WORKSPACE/self/1_cicd/src/scripts/vault-publish-encrypted.sh" "$W/pvt" "sso-oidc: per-service encrypted delivery files (#1147)" Identity/sso-oidc/deliver Linux-Containers
+          if grep -rqE 'pbkdf2-sha512|PRIVATE KEY' "$W/pvt/ID/sso-oidc/deliver"; then echo "::error::plaintext leaked"; exit 1; fi
+          bash "$GITHUB_WORKSPACE/self/1_cicd/src/scripts/vault-publish-encrypted.sh" "$W/pvt" "sso-oidc: per-service encrypted delivery files (#1147)" ID/sso-oidc/deliver Linux-Containers
       # #994: no vault write key -> ciphertext-only files (checked by vault-publish-encrypted.sh), kept 1 day.
       - name: Hand back encrypted vault files (only when no write key exists)
         if: ${{ success() && hashFiles('vault-out/**') != '' }}

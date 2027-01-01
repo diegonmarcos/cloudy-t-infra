@@ -4,7 +4,7 @@
 # The owner must never be locked out, so the new seed goes to the phone BEFORE Authelia uses it:
 #
 # PHASE=mint     CI generates a new seed (160 random bits, base32), seals it with sops to the fleet age
-#                recipient as the vault file Identity/authelia-totp/next.sops.yaml (key
+#                recipient as the vault file ID/authelia-totp/next.sops.yaml (key
 #                AUTHELIA_USER_ME_TOTP_SECRET_NEXT plus a _credentials.authelia_totp_next record with the
 #                otpauth URI the authenticator app enrols from; the phone reads it from the sealed bundle).
 #                Nothing live changes. Refuses to replace an existing NEXT seed unless FORCE=true.
@@ -22,7 +22,7 @@ set -euo pipefail
 PHASE="${PHASE:?PHASE=mint|promote|gate|dispatch|probe}"
 SSH_OPTS="${SSH_OPTS:--o BatchMode=yes -o ConnectTimeout=20}"
 USER_ID="me@diegonmarcos.com"; ISSUER="diegonmarcos.com"
-NEXT_REL="Identity/authelia-totp/next.sops.yaml"
+NEXT_REL="ID/authelia-totp/next.sops.yaml"
 LIVE_REL="Linux-Containers/infra-sec_authelia/src/secrets.yaml"
 
 W="$(mktemp -d -p /dev/shm)"; chmod 700 "$W"

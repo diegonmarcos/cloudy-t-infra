@@ -4,7 +4,7 @@ name: "SSO OIDC issue (Authelia JWKS key + per-service client secrets, sops-encr
 #   - the Authelia OIDC signing key (RSA 4096, PEM);
 #   - one random client secret per client in cloud-u-containers infra-sec_authelia/src/oidc-clients.json
 #     (client_id + secret_var are read from that PUBLIC file), plus its Authelia pbkdf2-sha512 digest.
-# Output, nothing else: PRIVATE repo diegonmarcos/cloud-me-pvt-vault  Identity/sso-oidc/sso-oidc.sops.json, the whole JSON
+# Output, nothing else: PRIVATE repo diegonmarcos/cloud-me-pvt-vault  ID/sso-oidc/sso-oidc.sops.json, the whole JSON
 # sops-encrypted to the fleet age recipient (see .sops.yaml), written with GH_TOKEN_REPO (the same
 # write deploy key vault-mtls-issue uses). The public repos keep client IDs and redirect URIs only.
 # Nothing is printed (secrets are ::add-mask::ed and never echoed), no artifact is uploaded, files live in a
@@ -85,7 +85,7 @@ jobs:
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
           git clone -q --depth 1 https://github.com/diegonmarcos/cloud-me-pvt-vault.git "$W/pvt"
           BUNDLE_PY="$GITHUB_WORKSPACE/self/1_cicd/src/scripts/sso-oidc-bundle.py"
-          B="$W/pvt/Identity/sso-oidc/sso-oidc.sops.json"
+          B="$W/pvt/ID/sso-oidc/sso-oidc.sops.json"
           COMMIT_MSG="sso-oidc: JWKS key + client secrets (sops-encrypted)"
           case "${MODE:-new}" in
             add)
@@ -114,9 +114,9 @@ jobs:
           sops --encrypt --age "$AGE_RECIPIENT" --input-type json --output-type json plain.json > sso-oidc.sops.json
           grep -q '"sops"' sso-oidc.sops.json
           if grep -q 'PRIVATE KEY' sso-oidc.sops.json; then echo "::error::plaintext key leaked into the sops file"; exit 1; fi
-          mkdir -p "$W/pvt/Identity/sso-oidc" && cp sso-oidc.sops.json "$W/pvt/Identity/sso-oidc/sso-oidc.sops.json"
-          printf 'Authelia OIDC JWKS signing key + per-service client secrets and pbkdf2 digests (#1147). sops-encrypted to the fleet age key; decrypt with `sops -d`.\nclients.<client_id>.secret goes to the service as <SVC>_OIDC_CLIENT_SECRET; clients.<client_id>.secret_var names the Authelia secret file; jwks_key_pem is AUTHELIA_OIDC_JWKS_KEY.\n' > "$W/pvt/Identity/sso-oidc/README.txt"
-          bash "$GITHUB_WORKSPACE/self/1_cicd/src/scripts/vault-publish-encrypted.sh" "$W/pvt" "$COMMIT_MSG" Identity/sso-oidc
+          mkdir -p "$W/pvt/ID/sso-oidc" && cp sso-oidc.sops.json "$W/pvt/ID/sso-oidc/sso-oidc.sops.json"
+          printf 'Authelia OIDC JWKS signing key + per-service client secrets and pbkdf2 digests (#1147). sops-encrypted to the fleet age key; decrypt with `sops -d`.\nclients.<client_id>.secret goes to the service as <SVC>_OIDC_CLIENT_SECRET; clients.<client_id>.secret_var names the Authelia secret file; jwks_key_pem is AUTHELIA_OIDC_JWKS_KEY.\n' > "$W/pvt/ID/sso-oidc/README.txt"
+          bash "$GITHUB_WORKSPACE/self/1_cicd/src/scripts/vault-publish-encrypted.sh" "$W/pvt" "$COMMIT_MSG" ID/sso-oidc
       # #994: no vault write key -> ciphertext-only files (checked by vault-publish-encrypted.sh), kept 1 day.
       - name: Hand back encrypted vault files (only when no write key exists)
         if: ${{ success() && hashFiles('vault-out/**') != '' }}

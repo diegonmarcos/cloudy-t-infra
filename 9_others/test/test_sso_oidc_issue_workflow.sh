@@ -2,7 +2,7 @@
 # #1147: the sso-oidc-issue workflow must generate the JWKS key and the client secrets ONLY on the runner and
 # publish them ONLY sops-encrypted to the private data repo. Static checks on the source workflow:
 #   - sops-encrypts the bundle and verifies the output carries no PRIVATE KEY;
-#   - writes to cloud-me-pvt-vault (Identity/sso-oidc), with the vault write deploy key, and nowhere in this public repo;
+#   - writes to cloud-me-pvt-vault (ID/sso-oidc), with the vault write deploy key, and nowhere in this public repo;
 #   - masks every generated secret, uploads no artifact, echoes no secret material;
 #   - refuses to overwrite an existing bundle unless rotate=true;
 #   - reads client_id/secret_var from the public oidc-clients.json (no secret list duplicated here).
