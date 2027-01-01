@@ -66,6 +66,15 @@ mkdir -p "$TMP/vault/E0_configs" && : > "$TMP/vault/E0_configs/profile-secrets.j
 if VAULT_DIR="$TMP/vault" step_host_sync >"$TMP/out" 2>&1 && grep -q 'rsync .*profile-secrets.json .*schema.json test-vm:/home/ubuntu/git/cloud-vault/E0_configs/' "$TMP/out"; then
     ok "5b: present sources are rsynced to host_dir"; else bad "5b: $(cat "$TMP/out")"; fi
 
+# #2517 parity: an entry declared under Shared/ syncs from whichever dir the checkout has; host_dir stays as declared.
+CONFIG="$TMP/shared.json"
+echo '{"deploy":{"host_sync":{"b":{"vault_dir":"Shared/configs","host_dir":"/h/Shared/configs","files":["f"]}}}}' > "$CONFIG"
+for d in Shared Secrets; do
+    rm -rf "$TMP/v2"; mkdir -p "$TMP/v2/$d/configs"; : > "$TMP/v2/$d/configs/f"
+    if VAULT_DIR="$TMP/v2" step_host_sync >"$TMP/out" 2>&1 && grep -q "rsync .*$TMP/v2/$d/configs/f test-vm:/h/Shared/configs/" "$TMP/out"; then
+        ok "7: Shared/ entry syncs from a vault laid out as $d/"; else bad "7 ($d): $(cat "$TMP/out")"; fi
+done
+
 SVC="$ROOT/../cloud-u-containers/infra-api_c3-public-api"
 if [ -f "$SVC/build.json" ]; then
     CONFIG="$SVC/build.json"

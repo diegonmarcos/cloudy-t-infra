@@ -179,6 +179,8 @@ step_host_sync() {
         [ -n "$_hs_name" ] || continue
         [ -n "$_hs_to" ] && [ -n "$_hs_files" ] \
             || { log_error "host_sync $_hs_name: host_dir and files[] are both required"; return 1; }
+        # #2517 the vault's Shared/ is becoming Secrets/: the source follows the checkout, host_dir stays as declared.
+        if [ -d "$_hs_vault/Secrets" ]; then case "$_hs_from" in Shared/*) _hs_from="Secrets/${_hs_from#Shared/}" ;; esac; fi
         _hs_src="$_hs_vault/$_hs_from"
         [ -d "$_hs_src" ] \
             || { log_error "host_sync $_hs_name: $_hs_src is not on this runner (no vault checkout?) — $DEPLOY_HOST:$_hs_to would stay empty"; return 1; }
