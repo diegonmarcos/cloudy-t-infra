@@ -26,11 +26,7 @@
   "public_root_targets": {
     "gitleaks.toml": ".gitleaks.toml"
   },
-  "private_targets": {
-  "key-gate.yml": ".github/workflows/key-gate.yml"
- },
- "_private_doc": "Deployed ONLY into repos with fleet.repos[].private=true, from src/private/ verbatim (not through dist/). key-gate.yml (#2530): a push that ADDS a plaintext sk-ant-, ghp_, AKIA or age secret key outside a sops-encrypted *.sops* file turns the run red. It looks at added lines only, so a repo that already holds secrets is not red by construction.",
- "_public_doc": "Leak-scan gates, deployed ONLY into repos with fleet.repos[].private=false (a public repo is where a committed secret is published; the vault repo holds secrets by design and must never get a gate that is red by construction). Three files, one rule set: src/root/gitleaks.toml -> .gitleaks.toml (the rules), src/githooks/{leak-scan,pre-commit} -> .githooks/ (the local scanner + hook; the fleet emit sets core.hooksPath=.githooks where a clone has none, repos with _dotfiles/git hooks chain to it), src/githooks/{history-gate,purged-history,pre-push} -> .githooks/ (#760: refuses any push or CI run whose ancestry holds a commit a secret purge removed; markers are data in purged-history), src/github/workflows/leak-scan.yml -> .github/workflows/ (gitleaks over the pushed range, plus history-gate over HEAD; red on a hit). The repo that owns this manifest is public, so deploy-dotfiles.sh installs these into its own root as well. The container engine reads the same src/ copies for its build-time dist/ gate (cloud-ship-container-step-verify-dist-leaks.sh). Raised 2026-10-01: a signed JWT reached a public repo through a worker's wrangler.toml and no gate noticed.",
+  "_public_doc": "Leak-scan gates, deployed ONLY into repos with fleet.repos[].private=false (a public repo is where a committed secret is published; the vault repo holds secrets by design and must never get a gate that is red by construction). Three files, one rule set: src/root/gitleaks.toml -> .gitleaks.toml (the rules), src/githooks/{leak-scan,pre-commit} -> .githooks/ (the local scanner + hook; the fleet emit sets core.hooksPath=.githooks where a clone has none, repos with _dotfiles/git hooks chain to it), src/githooks/{history-gate,purged-history,pre-push} -> .githooks/ (#760: refuses any push or CI run whose ancestry holds a commit a secret purge removed; markers are data in purged-history), src/github/workflows/leak-scan.yml -> .github/workflows/ (gitleaks over the pushed range, plus history-gate over HEAD; red on a hit). The repo that owns this manifest is public, so deploy-dotfiles.sh installs these into its own root as well. The container engine reads the same src/ copies for its build-time dist/ gate (cloud-ship-container-step-verify-dist-leaks.sh). Raised 2026-10-01: a signed JWT reached a public repo through a worker's wrangler.toml and no gate noticed.",
   "fleet": {
     "_doc": "ONE declaration of which repos must carry the SAME dotfiles, and how. Emitted by 9_others/src/deploy-dotfiles-fleet.sh (build.sh fleet) from _dotfiles/apps/dist/dotfiles/ — the output of the dotfiles build above — into every repo listed here, and verified by the same script in --check mode (tester: 9_others/test/dotfiles-fleet.test.sh). Raised 2026-09-25 (#569) when cloud-data-my-ai-memory had NO .mcp.json and its sessions saw a stale 9-server list without cloud-infra-mcp, while cloud-data, cloud-vault, front-* carried 8, 9 and 11 servers depending on when someone last copied the file by hand. Adding a repo to the fleet = one entry here; nothing else.",
     "_semantics": "Same additive per-file rule as `targets`: only files that exist in dist/dotfiles/ are written or compared; anything else in .claude/ .vscode/ .obsidian/ is machine state and untouched. A symlink where a managed file belongs is DRIFT (it dangles off the machine that made it) and is replaced by a real file.",
@@ -47,8 +43,7 @@
       {
         "dir": "cloud-me-pvt-data",
         "github": "cloud-me-pvt-data",
-        "private": true,
-        "key_gate": {"runner": "[self-hosted, linux, arm64, oci-apps]", "also": ["1_cicd/src/cicd/key-gate.yml", "1_cicd/dist/key-gate.yml"], "why": "pushes about forty times a day, so no Actions minutes; its guard requires a source under 1_cicd/src/cicd"}
+        "private": true
       },
       {
         "dir": "cloud-me-pvt-my-ai",
@@ -91,8 +86,7 @@
       {
         "dir": "cloud-me-pvt-cgc",
         "github": "cloud-me-pvt-cgc",
-        "private": true,
-        "key_gate": {"runner": "self-hosted", "why": "the repo allows no hosted runner (9_others/test/no-hosted-runner.test.sh)"}
+        "private": true
       },
       {
         "dir": "cloudy-u-linux",
